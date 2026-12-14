@@ -1,4 +1,4 @@
-# Phase 1 architecture
+# RepoGraph architecture
 
 RepoGraph is a React 19 application built by Vite. The production artifact is one HTML page with local styles, JavaScript, icons and an inline analysis worker. There is no application server. The supplied build, lockfile and Pages workflow remain in place.
 
@@ -13,6 +13,8 @@ RepoGraph is a React 19 application built by Vite. The production artifact is on
 | `features/inspector` | RightInspector selects overview, file details or edge evidence. FileMetrics, FileActions, ParserCoverage and EdgeInspector own individual concerns. |
 | `features/search`, `path-finder`, `health`, `source-viewer` | Text lookup, endpoint selection, diagnostics and source preview have independent views. They use canonical file IDs and one-based locations. |
 | `features/navigation`, `export` | CommandPaletteModal navigates by callback. ExportModal invokes format-specific modules. Existing modal and export barrels preserve import paths. |
+| `features/symbols`, `calls`, `frameworks` | CodePanel switches between source, symbol lookup and static calls. LocationActions centralizes selection and source jumps. FrameworkFindings presents evidence in the file inspector. |
+| `src/core/frameworks`, `symbols`, `calls` | Framework rules consume Babel syntax. A definition catalog and module bindings feed reference resolution. Flow derivation and shortest paths consume call records. |
 | `src/shared` | Dialog focus, motion and icon metadata. Generic class merging remains in utils. |
 | `src/core/contracts` | types.ts re-exports classification, symbols, relationships, analysis, files and project records. guards and validateGraph check unknown input. |
 | `src/core/archive`, `analysis`, `parsers`, `resolution` | Byte handling, pipeline orchestration, adapter registration and target lookup. analyzeZipProject and analyzeExtractedFiles return ProjectGraph. |
@@ -21,4 +23,4 @@ RepoGraph is a React 19 application built by Vite. The production artifact is on
 
 Paths in the features and core rows start under src. Domain code has no UI imports. The worker may use core and worker modules. Features call domain functions and communicate through typed props. Only app composition coordinates multiple workflows. Tests in src/test exercise shared boundaries across features. Run `node tests/architecture.mjs` to resolve local imports and detect cycles across type-only and runtime imports.
 
-See [pipeline](DATA_FLOW.md), [decisions](ADR/001-phase-one.md), [baseline inventory](BASELINE_AUDIT.md) and [feature registry](../features/PHASE_STATUS.md).
+See [capabilities](LANGUAGE_CAPABILITIES.md), [Phase 2 decisions](ADR/002-phase-two.md), [pipeline](DATA_FLOW.md), [decisions](ADR/001-phase-one.md), [baseline inventory](BASELINE_AUDIT.md) and [feature registry](../features/PHASE_STATUS.md).

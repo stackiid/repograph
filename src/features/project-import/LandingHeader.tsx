@@ -40,7 +40,7 @@ export function LandingHeader({
             RepoGraph
           </span>
           <span className="hidden sm:inline-block font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--bg-raised)] border border-[var(--border-default)] text-[var(--text-secondary)]">
-            LOCAL AST ENGINE v1.0
+            LOCAL AST ENGINE v1.1
           </span>
         </div>
       </div>

@@ -16,6 +16,9 @@ export function evidenceSearch(graph: ProjectGraph, query: string): Set<string> 
       matches.add(edge.target);
     }
   }
+  for (const ref of graph.references ?? []) if (ref.confidence === state) matches.add(ref.fileId);
+  for (const file of graph.nodes)
+    if (file.frameworks?.some((f) => f.confidence === state)) matches.add(file.id);
   for (const item of graph.unresolvedImports)
     if (item.confidence === state) matches.add(item.sourceFileId);
   if (state === "unsupported")

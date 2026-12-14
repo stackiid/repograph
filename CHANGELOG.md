@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-12 - Macro-phase 2, Features 009 through 013
+
+- Replaced Python line matching with syntax-based analysis. Added Java package and Go module adapters with explicit uncertainty and syntax diagnostics.
+- Added framework evidence in the inspector, scoped symbol lookup, call tracing and limited static data flow in Code.
+- Added graph schema 1.1.0, read-time support for 1.0.0, validated reference and flow records, JSON round trips and Markdown evidence.
+- Fixed duplicate mobile sidebar controls. Added 26 tests, a browser suite, a [capability matrix](docs/architecture/LANGUAGE_CAPABILITIES.md) and the [verification report](docs/release/PHASE_02_REPORT.md).
+
 ## 2026-12-12 - Macro-phase 1, Features 001 through 008
 
 - Replaced the starter audit with a 49-file baseline inventory and 70 individual feature assessments.

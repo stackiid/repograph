@@ -1,10 +1,17 @@
 import { babelJsTsAdapter } from "./babelJsTsAdapter";
+import { goAdapter } from "./goAdapter";
+import { javaAdapter } from "./javaAdapter";
 import { pythonAdapter } from "./pythonAdapter";
 import type { ParserAdapter, ParsedFileResult } from "./adapterContract";
 import type { LanguageId } from "../contracts/types";
 export type { ParserAdapter, ParsedFileResult } from "./adapterContract";
 
-export const adapters: readonly ParserAdapter[] = [babelJsTsAdapter, pythonAdapter];
+export const adapters: readonly ParserAdapter[] = [
+  babelJsTsAdapter,
+  pythonAdapter,
+  javaAdapter,
+  goAdapter,
+];
 export function adapterFor(language: LanguageId) {
   return adapters.find((adapter) => adapter.supportedLanguages.includes(language));
 }

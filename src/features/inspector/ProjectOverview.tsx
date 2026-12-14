@@ -40,7 +40,7 @@ export function ProjectOverview({ graph, entryNodes, onSelectNode }: ProjectOver
             <span className="text-[var(--accent-primary)]">{graph.summary.resolvedEdgeCount}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[var(--text-secondary)]">AST evidence items</span>
+            <span className="text-[var(--text-secondary)]">Relationship statements</span>
             <span className="text-[var(--text-primary)]">{graph.summary.totalEvidenceCount}</span>
           </div>
           <div className="flex justify-between">

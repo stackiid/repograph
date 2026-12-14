@@ -15,7 +15,7 @@
 | Files | 2,500 retained | Settings allow 100 to 10,000. Directory cap is 20,000 records including directories. Extra files are listed as exclusions. |
 | Single file | 1.5 MiB | Metadata only above the configured threshold. Hard ceiling 8 MiB. |
 | Paths | Relative UTF-8 | Up to 4,096 characters and 65 slash-separated segments. Reject drive, absolute, parent, null, reserved and special-file entries. Reject a duplicate normalized name for the entire archive. |
-| Graph | Schema 1.0.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
+| Graph | Schema 1.1.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
 | Snapshot or download | 64 MiB | Check input size and serialized download bytes. Creating a large string can require additional memory. |
 
 Only single-volume, standard stored and raw DEFLATE ZIP members are supported. Unsupported encoding, encryption, ZIP64 and invalid headers can require repacking. Check central and local metadata, member ranges, data descriptors and checksums for read content. Skipped paths and Unix links never become executable files. No files are written to disk during analysis. Nested archives are binary assets. Text is decoded as UTF-8 with replacement for malformed bytes and rendered through React text nodes. No repository scripts, dependencies, plugins or configuration code run.
@@ -24,4 +24,8 @@ Only single-volume, standard stored and raw DEFLATE ZIP members are supported. U
 
 The active graph and available source live in memory. Save stores the graph with available source under the project ID in IndexedDB database repograph_local_db, store workspaces, version 1. The preference key repograph_preferences_v1 contains UI choices and analysis limits. Clearing saved data removes saved workspaces and that key after confirmation. Current UI state remains in memory. Changing settings later writes preferences again. Site data is subject to browser limits, eviction and origin access.
 
-Source-free JSON clears the source dictionary and relationship snippets. Symbol names, aliases, file paths, specifiers, diagnostics and masked scanner previews may still reveal information. Source-inclusive snapshots are sensitive. Review every export. CSV formula prefixes are guarded, XML text is escaped and Markdown interpolations are encoded. Serve the application from a trusted origin and avoid shared browser profiles for private work. No static scanner guarantees that a project is free of secrets.
+Source-free JSON clears the source dictionary and relationship snippets. Framework names, route literals, symbol names, aliases, parameter names, flow labels, file paths, specifiers, diagnostics and masked scanner previews may still reveal information. Source-inclusive snapshots are sensitive. Review every export. CSV formula prefixes are guarded, XML text is escaped and Markdown interpolations are encoded. Serve the application from a trusted origin and avoid shared browser profiles for private work. No static scanner guarantees that a project is free of secrets.
+
+## Phase 2 compatibility
+
+Validate schema 1.0.0 on read through the [compatibility path](ADR/002-phase-two.md). Check framework evidence locations, reference ownership, callable targets, flow IDs, confidence and parameter positions. References and flows are limited to 200,000 records each. Static metadata remains untrusted even after structural validation. No package code is executed to resolve imports. Locally bundled parsers require no grammar or source requests. Review [analysis boundaries](LANGUAGE_CAPABILITIES.md) before drawing conclusions.

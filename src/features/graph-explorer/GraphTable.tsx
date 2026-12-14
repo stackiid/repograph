@@ -57,12 +57,16 @@ export function GraphTable({
                   <td className="py-2 px-3 font-mono">{n.metrics.fanIn}</td>
                   <td className="py-2 px-3 font-mono">{n.metrics.fanOut}</td>
                   <td className="py-2 px-3 font-mono">
-                    {n.metrics.inCycle ? (
+                    {n.analysisStatus !== "analyzed" ? (
+                      <span>{n.analysisStatus}</span>
+                    ) : n.metrics.inCycle ? (
                       <span className="text-[var(--status-warning)]">In Cycle</span>
                     ) : n.metrics.isOrphanCandidate ? (
                       <span className="text-[var(--text-muted)]">Orphan Candidate</span>
                     ) : (
-                      <span className="text-[var(--status-success)]">Connected</span>
+                      <span>
+                        {n.metrics.fanIn + n.metrics.fanOut > 0 ? "Connected" : "No local links"}
+                      </span>
                     )}
                   </td>
                 </tr>

@@ -7,7 +7,25 @@ import type {
   SymbolDefinition,
 } from "../contracts/types";
 
+export interface Observation {
+  kind: "call" | "read" | "jsx" | "type";
+  name: string;
+  qualifier?: string;
+  line: number;
+  column: number;
+  endLine: number;
+  endColumn: number;
+  ownerId?: string;
+  dynamic?: boolean;
+  blocked?: string;
+  arguments?: string[];
+  result?: string;
+  returns?: boolean;
+}
 export interface ParsedFileResult {
+  observations?: Observation[];
+  packageName?: string;
+  frameworks?: import("../contracts/types").FrameworkFinding[];
   imports: RawImportStatement[];
   symbols: SymbolDefinition[];
   usages: RawSymbolUsage[];

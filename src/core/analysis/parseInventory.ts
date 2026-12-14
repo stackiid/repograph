@@ -94,6 +94,7 @@ export async function parseInventory(
           : (parsed.refinedCategory ?? initialCategory),
       analysisStatus: parsed.hadFatalSyntaxError ? "parse-error" : "analyzed",
       symbols: parsed.symbols,
+      frameworks: parsed.frameworks,
       routesDetected: parsed.routesDetected,
     });
 

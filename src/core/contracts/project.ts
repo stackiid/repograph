@@ -13,7 +13,7 @@ import type {
   AnalysisOptions,
 } from "./analysis";
 
-export const REPOGRAPH_SCHEMA_VERSION = "1.0.0" as const;
+export const REPOGRAPH_SCHEMA_VERSION = "1.1.0" as const;
 
 export const REPOGRAPH_GITHUB_REPO_URL = "https://github.com/repograph-dev/repograph";
 
@@ -29,6 +29,8 @@ export interface ProjectGraph {
   tsConfig: TsConfigAliases | null;
   nodes: FileNode[];
   edges: RelationshipEdge[];
+  flows?: import("./intelligence").DataFlow[];
+  references?: import("./intelligence").SymbolReference[];
   unresolvedImports: UnresolvedImportRecord[];
   excludedEntries: ExcludedEntryRecord[];
   diagnostics: DiagnosticItem[];

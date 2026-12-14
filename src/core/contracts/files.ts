@@ -31,6 +31,7 @@ export interface FileNode {
   lineCount: number;
   analysisStatus: AnalysisStatus;
   symbols: SymbolDefinition[];
+  frameworks?: import("./frameworks").FrameworkFinding[];
   routesDetected: string[];
   metrics: NodeMetrics;
 }

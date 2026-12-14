@@ -4,6 +4,8 @@ export type LanguageId =
   | "javascript"
   | "jsx"
   | "python"
+  | "java"
+  | "go"
   | "json"
   | "css"
   | "markdown"

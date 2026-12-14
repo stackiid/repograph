@@ -186,6 +186,10 @@ export function classifyLanguage(filePath: string): LanguageId {
       return "javascript";
     case ".jsx":
       return "jsx";
+    case ".go":
+      return "go";
+    case ".java":
+      return "java";
     case ".py":
       return "python";
     case ".json":
@@ -224,22 +228,8 @@ export function classifyInitialCategory(filePath: string, language: LanguageId):
     return "entry";
   }
 
-  if (/^use[A-Z0-9].*\.(ts|tsx|js|jsx)$/.test(base)) {
-    return "hook";
-  }
-
-  if (
-    lowerPath.includes("/routes/") ||
-    lowerPath.includes("/pages/") ||
-    /(^|\/)(page|layout|route)\.(tsx|ts|jsx|js)$/.test(lowerPath)
-  ) {
-    return "route";
-  }
-
-  if (language === "tsx" || language === "jsx" || /^[A-Z][A-Za-z0-9]*\.(tsx|jsx)$/.test(base)) {
-    return "component";
-  }
-
+  if (language === "tsx" || language === "jsx") return "module";
+  if (language === "java" || language === "go") return "module";
   if (language === "python") {
     return "python";
   }

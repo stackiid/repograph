@@ -6,10 +6,25 @@ export interface SourceLocation {
 export interface SymbolDefinition {
   id: string;
   name: string;
-  kind: "function" | "class" | "component" | "hook" | "interface" | "type" | "enum" | "variable";
+  kind:
+    | "method"
+    | "function"
+    | "class"
+    | "component"
+    | "hook"
+    | "interface"
+    | "type"
+    | "enum"
+    | "variable";
   line: number;
   column?: number;
   endLine?: number;
+  endColumn?: number;
+  scope?: string;
+  parameters?: string[];
+  aliases?: string[];
+  async?: boolean;
+  decorated?: boolean;
   exported: boolean;
   isDefaultExport?: boolean;
 }

@@ -192,7 +192,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
                 }
               />
               <span className="text-[var(--text-primary)]">
-                Extract JSX component renders, custom hook calls, and function references
+                Index symbol references, calls, data flow and JSX or hook links
               </span>
             </label>
 

@@ -1,6 +1,6 @@
 # Feature registry
 
-Features 001 through 008 passed the Phase 1 gates. Evidence for future phases refers to the original ZIP. Each gap describes a remaining acceptance requirement.
+Features 001 through 008 passed Phase 1. Features 009 through 013 passed Phase 2. Evidence for future phases refers to the original ZIP. Each gap describes a remaining acceptance requirement.
 
 | ID | Feature | Phase | Status | Implementation | Tests | Documentation | Open requirement | Artifact |
 |---|---|---|---|---|---|---|---|---|
@@ -12,11 +12,11 @@ Features 001 through 008 passed the Phase 1 gates. Evidence for future phases re
 | 006 | [Evidence and confidence](feature-006-evidence-and-confidence.md) | 1 | COMPLETE | src/core/analysis/evidence.ts, src/core/analysis/linkRelationships.ts | src/test/analysisFoundation.test.ts and tests/browser/phase01.py | Verified 2026-12-12 | None for Phase 1 | RepoGraph_Phase_1_Verified.zip |
 | 007 | [Dependency resolution](feature-007-dependency-resolution.md) | 1 | COMPLETE | src/core/resolution/dependencyResolver.ts, src/core/resolution/scopedConfigs.ts | src/test/analysisFoundation.test.ts and src/test/coreEngine.test.ts | Verified 2026-12-12 | None for Phase 1 | RepoGraph_Phase_1_Verified.zip |
 | 008 | [Parser adapter foundation](feature-008-parser-adapter-foundation.md) | 1 | COMPLETE | src/core/parsers/adapterContract.ts, src/core/parsers/adapterRegistry.ts | src/test/analysisFoundation.test.ts, src/test/coreEngine.test.ts and src/test/recovery.test.ts | Verified 2026-12-12 | None for Phase 1 | RepoGraph_Phase_1_Verified.zip |
-| 009 | [Python support](feature-009-python-support.md) | 2 | PARTIAL | src/core/parsers/pythonAdapter.ts | coreEngine.test.ts (partial) | Baseline assessment | Line scan lacks general syntax validation | Input ZIP |
-| 010 | [Additional language adapters](feature-010-additional-language-adapters.md) | 2 | PLANNED | - | Acceptance suite absent | Baseline assessment | Additional adapters | Input ZIP |
-| 011 | [Framework-aware analysis](feature-011-framework-aware-analysis.md) | 2 | PARTIAL | src/core/parsers/babelJsTsAdapter.ts | coreEngine.test.ts (partial) | Baseline assessment | JSX and hook matches need framework-specific tests | Input ZIP |
-| 012 | [Symbol index](feature-012-symbol-index.md) | 2 | PARTIAL | src/features/inspector/RightInspector.tsx | Acceptance suite absent | Baseline assessment | Per-file symbols lack a global scope index | Input ZIP |
-| 013 | [Call graph and static data flow](feature-013-call-graph-and-static-data-flow.md) | 2 | PARTIAL | src/core/analysis/analyzeProject.ts | Acceptance suite absent | Baseline assessment | Imported name links lack data-flow paths | Input ZIP |
+| 009 | [Python support](feature-009-python-support.md) | 2 | COMPLETE | src/core/parsers/pythonAdapter.ts, src/core/parsers/python/imports.ts | src/test/languages/python.test.ts and tests/browser/phase02.py | Verified 2026-12-12 | None for documented scope | RepoGraph_Phase_2_Verified.zip |
+| 010 | [Additional language adapters](feature-010-additional-language-adapters.md) | 2 | COMPLETE | src/core/parsers/javaAdapter.ts, src/core/parsers/goAdapter.ts | src/test/languages/java.test.ts, src/test/languages/go.test.ts and tests/browser/phase02.py | Verified 2026-12-12 | None for documented scope | RepoGraph_Phase_2_Verified.zip |
+| 011 | [Framework-aware analysis](feature-011-framework-aware-analysis.md) | 2 | COMPLETE | src/core/frameworks/detect.ts, src/features/frameworks/FrameworkFindings.tsx | src/test/languages/frameworks.test.ts and tests/browser/phase02.py | Verified 2026-12-12 | None for documented scope | RepoGraph_Phase_2_Verified.zip |
+| 012 | [Symbol index](feature-012-symbol-index.md) | 2 | COMPLETE | src/core/symbols/catalog.ts, src/features/symbols/SymbolPanel.tsx | src/test/languages/symbols.test.ts and tests/browser/phase02.py | Verified 2026-12-12 | None for documented scope | RepoGraph_Phase_2_Verified.zip |
+| 013 | [Call graph and static data flow](feature-013-call-graph-and-static-data-flow.md) | 2 | COMPLETE | src/core/calls/paths.ts, src/core/calls/dataFlow.ts | src/test/languages/calls.test.ts and tests/browser/phase02.py | Verified 2026-12-12 | None for documented scope | RepoGraph_Phase_2_Verified.zip |
 | 014 | [Circular dependency detector](feature-014-circular-dependency-detector.md) | 3 | PARTIAL | src/core/graph/cycleDetector.ts | coreEngine.test.ts (partial) | Baseline assessment | Large graph and exact path tests | Input ZIP |
 | 015 | [Dead-code and orphan candidates](feature-015-dead-code-and-orphan-candidates.md) | 3 | PARTIAL | src/core/graph/metricsEngine.ts | Acceptance suite absent | Baseline assessment | Orphan heuristic lacks configurable entries | Input ZIP |
 | 016 | [Dependency depth](feature-016-dependency-depth.md) | 3 | PARTIAL | src/core/graph/metricsEngine.ts | Acceptance suite absent | Baseline assessment | Depth formula needs cycle fixtures | Input ZIP |

@@ -8,7 +8,7 @@ import type { FileNode, RelationshipEdge } from "../contracts/types";
 export function enrichGraphMetrics(
   nodes: FileNode[],
   edges: RelationshipEdge[],
-  cycleNodeIds: Set<string>
+  cycleNodeIds: Set<string>,
 ): FileNode[] {
   const incoming = new Map<string, Set<string>>();
   const outgoing = new Map<string, Set<string>>();
@@ -62,7 +62,7 @@ export function enrichGraphMetrics(
   const testNodes = nodes.filter((n) => n.category === "test");
   const maxDegree = Math.max(
     1,
-    ...nodes.map((n) => (incoming.get(n.id)?.size ?? 0) + (outgoing.get(n.id)?.size ?? 0))
+    ...nodes.map((n) => (incoming.get(n.id)?.size ?? 0) + (outgoing.get(n.id)?.size ?? 0)),
   );
 
   return nodes.map((node) => {
@@ -83,6 +83,7 @@ export function enrichGraphMetrics(
 
     const codeCategories = new Set(["component", "hook", "module", "python"]);
     const isOrphanCandidate =
+      node.analysisStatus === "analyzed" &&
       fanIn === 0 &&
       fanOut === 0 &&
       !isEntryCandidate &&

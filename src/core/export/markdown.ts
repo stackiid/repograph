@@ -1,3 +1,4 @@
+import { intelligenceReport } from "./intelligenceReport";
 import { type ProjectGraph } from "../contracts/types";
 
 function plain(value: string): string {
@@ -60,7 +61,35 @@ export function generateArchitectureMarkdownReport(graph: ProjectGraph): string 
         `- ${plain(u.sourceFileId)}:${u.line}:${u.column} (${u.kind}, ${u.confidence}, ${plain(u.resolutionMethod ?? u.reason)}). ${plain(u.explanation)}`,
     ),
     "",
-    `## 5. Methodological Caveats`,
+    "## 5. Framework evidence",
+    "",
+    ...graph.nodes.flatMap((n) =>
+      (n.frameworks ?? []).map(
+        (f) =>
+          "- " +
+          plain(n.path) +
+          ":" +
+          f.line +
+          ":" +
+          f.column +
+          " " +
+          plain(f.framework) +
+          " " +
+          f.role +
+          " " +
+          plain(f.label) +
+          " (" +
+          f.confidence +
+          ", " +
+          plain(f.method) +
+          "). " +
+          plain(f.explanation),
+      ),
+    ),
+    "",
+    ...intelligenceReport(graph, plain),
+    "",
+    "## 8. Methodological caveats",
     ``,
     `- Static AST parsing captures compile-time imports, re-exports, JSX references, hook invocations, and direct imported function calls.`,
     `- Runtime reflection, dependency injection containers, dynamic string-template imports, and external build plugins cannot be proven statically.`,

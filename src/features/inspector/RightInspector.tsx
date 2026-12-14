@@ -1,3 +1,4 @@
+import { FrameworkFindings } from "@/features/frameworks/FrameworkFindings";
 import { ParserCoverage } from "./ParserCoverage";
 import { EdgeInspector } from "@/features/inspector/EdgeInspector";
 import { FileActions } from "@/features/inspector/FileActions";
@@ -108,6 +109,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
         {/* Coupling & Impact Metrics */}
         <ParserCoverage file={selectedNode} />
+        <FrameworkFindings file={selectedNode} available={hasSource} onOpen={onOpenSourceAtLine} />
         <FileMetrics
           selectedNode={selectedNode}
           nodeConnections={nodeConnections}

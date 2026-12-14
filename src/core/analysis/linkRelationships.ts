@@ -1,3 +1,7 @@
+import { rememberBindings, type ModuleBindings } from "../symbols/bindings";
+import { goResolver } from "../resolution/go";
+import { javaResolver } from "../resolution/java";
+import { pythonStatements } from "../resolution/python";
 import {
   type AnalysisOptions,
   type DiagnosticItem,
@@ -35,6 +39,9 @@ export async function linkRelationships(
     message: "Resolving local imports, path aliases, and symbol references...",
   });
 
+  const bindings: ModuleBindings = new Map();
+  const go = goResolver(parsedByFile, input.files);
+  const java = javaResolver(parsedByFile);
   const fileSet = new Set(nodes.map((n) => n.id));
   const edgeAccumulator = new Map<
     string,
@@ -88,20 +95,32 @@ export async function linkRelationships(
     // Map local identifier -> resolved target file ID so JSX/hook/call usages trace accurately
     const localBindingToTargetFile = new Map<string, { targetId: string; specifier: string }>();
 
-    parsed.imports.forEach((stmt, stmtIdx) => {
-      const outcome = resolveImportStatement(
-        node.id,
-        node.language,
-        stmt,
-        fileSet,
-        configFor(node.id),
-        packages,
-      );
+    const statements =
+      node.language === "python" ? parsed.imports.flatMap(pythonStatements) : parsed.imports;
+    statements.forEach((stmt, stmtIdx) => {
+      const outcome =
+        node.language === "go"
+          ? go(stmt)
+          : node.language === "java"
+            ? java(stmt)
+            : resolveImportStatement(
+                node.id,
+                node.language,
+                stmt,
+                fileSet,
+                configFor(node.id),
+                packages,
+              );
 
       if (outcome.resolvedTargetId) {
         const targetId = outcome.resolvedTargetId;
+        rememberBindings(bindings, node.id, targetId, stmt, node.language === "python");
         for (const sym of stmt.importedSymbols) {
-          if (sym.local) {
+          if (
+            sym.local &&
+            !sym.isTypeOnly &&
+            (stmt.kind !== "re-export" || node.language === "python")
+          ) {
             localBindingToTargetFile.set(sym.local, {
               targetId,
               specifier: stmt.specifier,
@@ -210,6 +229,7 @@ export async function linkRelationships(
 
   return {
     rawEdges,
+    bindings,
     unresolvedImports,
     externalImportCount,
     unresolvedLocalCount,

@@ -1,3 +1,4 @@
+import { CodePanel } from "./panels/CodePanel";
 import { searchSource } from "../search/searchSource";
 import { groupFiles } from "@/core/graph/groupFiles";
 import { ExplorerPanel } from "@/features/graph-explorer/panels/ExplorerPanel";
@@ -222,16 +223,22 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
       {/* TAB 2: FULL-PROJECT SOURCE CODE SEARCH */}
       {activeTab === "search" && (
-        <SourceSearchPanel
-          sourceQuery={sourceQuery}
-          setSourceQuery={setSourceQuery}
-          caseSensitive={caseSensitive}
-          setCaseSensitive={setCaseSensitive}
+        <CodePanel
           graph={graph}
-          fullTextHits={fullTextHits}
           onSelectNode={onSelectNode}
           onOpenSourceAtLine={onOpenSourceAtLine}
-        />
+        >
+          <SourceSearchPanel
+            sourceQuery={sourceQuery}
+            setSourceQuery={setSourceQuery}
+            caseSensitive={caseSensitive}
+            setCaseSensitive={setCaseSensitive}
+            graph={graph}
+            fullTextHits={fullTextHits}
+            onSelectNode={onSelectNode}
+            onOpenSourceAtLine={onOpenSourceAtLine}
+          />
+        </CodePanel>
       )}
 
       {/* TAB 3: SHORTEST DEPENDENCY PATH FINDER */}

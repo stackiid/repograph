@@ -1,216 +1,102 @@
-import type {
-  LanguageId,
-  RawImportStatement,
-  RawSymbolUsage,
-  SymbolDefinition,
-} from "../contracts/types";
-import type { ParsedFileResult, ParserAdapter } from "./adapterContract";
-
-/**
- * Replaces triple-quoted strings with line-preserving spaces so docstrings containing
- * example `import ...` code are never misclassified as real module imports.
- */
-function maskPythonDocstrings(source: string): string {
-  return source.replace(/("""[\s\S]*?"""|'''[\s\S]*?''')/g, (match) =>
-    match.replace(/[^\r\n]/g, " "),
-  );
-}
+import { parser } from "@lezer/python";
+import type { ParserAdapter } from "./adapterContract";
+import { children, simpleName, treeSource } from "./tree/source";
+import { pythonImports } from "./python/imports";
 
 export const pythonAdapter: ParserAdapter = {
-  id: "python-static",
-  displayName: "Python Static Module & Symbol Adapter",
+  id: "python-lezer",
+  displayName: "Python syntax tree",
   limitations:
-    "Line-based recognition of common imports and declarations. Python syntax validation, name shadowing and runtime imports are outside this adapter.",
+    "Static imports, classes, methods and calls. Package roots are inferred. Dynamic imports, decorators, reflection and namespace packages may require runtime context.",
   supportedLanguages: ["python"],
   capabilities: {
     staticImports: true,
-    reExports: false,
+    reExports: true,
     dynamicImports: true,
     symbols: true,
     jsxReferences: false,
     hookUsage: false,
     callReferences: true,
   },
-
-  parseFile(filePath: string, source: string, _language: LanguageId): ParsedFileResult {
-    const rawLines = source.split(/\r\n|[\n\r\u2028\u2029]/);
-    const sanitized = maskPythonDocstrings(source);
-    const cleanLines = sanitized.split(/\r\n|[\n\r\u2028\u2029]/);
-
-    const imports: RawImportStatement[] = [];
-    const symbols: SymbolDefinition[] = [];
-    const usages: RawSymbolUsage[] = [];
-    const importedLocalNames = new Set<string>();
-    const isInitFile = filePath.endsWith("/__init__.py") || filePath === "__init__.py";
-
-    let i = 0;
-    while (i < cleanLines.length) {
-      const startLine = i + 1;
-      const lineWithoutComment = cleanLines[i].replace(/#.*$/, "");
-      const trimmed = lineWithoutComment.trim();
-
-      if (!trimmed) {
-        i += 1;
-        continue;
-      }
-
-      // Accumulate parenthesized multiline statements e.g. `from .models import (\n A,\n B\n)`
-      let combined = trimmed;
-      let openParens =
-        (lineWithoutComment.match(/\(/g)?.length ?? 0) -
-        (lineWithoutComment.match(/\)/g)?.length ?? 0);
-
-      while (openParens > 0 && i + 1 < cleanLines.length) {
-        i += 1;
-        const nextClean = cleanLines[i].replace(/#.*$/, "");
-        combined += " " + nextClean.trim();
-        openParens += (nextClean.match(/\(/g)?.length ?? 0) - (nextClean.match(/\)/g)?.length ?? 0);
-      }
-
-      // 1. `from <module> import <targets>`
-      const fromMatch = /^from\s+([A-Za-z0-9_.]+)\s+import\s+(.+)$/.exec(combined);
-      if (fromMatch) {
-        const modSpec = fromMatch[1].trim();
-        const targetsRaw = fromMatch[2].replace(/[()]/g, "").trim();
-        const parsedSpecs = targetsRaw
-          .split(",")
-          .map((part) => part.trim())
-          .filter(Boolean)
-          .map((part) => {
-            const asParts = part.split(/\s+as\s+/);
-            const imported = asParts[0].trim();
-            const local = (asParts[1] ?? asParts[0]).trim();
-            if (local && local !== "*") {
-              importedLocalNames.add(local);
-            }
-            return { imported, local, isTypeOnly: false };
-          });
-
-        imports.push({
-          specifier: modSpec,
-          kind: isInitFile ? "re-export" : "import",
-          line: startLine,
-          column: (cleanLines[startLine - 1].search(/\S/) ?? 0) + 1,
-          codeSnippet: (rawLines[startLine - 1] ?? trimmed).trim().slice(0, 180),
-          importedSymbols: parsedSpecs,
-        });
-        i += 1;
-        continue;
-      }
-
-      // 2. `import <modA [as aliasA], modB>`
-      const importMatch = /^import\s+(.+)$/.exec(combined);
-      if (importMatch) {
-        const parts = importMatch[1]
-          .split(",")
-          .map((p) => p.trim())
-          .filter(Boolean);
-        for (const part of parts) {
-          const asMatch = /^([A-Za-z0-9_.]+)(?:\s+as\s+([A-Za-z0-9_]+))?$/.exec(part);
-          if (asMatch) {
-            const modName = asMatch[1];
-            const localAlias = asMatch[2] ?? modName.split(".")[0];
-            importedLocalNames.add(localAlias);
-            imports.push({
-              specifier: modName,
-              kind: isInitFile ? "re-export" : "import",
-              line: startLine,
-              column: (cleanLines[startLine - 1].search(/\S/) ?? 0) + 1,
-              codeSnippet: (rawLines[startLine - 1] ?? trimmed).trim().slice(0, 180),
-              importedSymbols: [{ imported: "*", local: localAlias, isTypeOnly: false }],
-            });
-          }
-        }
-        i += 1;
-        continue;
-      }
-
-      // 3. `importlib.import_module(...)`
-      const dynMatch = /\bimport_module\(\s*(['"])([^'"]+)\1\s*\)/.exec(lineWithoutComment);
-      const dynamicExpression = /\b(?:import_module|__import__)\s*\(/.exec(lineWithoutComment);
-      if (!dynMatch && dynamicExpression) {
-        imports.push({
-          specifier: "<dynamic expression>",
-          kind: "dynamic-import",
-          isDynamicExpression: true,
-          line: startLine,
-          column: dynamicExpression.index + 1,
-          codeSnippet: (rawLines[startLine - 1] ?? trimmed).trim().slice(0, 180),
-          importedSymbols: [],
-        });
-      } else if (dynMatch) {
-        imports.push({
-          specifier: dynMatch[2],
-          kind: "dynamic-import",
-          line: startLine,
-          column: dynMatch.index + 1,
-          codeSnippet: (rawLines[startLine - 1] ?? trimmed).trim().slice(0, 180),
-          importedSymbols: [],
-        });
-      }
-
-      // 4. Function or Class definitions
-      const defMatch = /^(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(trimmed);
-      if (defMatch) {
-        const name = defMatch[1];
-        symbols.push({
-          id: `${filePath}#${name}:${startLine}`,
+  parseFile(file, source) {
+    const ctx = treeSource(file, source, parser),
+      { text, owner } = ctx;
+    const result = ctx.walk((n) => {
+      if (n.name === "ImportStatement") pythonImports(n, ctx);
+      if (n.name === "FunctionDefinition" || n.name === "ClassDefinition") {
+        const name = text(n.getChild("VariableName"));
+        const kind =
+          n.name === "ClassDefinition"
+            ? "class"
+            : owner(n)?.kind === "class"
+              ? "method"
+              : "function";
+        const params = children(n.getChild("ParamList"))
+          .filter(
+            (t, i, a) =>
+              t.name === "VariableName" && ["(", ",", "*", "**"].includes(a[i - 1]?.name),
+          )
+          .map(text);
+        const sym = ctx.define(
+          n,
           name,
-          kind: "function",
-          line: startLine,
-          column: lineWithoutComment.search(/\S/) + 1,
-          exported: !name.startsWith("_"),
+          kind,
+          !owner(n) && !name.startsWith("_"),
+          kind === "class" ? undefined : params,
+        );
+        sym.async = !!n.getChild("async");
+        sym.decorated = n.parent?.name === "DecoratedStatement";
+      }
+      if (n.name === "AssignStatement" && n.firstChild?.name === "VariableName") {
+        const name = text(n.firstChild);
+        ctx.define(n.firstChild, name, "variable", !owner(n) && !name.startsWith("_"));
+      }
+      if (n.name === "CallExpression") {
+        const callee = n.firstChild;
+        const member = callee?.name === "MemberExpression";
+        const name = text(member ? callee?.getChild("PropertyName") : callee);
+        const bound = member ? text(callee?.firstChild) : "";
+        const args = children(n.getChild("ArgList")).filter(
+          (a) => !["(", ",", ")"].includes(a.name),
+        );
+        if (name === "import_module" || name === "__import__") {
+          const literal =
+            args[0]?.name === "String" ? /^['"]([.\w]+)['"]$/.exec(text(args[0]))?.[1] : undefined;
+          ctx.addImport(
+            callee?.getChild("PropertyName") ?? n,
+            literal ?? "<dynamic expression>",
+            [],
+            "dynamic-import",
+            !literal,
+          );
+          return;
+        }
+        const parent = n.parent;
+        ctx.observe(n, {
+          kind: "call",
+          name: simpleName(name) || "<computed>",
+          qualifier: simpleName(bound) || undefined,
+          dynamic:
+            !simpleName(name) ||
+            (member && !simpleName(bound)) ||
+            ["getattr", "setattr", "eval", "exec"].includes(name),
+          arguments: args.some((t) => ["AssignOp", "*", "**"].includes(t.name))
+            ? []
+            : args.map((t) => (t.name === "VariableName" ? text(t) : "")),
+          result:
+            parent?.name === "AssignStatement" ? simpleName(text(parent.firstChild)) : undefined,
+          returns: parent?.name === "ReturnStatement",
         });
-      } else {
-        const classMatch = /^class\s+([A-Za-z_][A-Za-z0-9_]*)\b/.exec(trimmed);
-        if (classMatch) {
-          const name = classMatch[1];
-          symbols.push({
-            id: `${filePath}#${name}:${startLine}`,
-            name,
-            kind: "class",
-            line: startLine,
-            column: lineWithoutComment.search(/\S/) + 1,
-            exported: !name.startsWith("_"),
-          });
-        }
       }
-
-      i += 1;
-    }
-
-    // Pass 2: Call references to imported local identifiers
-    const seenCallKeys = new Set<string>();
-    for (let ln = 0; ln < cleanLines.length; ln++) {
-      const text = cleanLines[ln].replace(/#.*$/, "");
-      if (/^\s*(from|import)\b/.test(text)) continue;
-      const callRegex = /\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/g;
-      let m: RegExpExecArray | null;
-      while ((m = callRegex.exec(text)) !== null) {
-        const ident = m[1];
-        if (importedLocalNames.has(ident)) {
-          const key = `${ident}:${ln + 1}`;
-          if (!seenCallKeys.has(key)) {
-            seenCallKeys.add(key);
-            usages.push({
-              localName: ident,
-              usageKind: "call-reference",
-              line: ln + 1,
-              column: m.index + 1,
-              codeSnippet: (rawLines[ln] ?? "").trim().slice(0, 180),
-            });
-          }
-        }
+      if (
+        n.name === "VariableName" &&
+        ["ReturnStatement", "ArgList", "BinaryExpression", "TypeDef"].includes(n.parent?.name ?? "")
+      ) {
+        ctx.observe(n, { kind: n.parent?.name === "TypeDef" ? "type" : "read", name: text(n) });
       }
-    }
-
-    return {
-      imports,
-      symbols,
-      usages,
-      routesDetected: [],
-      diagnostics: [],
-      hadFatalSyntaxError: false,
-    };
+    });
+    const names = new Set(result.imports.flatMap((i) => i.importedSymbols.map((b) => b.local)));
+    result.usages = result.usages.filter((u) => names.has(u.localName));
+    return result;
   },
 };

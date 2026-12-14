@@ -1,3 +1,5 @@
+import { frameworkNames, frameworkRoles, type FrameworkFinding } from "./frameworks";
+import { referenceShape, validReferences, flowShape, validFlows } from "./validateIntelligence";
 import { isOperationStage } from "../diagnostics/operationError";
 import type {
   AnalysisOptions,
@@ -66,10 +68,26 @@ export const validOptions = fields<AnalysisOptions>({
 const symbol = fields<SymbolDefinition>({
   id,
   name: text,
-  kind: oneOf("function", "class", "component", "hook", "interface", "type", "enum", "variable"),
+  kind: oneOf(
+    "method",
+    "function",
+    "class",
+    "component",
+    "hook",
+    "interface",
+    "type",
+    "enum",
+    "variable",
+  ),
   line: positive,
   column: optional(positive),
   endLine: optional(positive),
+  endColumn: optional(positive),
+  scope: optional(text),
+  parameters: optional(strings),
+  aliases: optional(strings),
+  async: optional(flag),
+  decorated: optional(flag),
   exported: flag,
   isDefaultExport: optional(flag),
 });
@@ -84,6 +102,16 @@ const metrics = fields<NodeMetrics>({
   inCycle: flag,
   relatedTestIds: list(path),
 });
+const framework = fields<FrameworkFinding>({
+  framework: oneOf(...frameworkNames),
+  role: oneOf(...frameworkRoles),
+  label: text,
+  line: positive,
+  column: positive,
+  confidence: oneOf("confirmed", "inferred"),
+  method: id,
+  explanation: text,
+});
 const node = fields<FileNode>({
   id: path,
   path,
@@ -96,6 +124,8 @@ const node = fields<FileNode>({
     "javascript",
     "jsx",
     "python",
+    "java",
+    "go",
     "json",
     "css",
     "markdown",
@@ -118,6 +148,7 @@ const node = fields<FileNode>({
   lineCount: count,
   analysisStatus: oneOf("analyzed", "metadata-only", "skipped-limit", "parse-error"),
   symbols: list(symbol),
+  frameworks: optional(list(framework)),
   routesDetected: strings,
   metrics,
 });
@@ -237,6 +268,8 @@ const graphShape = fields<ProjectGraph>({
   tsConfig: nullable(aliases),
   nodes: list(node, 20000),
   edges: list(edge),
+  references: optional(list(referenceShape)),
+  flows: optional(list(flowShape)),
   unresolvedImports: list(unresolved),
   excludedEntries: list(excluded),
   diagnostics: list(diagnostic),
@@ -255,14 +288,22 @@ function invalid(detail: string): never {
 }
 
 export function validateGraph(value: unknown): ProjectGraph {
+  if (record(value) && value.schemaVersion === "1.0.0")
+    value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION };
   if (!record(value) || value.schemaVersion !== REPOGRAPH_SCHEMA_VERSION)
     invalid("unsupported schema version.");
   if (!graphShape(value)) invalid("malformed or oversized graph record.");
   const nodes = new Map(value.nodes.map((n) => [n.id, n]));
+  if (value.flows && (!value.references || !validFlows(value.flows, value.references, value.nodes)))
+    invalid("invalid data flow.");
+  if (value.references && !validReferences(nodes, value.references))
+    invalid("invalid symbol, reference or location.");
   const edges = new Set(value.edges.map((e) => e.id));
   if (nodes.size !== value.nodes.length || edges.size !== value.edges.length)
     invalid("duplicate graph identity.");
   for (const n of nodes.values()) {
+    if (n.frameworks?.some((f) => f.line > n.lineCount))
+      invalid("framework finding outside source.");
     if (
       n.path !== n.id ||
       n.directory !== getParentDirectory(n.path) ||
@@ -333,6 +374,15 @@ const workspace = fields<SavedWorkspaceRecord>({
   graph: (v): v is ProjectGraph => !!validateGraph(v),
 });
 export function validateWorkspace(v: unknown): SavedWorkspaceRecord {
+  if (
+    record(v) &&
+    record(v.graph) &&
+    v.schemaVersion === "1.0.0" &&
+    v.graph.schemaVersion === "1.0.0"
+  )
+    v = { ...v, schemaVersion: REPOGRAPH_SCHEMA_VERSION, graph: validateGraph(v.graph) };
+  if (record(v) && record(v.graph) && v.schemaVersion !== v.graph.schemaVersion)
+    invalid("workspace schema mismatch.");
   if (
     !workspace(v) ||
     v.graph.id !== v.id ||

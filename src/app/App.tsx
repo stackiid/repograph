@@ -1,3 +1,4 @@
+import { useWideWorkspace } from "@/shared/hooks/useWideWorkspace";
 import { useProjectImport } from "@/features/project-import/useProjectImport";
 import { describeFailure } from "@/core/diagnostics/operationError";
 import { createInitialFilterState } from "@/features/graph-explorer/defaultFilters";
@@ -34,6 +35,7 @@ import {
 } from "@/features/modals/WorkspaceModals";
 
 export default function App() {
+  const wide = useWideWorkspace();
   const initialPrefs = useMemo(() => loadPreferences(), []);
 
   const [theme, setTheme] = useState<"dark" | "light">(initialPrefs.theme);
@@ -376,10 +378,12 @@ export default function App() {
       {/* 2. CENTRAL MULTI-PANEL WORKSPACE */}
       <div className="flex-1 flex min-h-0 relative">
         {/* Desktop Left Sidebar */}
-        {leftPanelOpen && <div className="hidden lg:block w-76 shrink-0 h-full">{sidebar}</div>}
+        {wide && leftPanelOpen && (
+          <div className="hidden lg:block w-76 shrink-0 h-full">{sidebar}</div>
+        )}
 
         {/* Mobile Left Slide-Over Sheet */}
-        {mobileDrawer === "left" && (
+        {!wide && mobileDrawer === "left" && (
           <div
             className="lg:hidden fixed inset-0 z-40 bg-black/55 flex"
             onClick={() => setMobileDrawer("none")}
@@ -411,10 +415,12 @@ export default function App() {
         </main>
 
         {/* Desktop Right Inspector */}
-        {rightPanelOpen && <div className="hidden lg:block w-80 shrink-0 h-full">{inspector}</div>}
+        {wide && rightPanelOpen && (
+          <div className="hidden lg:block w-80 shrink-0 h-full">{inspector}</div>
+        )}
 
         {/* Mobile Right Slide-Over Inspector Sheet */}
-        {mobileDrawer === "right" && (
+        {!wide && mobileDrawer === "right" && (
           <div
             className="lg:hidden fixed inset-0 z-40 bg-black/55 flex justify-end"
             onClick={() => setMobileDrawer("none")}

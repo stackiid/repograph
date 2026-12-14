@@ -1,4 +1,6 @@
-# Phase 1 QA record
+# QA record
+
+## Phase 1
 
 Checked 2026-12-12 in headless Chromium. The visual review used rendered screenshots. The interaction results below were checked by Playwright assertions. They are reproducible manual steps. No independent human or assistive-technology session was performed.
 
@@ -24,3 +26,18 @@ Checked 2026-12-12 in headless Chromium. The visual review used rendered screens
 | Open at 390 by 844. Disconnect after page load. Import a ZIP and open and dismiss the left drawer. | Landing page fit the width. Local import, Files tab and Escape worked offline. |
 
 The main workflow observed no external HTTP requests or page exceptions. axe-core found zero violations for WCAG 2.0 and 2.1 A and AA tags on the landing and table-with-inspector states. This is limited coverage. Screen reader behavior, Firefox, WebKit, live GitHub and cold offline startup were not tested.
+
+## Phase 2 reproduction record, 2026-12-12
+
+Serve the production build under /repograph/ and use the in-memory ZIP defined in tests/browser/phase02.py. The steps below are repeatable by hand. Playwright executed the interactions in Chromium 158.0.8127.0. Desktop screenshots were also visually reviewed. There was no independent human usability study or screen-reader session.
+
+| Action | Observed result |
+|---|---|
+| Import the eleven-file project. Select Page.tsx in Table View. Expand Framework evidence and activate the React Router /orders location. | The source dialog opened at LinkRoute. Only the intentionally broken Python file was counted as a parse error. |
+| Escape, open Code and Symbols. Search a missing name, then twice. Expand by keyboard and activate Definition and Reference. | An empty message preceded the real match. Definition opened lib.ts and the double reference opened run.ts. |
+| Open Calls. Filter double and inspect data flow. Trace Page to twice, then filter unresolved calls. | The display showed input to value, twice to output and two call steps through run. The callback had no resolved target. The trace and inspector were legible together on desktop. |
+| Save, export JSON and Markdown, reload and restore, then import source-free JSON. | Calls survived reload. JSON contained references and flows with no source contents. Markdown included the selected flow. Source actions reflected unavailable text. |
+| Change a flow's call ID to a missing ID, then import a 1.0.0 snapshot. | The first produced an error. The second opened with a legacy notice and no fabricated references. |
+| At 390 by 844 open the file drawer and Symbols. | One visible search control and no document overflow. The first run exposed duplicate controls. Rendering one sidebar at a time fixed this. |
+
+The two browser suites reported no unexpected external requests during local analysis and no axe findings on four tested states with the configured WCAG tags. The Phase 1 suite also exercised cancellation, retry, worker fallback, offline import after load and storage failure. These checks do not establish compliance across all browsers or assistive technologies.

@@ -1,4 +1,4 @@
-# Phase 1 test strategy
+# Test strategy
 
 Install from the lockfile, then run from the repository root.
 
@@ -22,6 +22,11 @@ python -m pip install playwright==1.62.0
 python -m playwright install chromium
 npm install --prefix ../qa --no-audit --no-fund --ignore-scripts axe-core@4.10.3
 AXE_JS=../qa/node_modules/axe-core/axe.min.js python tests/browser/phase01.py
+AXE_JS=../qa/node_modules/axe-core/axe.min.js python -B tests/browser/phase02.py
 ```
 
-Use CHROMIUM_BIN for an existing compatible executable. The script starts a loopback static server, creates isolated profiles, downloads into temporary browser storage and closes the server. Review [scenarios](MANUAL_QA.md), [benchmarks](PERFORMANCE_BENCHMARKS.md) and [actual commands](../release/PHASE_01_REPORT.md). Browser automation is separate from the unchanged Pages workflow.
+Use CHROMIUM_BIN for an existing compatible executable. The script starts a loopback static server, creates isolated profiles, downloads into temporary browser storage and closes the server. Review [scenarios](MANUAL_QA.md), [benchmarks](PERFORMANCE_BENCHMARKS.md) and [actual commands](../release/PHASE_02_REPORT.md). Browser automation is separate from the unchanged Pages workflow.
+
+## Phase 2 checks
+
+Run `node_modules/.bin/vitest run src/test/languages` for the six focused suites. They analyze virtual source projects through the public pipeline. Python, Java and Go include import, declaration, resolver and invalid-source cases. Framework checks cover import provenance and false positives. Symbol and call suites cover deterministic repeated scans, cross-module resolution, callbacks, uncertainty, cancellation, corruption and compatibility. Keep the complete Phase 1 suite as a regression gate. The production browser test uses an eleven-file ZIP, navigates real source evidence, exercises the mobile drawer and verifies downloaded data. It requires the same browser setup as the first suite.

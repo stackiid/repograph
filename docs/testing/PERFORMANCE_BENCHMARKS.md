@@ -1,4 +1,6 @@
-# Phase 1 measurements
+# Performance measurements
+
+## Phase 1 environment
 
 Recorded 2026-12-12 on a shared Linux x86-64 host reporting AMD EPYC 9V74. CPU allocation and physical RAM were not established. Node 24.24.0, npm 11.21.3, Chromium 158.0.8127.0, Playwright Python 1.62.0, headless 1400 by 950, reduced motion. No production service was contacted.
 
@@ -41,3 +43,21 @@ CHROMIUM_BIN=/tmp/chromium python -B tests/browser/benchmark.py
 ```
 
 Set CHROMIUM_BIN to the local executable or omit the variable for the browser installed by Playwright. The browser script prints one JSON object per run.
+
+## Phase 2 measured on 2026-12-12
+
+Same environment, workloads, commands and method as Phase 1. All three runs per size produced the expected N nodes and N minus one edges. The resolution timer now includes scoped reference indexing and flow generation. The production build was 1,997.81 kB, 617.23 kB gzip. The compressed increase of 154.13 kB includes dependencies, the fallback, worker and new UI.
+
+| Files | Direct analysis ms across three runs | ZIP bytes | Extract ms | Parse ms | Resolve ms | Metrics ms | Worker total ms | Open ms |
+|---|---|---|---|---|---|---|---|---|
+| 20 | 9.6, 7.9, 7.0 | 3,274 | 9.3 | 20.0 | 2.1 | 0.9 | 33.6 | 245.1 |
+| 200 | 44.9, 46.7, 53.1 | 33,453 | 59.2 | 37.8 | 16.2 | 1.2 | 120.3 | 431.0 |
+| 800 | 106.2, 94.3, 99.5 | 134,853 | 231.0 | 108.7 | 95.7 | 3.5 | 455.6 | 1,161.2 |
+
+| Files | Filter ms | Save ms | Export ms | JSON bytes | Page JS heap |
+|---|---|---|---|---|---|
+| 20 | 22.6 | 73.3 | 57.7 | 59,150 | 13.7 MB |
+| 200 | 68.7 | 77.7 | 67.8 | 599,011 | 16.8 MB |
+| 800 | 207.8 | 150.4 | 107.5 | 2,404,412 | 37.7 MB |
+
+Browser values are independent medians. At 800 files median worker time increased by 13.3 ms and first display by 62.1 ms. Faster extraction in this sample offsets some extra parsing and indexing time. JSON grew by 740,381 bytes with the richer records. These measurements establish cost on a sparse TypeScript chain. They cannot establish individual grammar performance or peak memory limits.

@@ -1,5 +1,7 @@
 # Feature index
 
+Features 001 through 013 are complete for their documented scope. The remaining records describe the original baseline. See [status and evidence](PHASE_STATUS.md).
+
 - 001 [Baseline audit and feature inventory](feature-001-baseline-audit-and-feature-inventory.md)
 - 002 [Feature-based architecture](feature-002-feature-based-architecture.md)
 - 003 [Canonical graph contracts and schema](feature-003-canonical-graph-contracts-and-schema.md)

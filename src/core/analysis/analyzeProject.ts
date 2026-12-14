@@ -1,3 +1,5 @@
+import { deriveFlows } from "../calls/dataFlow";
+import { indexReferences } from "../symbols/references";
 import { normalizeRepoPath } from "../archive/pathUtils";
 import { validOptions, validateGraph } from "../contracts/validateGraph";
 import { OperationError } from "../diagnostics/operationError";
@@ -117,6 +119,7 @@ export async function analyzeExtractedFiles(
   } = await parseInventory(input, options, diagnostics);
   const {
     rawEdges,
+    bindings,
     unresolvedImports,
     externalImportCount,
     unresolvedLocalCount,
@@ -131,6 +134,13 @@ export async function analyzeExtractedFiles(
     packages,
     diagnostics,
   );
+  const indexStart = performance.now();
+  const index = options.includeSymbolEdges
+    ? await indexReferences(preliminaryNodes, parsedByFile, bindings, input.signal)
+    : undefined;
+  const references = index?.references ?? [];
+  const flows = index ? deriveFlows(references, index.catalog, index.inputs, input.signal) : [];
+  const indexMs = performance.now() - indexStart;
   // Stage 3: Build edges, detect SCC circular dependencies, and compute graph metrics
   const metricsStart = performance.now();
   input.onProgress?.({
@@ -173,6 +183,8 @@ export async function analyzeExtractedFiles(
     optionsUsed: options,
     tsConfig,
     nodes: finalNodes,
+    references,
+    flows,
     edges: edgesWithCycles,
     unresolvedImports: unresolvedImports.sort(
       (a, b) =>
@@ -200,7 +212,7 @@ export async function analyzeExtractedFiles(
       timings: {
         extractionMs: input.extractionMs ?? 0,
         parsingMs,
-        resolutionMs,
+        resolutionMs: Number((resolutionMs + indexMs).toFixed(1)),
         metricsMs,
         totalMs,
       },
