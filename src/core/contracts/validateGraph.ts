@@ -1,0 +1,345 @@
+import { isOperationStage } from "../diagnostics/operationError";
+import type {
+  AnalysisOptions,
+  AnalysisSummary,
+  CycleGroup,
+  DiagnosticItem,
+  ExcludedEntryRecord,
+  FileNode,
+  NodeMetrics,
+  ProjectGraph,
+  RelationshipEdge,
+  RelationshipEvidence,
+  SavedWorkspaceRecord,
+  SecretFinding,
+  SymbolDefinition,
+  TsConfigAliases,
+  UnresolvedImportRecord,
+} from "./types";
+import { REPOGRAPH_SCHEMA_VERSION } from "./types";
+import {
+  count,
+  dictionary,
+  fields,
+  flag,
+  list,
+  nullable,
+  number,
+  oneOf,
+  optional,
+  positive,
+  record,
+  text,
+  timestamp,
+} from "./guards";
+import {
+  normalizeRepoPath,
+  getParentDirectory,
+  getBaseName,
+  getExtension,
+} from "../archive/pathUtils";
+import { OperationError } from "../diagnostics/operationError";
+
+export const MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024;
+const id = (v: unknown): v is string => text(v) && v.length > 0 && v.length <= 16384;
+const path = (v: unknown): v is string => id(v) && normalizeRepoPath(v).normalized === v;
+const strings = list(text);
+const confidence = oneOf("confirmed", "inferred", "unresolved", "unsupported");
+const kind = oneOf(
+  "import",
+  "re-export",
+  "dynamic-import",
+  "jsx-reference",
+  "hook-usage",
+  "call-reference",
+);
+const unit = (v: unknown): v is number => number(v) && v <= 1;
+export const validOptions = fields<AnalysisOptions>({
+  ignoredDirectories: list(text, 512),
+  maxArchiveBytes: positive,
+  maxDecompressedBytes: positive,
+  maxFileCount: positive,
+  maxSingleFileBytes: positive,
+  includeSymbolEdges: flag,
+  scanSecretPatterns: flag,
+});
+const symbol = fields<SymbolDefinition>({
+  id,
+  name: text,
+  kind: oneOf("function", "class", "component", "hook", "interface", "type", "enum", "variable"),
+  line: positive,
+  column: optional(positive),
+  endLine: optional(positive),
+  exported: flag,
+  isDefaultExport: optional(flag),
+});
+const metrics = fields<NodeMetrics>({
+  fanIn: count,
+  fanOut: count,
+  instability: unit,
+  depthFromEntry: nullable(count),
+  centralityScore: unit,
+  isEntryCandidate: flag,
+  isOrphanCandidate: flag,
+  inCycle: flag,
+  relatedTestIds: list(path),
+});
+const node = fields<FileNode>({
+  id: path,
+  path,
+  name: text,
+  extension: text,
+  directory: text,
+  language: oneOf(
+    "typescript",
+    "tsx",
+    "javascript",
+    "jsx",
+    "python",
+    "json",
+    "css",
+    "markdown",
+    "html",
+    "other",
+  ),
+  category: oneOf(
+    "entry",
+    "component",
+    "hook",
+    "route",
+    "module",
+    "test",
+    "python",
+    "config",
+    "style",
+    "asset",
+  ),
+  sizeBytes: count,
+  lineCount: count,
+  analysisStatus: oneOf("analyzed", "metadata-only", "skipped-limit", "parse-error"),
+  symbols: list(symbol),
+  routesDetected: strings,
+  metrics,
+});
+const evidence = fields<RelationshipEvidence>({
+  statementId: id,
+  kind,
+  specifier: text,
+  symbolName: optional(text),
+  line: positive,
+  column: positive,
+  codeSnippet: text,
+  resolutionMethod: id,
+  confidence,
+  explanation: text,
+});
+const edge = fields<RelationshipEdge>({
+  id,
+  source: path,
+  target: path,
+  primaryKind: kind,
+  kinds: list(kind, 6),
+  confidence,
+  inCycle: flag,
+  evidence: list(evidence),
+});
+const unresolved = fields<UnresolvedImportRecord>({
+  id,
+  sourceFileId: path,
+  specifier: text,
+  kind: oneOf("import", "re-export", "dynamic-import"),
+  line: positive,
+  column: positive,
+  codeSnippet: text,
+  resolutionMethod: optional(id),
+  reason: oneOf(
+    "external-package",
+    "missing-local-target",
+    "dynamic-expression",
+    "unsupported-alias",
+    "ambiguous-target",
+    "unsupported-export",
+  ),
+  confidence,
+  explanation: text,
+});
+const excluded = fields<ExcludedEntryRecord>({
+  path: text,
+  reason: oneOf(
+    "ignored-directory",
+    "ignored-pattern",
+    "binary-file",
+    "file-too-large",
+    "file-limit-reached",
+    "unsafe-path",
+  ),
+  detail: text,
+});
+const diagnostic = fields<DiagnosticItem>({
+  id,
+  severity: oneOf("info", "warning", "error"),
+  stage: isOperationStage,
+  filePath: optional(text),
+  line: optional(positive),
+  message: text,
+  remediation: optional(text),
+});
+const cycle = fields<CycleGroup>({
+  id,
+  nodeIds: list(path),
+  cyclePath: list(path),
+  edgeIds: list(id),
+});
+const secret = fields<SecretFinding>({
+  id,
+  filePath: path,
+  line: positive,
+  ruleName: text,
+  maskedPreview: text,
+  note: text,
+});
+const aliases = fields<TsConfigAliases>({
+  configPath: path,
+  baseUrl: text,
+  paths: dictionary(strings),
+});
+const summary = fields<AnalysisSummary>({
+  totalDiscoveredEntries: count,
+  analyzedFiles: count,
+  metadataOnlyFiles: count,
+  excludedEntries: count,
+  parseErrorCount: count,
+  resolvedEdgeCount: count,
+  totalEvidenceCount: count,
+  externalImportCount: count,
+  unresolvedLocalCount: count,
+  cycleCount: count,
+  orphanCandidateCount: count,
+  secretCandidateCount: count,
+  languageBreakdown: dictionary(count),
+  timings: fields<AnalysisSummary["timings"]>({
+    extractionMs: number,
+    parsingMs: number,
+    resolutionMs: number,
+    metricsMs: number,
+    totalMs: number,
+  }),
+});
+const graphShape = fields<ProjectGraph>({
+  schemaVersion: oneOf(REPOGRAPH_SCHEMA_VERSION),
+  id,
+  name: text,
+  sourceKind: oneOf("zip-upload", "github-archive", "demo-fixture", "snapshot-import"),
+  isDemo: flag,
+  sourceOriginLabel: text,
+  analyzedAt: timestamp,
+  optionsUsed: validOptions,
+  tsConfig: nullable(aliases),
+  nodes: list(node, 20000),
+  edges: list(edge),
+  unresolvedImports: list(unresolved),
+  excludedEntries: list(excluded),
+  diagnostics: list(diagnostic),
+  cycles: list(cycle),
+  secretFindings: list(secret),
+  summary,
+  sourceContents: dictionary(text),
+});
+
+function invalid(detail: string): never {
+  throw new OperationError(
+    "snapshot",
+    "Invalid snapshot: " + detail,
+    "Restore a compatible export or reimport the project ZIP.",
+  );
+}
+
+export function validateGraph(value: unknown): ProjectGraph {
+  if (!record(value) || value.schemaVersion !== REPOGRAPH_SCHEMA_VERSION)
+    invalid("unsupported schema version.");
+  if (!graphShape(value)) invalid("malformed or oversized graph record.");
+  const nodes = new Map(value.nodes.map((n) => [n.id, n]));
+  const edges = new Set(value.edges.map((e) => e.id));
+  if (nodes.size !== value.nodes.length || edges.size !== value.edges.length)
+    invalid("duplicate graph identity.");
+  for (const n of nodes.values()) {
+    if (
+      n.path !== n.id ||
+      n.directory !== getParentDirectory(n.path) ||
+      n.name !== getBaseName(n.path) ||
+      n.extension !== getExtension(n.path) ||
+      n.metrics.relatedTestIds.some((k) => !nodes.has(k))
+    )
+      invalid("inconsistent file record.");
+    if (
+      n.symbols.some(
+        (s) =>
+          s.line > n.lineCount ||
+          (s.endLine !== undefined && (s.endLine < s.line || s.endLine > n.lineCount)),
+      )
+    )
+      invalid("symbol location outside its file.");
+  }
+  if (Object.keys(value.sourceContents).some((k) => !nodes.has(k))) invalid("unknown source path.");
+  for (const e of value.edges) {
+    const source = nodes.get(e.source);
+    if (
+      !source ||
+      !nodes.has(e.target) ||
+      !e.kinds.includes(e.primaryKind) ||
+      !e.evidence.length ||
+      e.evidence.some((v) => !e.kinds.includes(v.kind) || v.line > source.lineCount)
+    )
+      invalid("invalid relationship or evidence reference.");
+  }
+  if (
+    value.unresolvedImports.some((u) => u.line > (nodes.get(u.sourceFileId)?.lineCount ?? 0)) ||
+    value.secretFindings.some((f) => f.line > (nodes.get(f.filePath)?.lineCount ?? 0))
+  )
+    invalid("unknown finding source.");
+  for (const c of value.cycles)
+    if (
+      !c.nodeIds.length ||
+      c.cyclePath.length < 2 ||
+      [...c.nodeIds, ...c.cyclePath].some((k) => !nodes.has(k)) ||
+      c.edgeIds.some((k) => !edges.has(k))
+    )
+      invalid("unknown cycle member.");
+  const s = value.summary;
+  if (
+    s.analyzedFiles + s.metadataOnlyFiles + s.parseErrorCount !== nodes.size ||
+    s.excludedEntries !== value.excludedEntries.length ||
+    s.externalImportCount + s.unresolvedLocalCount !== value.unresolvedImports.length ||
+    s.resolvedEdgeCount !== edges.size ||
+    s.cycleCount !== value.cycles.length ||
+    s.secretCandidateCount !== value.secretFindings.length ||
+    s.totalEvidenceCount > 200_000 ||
+    s.totalEvidenceCount !== value.edges.reduce((sum, e) => sum + e.evidence.length, 0)
+  )
+    invalid("inconsistent inventory counts.");
+  return value;
+}
+const workspace = fields<SavedWorkspaceRecord>({
+  schemaVersion: oneOf(REPOGRAPH_SCHEMA_VERSION),
+  id,
+  name: text,
+  isDemo: flag,
+  sourceOriginLabel: text,
+  savedAt: timestamp,
+  nodeCount: count,
+  edgeCount: count,
+  includesSourceText: flag,
+  estimatedBytes: count,
+  graph: (v): v is ProjectGraph => !!validateGraph(v),
+});
+export function validateWorkspace(v: unknown): SavedWorkspaceRecord {
+  if (
+    !workspace(v) ||
+    v.graph.id !== v.id ||
+    v.nodeCount !== v.graph.nodes.length ||
+    v.edgeCount !== v.graph.edges.length ||
+    (!v.includesSourceText && Object.keys(v.graph.sourceContents).length > 0)
+  )
+    invalid("inconsistent saved workspace.");
+  return v;
+}

@@ -1,0 +1,26 @@
+# Phase 1 QA record
+
+Checked 2026-12-12 in headless Chromium. The visual review used rendered screenshots. The interaction results below were checked by Playwright assertions. They are reproducible manual steps. No independent human or assistive-technology session was performed.
+
+## Visual and real repository review
+
+1. Open the production build at 1366 by 880. The ZIP picker, optional GitHub input and labeled demo section appeared separately. The settings and theme controls remained visible.
+2. Select the supplied repository ZIP and download analysis-only JSON. The canvas, sidebar and inspector appeared together. The original 49 files produced 33 analyzed modules, 16 metadata records, 84 local edges and 188 statements. There were 52 external references, no unresolved local references and no parser errors. The original masking test contains a synthetic credential example.
+3. Resize to 820 by 970. The side panels collapsed into drawers. The canvas, layout switch, save, export and table controls remained visible. Large graphs fit at small scale. Use zoom or Table View to read individual modules.
+
+## Interaction checklist
+
+| Steps | Observed result |
+|---|---|
+| Load under /repograph/ in a clean profile. Select malformed bytes and retry with a three-file ZIP. | Visible ZIP alert, then worker-created graph with three nodes. |
+| Focus a graph link and press Enter. Select the main module by keyboard in Table View. | Edge evidence included an inferred call. The inspector switched to the selected file. |
+| Open source, press Escape, search for state:inferred, then a missing name. | Source displayed as text. Focus returned to the trigger. Two results then zero. |
+| Search Code for greet, then choose main and lib in Path. | A matching definition and shortest directed path appeared. |
+| Save, download JSON, SVG, Mermaid, CSV and Markdown. Reload and reopen. | Each download contained its expected format. JSON held three nodes, one edge and no source dictionary entries. The workspace reopened. |
+| Reimport the JSON, then try malformed JSON. Dismiss and confirm separate delete prompts. | Valid import restored the graph. Invalid data produced an alert. Only confirmation deleted the record. |
+| Enable local-only mode, reload, start a 1,200-file import and cancel. Retry with a broken JS file alongside valid modules. | GitHub form disabled. Cancellation surfaced. Four nodes survived with a parser diagnostic. |
+| Seed one corrupt IndexedDB row alongside a valid save. Clear after confirmation. | Warning visible with valid record still accessible. Reload showed an empty list after clearing. |
+| Disable Worker, abort a write transaction, then disable IndexedDB. | Fallback diagnostic, transaction error without a success toast, then storage availability warning. |
+| Open at 390 by 844. Disconnect after page load. Import a ZIP and open and dismiss the left drawer. | Landing page fit the width. Local import, Files tab and Escape worked offline. |
+
+The main workflow observed no external HTTP requests or page exceptions. axe-core found zero violations for WCAG 2.0 and 2.1 A and AA tags on the landing and table-with-inspector states. This is limited coverage. Screen reader behavior, Firefox, WebKit, live GitHub and cold offline startup were not tested.

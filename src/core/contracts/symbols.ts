@@ -1,0 +1,37 @@
+export interface SourceLocation {
+  line: number;
+  column: number;
+}
+
+export interface SymbolDefinition {
+  id: string;
+  name: string;
+  kind: "function" | "class" | "component" | "hook" | "interface" | "type" | "enum" | "variable";
+  line: number;
+  column?: number;
+  endLine?: number;
+  exported: boolean;
+  isDefaultExport?: boolean;
+}
+
+export interface RawImportStatement {
+  specifier: string;
+  kind: "import" | "re-export" | "dynamic-import";
+  line: number;
+  column: number;
+  codeSnippet: string;
+  importedSymbols: Array<{
+    imported: string;
+    local: string;
+    isTypeOnly: boolean;
+  }>;
+  isDynamicExpression?: boolean;
+}
+
+export interface RawSymbolUsage {
+  localName: string;
+  usageKind: "jsx-reference" | "hook-usage" | "call-reference";
+  line: number;
+  column: number;
+  codeSnippet: string;
+}

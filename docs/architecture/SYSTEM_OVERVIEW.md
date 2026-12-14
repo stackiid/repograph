@@ -1,0 +1,24 @@
+# Phase 1 architecture
+
+RepoGraph is a React 19 application built by Vite. The production artifact is one HTML page with local styles, JavaScript, icons and an inline analysis worker. There is no application server. The supplied build, lockfile and Pages workflow remain in place.
+
+## Ownership and public interfaces
+
+| Area | Responsibilities and integration |
+|---|---|
+| `src/app` | App composes the landing page and workspace. It owns active graph, panel selection, path endpoints and preferences. WorkspaceToolbar and WorkspaceStatusBar render their own controls. The old App entry point still exports the component. |
+| `features/project-import` | LandingScreen composes ArchivePicker, GitHubImportForm, ImportProgress and ImportFailure. useProjectImport owns a single active job, progress and cancellation. It passes a valid graph to the app. |
+| `features/demo`, `workspaces`, `settings` | DemoPreview and SavedProjects receive callbacks. SettingsPrivacyModal edits limits and requests a confirmed clear. preferences validates stored choices. |
+| `features/graph-explorer` | LeftSidebar coordinates files, search, paths and health. GraphCanvas presents React Flow or GraphTable. GraphLegend explains visual encodings. Panels get graph and filter inputs with typed callbacks. |
+| `features/inspector` | RightInspector selects overview, file details or edge evidence. FileMetrics, FileActions, ParserCoverage and EdgeInspector own individual concerns. |
+| `features/search`, `path-finder`, `health`, `source-viewer` | Text lookup, endpoint selection, diagnostics and source preview have independent views. They use canonical file IDs and one-based locations. |
+| `features/navigation`, `export` | CommandPaletteModal navigates by callback. ExportModal invokes format-specific modules. Existing modal and export barrels preserve import paths. |
+| `src/shared` | Dialog focus, motion and icon metadata. Generic class merging remains in utils. |
+| `src/core/contracts` | types.ts re-exports classification, symbols, relationships, analysis, files and project records. guards and validateGraph check unknown input. |
+| `src/core/archive`, `analysis`, `parsers`, `resolution` | Byte handling, pipeline orchestration, adapter registration and target lookup. analyzeZipProject and analyzeExtractedFiles return ProjectGraph. |
+| `src/core/graph`, `security`, `persistence`, `export` | Algorithms, pattern scanning, IndexedDB transactions and portable outputs. Each format has its own generator. |
+| `src/workers` | analysisProtocol defines request and reply version 1. analyzeInBrowser orchestrates the worker, termination and local fallback. |
+
+Paths in the features and core rows start under src. Domain code has no UI imports. The worker may use core and worker modules. Features call domain functions and communicate through typed props. Only app composition coordinates multiple workflows. Tests in src/test exercise shared boundaries across features. Run `node tests/architecture.mjs` to resolve local imports and detect cycles across type-only and runtime imports.
+
+See [pipeline](DATA_FLOW.md), [decisions](ADR/001-phase-one.md), [baseline inventory](BASELINE_AUDIT.md) and [feature registry](../features/PHASE_STATUS.md).

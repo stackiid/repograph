@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "proj-1797061686923-j583w0",
+  "name": "Compatibility",
+  "sourceKind": "zip-upload",
+  "isDemo": false,
+  "sourceOriginLabel": "Local ZIP",
+  "analyzedAt": "2026-12-12T07:48:06.923Z",
+  "optionsUsed": {
+    "ignoredDirectories": [
+      "node_modules",
+      ".git",
+      "dist",
+      "build",
+      "out",
+      "coverage",
+      ".next",
+      ".nuxt",
+      ".svelte-kit",
+      ".turbo",
+      ".cache",
+      "__pycache__",
+      ".venv",
+      "venv",
+      "vendor",
+      "target"
+    ],
+    "maxArchiveBytes": 62914560,
+    "maxDecompressedBytes": 157286400,
+    "maxFileCount": 2500,
+    "maxSingleFileBytes": 1572864,
+    "includeSymbolEdges": true,
+    "scanSecretPatterns": true
+  },
+  "tsConfig": null,
+  "nodes": [
+    {
+      "id": "src/f0.ts",
+      "path": "src/f0.ts",
+      "name": "f0.ts",
+      "extension": ".ts",
+      "directory": "src",
+      "language": "typescript",
+      "category": "module",
+      "sizeBytes": 30,
+      "lineCount": 1,
+      "analysisStatus": "analyzed",
+      "symbols": [
+        {
+          "id": "src/f0.ts#f:1",
+          "name": "f",
+          "kind": "function",
+          "line": 1,
+          "endLine": 1,
+          "exported": true,
+          "isDefaultExport": false
+        }
+      ],
+      "routesDetected": [],
+      "metrics": {
+        "fanIn": 1,
+        "fanOut": 0,
+        "instability": 0,
+        "depthFromEntry": 1,
+        "centralityScore": 1,
+        "isEntryCandidate": false,
+        "isOrphanCandidate": false,
+        "inCycle": false,
+        "relatedTestIds": []
+      }
+    },
+    {
+      "id": "src/f1.ts",
+      "path": "src/f1.ts",
+      "name": "f1.ts",
+      "extension": ".ts",
+      "directory": "src",
+      "language": "typescript",
+      "category": "module",
+      "sizeBytes": 77,
+      "lineCount": 2,
+      "analysisStatus": "analyzed",
+      "symbols": [
+        {
+          "id": "src/f1.ts#f:2",
+          "name": "f",
+          "kind": "function",
+          "line": 2,
+          "endLine": 2,
+          "exported": true,
+          "isDefaultExport": false
+        }
+      ],
+      "routesDetected": [],
+      "metrics": {
+        "fanIn": 0,
+        "fanOut": 1,
+        "instability": 1,
+        "depthFromEntry": 0,
+        "centralityScore": 0.481,
+        "isEntryCandidate": false,
+        "isOrphanCandidate": false,
+        "inCycle": false,
+        "relatedTestIds": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge:src/f1.ts->src/f0.ts",
+      "source": "src/f1.ts",
+      "target": "src/f0.ts",
+      "primaryKind": "import",
+      "kinds": [
+        "import",
+        "call-reference"
+      ],
+      "confidence": "confirmed",
+      "inCycle": false,
+      "evidence": [
+        {
+          "statementId": "src/f1.ts:stmt:0:1",
+          "kind": "import",
+          "specifier": "./f0",
+          "symbolName": "previous",
+          "line": 1,
+          "column": 1,
+          "codeSnippet": "import { f as previous } from './f0';",
+          "resolutionMethod": "relative-path",
+          "confidence": "confirmed",
+          "explanation": "Resolved relative specifier './f0' from 'src/f1.ts' to 'src/f0.ts'."
+        },
+        {
+          "statementId": "src/f1.ts:usage:0:2",
+          "kind": "call-reference",
+          "specifier": "./f0",
+          "symbolName": "previous",
+          "line": 2,
+          "column": 29,
+          "codeSnippet": "export function f() {return previous()}",
+          "resolutionMethod": "symbol-binding-trace",
+          "confidence": "confirmed",
+          "explanation": "Detected call reference 'previous' imported from 'src/f0.ts'."
+        }
+      ]
+    }
+  ],
+  "unresolvedImports": [],
+  "excludedEntries": [],
+  "diagnostics": [],
+  "cycles": [],
+  "secretFindings": [],
+  "summary": {
+    "totalDiscoveredEntries": 2,
+    "analyzedFiles": 2,
+    "metadataOnlyFiles": 0,
+    "excludedEntries": 0,
+    "parseErrorCount": 0,
+    "resolvedEdgeCount": 1,
+    "totalEvidenceCount": 2,
+    "externalImportCount": 0,
+    "unresolvedLocalCount": 0,
+    "cycleCount": 0,
+    "orphanCandidateCount": 0,
+    "secretCandidateCount": 0,
+    "languageBreakdown": {
+      "typescript": 2
+    },
+    "timings": {
+      "extractionMs": 0,
+      "parsingMs": 2.1,
+      "resolutionMs": 0,
+      "metricsMs": 0.1,
+      "totalMs": 2.3
+    }
+  },
+  "sourceContents": {
+    "src/f0.ts": "export function f() {return 1}",
+    "src/f1.ts": "import { f as previous } from './f0';\nexport function f() {return previous()}"
+  }
+}

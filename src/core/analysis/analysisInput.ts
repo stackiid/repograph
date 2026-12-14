@@ -1,0 +1,23 @@
+import {
+  type AnalysisOptions,
+  type AnalysisProgressEvent,
+  type DiagnosticItem,
+  type ExcludedEntryRecord,
+  type ProjectGraph,
+} from "../contracts/types";
+import { type ExtractedRawFile } from "../archive/zipReader";
+
+export interface AnalyzeVirtualProjectInput {
+  name: string;
+  sourceKind: ProjectGraph["sourceKind"];
+  isDemo: boolean;
+  sourceOriginLabel: string;
+  files: ExtractedRawFile[];
+  totalDiscoveredEntries?: number;
+  initialExcluded?: ExcludedEntryRecord[];
+  initialDiagnostics?: DiagnosticItem[];
+  extractionMs?: number;
+  options?: Partial<AnalysisOptions>;
+  onProgress?: (event: AnalysisProgressEvent) => void;
+  signal?: AbortSignal;
+}

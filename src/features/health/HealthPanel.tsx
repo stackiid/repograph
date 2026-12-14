@@ -1,0 +1,178 @@
+import { AnalysisDiagnostics } from "./AnalysisDiagnostics";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faExclamationCircle, faKey, faSyncAlt } from "@fortawesome/free-solid-svg-icons";
+import type { GraphFilterState, ProjectGraph } from "@/core/contracts/types";
+import type { UnresolvedImportRecord } from "@/core/contracts/types";
+
+interface HealthPanelProps {
+  graph: ProjectGraph;
+  onUpdateFilter: (updater: (prev: GraphFilterState) => GraphFilterState) => void;
+  filter: GraphFilterState;
+  onSelectNode: (nodeId: string) => void;
+  unresolvedLocalList: UnresolvedImportRecord[];
+  onOpenSourceAtLine: (fileId: string, line?: number | undefined) => void;
+}
+
+export function HealthPanel({
+  graph,
+  onUpdateFilter,
+  filter,
+  onSelectNode,
+  unresolvedLocalList,
+  onOpenSourceAtLine,
+}: HealthPanelProps) {
+  return (
+    <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
+      <AnalysisDiagnostics items={graph.diagnostics} />
+      {/* Circular Dependencies */}
+      <div className="p-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--status-warning)] flex items-center gap-1.5">
+            <FontAwesomeIcon icon={faSyncAlt} />
+            Circular Dependencies ({graph.cycles.length})
+          </span>
+          {graph.cycles.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onUpdateFilter((p) => ({ ...p, onlyCycles: !p.onlyCycles }))}
+              className="font-mono text-[10px] text-[var(--accent-primary)] hover:underline cursor-pointer"
+            >
+              {filter.onlyCycles ? "Show all" : "Isolate in graph"}
+            </button>
+          )}
+        </div>
+
+        {graph.cycles.length === 0 ? (
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Zero strongly connected import loops detected across analyzed files.
+          </p>
+        ) : (
+          graph.cycles.map((cyc) => (
+            <div
+              key={cyc.id}
+              className="rounded-lg border border-[var(--status-warning)]/35 bg-[var(--status-warning-soft)] p-2.5 space-y-1.5"
+            >
+              <div className="font-mono text-[11px] font-semibold text-[var(--status-warning)]">
+                {cyc.id.toUpperCase()} ({cyc.nodeIds.length} modules)
+              </div>
+              <div className="space-y-1">
+                {cyc.cyclePath.map((nodeId, idx) => (
+                  <button
+                    key={`${cyc.id}-${nodeId}-${idx}`}
+                    type="button"
+                    onClick={() => onSelectNode(nodeId)}
+                    className="block w-full text-left font-mono text-[11px] text-[var(--text-primary)] hover:text-[var(--accent-primary)] truncate cursor-pointer"
+                  >
+                    {idx > 0 ? "-> " : ""}
+                    {nodeId}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Unresolved Local Specifiers */}
+      <div className="p-3 space-y-2">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
+          <FontAwesomeIcon icon={faExclamationCircle} className="text-[var(--status-error)]" />
+          Unresolved Local Imports ({unresolvedLocalList.length})
+        </span>
+
+        {unresolvedLocalList.length === 0 ? (
+          <p className="text-[11px] text-[var(--text-muted)]">
+            All non-package local import statements resolved to archive files.
+          </p>
+        ) : (
+          <div className="space-y-1.5">
+            {unresolvedLocalList.slice(0, 30).map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => {
+                  onSelectNode(u.sourceFileId);
+                  onOpenSourceAtLine(u.sourceFileId, u.line);
+                }}
+                className="w-full text-left rounded-md border border-[var(--border-subtle)] bg-[var(--bg-raised)]/70 hover:border-[var(--status-error)] p-2 space-y-0.5 cursor-pointer"
+              >
+                <div className="flex items-center justify-between font-mono text-[10px] text-[var(--status-error)]">
+                  <span className="truncate">{u.sourceFileId}</span>
+                  <span>
+                    L{u.line}:{u.column}
+                  </span>
+                </div>
+                <div className="font-mono text-[11px] text-[var(--text-primary)] truncate">
+                  {u.specifier}
+                </div>
+                <div className="text-[10px] text-[var(--text-muted)]">
+                  {u.confidence} · {u.resolutionMethod ?? u.reason} · {u.explanation}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Secret Pattern Candidates */}
+      <div className="p-3 space-y-2">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
+          <FontAwesomeIcon icon={faKey} className="text-[var(--status-warning)]" />
+          Secret Pattern Candidates ({graph.secretFindings.length})
+        </span>
+        {graph.secretFindings.length === 0 ? (
+          <p className="text-[11px] text-[var(--text-muted)]">
+            {graph.optionsUsed.scanSecretPatterns
+              ? "No matching credential prefixes in scanned files. Other secrets may still be present."
+              : "Secret pattern scanning was disabled for this analysis."}
+          </p>
+        ) : (
+          graph.secretFindings.map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              onClick={() => {
+                onSelectNode(sec.filePath);
+                onOpenSourceAtLine(sec.filePath, sec.line);
+              }}
+              className="w-full text-left rounded-md border border-[var(--status-warning)]/40 bg-[var(--bg-raised)] p-2 space-y-0.5 cursor-pointer"
+            >
+              <div className="flex justify-between font-mono text-[10px] text-[var(--status-warning)]">
+                <span className="truncate">{sec.filePath}</span>
+                <span>L{sec.line}</span>
+              </div>
+              <div className="font-mono text-[11px] text-[var(--text-primary)]">
+                {sec.ruleName}: {sec.maskedPreview}
+              </div>
+            </button>
+          ))
+        )}
+      </div>
+
+      {/* Top Hub Modules */}
+      <div className="p-3 space-y-2">
+        <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+          Highest Centrality Hubs
+        </div>
+        {[...graph.nodes]
+          .sort((a, b) => b.metrics.fanIn - a.metrics.fanIn)
+          .slice(0, 6)
+          .map((hub) => (
+            <button
+              key={hub.id}
+              type="button"
+              onClick={() => onSelectNode(hub.id)}
+              className="w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded hover:bg-[var(--bg-hover)] text-left cursor-pointer"
+            >
+              <span className="font-mono text-[11px] text-[var(--text-primary)] truncate">
+                {hub.path}
+              </span>
+              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--accent-primary)] shrink-0">
+                in:{hub.metrics.fanIn}
+              </span>
+            </button>
+          ))}
+      </div>
+    </div>
+  );
+}

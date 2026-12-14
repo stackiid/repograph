@@ -1,0 +1,77 @@
+import React from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faDownload,
+  faExclamationTriangle,
+  faFileArchive,
+  faTimes,
+} from "@fortawesome/free-solid-svg-icons";
+import type { GitHubFetchFailureInfo } from "@/core/archive/githubFetcher";
+
+interface ImportFailureProps {
+  githubFailure: GitHubFetchFailureInfo | null;
+  errorMessage: string | null;
+  onClearError: () => void;
+  zipInputRef: React.RefObject<HTMLInputElement | null>;
+}
+
+export function ImportFailure({
+  githubFailure,
+  errorMessage,
+  onClearError,
+  zipInputRef,
+}: ImportFailureProps) {
+  return (
+    <div
+      role="alert"
+      className="rounded-lg border border-[var(--status-error)]/45 bg-[var(--status-error-soft)] p-4 space-y-3"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5">
+          <FontAwesomeIcon
+            icon={faExclamationTriangle}
+            className="text-[var(--status-error)] mt-0.5 text-sm"
+          />
+          <div className="space-y-1">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              {githubFailure ? githubFailure.title : "Workspace notice"}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              {githubFailure ? githubFailure.detail : errorMessage}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClearError}
+          aria-label="Dismiss error alert"
+          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
+        >
+          <FontAwesomeIcon icon={faTimes} />
+        </button>
+      </div>
+
+      {githubFailure && (
+        <div className="pt-1 flex flex-wrap items-center gap-2.5">
+          <a
+            href={githubFailure.directZipDownloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--accent-primary)] text-[#071210] hover:bg-[var(--accent-primary-hover)] transition-colors"
+          >
+            <FontAwesomeIcon icon={faDownload} />
+            1. Download GitHub .ZIP Directly
+          </a>
+          <button
+            type="button"
+            onClick={() => zipInputRef.current?.click()}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-surface)] hover:bg-[var(--bg-raised)] border border-[var(--border-strong)] text-[var(--text-primary)] cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faFileArchive} />
+            2. Select Downloaded .ZIP
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

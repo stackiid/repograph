@@ -1,0 +1,181 @@
+@import "tailwindcss" source(none);
+@source "./**/*.{ts,tsx}";
+@source "../index.html";
+@import "@xyflow/react/dist/style.css";
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #0b0f12;
+  --bg-surface: #11171b;
+  --bg-raised: #182126;
+  --bg-hover: #1f2b31;
+  --bg-active: #24333a;
+
+  --border-subtle: #222c32;
+  --border-default: #2a353b;
+  --border-strong: #3a4a52;
+
+  --text-primary: #f1f5f6;
+  --text-secondary: #a6b3b9;
+  --text-muted: #92a2aa;
+
+  --accent-primary: #35c6b0;
+  --accent-primary-hover: #2ab09b;
+  --accent-primary-soft: rgba(53, 198, 176, 0.14);
+  --accent-secondary: #69aee8;
+  --accent-secondary-soft: rgba(105, 174, 232, 0.14);
+
+  --status-success: #67c587;
+  --status-success-soft: rgba(103, 197, 135, 0.14);
+  --status-warning: #e6b45c;
+  --status-warning-soft: rgba(230, 180, 92, 0.14);
+  --status-error: #e47777;
+  --status-error-soft: rgba(228, 119, 119, 0.14);
+
+  --grid-dot: #1f292e;
+  --edge-default: #41525b;
+  --edge-muted: #263137;
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f2f5f7;
+  --bg-surface: #ffffff;
+  --bg-raised: #e9eef1;
+  --bg-hover: #dfe7eb;
+  --bg-active: #d3dfe5;
+
+  --border-subtle: #dce4e8;
+  --border-default: #cbd6dc;
+  --border-strong: #acbcca;
+
+  --text-primary: #0f171c;
+  --text-secondary: #3f505a;
+  --text-muted: #50616b;
+
+  --accent-primary: #0d8573;
+  --accent-primary-hover: #0a6e5f;
+  --accent-primary-soft: rgba(13, 133, 115, 0.12);
+  --accent-secondary: #1b6cb0;
+  --accent-secondary-soft: rgba(27, 108, 176, 0.12);
+
+  --status-success: #1b7e43;
+  --status-success-soft: rgba(27, 126, 67, 0.12);
+  --status-warning: #9e6708;
+  --status-warning-soft: rgba(158, 103, 8, 0.12);
+  --status-error: #c13535;
+  --status-error-soft: rgba(193, 53, 53, 0.12);
+
+  --grid-dot: #d0dbe1;
+  --edge-default: #8396a1;
+  --edge-muted: #cbd6dc;
+  --shadow-elevated: 0 12px 32px rgba(15, 23, 28, 0.1);
+}
+
+@layer base {
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Accessible focus ring across all interactive elements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle technical scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-default);
+  border-radius: 3px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--border-strong);
+}
+
+/* React Flow surface harmonization */
+.react-flow__attribution {
+  background: var(--bg-surface) !important;
+  color: var(--text-muted) !important;
+  border-top: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+}
+
+.react-flow__attribution a {
+  color: var(--text-secondary) !important;
+}
+
+.react-flow__minimap {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-elevated);
+}
+
+.react-flow__controls {
+  box-shadow: var(--shadow-elevated) !important;
+  border: 1px solid var(--border-default) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-secondary) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  fill: currentColor !important;
+}
+
+.react-flow__controls-button:hover {
+  background-color: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

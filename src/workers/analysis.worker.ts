@@ -1,24 +1,28 @@
-import { runPipeline, type PipelineProgress, type PipelineResult } from '../core/analysis/pipeline'
-import { ArchiveError, type ArchiveErrorCode } from '../core/archive/errors'
-import type { IngestOptions } from '../core/archive/ingest'
+import { analyzeZipProject } from "../core/analysis/analyzeProject";
+import { isAnalysisRequest, type AnalysisReply } from "./analysisProtocol";
+import { OperationError } from "../core/diagnostics/operationError";
 
-export type WorkerRequest = { buffer: ArrayBuffer; options: IngestOptions }
-export type WorkerResponse =
-  | { type: 'progress'; progress: PipelineProgress }
-  | { type: 'done'; result: PipelineResult }
-  | { type: 'error'; error: { code: ArchiveErrorCode; message: string } }
-
-const send = (msg: WorkerResponse) => self.postMessage(msg)
-
-self.addEventListener('message', (e: MessageEvent<WorkerRequest>) => {
+const send = (reply: AnalysisReply) => self.postMessage(reply);
+self.onmessage = async (event: MessageEvent<unknown>) => {
   try {
-    const result = runPipeline(new Uint8Array(e.data.buffer), e.data.options, (progress) => send({ type: 'progress', progress }))
-    send({ type: 'done', result })
+    if (!isAnalysisRequest(event.data))
+      throw new OperationError(
+        "worker",
+        "Invalid analysis request.",
+        "Retry with a supported repository ZIP.",
+      );
+    const { archive, meta, options } = event.data;
+    const graph = await analyzeZipProject(archive, meta, options, (progress) =>
+      send({ version: 1, kind: "progress", event: progress }),
+    );
+    send({ version: 1, kind: "complete", graph });
   } catch (err) {
-    send(
-      err instanceof ArchiveError
-        ? { type: 'error', error: { code: err.code, message: err.message } }
-        : { type: 'error', error: { code: 'worker-failed', message: 'Unexpected error while analyzing the archive.' } },
-    )
+    send({
+      version: 1,
+      kind: "error",
+      stage: err instanceof OperationError ? err.stage : "analysis",
+      message: err instanceof Error ? err.message : "Analysis failed.",
+      recovery: err instanceof OperationError ? err.recovery : "Review the repository and retry.",
+    });
   }
-})
+};

@@ -1,0 +1,152 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { analyzeInBrowser } from "@/workers/analyzeInBrowser";
+import {
+  fetchPublicGitHubArchive,
+  parseGitHubRepoInput,
+  type GitHubFetchFailureInfo,
+} from "@/core/archive/githubFetcher";
+import type { AnalysisOptions, AnalysisProgressEvent, ProjectGraph } from "@/core/contracts/types";
+import { MAX_SNAPSHOT_BYTES } from "@/core/contracts/validateGraph";
+import { buildDemoRepositoryZip } from "@/core/demo/sampleProjects";
+import { checkCancellation, describeFailure } from "@/core/diagnostics/operationError";
+import { parseAndValidateSnapshotJson, triggerBrowserDownload } from "@/core/export/exporters";
+
+type Progress = (event: AnalysisProgressEvent) => void;
+type ImportJob = (progress: Progress, signal: AbortSignal) => Promise<ProjectGraph | undefined>;
+
+export function useProjectImport(
+  options: AnalysisOptions,
+  localOnly: boolean,
+  activate: (graph: ProjectGraph) => void,
+) {
+  const [progress, setProgress] = useState<AnalysisProgressEvent | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [githubFailure, setGithubFailure] = useState<GitHubFetchFailureInfo | null>(null);
+  const controller = useRef<AbortController | null>(null);
+  const cancel = useCallback(() => controller.current?.abort(), []);
+  useEffect(() => cancel, [cancel]);
+  useEffect(() => {
+    if (localOnly) cancel();
+  }, [localOnly, cancel]);
+
+  async function run(message: string, job: ImportJob) {
+    cancel();
+    const current = new AbortController();
+    controller.current = current;
+    const update: Progress = (event) => {
+      if (controller.current === current && !current.signal.aborted) setProgress(event);
+    };
+    setErrorMessage(null);
+    setGithubFailure(null);
+    update({ stage: "reading-archive", message });
+    try {
+      const graph = await job(update, current.signal);
+      checkCancellation(current.signal);
+      if (graph && controller.current === current) activate(graph);
+    } catch (err) {
+      if (controller.current === current)
+        setErrorMessage(
+          current.signal.aborted
+            ? "Import cancelled. Choose a project to try again."
+            : describeFailure(err),
+        );
+    } finally {
+      if (controller.current === current) {
+        controller.current = null;
+        setProgress(null);
+      }
+    }
+  }
+  const handleUploadZipFile = (file: File) =>
+    run("Reading local ZIP...", (update, signal) =>
+      analyzeInBrowser(
+        file,
+        {
+          name: file.name.replace(/\.zip$/i, "") || "uploaded-project",
+          sourceKind: "zip-upload",
+          sourceOriginLabel: `Local ZIP (${file.name})`,
+        },
+        options,
+        update,
+        signal,
+      ),
+    );
+
+  const handleImportSnapshotFile = (file: File) =>
+    run("Validating snapshot...", async (_, signal) => {
+      if (file.size > MAX_SNAPSHOT_BYTES) throw new Error("Snapshot exceeds the 64 MiB limit.");
+      const content = await file.text();
+      checkCancellation(signal);
+      return parseAndValidateSnapshotJson(content);
+    });
+
+  const handleImportGitHubUrl = (url: string) =>
+    run("Reading public GitHub repository...", async (update, signal) => {
+      if (localOnly)
+        throw new Error("Local-only mode is enabled. Upload a ZIP or change this setting.");
+      const parsed = parseGitHubRepoInput(url);
+      if (!parsed) throw new Error("Enter a public GitHub repository URL or owner/repository.");
+      const result = await fetchPublicGitHubArchive(
+        parsed,
+        options.maxArchiveBytes,
+        (message) => update({ stage: "reading-archive", message }),
+        signal,
+      );
+      checkCancellation(signal);
+      if (!result.ok) {
+        setGithubFailure(result.failure);
+        return;
+      }
+      const name = `${parsed.owner}/${parsed.repo}`;
+      return analyzeInBrowser(
+        result.zipBytes,
+        {
+          name,
+          sourceKind: "github-archive",
+          sourceOriginLabel: `GitHub Public (${name}@${result.resolvedRef})`,
+        },
+        options,
+        update,
+        signal,
+      );
+    });
+  const handleLoadDemo = (id: string) =>
+    run("Preparing sample repository...", async (update, signal) => {
+      const { spec, zipBlob } = await buildDemoRepositoryZip(id);
+      return analyzeInBrowser(
+        zipBlob,
+        {
+          name: spec.name,
+          sourceKind: "demo-fixture",
+          isDemo: true,
+          sourceOriginLabel: `Built-in Sample Fixture (${spec.name})`,
+        },
+        options,
+        update,
+        signal,
+      );
+    });
+
+  async function handleDownloadDemoZip(id: string) {
+    try {
+      const { spec, zipBlob } = await buildDemoRepositoryZip(id);
+      triggerBrowserDownload(`${spec.name}-sample.zip`, zipBlob, "application/zip");
+    } catch (err) {
+      setErrorMessage(describeFailure(err));
+    }
+  }
+  return {
+    progress,
+    isAnalyzing: !!progress,
+    errorMessage,
+    githubFailure,
+    setErrorMessage,
+    setGithubFailure,
+    cancel,
+    handleUploadZipFile,
+    handleImportSnapshotFile,
+    handleImportGitHubUrl,
+    handleLoadDemo,
+    handleDownloadDemoZip,
+  };
+}

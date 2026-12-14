@@ -1,40 +1,26 @@
-# Contributing
+# Contributing to RepoGraph
 
-Thanks for helping. RepoGraph is a frontend-only app, so most changes are small and testable.
+Thank you for contributing to RepoGraph. Because RepoGraph analyzes user source repositories in browser memory, every contribution must uphold strict privacy, safety, accessibility, and static-analysis honesty standards.
 
-## Setup
+## Engineering Rules
+
+1. **Frontend-Only Architecture:** Never introduce backend servers, proxy endpoints, telemetry trackers, or external AI APIs.
+2. **Untrusted Input Safety:** Treat all archive paths and file contents as untrusted input. Never evaluate uploaded code or render unescaped source strings as HTML.
+3. **Pure Core Logic:** Keep parsers, resolvers, graph metrics, and layouts in `src/core/` free of React imports so they can be verified directly with Vitest.
+4. **Visual & Copy Standards:**
+   - Do not use emojis anywhere in UI components, sample data, or documentation.
+   - Use standard hyphens (`-`) or colons rather than em dashes.
+   - Adhere strictly to semantic CSS design tokens in `src/index.css` (deep charcoal, teal, cool blue, green, amber, red - no purple/violet hues).
+   - Never rely on color alone to distinguish relationship types or node states.
+
+## Verification Checklist Before Opening a Pull Request
 
 ```bash
-npm ci
-npm run dev
+npx --no-install tsc --noEmit
+npx --no-install vitest run
+node tests/architecture.mjs
+python tests/verify_release.py
+npm run build
 ```
 
-Node 22 or newer. Run `npm run check` before opening a pull request. It runs the type check, lint, tests, and a production build.
-
-## Ground rules
-
-- **Stay frontend-only.** No backend, no proxy, no telemetry, and no network requests added without discussion. Anything that sends data off the device needs an explicit user action and a plain statement of what is sent.
-- **Never claim more than the analysis proves.** Unresolved or unsupported cases are reported, not drawn as relationships.
-- **Core stays pure.** Nothing under `src/core/` may import React or touch the DOM. Put logic there and test it.
-- **Untrusted input.** ZIP contents, JSON files, saved records, and GitHub responses are all untrusted. Validate them, copy known fields only, and never render them as markup.
-- **Every visible control must work.** Remove or clearly mark unfinished controls rather than shipping dead buttons.
-- **Accessibility is part of done.** Keyboard operation, accessible names, and no information carried by color alone.
-- **Style.** No emoji, no em dashes, and no purple-family colors in the product. Use the design tokens in `src/styles/tokens.css`.
-
-## Tests
-
-Add or update tests with every behavior change.
-
-- Core logic: `src/core/**/*.test.ts` (Node).
-- Components: `*.test.tsx` with `// @vitest-environment jsdom`. Run an `axeViolations` check for new screens or panels.
-- Browser flows: `e2e/*.spec.ts` (Playwright). Run `npx playwright install chromium` first.
-
-A returned function from `beforeEach` is run by Vitest as a cleanup hook. Use braces: `beforeEach(() => { mock.mockReset() })`.
-
-## Pull requests
-
-Describe what changed, how you verified it, and what you did not verify. Keep changes focused, and list any new dependency with the reason for it.
-
-## Conduct and security
-
-See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md), not in public issues.
+See the [contributor guide](docs/contributing/CONTRIBUTOR_GUIDE.md) for module boundaries and browser checks.
