@@ -49,6 +49,17 @@ export function FileMetrics({ selectedNode, nodeConnections, onSelectNode }: Fil
       </div>
 
       {/* Related Test Candidates */}
+      <p className="text-xs text-[var(--text-secondary)]">
+        Depth {selectedNode.metrics.depthFromEntry ?? "unreachable"} · Centrality{" "}
+        {selectedNode.metrics.centralityScore}
+      </p>
+      <p className="text-xs text-[var(--text-secondary)]">
+        {selectedNode.branches
+          ? selectedNode.branches.decisions +
+            " decisions · Nesting " +
+            selectedNode.branches.nesting
+          : "Branch metrics unavailable"}
+      </p>
       {selectedNode.metrics.relatedTestIds.length > 0 && (
         <div className="pt-1 space-y-1">
           <div className="font-mono text-[10px] text-[var(--status-warning)] flex items-center gap-1.5">

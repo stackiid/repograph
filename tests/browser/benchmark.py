@@ -53,8 +53,19 @@ def measure(browser, url, count):
     export = elapsed(start)
     graph=json.loads(raw)
     assert len(graph["nodes"])==count and len(graph["edges"])==count-1
+    page.keyboard.press("Escape")
+    start=time.perf_counter()
+    page.get_by_role("button",name="Architecture health",exact=True).click()
+    panel=page.get_by_role("dialog",name="Architecture health")
+    expect(panel.get_by_text("Language distribution",exact=True)).to_be_visible()
+    expect(panel.get_by_role("button").filter(has_text="Files").first).to_contain_text(str(count))
+    dashboard=elapsed(start)
+    start=time.perf_counter()
+    panel.get_by_role("button",name="Risk map",exact=True).click()
+    expect(panel.get_by_label("Filter risk map")).to_be_visible()
+    risk=elapsed(start)
     page.close()
-    return dict(files=count,zipBytes=len(payload["buffer"]),snapshotBytes=len(raw),
+    return dict(dashboardMs=dashboard,riskMs=risk,files=count,zipBytes=len(payload["buffer"]),snapshotBytes=len(raw),
                 openMs=opened,queryMs=search,saveMs=save,exportMs=export,heapBytes=used,
                 **graph["summary"]["timings"])
 

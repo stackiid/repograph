@@ -1,5 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faChartSimple,
   faBookmark,
   faCheck,
   faColumns,
@@ -14,6 +15,7 @@ import {
 import { type LayoutMode, type ProjectGraph } from "@/core/contracts/types";
 
 interface WorkspaceToolbarProps {
+  openArchitecture: () => void;
   setMobileDrawer: React.Dispatch<React.SetStateAction<"none" | "left" | "right">>;
   setLeftPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
   activeGraph: ProjectGraph;
@@ -31,6 +33,7 @@ interface WorkspaceToolbarProps {
 }
 
 export function WorkspaceToolbar({
+  openArchitecture,
   setMobileDrawer,
   setLeftPanelOpen,
   activeGraph,
@@ -91,6 +94,7 @@ export function WorkspaceToolbar({
 
         <button
           type="button"
+          aria-label="Import Another"
           onClick={() => setActiveGraph(null)}
           className="ml-1 px-2.5 py-1 rounded text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 shrink-0 cursor-pointer"
         >
@@ -135,6 +139,16 @@ export function WorkspaceToolbar({
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
+          aria-label="Architecture health"
+          title="Architecture health"
+          onClick={openArchitecture}
+          className="rounded border border-[var(--border-strong)] text-xs flex items-center gap-2 px-2 h-7 bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] cursor-pointer"
+        >
+          <FontAwesomeIcon icon={faChartSimple} />
+          <span className="hidden xl:inline">Architecture</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setCommandPaletteOpen(true)}
           title="Open Command Palette (Ctrl/Cmd + K)"
           className="px-2.5 py-1 rounded text-xs font-mono bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
@@ -146,6 +160,7 @@ export function WorkspaceToolbar({
 
         <button
           type="button"
+          aria-label={saveToastState === "saved" ? "Saved" : "Save"}
           onClick={handleSaveCurrentWorkspace}
           title="Save project snapshot in browser IndexedDB"
           className="px-2.5 py-1 rounded text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
@@ -159,6 +174,7 @@ export function WorkspaceToolbar({
 
         <button
           type="button"
+          aria-label="Export"
           onClick={() => setExportModalOpen(true)}
           className="px-2.5 py-1 rounded text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[#061310] flex items-center gap-1.5 cursor-pointer"
         >

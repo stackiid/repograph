@@ -23,6 +23,7 @@ export interface Observation {
   returns?: boolean;
 }
 export interface ParsedFileResult {
+  branches?: import("../contracts/files").BranchProfile;
   observations?: Observation[];
   packageName?: string;
   frameworks?: import("../contracts/types").FrameworkFinding[];

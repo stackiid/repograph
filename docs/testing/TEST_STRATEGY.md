@@ -30,3 +30,7 @@ Use CHROMIUM_BIN for an existing compatible executable. The script starts a loop
 ## Phase 2 checks
 
 Run `node_modules/.bin/vitest run src/test/languages` for the six focused suites. They analyze virtual source projects through the public pipeline. Python, Java and Go include import, declaration, resolver and invalid-source cases. Framework checks cover import provenance and false positives. Symbol and call suites cover deterministic repeated scans, cross-module resolution, callbacks, uncertainty, cancellation, corruption and compatibility. Keep the complete Phase 1 suite as a regression gate. The production browser test uses an eleven-file ZIP, navigates real source evidence, exercises the mobile drawer and verifies downloaded data. It requires the same browser setup as the first suite.
+
+## Phase 3 checks
+
+Run `node_modules/.bin/vitest run src/test/architecture` for cycles, candidates, metrics, policies, syntax indicators, dashboard, signals, migrations and report output. Run `AXE_JS=../qa/node_modules/axe-core/axe.min.js python -B tests/browser/phase03.py` after the production build using the same Chromium setup. QA_DIR optionally receives screenshots. Both earlier browser suites remain regression gates. Two previous exact version assertions now expect schema 1.2.0. The 1.0.0 fixture is unchanged and the new suite additionally verifies 1.1.0 workspaces, source-free policy snapshots and canonical measurement checks. See the [Phase 3 report](../release/PHASE_03_REPORT.md).

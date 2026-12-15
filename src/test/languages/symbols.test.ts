@@ -71,7 +71,7 @@ it("isolates shadowed imports and rejects dangling links and invalid spans", asy
 });
 it("upgrades old workspace and JSON without guessing prior references", () => {
   const graph = validateGraph(legacy);
-  expect(graph.schemaVersion).toBe("1.1.0");
+  expect(graph.schemaVersion).toBe("1.2.0");
   expect(legacy.schemaVersion).toBe("1.0.0");
   expect(graph.references).toBeUndefined();
   expect(

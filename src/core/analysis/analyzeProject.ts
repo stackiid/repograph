@@ -1,3 +1,4 @@
+import { emptyRules } from "../contracts/rules";
 import { deriveFlows } from "../calls/dataFlow";
 import { indexReferences } from "../symbols/references";
 import { normalizeRepoPath } from "../archive/pathUtils";
@@ -174,6 +175,7 @@ export async function analyzeExtractedFiles(
   checkCancellation(input.signal);
   const graph: ProjectGraph = {
     schemaVersion: REPOGRAPH_SCHEMA_VERSION,
+    rules: emptyRules(),
     id: `proj-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     name: input.name,
     sourceKind: input.sourceKind,

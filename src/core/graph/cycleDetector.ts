@@ -1,155 +1,79 @@
 import type { CycleGroup, RelationshipEdge } from "../contracts/types";
+import { cycleWitness } from "./cycleWitness";
 
-/**
- * Deterministic Tarjan's Strongly Connected Components (SCC) algorithm (O(V + E))
- * plus representative cycle path reconstruction and participating edge lookup.
- */
-export function detectCircularDependencies(
-  nodeIds: string[],
-  edges: RelationshipEdge[]
-): {
-  cycles: CycleGroup[];
-  cycleNodeIds: Set<string>;
-  cycleEdgeIds: Set<string>;
-} {
-  const adjacency = new Map<string, Array<{ target: string; edgeId: string }>>();
-  for (const id of nodeIds) {
-    adjacency.set(id, []);
+type Link = Pick<RelationshipEdge, "id" | "target" | "source">;
+export const ordered = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+// Iterative Kosaraju keeps the JS call stack independent of graph depth.
+export function detectCircularDependencies(nodeIds: string[], edges: Link[]) {
+  const ids = [...new Set(nodeIds)].sort();
+  const forward = new Map(ids.map((id) => [id, [] as Link[]]));
+  const reverse = new Map(ids.map((id) => [id, [] as string[]]));
+  for (const e of edges) {
+    if (!forward.has(e.source) || !reverse.has(e.target)) continue;
+    forward.get(e.source)?.push(e);
+    reverse.get(e.target)?.push(e.source);
   }
-  for (const edge of edges) {
-    if (!adjacency.has(edge.source) || !adjacency.has(edge.target)) continue;
-    adjacency.get(edge.source)?.push({ target: edge.target, edgeId: edge.id });
-  }
-
-  let index = 0;
-  const indices = new Map<string, number>();
-  const lowlink = new Map<string, number>();
-  const onStack = new Set<string>();
-  const stack: string[] = [];
-  const rawSccs: string[][] = [];
-
-  function strongConnect(v: string): void {
-    indices.set(v, index);
-    lowlink.set(v, index);
-    index += 1;
-    stack.push(v);
-    onStack.add(v);
-
-    const neighbors = adjacency.get(v) ?? [];
-    for (const { target: w } of neighbors) {
-      if (!indices.has(w)) {
-        strongConnect(w);
-        lowlink.set(v, Math.min(lowlink.get(v) ?? 0, lowlink.get(w) ?? 0));
-      } else if (onStack.has(w)) {
-        lowlink.set(v, Math.min(lowlink.get(v) ?? 0, indices.get(w) ?? 0));
+  for (const row of forward.values())
+    row.sort((a, b) => ordered(a.target, b.target) || ordered(a.id, b.id));
+  const seen = new Set<string>(),
+    finish: string[] = [];
+  for (const start of ids) {
+    if (seen.has(start)) continue;
+    const stack = [{ id: start, next: 0 }];
+    seen.add(start);
+    while (stack.length) {
+      const frame = stack[stack.length - 1],
+        e = forward.get(frame.id)?.[frame.next++];
+      if (!e) {
+        finish.push(frame.id);
+        stack.pop();
+        continue;
       }
-    }
-
-    if (lowlink.get(v) === indices.get(v)) {
-      const scc: string[] = [];
-      let w: string | undefined;
-      do {
-        w = stack.pop();
-        if (w !== undefined) {
-          onStack.delete(w);
-          scc.push(w);
-        }
-      } while (w !== undefined && w !== v);
-      rawSccs.push(scc);
-    }
-  }
-
-  for (const id of [...nodeIds].sort()) {
-    if (!indices.has(id)) {
-      strongConnect(id);
-    }
-  }
-
-  const cycles: CycleGroup[] = [];
-  const cycleNodeIds = new Set<string>();
-  const cycleEdgeIds = new Set<string>();
-
-  for (const scc of rawSccs) {
-    if (scc.length > 1) {
-      const memberSet = new Set(scc);
-      const sortedMembers = [...scc].sort();
-      const sccEdges: string[] = [];
-
-      for (const u of sortedMembers) {
-        for (const { target, edgeId } of adjacency.get(u) ?? []) {
-          if (memberSet.has(target)) {
-            sccEdges.push(edgeId);
-            cycleEdgeIds.add(edgeId);
-          }
-        }
-        cycleNodeIds.add(u);
-      }
-
-      const representativePath = traceCycleWithinScc(sortedMembers[0], memberSet, adjacency);
-      cycles.push({
-        id: `cycle-${cycles.length + 1}`,
-        nodeIds: sortedMembers,
-        cyclePath: representativePath,
-        edgeIds: sccEdges,
-      });
-    } else if (scc.length === 1) {
-      const single = scc[0];
-      const selfEdges = (adjacency.get(single) ?? []).filter((e) => e.target === single);
-      if (selfEdges.length > 0) {
-        cycleNodeIds.add(single);
-        for (const se of selfEdges) {
-          cycleEdgeIds.add(se.edgeId);
-        }
-        cycles.push({
-          id: `cycle-${cycles.length + 1}`,
-          nodeIds: [single],
-          cyclePath: [single, single],
-          edgeIds: selfEdges.map((e) => e.edgeId),
-        });
+      if (!seen.has(e.target)) {
+        seen.add(e.target);
+        stack.push({ id: e.target, next: 0 });
       }
     }
   }
-
+  seen.clear();
+  const cycles: CycleGroup[] = [],
+    cycleNodeIds = new Set<string>(),
+    cycleEdgeIds = new Set<string>();
+  for (const start of finish.reverse()) {
+    if (seen.has(start)) continue;
+    const stack = [start],
+      members = new Set<string>();
+    seen.add(start);
+    while (stack.length) {
+      const id = stack.pop()!;
+      members.add(id);
+      for (const next of reverse.get(id) ?? [])
+        if (!seen.has(next)) {
+          seen.add(next);
+          stack.push(next);
+        }
+    }
+    if (members.size === 1 && !forward.get(start)?.some((e) => e.target === start)) continue;
+    const nodeIds = [...members].sort(),
+      links: Link[] = [];
+    for (const id of nodeIds) {
+      cycleNodeIds.add(id);
+      for (const e of forward.get(id) ?? [])
+        if (members.has(e.target)) {
+          links.push(e);
+          cycleEdgeIds.add(e.id);
+        }
+    }
+    cycles.push({
+      id: "",
+      nodeIds,
+      edgeIds: links.map((e) => e.id),
+      cyclePath: cycleWitness(nodeIds[0], links),
+    });
+  }
+  cycles
+    .sort((a, b) => ordered(a.nodeIds[0], b.nodeIds[0]))
+    .forEach((c, i) => (c.id = "cycle-" + (i + 1)));
   return { cycles, cycleNodeIds, cycleEdgeIds };
-}
-
-function traceCycleWithinScc(
-  startNode: string,
-  memberSet: Set<string>,
-  adjacency: Map<string, Array<{ target: string; edgeId: string }>>
-): string[] {
-  // BFS from each neighbor of startNode back to startNode within the SCC to find shortest closed loop
-  const parent = new Map<string, string>();
-  const queue: string[] = [];
-
-  for (const { target } of adjacency.get(startNode) ?? []) {
-    if (!memberSet.has(target)) continue;
-    if (target === startNode) return [startNode, startNode];
-    parent.set(target, startNode);
-    queue.push(target);
-  }
-
-  while (queue.length > 0) {
-    const curr = queue.shift()!;
-    for (const { target } of adjacency.get(curr) ?? []) {
-      if (!memberSet.has(target)) continue;
-      if (target === startNode) {
-        const path = [startNode];
-        let cursor: string | undefined = curr;
-        const rev: string[] = [];
-        while (cursor && cursor !== startNode) {
-          rev.push(cursor);
-          cursor = parent.get(cursor);
-        }
-        rev.reverse();
-        return [...path, ...rev, startNode];
-      }
-      if (!parent.has(target)) {
-        parent.set(target, curr);
-        queue.push(target);
-      }
-    }
-  }
-
-  return [...Array.from(memberSet), startNode];
 }

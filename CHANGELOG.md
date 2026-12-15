@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-12 - Macro-phase 3, Features 014 through 024
+
+- Replaced recursive cycle discovery with an iterative algorithm and added edge-specific closed paths.
+- Unified entry points, depth and unused candidate analysis. Added directory cohesion, normalized centrality, and file and function complexity indicators.
+- Added the Architecture health dialog, an inspectable dependency risk map, layer and ownership policies and a local JSON rule editor with preview, import and export.
+- Updated Markdown evidence and graph schema to 1.2.0. Older records are validated and migrated on read. No new dependencies. See the [release report](docs/release/PHASE_03_REPORT.md).
+
 ## 2026-12-12 - Macro-phase 2, Features 009 through 013
 
 - Replaced Python line matching with syntax-based analysis. Added Java package and Go module adapters with explicit uncertainty and syntax diagnostics.

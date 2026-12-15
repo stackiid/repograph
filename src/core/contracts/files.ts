@@ -19,7 +19,13 @@ export interface FolderRecord {
   files: FileNode[];
 }
 
+export interface BranchProfile {
+  decisions: number;
+  nesting: number;
+  lines: number[];
+}
 export interface FileNode {
+  branches?: BranchProfile;
   id: string;
   path: string;
   name: string;

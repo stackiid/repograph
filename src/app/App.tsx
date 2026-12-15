@@ -1,3 +1,4 @@
+import { ArchitectureDialog } from "@/features/architecture/ArchitectureDialog";
 import { useWideWorkspace } from "@/shared/hooks/useWideWorkspace";
 import { useProjectImport } from "@/features/project-import/useProjectImport";
 import { describeFailure } from "@/core/diagnostics/operationError";
@@ -36,6 +37,11 @@ import {
 
 export default function App() {
   const wide = useWideWorkspace();
+  const [architecture, setArchitecture] = useState(false);
+  const openArchitecture = () => {
+    setMobileDrawer("none");
+    setArchitecture(true);
+  };
   const initialPrefs = useMemo(() => loadPreferences(), []);
 
   const [theme, setTheme] = useState<"dark" | "light">(initialPrefs.theme);
@@ -297,6 +303,7 @@ export default function App() {
 
   const sidebar = (
     <LeftSidebar
+      openArchitecture={openArchitecture}
       graph={activeGraph}
       activeTab={leftTab}
       onChangeTab={setLeftTab}
@@ -358,7 +365,27 @@ export default function App() {
         </div>
       )}
       {/* 1. TOP WORKSPACE BAR */}
+      {architecture && (
+        <ArchitectureDialog
+          graph={activeGraph}
+          close={() => setArchitecture(false)}
+          apply={(next) => {
+            setActiveGraph(next);
+            setSaveToastState("idle");
+          }}
+          inspect={(id) => {
+            setArchitecture(false);
+            setRightPanelOpen(true);
+            handleSelectEdge(id);
+          }}
+          source={(fileId, line) => {
+            setArchitecture(false);
+            setSourcePreviewTarget({ fileId, line });
+          }}
+        />
+      )}
       <WorkspaceToolbar
+        openArchitecture={openArchitecture}
         setMobileDrawer={setMobileDrawer}
         setLeftPanelOpen={setLeftPanelOpen}
         activeGraph={activeGraph}

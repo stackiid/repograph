@@ -24,3 +24,7 @@ RepoGraph is a React 19 application built by Vite. The production artifact is on
 Paths in the features and core rows start under src. Domain code has no UI imports. The worker may use core and worker modules. Features call domain functions and communicate through typed props. Only app composition coordinates multiple workflows. Tests in src/test exercise shared boundaries across features. Run `node tests/architecture.mjs` to resolve local imports and detect cycles across type-only and runtime imports.
 
 See [capabilities](LANGUAGE_CAPABILITIES.md), [Phase 2 decisions](ADR/002-phase-two.md), [pipeline](DATA_FLOW.md), [decisions](ADR/001-phase-one.md), [baseline inventory](BASELINE_AUDIT.md) and [feature registry](../features/PHASE_STATUS.md).
+
+## Architecture health
+
+The toolbar and Health panel open ArchitectureDialog. App owns the active graph and explicit Save. Views under src/features/architecture own presentation, selection, local drafts and evidence navigation. The domain modules under src/core/architecture calculate entries, candidates, depth, coupling, centrality, branch indicators, dashboard data and risk flags. Graph traversal remains under src/core/graph. Rule contracts are defined in src/core/contracts/rules.ts. Matching, validation and application live in src/core/rules. No view computes a separate set of policy violations. See [ADR 003](ADR/003-phase-three.md), [formulas](METRICS.md) and [rule examples](RULES.md).

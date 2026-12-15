@@ -14,6 +14,7 @@ import type { PathDirectionMode, ShortestPathResult } from "../../core/graph/pat
 export type LeftSidebarTab = "explorer" | "search" | "paths" | "health";
 
 interface LeftSidebarProps {
+  openArchitecture: () => void;
   graph: ProjectGraph;
   activeTab: LeftSidebarTab;
   onChangeTab: (tab: LeftSidebarTab) => void;
@@ -36,6 +37,7 @@ interface LeftSidebarProps {
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   graph,
+  openArchitecture,
   activeTab,
   onChangeTab,
   filter,
@@ -260,6 +262,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       {/* TAB 4: ARCHITECTURE HEALTH, CYCLES, UNRESOLVED & SECRET PATTERNS */}
       {activeTab === "health" && (
         <HealthPanel
+          openArchitecture={openArchitecture}
           graph={graph}
           onUpdateFilter={onUpdateFilter}
           filter={filter}

@@ -15,7 +15,7 @@
 | Files | 2,500 retained | Settings allow 100 to 10,000. Directory cap is 20,000 records including directories. Extra files are listed as exclusions. |
 | Single file | 1.5 MiB | Metadata only above the configured threshold. Hard ceiling 8 MiB. |
 | Paths | Relative UTF-8 | Up to 4,096 characters and 65 slash-separated segments. Reject drive, absolute, parent, null, reserved and special-file entries. Reject a duplicate normalized name for the entire archive. |
-| Graph | Schema 1.1.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
+| Graph | Schema 1.2.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
 | Snapshot or download | 64 MiB | Check input size and serialized download bytes. Creating a large string can require additional memory. |
 
 Only single-volume, standard stored and raw DEFLATE ZIP members are supported. Unsupported encoding, encryption, ZIP64 and invalid headers can require repacking. Check central and local metadata, member ranges, data descriptors and checksums for read content. Skipped paths and Unix links never become executable files. No files are written to disk during analysis. Nested archives are binary assets. Text is decoded as UTF-8 with replacement for malformed bytes and rendered through React text nodes. No repository scripts, dependencies, plugins or configuration code run.
@@ -29,3 +29,7 @@ Source-free JSON clears the source dictionary and relationship snippets. Framewo
 ## Phase 2 compatibility
 
 Validate schema 1.0.0 on read through the [compatibility path](ADR/002-phase-two.md). Check framework evidence locations, reference ownership, callable targets, flow IDs, confidence and parameter positions. References and flows are limited to 200,000 records each. Static metadata remains untrusted even after structural validation. No package code is executed to resolve imports. Locally bundled parsers require no grammar or source requests. Review [analysis boundaries](LANGUAGE_CAPABILITIES.md) before drawing conclusions.
+
+## Rule files and architecture measurements
+
+Local JSON rules contain selectors, ownership and entry information that may identify internal teams and services. They are retained in saved workspaces and default snapshots. Review the standalone rule export and all reports before sharing. Selectors are literal and bounded. Duplicate JSON keys, unsafe paths, overlapping assignments, unknown versions and inconsistent topology or metric records fail validation. Preview imports do not mutate active or saved rules. No repository-defined executable policy, remote request or plugin is supported. Source-free branch counts are supplied metadata. Structural validation cannot authenticate their origin. See [limits and matching](RULES.md).

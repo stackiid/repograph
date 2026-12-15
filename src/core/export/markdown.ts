@@ -1,3 +1,4 @@
+import { architectureReport } from "./architectureReport";
 import { intelligenceReport } from "./intelligenceReport";
 import { type ProjectGraph } from "../contracts/types";
 
@@ -45,7 +46,7 @@ export function generateArchitectureMarkdownReport(graph: ProjectGraph): string 
       ? [`No circular dependencies detected in statically resolved module edges.`]
       : graph.cycles.map(
           (c) =>
-            `- **${plain(c.id)}** (${c.nodeIds.length} files): \`${plain(c.cyclePath.join(" -> "))}\``,
+            `- **${plain(c.id)}** (${c.nodeIds.length} files). Members · ${c.nodeIds.map(plain).join(", ")}. Closed path · ${c.cyclePath.map(plain).join(" → ")}.`,
         )),
     ``,
     "## 4. Relationship evidence",
@@ -89,7 +90,9 @@ export function generateArchitectureMarkdownReport(graph: ProjectGraph): string 
     "",
     ...intelligenceReport(graph, plain),
     "",
-    "## 8. Methodological caveats",
+    ...architectureReport(graph, plain),
+    "",
+    "## 9. Methodological caveats",
     ``,
     `- Static AST parsing captures compile-time imports, re-exports, JSX references, hook invocations, and direct imported function calls.`,
     `- Runtime reflection, dependency injection containers, dynamic string-template imports, and external build plugins cannot be proven statically.`,

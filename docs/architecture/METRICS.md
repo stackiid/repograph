@@ -1,0 +1,42 @@
+# How to read Architecture health
+
+Every result uses the full validated graph before visual filtering and folding. A resolved edge goes from the importer to the dependency and groups all statements for that directed file pair. Confirmed and inferred relationships participate. External, missing, ambiguous and unsupported imports have no target and create no edge. A dependency can be type-only. Execution and business importance cannot be established by these measurements.
+
+## Cycles
+
+The ordered iterative Kosaraju algorithm traverses the graph and its transpose. A strongly connected component with at least two files, or one file with a self-loop, forms one group. Every internal edge belongs to a cycle. Members sort by file ID and groups by first member. The default path starts at the smallest member and uses a breadth-first search for a shortest return to that member. Trace loop fixes the first hop to the selected edge. It then finds a shortest return within that component. Every consecutive pair has relationship evidence. A component may contain many loops. The UI lists all internal edges for inspection instead of enumerating an exponential number of simple cycles. The report includes every member, a closed path per group and the underlying relationship evidence.
+
+## Entry points, depth and candidates
+
+Automatic entries require successful analysis outside the test category. They include recognized literal routes and the entry category. The latter covers main, index, app, server, cli, manage, wsgi or asgi in TS, TSX, JS, JSX and Python at the project root or under src or app, excluding deeply nested JS/TS index barrels. Additional main.go, Main.java, __main__.py and main files with js, ts, cjs, cts, mjs or mts extensions are recognized anywhere. These are heuristics. Use Rules to replace them with a nonempty list of analyzed files.
+
+Depth is the minimum number of resolved hops from any active entry. A multi-source breadth-first traversal processes roots and neighbors in lexical order. Entries have depth 0. A disconnected file or an entire graph without entries has null depth, shown as unreachable. A reachable cycle is visited once per file. The displayed path is one shortest witness.
+
+An orphan candidate must be unreachable, have zero incoming non-self dependencies and pass the eligibility checks. A candidate can import other files. Even a separate group with no entry can escape this test if every file has an incoming edge. Export candidates are top-level exported declarations other than methods with no matched target ID among indexed references. A recursive reference counts as use. With references disabled or absent, only file candidates are computed. Neither heuristic includes active entries, route-bearing files, excluded or unsuccessfully analyzed files, test and config categories, .d.ts, test.py, Go _test.go or Java Test.java suffixes. Candidate count includes both kinds and can exceed file count. The sidebar orphan filter counts files only.
+
+External consumers, runtime loaders, framework conventions, callbacks, generated source and partial indexing can hide references. A misleading entry name can suppress a finding. Never delete code based only on these candidates.
+
+## Structural metrics
+
+| Measurement | Formula and evidence |
+|---|---|
+| Fan-in and fan-out | Count distinct other source and target file IDs respectively. Self-loops are excluded. Opposite directions count separately. Select a contributing edge for locations. |
+| Instability | Out / (in + out), rounded to two decimals, or 0 if isolated. This compares outgoing and incoming connections. |
+| Degree centrality | (In + out) / (2 × (N - 1)), rounded to six decimals, where N includes all retained files. Use 0 if N is below two. Ranking uses descending score then file ID. The denominator is the maximum possible directed degree. Metadata and isolates affect normalization. |
+| Directory cohesion | Internal / (internal + crossing) using distinct directed non-self file pairs touching that exact parent directory. Subdirectories are separate groups. A crossing edge contributes once per incident directory. No incident edges means unavailable. This measures structural locality, not semantic relatedness. |
+
+For a five-file inventory, a file with three incoming and two outgoing neighbors has instability 0.40 and centrality 0.625. A folder with four internal and two crossing edges has cohesion 4/6, displayed as 0.667. No metric is automatically a defect.
+
+## Complexity and coverage
+
+File size comes from inventory bytes. Retained text line count is the number of segments after splitting at CRLF, CR, LF, U+2028 or U+2029. A trailing newline can add an empty line. Function size for indexed functions, methods, components and hooks with end locations is end line minus start line plus one. This includes the declaration, comments inside its span and nested functions.
+
+For clean Babel parses of JS, JSX, TS and TSX, the file decision count sums one per if, for, for-in, for-of, while, do-while, catch, ternary, non-default switch case and logical expression (including nullish coalescing). Each decision records its start line. Control nesting counts enclosing and current if, loop, switch, catch and ternary nodes, resetting at function boundaries. Cases and logical expressions add no nesting. Maximum nesting is the largest such count, or zero for no controls. Counts are syntax indicators. They do not compute independent executable paths. Recovered or failed syntax, Python, Java, Go and older graphs without profiles show unavailable branch values. Other indexed languages can still provide declaration spans.
+
+Overview shows retained language counts, total edges, cycle groups, non-package unresolved statements, active policy findings, file plus export candidates, parsed coverage, decisions summed over measured files and the maximum nesting among those files. If nothing is measured, it reports unavailability. No composite health score is generated.
+
+## Risk map
+
+Each of five columns contributes one flag at most. Rows sort by descending flag count then file ID. The columns are membership in a cycle group, at least one non-package unresolved statement, high directed degree, syntax complexity and at least one outgoing policy violation. Hub threshold is max(3, ceil(0.75 × maximum directed degree)). It highlights relatively connected files while excluding simple chains. Complexity starts at 10 decisions or 4 nested controls. These fixed review cutoffs are heuristics. The per-file explanation includes the underlying values, evidence or links to inspect them. N/A indicates missing syntax coverage. An unflagged file may still require review.
+
+See [rule semantics](RULES.md), [decisions](ADR/003-phase-three.md) and [benchmark limitations](../testing/PERFORMANCE_BENCHMARKS.md).

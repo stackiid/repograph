@@ -1,0 +1,11 @@
+# ADR 003 - Architecture metrics and project policies
+
+Accepted 2026-12-12. The [plan](../../release/PHASE_03_PLAN.md) gives baseline measurements and gates. No additional npm dependency, runtime service or persistence store was required.
+
+Replace recursive graph traversal with iterative strongly connected components and bounded-on-demand witnesses. This avoids call stack exhaustion and exponential cycle enumeration. Use one entry selector and directed edge inventory for consistent depth and candidate results. Use normalized degree for reproducible connectivity and exact-directory cohesion as a structural proxy. Retain file and edge IDs for inspection. [Metric definitions](../METRICS.md) give the formulas and limitations.
+
+Group the policy schema and matching logic separately from React. A constrained data-only format prevents code execution and ambiguous ordering. Folder assignment uses segment boundaries. Directional exceptions use paired bit masks, so both halves must match the same exception. Policy evaluation can report one layer and one ownership finding per edge. Explicit preview prevents automatic deployment of an imported draft. Project-scoped Save and JSON provide persistence without writing to global preferences.
+
+Graph and workspace version 1.2.0 adds a required versioned rule set and optional branch profiles. Existing 1.0.0 and 1.1.0 wrappers and snapshots are validated, copied, assigned empty automatic rules and reindexed for cycles and metrics. Missing old branch and symbol information stays unavailable. An old schema containing unexpected rules is rejected. Fresh snapshots check cycle paths, membership and edges, structural scores, entry metrics and summary counts against the records. Branch records are structurally checked. Source-free snapshots cannot prove that the recorded syntax describes real source. The worker protocol and IndexedDB store version remain unchanged.
+
+Read-time migration does not overwrite saved records. An explicit save replaces that project ID. Keep a 1.0.0 or 1.1.0 export for older clients. To roll back, serve the corresponding earlier build and restore its compatible backup or reimport original files in a separate profile. Do not change the version string on an incompatible snapshot.

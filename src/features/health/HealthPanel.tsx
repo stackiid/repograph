@@ -5,6 +5,7 @@ import type { GraphFilterState, ProjectGraph } from "@/core/contracts/types";
 import type { UnresolvedImportRecord } from "@/core/contracts/types";
 
 interface HealthPanelProps {
+  openArchitecture: () => void;
   graph: ProjectGraph;
   onUpdateFilter: (updater: (prev: GraphFilterState) => GraphFilterState) => void;
   filter: GraphFilterState;
@@ -14,6 +15,7 @@ interface HealthPanelProps {
 }
 
 export function HealthPanel({
+  openArchitecture,
   graph,
   onUpdateFilter,
   filter,
@@ -23,6 +25,14 @@ export function HealthPanel({
 }: HealthPanelProps) {
   return (
     <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
+      <div className="p-3">
+        <button
+          className="w-full py-2 border border-[var(--border-strong)] rounded bg-[var(--bg-raised)] text-xs font-semibold"
+          onClick={openArchitecture}
+        >
+          Open dashboard and rules →
+        </button>
+      </div>
       <AnalysisDiagnostics items={graph.diagnostics} />
       {/* Circular Dependencies */}
       <div className="p-3 space-y-2">
@@ -155,7 +165,7 @@ export function HealthPanel({
           Highest Centrality Hubs
         </div>
         {[...graph.nodes]
-          .sort((a, b) => b.metrics.fanIn - a.metrics.fanIn)
+          .sort((a, b) => b.metrics.centralityScore - a.metrics.centralityScore)
           .slice(0, 6)
           .map((hub) => (
             <button
@@ -168,7 +178,7 @@ export function HealthPanel({
                 {hub.path}
               </span>
               <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--accent-primary)] shrink-0">
-                in:{hub.metrics.fanIn}
+                degree {hub.metrics.fanIn + hub.metrics.fanOut}
               </span>
             </button>
           ))}

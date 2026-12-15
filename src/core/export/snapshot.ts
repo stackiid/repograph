@@ -1,3 +1,4 @@
+import { rejectDuplicateKeys } from "../contracts/jsonKeys";
 import { MAX_SNAPSHOT_BYTES, validateGraph } from "../contracts/validateGraph";
 import type { ProjectGraph } from "../contracts/types";
 import { OperationError } from "../diagnostics/operationError";
@@ -41,5 +42,6 @@ export function parseAndValidateSnapshotJson(rawJson: string): ProjectGraph {
       "Choose a RepoGraph snapshot file.",
     );
   }
+  rejectDuplicateKeys(rawJson);
   return { ...validateGraph(value), sourceKind: "snapshot-import" };
 }

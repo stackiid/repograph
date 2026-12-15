@@ -1,3 +1,4 @@
+import { measureBranches } from "../architecture/complexity";
 import { detectFrameworks } from "../frameworks/detect";
 import { jsImports } from "./javascript/imports";
 import { jsDeclarations } from "./javascript/declarations";
@@ -112,6 +113,7 @@ export const babelJsTsAdapter: ParserAdapter = {
       observations,
       routesDetected: Array.from(routesDetected),
       refinedCategory,
+      branches: parseErrors?.length ? undefined : measureBranches(ast.program),
       diagnostics,
       hadFatalSyntaxError: false,
     };

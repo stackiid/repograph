@@ -61,3 +61,21 @@ Same environment, workloads, commands and method as Phase 1. All three runs per 
 | 800 | 207.8 | 150.4 | 107.5 | 2,404,412 | 37.7 MB |
 
 Browser values are independent medians. At 800 files median worker time increased by 13.3 ms and first display by 62.1 ms. Faster extraction in this sample offsets some extra parsing and indexing time. JSON grew by 740,381 bytes with the richer records. These measurements establish cost on a sparse TypeScript chain. They cannot establish individual grammar performance or peak memory limits.
+
+## Phase 3 measured on 2026-12-12
+
+Same host, versions, commands and chain method as Phase 2. Three runs at each size verified N files and N minus one edges. The production browser benchmark now also opens the architecture dashboard while the graph is filtered to one node, verifies the full file count, then switches to Risk map. Times include automation and waiting for a visible control. Medians for each column are independent. The direct timer excludes final validation. Browser open includes worker transport, repeated validation, layout, visible render and two animation frames.
+
+| Nodes / edges | Direct ms across three runs | ZIP bytes | Extract ms | Parse ms | Resolve ms | Metrics ms | Worker ms | Open ms |
+|---|---|---|---|---|---|---|---|---|
+| 20 / 19 | 9.0, 10.5, 7.2 | 3,274 | 13.8 | 22.4 | 2.7 | 1.0 | 41.1 | 286.9 |
+| 200 / 199 | 44.0, 37.1, 38.5 | 33,453 | 73.6 | 43.3 | 16.8 | 2.0 | 141.0 | 552.5 |
+| 800 / 799 | 96.7, 103.0, 186.4 | 134,853 | 296.1 | 119.3 | 97.8 | 4.1 | 520.6 | 1,232.6 |
+
+| Files | Filter ms | Save ms | JSON ms | JSON bytes | Dashboard ms | Risk map ms | Page heap |
+|---|---|---|---|---|---|---|---|
+| 20 | 42.4 | 78.1 | 81.6 | 61,296 | 101.9 | 46.3 | 13.9 MB |
+| 200 | 70.3 | 80.9 | 71.9 | 619,053 | 89.7 | 53.7 | 17.8 MB |
+| 800 | 193.9 | 150.8 | 157.3 | 2,483,858 | 90.0 | 36.7 | 37.8 MB |
+
+Production HTML grew from 1,997.81 to 2,047.85 kB and gzip from 617.23 to 633.34 kB. At 800 files, median first view rose by 71.4 ms. The extraction stage alone varied by 65.1 ms between phase medians, so these runs do not isolate a causal effect. Chromium heap estimates omit peak worker memory. Long direct runs and small sample sizes limit comparisons. The separate 20,000-node chain and ring test exercises the SCC algorithm only. It does not establish browser rendering capacity.

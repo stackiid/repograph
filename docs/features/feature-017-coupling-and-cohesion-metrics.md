@@ -1,15 +1,55 @@
-# 017 - Coupling and cohesion metrics
+# Feature 017 - Coupling and cohesion metrics
 
-Macro-phase 3. Baseline status PARTIAL.
+Macro-phase 3 · COMPLETE · Required · Completed 2026-12-12
 
-## Observed boundary
+Dependencies and related work include 006, 007, 016. See [ADR 003](../architecture/ADR/003-phase-three.md), [formulas and provenance](../architecture/METRICS.md) and [policy semantics](../architecture/RULES.md).
 
-Cohesion missing. Evidence location: src/core/graph/metricsEngine.ts. Acceptance suite absent.
+## Problem and user story
 
-## Requirement
+Fan counts existed but folder cohesion, contributing edges and a shared explanation were missing.
 
-Implement documented coupling/cohesion measures using actual graph relationships. Expose contributing nodes/edges and exact formulas. Do not automatically label a score as a defect.
+As a designer I want to see which dependencies account for a folder’s connectivity.
 
-## Acceptance pending
+## Implementation and contract
 
-formulas are tested with hand-calculated fixtures; UI explains meaning and limitations.
+Use distinct non-self directed pairs. Instability is out divided by in plus out, rounded to two decimals with zero for an isolated file. Cohesion is internal divided by internal plus crossing edges touching the exact parent directory. Return null for no incident edges. Retain edge IDs for both sets.
+
+The canonical ProjectGraph is separate from filtered views. Core modules use file, symbol and relationship IDs. Views receive typed callbacks for selection and inspection. The full graph and applied settings drive JSON and Markdown.
+
+## Interaction and recovery
+
+Select a file under Metrics and open Folder contributors to inspect the internal and crossing evidence. Chromium showed the folder section and navigated to real relationship evidence.
+
+Import exposes progress and cancellation. Architecture health displays a loading message, an empty state, calculated results or a recoverable error with retry. No active rule is reported as no checks. Invalid policy drafts disable application. Source-free snapshots limit location navigation. Use the labeled buttons, keyboard focus, Escape and visible text in addition to colors. Retry a valid input after rejection.
+
+## Compatibility, safety and performance
+
+The browser worker analyzes local project text. The architecture views and policy checks use local memory. No new package or network service is required. A local ZIP or rule file generates no external requests. Explicit Save uses IndexedDB. Browser downloads use Blob URLs. Default JSON omits source and relationship snippets but retains names, rules, paths and derived measurements. Review exports before sharing.
+
+Graph schema 1.2.0 validates applied rules and metrics. Opening a 1.0.0 or 1.1.0 record rebuilds topology with automatic roots without overwriting storage. Reimport original files to fill missing parser data. Keep an earlier export for rollback. To undo policy changes, import the backup, preview and apply before saving.
+
+Median graph metric time was 4.1 ms on the 800-file chain. The dashboard took 90.0 ms to open, including automation. These are integrated measurements. See [benchmarks](../testing/PERFORMANCE_BENCHMARKS.md).
+
+## Files and tests
+
+- `src/core/architecture/coupling.ts`
+- `src/core/graph/metricsEngine.ts`
+- `src/features/architecture/MetricDetail.tsx`
+- `src/features/architecture/EdgeLink.tsx`
+- `src/test/architecture/metrics.test.ts`
+- `src/test/architecture/report.test.ts`
+- `tests/browser/phase03.py`
+
+The [file inventory](../release/CHANGES_03.md) identifies every addition and edit. No files were removed.
+
+## Verification and acceptance
+
+- [x] The fixture measured 3 incoming, 2 outgoing, 0.40 instability and 4/6 cohesion. Duplicate pairs, self-loops, a crossing-only folder and an isolated folder were exercised.
+- [x] Project-level results are traceable through the architecture views and the original analysis records.
+- [x] Browser workflow, compatibility and full regression checks passed.
+
+`node_modules/.bin/vitest run src/test/architecture` passed 24 tests. `npx --no-install vitest run` passed 119 tests. `npx --no-install tsc --noEmit`, `node tests/architecture.mjs` and `npm run build` exited 0. `CHROMIUM_BIN=/tmp/chromium AXE_JS=../qa/node_modules/axe-core/axe.min.js QA_DIR=/tmp python -B tests/browser/phase03.py` passed. See the [QA record](../testing/MANUAL_QA.md) and [verification table](../release/PHASE_03_REPORT.md).
+
+## Limits and interpretation
+
+A flat layout or generated files can inflate locality. Dependencies between related subdirectories lower it. This proxy cannot determine whether responsibilities belong together.

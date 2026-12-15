@@ -1,3 +1,6 @@
+import { emptyRules, type RuleSet } from "./rules";
+import { validateRules } from "../rules/schema";
+import { rebuildTopology } from "../rules/apply";
 import { frameworkNames, frameworkRoles, type FrameworkFinding } from "./frameworks";
 import { referenceShape, validReferences, flowShape, validFlows } from "./validateIntelligence";
 import { isOperationStage } from "../diagnostics/operationError";
@@ -149,6 +152,7 @@ const node = fields<FileNode>({
   analysisStatus: oneOf("analyzed", "metadata-only", "skipped-limit", "parse-error"),
   symbols: list(symbol),
   frameworks: optional(list(framework)),
+  branches: optional(fields({ decisions: count, nesting: count, lines: list(positive) })),
   routesDetected: strings,
   metrics,
 });
@@ -257,6 +261,14 @@ const summary = fields<AnalysisSummary>({
   }),
 });
 const graphShape = fields<ProjectGraph>({
+  rules: (v): v is RuleSet => {
+    try {
+      validateRules(v);
+      return true;
+    } catch (err) {
+      invalid(err instanceof Error ? err.message : "Invalid architecture rules.");
+    }
+  },
   schemaVersion: oneOf(REPOGRAPH_SCHEMA_VERSION),
   id,
   name: text,
@@ -288,8 +300,12 @@ function invalid(detail: string): never {
 }
 
 export function validateGraph(value: unknown): ProjectGraph {
-  if (record(value) && value.schemaVersion === "1.0.0")
-    value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION };
+  const legacy =
+    record(value) && (value.schemaVersion === "1.0.0" || value.schemaVersion === "1.1.0");
+  if (legacy && record(value)) {
+    if ("rules" in value) invalid("unexpected architecture rules in an old schema.");
+    value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION, rules: emptyRules() };
+  }
   if (!record(value) || value.schemaVersion !== REPOGRAPH_SCHEMA_VERSION)
     invalid("unsupported schema version.");
   if (!graphShape(value)) invalid("malformed or oversized graph record.");
@@ -302,6 +318,14 @@ export function validateGraph(value: unknown): ProjectGraph {
   if (nodes.size !== value.nodes.length || edges.size !== value.edges.length)
     invalid("duplicate graph identity.");
   for (const n of nodes.values()) {
+    if (
+      n.branches &&
+      (n.analysisStatus !== "analyzed" ||
+        !["javascript", "typescript", "jsx", "tsx"].includes(n.language) ||
+        n.branches.lines.length !== n.branches.decisions ||
+        n.branches.lines.some((l) => l > n.lineCount))
+    )
+      invalid("invalid branch profile.");
     if (n.frameworks?.some((f) => f.line > n.lineCount))
       invalid("framework finding outside source.");
     if (
@@ -347,6 +371,17 @@ export function validateGraph(value: unknown): ProjectGraph {
     )
       invalid("unknown cycle member.");
   const s = value.summary;
+  const languages = new Map<string, number>();
+  for (const n of nodes.values()) languages.set(n.language, (languages.get(n.language) ?? 0) + 1);
+  if (
+    s.analyzedFiles !== value.nodes.filter((n) => n.analysisStatus === "analyzed").length ||
+    s.parseErrorCount !== value.nodes.filter((n) => n.analysisStatus === "parse-error").length ||
+    s.externalImportCount !==
+      value.unresolvedImports.filter((u) => u.reason === "external-package").length ||
+    Object.keys(s.languageBreakdown).length !== languages.size ||
+    [...languages].some(([k, count]) => s.languageBreakdown[k] !== count)
+  )
+    invalid("inconsistent metric coverage.");
   if (
     s.analyzedFiles + s.metadataOnlyFiles + s.parseErrorCount !== nodes.size ||
     s.excludedEntries !== value.excludedEntries.length ||
@@ -358,6 +393,46 @@ export function validateGraph(value: unknown): ProjectGraph {
     s.totalEvidenceCount !== value.edges.reduce((sum, e) => sum + e.evidence.length, 0)
   )
     invalid("inconsistent inventory counts.");
+  let fresh: ProjectGraph;
+  try {
+    fresh = rebuildTopology(value);
+  } catch (err) {
+    invalid(err instanceof Error ? err.message : "Invalid architecture settings.");
+  }
+  if (legacy) return fresh;
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+  if (
+    fresh.cycles.length !== value.cycles.length ||
+    value.cycles.some((c, i) => {
+      const current = fresh.cycles[i];
+      return (
+        c.id !== current.id ||
+        !same(c.cyclePath, current.cyclePath) ||
+        !same(c.nodeIds, current.nodeIds) ||
+        !same(c.edgeIds, current.edgeIds)
+      );
+    }) ||
+    value.edges.some((e, i) => e.inCycle !== fresh.edges[i].inCycle)
+  )
+    invalid("cycle does not match graph evidence.");
+  if (
+    fresh.summary.orphanCandidateCount !== s.orphanCandidateCount ||
+    value.nodes.some((n, i) => {
+      const a = n.metrics,
+        b = fresh.nodes[i].metrics;
+      return (
+        a.fanIn !== b.fanIn ||
+        a.fanOut !== b.fanOut ||
+        a.instability !== b.instability ||
+        a.centralityScore !== b.centralityScore ||
+        a.inCycle !== b.inCycle ||
+        a.isEntryCandidate !== b.isEntryCandidate ||
+        a.depthFromEntry !== b.depthFromEntry ||
+        a.isOrphanCandidate !== b.isOrphanCandidate
+      );
+    })
+  )
+    invalid("metrics do not match entries and edges.");
   return value;
 }
 const workspace = fields<SavedWorkspaceRecord>({
@@ -377,8 +452,8 @@ export function validateWorkspace(v: unknown): SavedWorkspaceRecord {
   if (
     record(v) &&
     record(v.graph) &&
-    v.schemaVersion === "1.0.0" &&
-    v.graph.schemaVersion === "1.0.0"
+    (v.schemaVersion === "1.0.0" || v.schemaVersion === "1.1.0") &&
+    v.graph.schemaVersion === v.schemaVersion
   )
     v = { ...v, schemaVersion: REPOGRAPH_SCHEMA_VERSION, graph: validateGraph(v.graph) };
   if (record(v) && record(v.graph) && v.schemaVersion !== v.graph.schemaVersion)
