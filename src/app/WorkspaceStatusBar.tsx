@@ -36,7 +36,7 @@ export function WorkspaceStatusBar({
         <span className="hidden sm:inline text-[var(--text-muted)]">Layout: {layoutMode}</span>
         {filter.focusNodeId && (
           <span className="text-[var(--accent-primary)]">
-            Focus: {filter.focusNodeId} ({filter.focusDepth}h)
+            Focus: {filter.focusNodeId} ({filter.focusDirection}, {filter.focusDepth} hops)
           </span>
         )}
       </div>

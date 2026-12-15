@@ -64,6 +64,7 @@ async function transact<T>(
 export async function saveWorkspaceLocally(
   graph: ProjectGraph,
   includeSourceText: boolean,
+  navigation?: SavedWorkspaceRecord["navigation"],
 ): Promise<SavedWorkspaceRecord> {
   const payload = snapshotPayload(graph, includeSourceText);
   const record = validateWorkspace({
@@ -76,7 +77,8 @@ export async function saveWorkspaceLocally(
     nodeCount: graph.nodes.length,
     edgeCount: graph.edges.length,
     includesSourceText: includeSourceText,
-    estimatedBytes: new Blob([JSON.stringify(payload)]).size,
+    estimatedBytes: new Blob([JSON.stringify(payload), JSON.stringify(navigation) ?? ""]).size,
+    ...(navigation ? { navigation } : {}),
     graph: payload,
   });
   await transact("readwrite", (store) => store.put(record));

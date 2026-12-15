@@ -435,7 +435,20 @@ export function validateGraph(value: unknown): ProjectGraph {
     invalid("metrics do not match entries and edges.");
   return value;
 }
+const validNavigation = fields<import("./project").Exploration>({
+  history: list(path, 100),
+  cursor: count,
+  pins: list(path, 100),
+  bookmarks: list(
+    fields<{ id: string; name: string }>({
+      id: path,
+      name: (v): v is string => text(v) && v.length <= 80 && !!v.trim(),
+    }),
+    100,
+  ),
+});
 const workspace = fields<SavedWorkspaceRecord>({
+  navigation: optional(validNavigation),
   schemaVersion: oneOf(REPOGRAPH_SCHEMA_VERSION),
   id,
   name: text,

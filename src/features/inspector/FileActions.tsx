@@ -87,7 +87,7 @@ export function FileActions({
           type="button"
           disabled={!hasSource}
           onClick={() => onOpenSourceAtLine(selectedNode.id, 1)}
-          className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[#061310] flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
+          className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--on-accent)] flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
         >
           <FontAwesomeIcon icon={faCode} />
           <span>Source Preview</span>
@@ -107,6 +107,8 @@ export function FileActions({
           onClick={() =>
             onUpdateFilter((prev) => ({
               ...prev,
+              focusDirection: isFocusedHere ? "both" : prev.focusDirection,
+              focusDepth: isFocusedHere ? 1 : prev.focusDepth,
               focusNodeId: isFocusedHere ? null : selectedNode.id,
             }))
           }
@@ -142,11 +144,28 @@ export function FileActions({
 
       {isFocusedHere && (
         <div className="flex items-center justify-between pt-1 text-[11px] font-mono text-[var(--text-secondary)]">
-          <span>Neighborhood hops:</span>
+          <label>
+            Direction
+            <select
+              className="block bg-[var(--bg-raised)] p-1"
+              value={filter.focusDirection}
+              onChange={(e) => {
+                const focusDirection = e.target.value as GraphFilterState["focusDirection"];
+                onUpdateFilter((prev) => ({ ...prev, focusDirection }));
+              }}
+            >
+              <option value="both">Both</option>
+              <option value="incoming">Incoming</option>
+              <option value="outgoing">Outgoing</option>
+            </select>
+          </label>
+          <span>Hops</span>
           <div className="flex gap-1">
             {[1, 2, 3].map((d) => (
               <button
                 key={d}
+                aria-pressed={filter.focusDepth === d}
+                aria-label={d + " hops"}
                 type="button"
                 onClick={() => onUpdateFilter((prev) => ({ ...prev, focusDepth: d }))}
                 className={`px-2 py-0.5 rounded border cursor-pointer ${

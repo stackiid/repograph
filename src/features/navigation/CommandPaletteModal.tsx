@@ -1,3 +1,4 @@
+import { layouts } from "@/core/graph/layoutEngine";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import React, { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -8,6 +9,7 @@ import type { FileNode, LayoutMode } from "../../core/contracts/types";
  * 1. KEYBOARD COMMAND PALETTE (Ctrl+K / Cmd+K)
  * ========================================================================== */
 interface CommandPaletteModalProps {
+  commands: { id: string; label: string; run: () => void }[];
   open: boolean;
   onClose: () => void;
   nodes: FileNode[];
@@ -20,6 +22,7 @@ interface CommandPaletteModalProps {
 
 export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   open,
+  commands,
   onClose,
   nodes,
   onSelectFile,
@@ -37,21 +40,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   const actions = useMemo(
     () => [
-      {
-        id: "act-hier",
-        label: "Switch Layout: Hierarchical Dependency Flow",
-        run: () => onSetLayout("hierarchical"),
-      },
-      {
-        id: "act-dir",
-        label: "Switch Layout: Directory Swimlane Clusters",
-        run: () => onSetLayout("directory"),
-      },
-      {
-        id: "act-rad",
-        label: "Switch Layout: Radial Centrality Rings",
-        run: () => onSetLayout("radial"),
-      },
+      ...commands,
+      ...(Object.keys(layouts) as LayoutMode[]).map((k) => ({
+        id: "layout-" + k,
+        label: "Switch layout to " + layouts[k],
+        run: () => onSetLayout(k),
+      })),
       {
         id: "act-theme",
         label: "Toggle Dark / Light Color Theme",
@@ -68,7 +62,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         run: onResetFilters,
       },
     ],
-    [onSetLayout, onToggleTheme, onOpenExport, onResetFilters],
+    [commands, onSetLayout, onToggleTheme, onOpenExport, onResetFilters],
   );
 
   const filteredActions = useMemo(() => {
@@ -94,6 +88,26 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   return (
     <div
       ref={dialogRef}
+      onKeyDown={(event) => {
+        if (
+          event.nativeEvent.isComposing ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.metaKey ||
+          event.shiftKey
+        )
+          return;
+        const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("input,button"));
+        const i = items.indexOf(event.target as HTMLElement);
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          items[(i + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
+        }
+        if (i === 0 && event.key === "Enter") {
+          event.preventDefault();
+          items[1]?.click();
+        }
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
@@ -109,17 +123,29 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           <input
             type="text"
             data-initial-focus
+            maxLength={256}
+            aria-label="Search commands and files"
+            aria-describedby="palette-help"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to file, symbol, or run workspace command..."
-            className="flex-1 bg-transparent text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-muted)]">
             ESC
           </span>
         </div>
 
-        <div className="max-h-96 overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
+        <p id="palette-help" className="px-3 py-2 text-xs text-[var(--text-secondary)]">
+          Up and Down choose. Enter runs the first match or focused result. Escape closes. Up to 25
+          files.
+        </p>
+        {!filteredActions.length && !filteredFiles.length && (
+          <p role="status" className="p-3">
+            No matches. Try a file path or command.
+          </p>
+        )}
+        <div className="max-h-[min(24rem,55dvh)] overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
           {filteredActions.length > 0 && (
             <div className="p-2 space-y-0.5">
               <div className="px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">

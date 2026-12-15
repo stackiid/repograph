@@ -109,7 +109,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     );
                   })
                 }
-                className="px-3 py-1.5 rounded bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[#061310] font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--on-accent)] font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <FontAwesomeIcon icon={faDownload} />
                 Download JSON

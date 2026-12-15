@@ -1,20 +1,23 @@
+import { useExplorer } from "@/features/navigation/useExplorer";
+import { ExplorationBar } from "@/features/navigation/ExplorationBar";
+import { ExploreDialog } from "@/features/navigation/ExploreDialog";
+import { paletteShortcut, emptyNavigation } from "@/features/navigation/history";
 import { ArchitectureDialog } from "@/features/architecture/ArchitectureDialog";
 import { useWideWorkspace } from "@/shared/hooks/useWideWorkspace";
 import { useProjectImport } from "@/features/project-import/useProjectImport";
 import { describeFailure } from "@/core/diagnostics/operationError";
-import { createInitialFilterState } from "@/features/graph-explorer/defaultFilters";
+
 import { loadPreferences, type PersistedPreferences } from "@/features/settings/preferences";
 import { WorkspaceToolbar } from "@/app/WorkspaceToolbar";
 import { WorkspaceStatusBar } from "@/app/WorkspaceStatusBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   type AnalysisOptions,
-  type GraphFilterState,
   type LayoutMode,
   type ProjectGraph,
   type SavedWorkspaceRecord,
 } from "@/core/contracts/types";
-import { filterProjectGraphView } from "@/core/analysis/analyzeProject";
+
 import { findShortestDependencyPath, type PathDirectionMode } from "@/core/graph/pathFinder";
 import {
   PREFERENCES_STORAGE_KEY,
@@ -53,12 +56,8 @@ export default function App() {
   // Active workspace & ingestion states
   const [activeGraph, setActiveGraph] = useState<ProjectGraph | null>(null);
   // Explorer / Selection / Panels state
-  const [filter, setFilter] = useState<GraphFilterState>(createInitialFilterState);
+  const [appearance, setAppearance] = useState(initialPrefs.appearance);
   const [leftTab, setLeftTab] = useState<LeftSidebarTab>("explorer");
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
-  const [focusRequestCounter, setFocusRequestCounter] = useState(0);
-
   // Responsive panels & drawers
   const [leftPanelOpen, setLeftPanelOpen] = useState(true);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
@@ -69,6 +68,20 @@ export default function App() {
   const [pathEndId, setPathEndId] = useState("");
   const [pathMode, setPathMode] = useState<PathDirectionMode>("directed");
 
+  const explorer = useExplorer(activeGraph, appearance, !!pathStartId && !!pathEndId, () => {
+    if (!wide) setMobileDrawer("right");
+    else setRightPanelOpen(true);
+  });
+  const {
+    filter,
+    setFilter,
+    view: filteredView,
+    selected: selectedNodeId,
+    edge: selectedEdgeId,
+    request: focusRequestCounter,
+    select: handleSelectNode,
+    link: handleSelectEdge,
+  } = explorer;
   // Source viewer & dialogs
   const [sourcePreviewTarget, setSourcePreviewTarget] = useState<{
     fileId: string;
@@ -87,7 +100,8 @@ export default function App() {
   // Sync theme attribute on <html>
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
+    document.documentElement.dataset.motion = motionPref;
+  }, [theme, motionPref]);
 
   // Persist user preferences locally
   useEffect(() => {
@@ -95,6 +109,7 @@ export default function App() {
       const payload: PersistedPreferences = {
         theme,
         motionPref,
+        appearance,
         defaultLayout: layoutMode,
         localOnlyMode,
         options: analysisOptions,
@@ -103,7 +118,7 @@ export default function App() {
     } catch {
       setStorageError("Preferences could not be saved in this browser.");
     }
-  }, [theme, motionPref, layoutMode, localOnlyMode, analysisOptions]);
+  }, [theme, motionPref, appearance, layoutMode, localOnlyMode, analysisOptions]);
 
   // Load saved IndexedDB workspaces on mount
   const refreshSavedWorkspaces = useCallback(async () => {
@@ -118,18 +133,9 @@ export default function App() {
   // Global keyboard shortcut: Ctrl/Cmd + K for Command Palette, Escape to clear mobile drawer
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        if (
-          activeGraph &&
-          !(
-            e.target instanceof HTMLInputElement ||
-            e.target instanceof HTMLTextAreaElement ||
-            document.querySelector('[role="dialog"]')
-          )
-        ) {
-          e.preventDefault();
-          setCommandPaletteOpen((open) => !open);
-        }
+      if (activeGraph && paletteShortcut(e)) {
+        e.preventDefault();
+        setCommandPaletteOpen(true);
       } else if (e.key === "Escape") {
         if (mobileDrawer !== "none") {
           setMobileDrawer("none");
@@ -140,17 +146,19 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeGraph, mobileDrawer]);
 
-  const activateLoadedGraph = useCallback((graph: ProjectGraph) => {
-    setActiveGraph(graph);
-    setSaveToastState("idle");
-    setFilter(createInitialFilterState());
-    setSelectedNodeId(null);
-    setSelectedEdgeId(null);
-    setPathStartId("");
-    setPathEndId("");
-    setLeftTab("explorer");
-    setMobileDrawer("none");
-  }, []);
+  const activateLoadedGraph = useCallback(
+    (graph: ProjectGraph, saved?: SavedWorkspaceRecord["navigation"]) => {
+      setActiveGraph(graph);
+      setSaveToastState("idle");
+      explorer.load(graph, saved);
+      setPathMode("directed");
+      setPathStartId("");
+      setPathEndId("");
+      setLeftTab("explorer");
+      setMobileDrawer("none");
+    },
+    [],
+  );
 
   const {
     progress,
@@ -171,7 +179,7 @@ export default function App() {
     if (!activeGraph) return;
     try {
       setSaveToastState("idle");
-      await saveWorkspaceLocally(activeGraph, true);
+      await saveWorkspaceLocally(activeGraph, true, explorer.nav);
       setStorageError(null);
       await refreshSavedWorkspaces();
       setSaveToastState("saved");
@@ -181,48 +189,17 @@ export default function App() {
     }
   };
 
-  // Filtered view state (never mutates canonical activeGraph)
-  const filteredView = useMemo(() => {
-    if (!activeGraph) return { nodes: [], edges: [] };
-    return filterProjectGraphView(activeGraph, filter);
-  }, [activeGraph, filter]);
-
   // Active Shortest Path calculation
   const activePathResult = useMemo(() => {
     if (!activeGraph || !pathStartId || !pathEndId) return null;
-    return findShortestDependencyPath(pathStartId, pathEndId, activeGraph.edges, pathMode);
-  }, [activeGraph, pathStartId, pathEndId, pathMode]);
-
-  const handleSelectNode = useCallback((nodeId: string | null) => {
-    if (nodeId?.startsWith("[dir]:")) {
-      setFilter((prev) => ({
-        ...prev,
-        collapsedDirectories: prev.collapsedDirectories.filter((dir) => "[dir]:" + dir !== nodeId),
-      }));
-      return;
-    }
-    setSelectedNodeId(nodeId);
-    if (nodeId) {
-      setSelectedEdgeId(null);
-      if (window.innerWidth < 1024) {
-        setMobileDrawer("right");
-      }
-    }
-  }, []);
-
-  const handleSelectEdge = useCallback((edgeId: string | null) => {
-    if (edgeId)
-      setFilter((prev) =>
-        prev.collapsedDirectories.length ? { ...prev, collapsedDirectories: [] } : prev,
-      );
-    setSelectedEdgeId(edgeId);
-    if (edgeId) {
-      setSelectedNodeId(null);
-      if (window.innerWidth < 1024) {
-        setMobileDrawer("right");
-      }
-    }
-  }, []);
+    return findShortestDependencyPath(
+      pathStartId,
+      pathEndId,
+      activeGraph.edges,
+      pathMode,
+      filter.enabledRelationshipKinds,
+    );
+  }, [activeGraph, pathStartId, pathEndId, pathMode, filter.enabledRelationshipKinds]);
 
   const previewFileObj = useMemo(() => {
     if (!activeGraph || !sourcePreviewTarget) return null;
@@ -247,6 +224,7 @@ export default function App() {
       savedWorkspaces={savedWorkspaces}
       onClearAllLocalData={async () => {
         await clearAllLocalRepoGraphData();
+        explorer.setNav(emptyNavigation());
         setStorageError(null);
         await refreshSavedWorkspaces();
       }}
@@ -282,7 +260,7 @@ export default function App() {
           onDownloadDemoZip={handleDownloadDemoZip}
           onOpenSavedWorkspace={(rec) => {
             cancel();
-            activateLoadedGraph(rec.graph);
+            activateLoadedGraph(rec.graph, rec.navigation);
           }}
           onDeleteSavedWorkspace={async (id) => {
             if (!window.confirm("Delete this saved project from this browser?")) return;
@@ -309,12 +287,9 @@ export default function App() {
       onChangeTab={setLeftTab}
       filter={filter}
       onUpdateFilter={setFilter}
-      onResetFilters={() => setFilter(createInitialFilterState())}
+      onResetFilters={explorer.reset}
       selectedNodeId={selectedNodeId}
-      onSelectNode={(id) => {
-        handleSelectNode(id);
-        setFocusRequestCounter((c) => c + 1);
-      }}
+      onSelectNode={explorer.jump}
       onOpenSourceAtLine={(fileId, line) => setSourcePreviewTarget({ fileId, line: line ?? 1 })}
       pathStartId={pathStartId}
       pathEndId={pathEndId}
@@ -340,7 +315,8 @@ export default function App() {
       onSelectEdge={handleSelectEdge}
       onCenterSelectedNode={() => {
         setMobileDrawer("none");
-        setFocusRequestCounter((c) => c + 1);
+        explorer.fit();
+        setMobileDrawer("none");
       }}
       onUpdateFilter={setFilter}
       onOpenSourceAtLine={(fileId, line) => setSourcePreviewTarget({ fileId, line: line ?? 1 })}
@@ -376,7 +352,7 @@ export default function App() {
           inspect={(id) => {
             setArchitecture(false);
             setRightPanelOpen(true);
-            handleSelectEdge(id);
+            handleSelectEdge(id, true);
           }}
           source={(fileId, line) => {
             setArchitecture(false);
@@ -425,20 +401,28 @@ export default function App() {
         )}
 
         {/* Center Graph Canvas */}
-        <main className="flex-1 min-w-0 h-full">
-          <GraphCanvas
-            visibleNodes={filteredView.nodes}
-            visibleEdges={filteredView.edges}
-            layoutMode={layoutMode}
-            selectedNodeId={selectedNodeId}
-            selectedEdgeId={selectedEdgeId}
-            activePathResult={activePathResult}
-            focusRequestCounter={focusRequestCounter}
-            motionPref={motionPref}
-            onSelectNode={handleSelectNode}
-            onSelectEdge={handleSelectEdge}
-            onResetFilters={() => setFilter(createInitialFilterState())}
-          />
+        <main className="flex-1 min-w-0 h-full flex flex-col">
+          <ExplorationBar explorer={explorer} />
+          <div className="flex-1 min-h-0">
+            <GraphCanvas
+              view={filteredView}
+              appearance={appearance}
+              pins={explorer.nav.pins}
+              fitSelection={explorer.fit}
+              openLink={(id) => explorer.link(id, true)}
+              visibleNodes={filteredView.nodes}
+              visibleEdges={filteredView.edges}
+              layoutMode={layoutMode}
+              selectedNodeId={selectedNodeId}
+              selectedEdgeId={selectedEdgeId}
+              activePathResult={activePathResult}
+              focusRequestCounter={focusRequestCounter}
+              motionPref={motionPref}
+              onSelectNode={handleSelectNode}
+              onSelectEdge={handleSelectEdge}
+              onResetFilters={explorer.reset}
+            />
+          </div>
         </main>
 
         {/* Desktop Right Inspector */}
@@ -464,7 +448,7 @@ export default function App() {
 
       {/* 3. BOTTOM STATUS BAR */}
       <WorkspaceStatusBar
-        filteredView={filteredView}
+        filteredView={{ nodes: filteredView.files, edges: filteredView.links }}
         activeGraph={activeGraph}
         layoutMode={layoutMode}
         filter={filter}
@@ -485,26 +469,58 @@ export default function App() {
         }
       />
 
+      <ExploreDialog
+        files={activeGraph.nodes}
+        explorer={explorer}
+        appearance={appearance}
+        change={setAppearance}
+        layout={layoutMode}
+        setLayout={setLayoutMode}
+      />
       <CommandPaletteModal
         open={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
         nodes={activeGraph.nodes}
-        onSelectFile={(id) => {
-          handleSelectNode(id);
-          setFocusRequestCounter((c) => c + 1);
-        }}
+        onSelectFile={explorer.jump}
+        commands={[
+          {
+            id: "help",
+            label: "Show keyboard shortcut help",
+            run: () => explorer.show("Shortcuts"),
+          },
+          {
+            id: "nav",
+            label: "Manage bookmarks, pinned files and history",
+            run: () => explorer.show("Navigation"),
+          },
+          {
+            id: "legend",
+            label: "Explain graph symbols in legend",
+            run: () => explorer.show("Legend"),
+          },
+          ...(selectedNodeId
+            ? [{ id: "fit", label: "Fit selection in viewport", run: explorer.fit }]
+            : []),
+          ...explorer.nav.bookmarks
+            .filter((b) => explorer.ids.has(b.id))
+            .map((b) => ({
+              id: "bookmark-" + b.name,
+              label: "Open bookmark " + b.name,
+              run: () => explorer.jump(b.id),
+            })),
+        ]}
         onSetLayout={setLayoutMode}
         onToggleTheme={toggleTheme}
         onOpenExport={() => setExportModalOpen(true)}
-        onResetFilters={() => setFilter(createInitialFilterState())}
+        onResetFilters={explorer.reset}
       />
 
       <ExportModal
         open={exportModalOpen}
         onClose={() => setExportModalOpen(false)}
         graph={activeGraph}
-        visibleNodes={filteredView.nodes}
-        visibleEdges={filteredView.edges}
+        visibleNodes={filteredView.files}
+        visibleEdges={filteredView.links}
         layoutMode={layoutMode}
       />
 

@@ -127,7 +127,7 @@ export function DemoPreview({
                   type="button"
                   disabled={isAnalyzing}
                   onClick={() => onLoadDemo(demo.id)}
-                  className="flex-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[#061310] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="flex-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--on-accent)] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <FontAwesomeIcon icon={faPlay} className="text-[10px]" />
                   Load Demo Graph

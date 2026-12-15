@@ -1,3 +1,4 @@
+import { createInitialFilterState } from "./defaultFilters";
 import { CodePanel } from "./panels/CodePanel";
 import { searchSource } from "../search/searchSource";
 import { groupFiles } from "@/core/graph/groupFiles";
@@ -131,12 +132,15 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   const toggleFoldDirectoryInGraph = (dir: string) => {
     if (dir === ".") return;
     onUpdateFilter((prev) => {
-      const exists = prev.collapsedDirectories.includes(dir);
+      const folds = prev.groupBy === "folder" ? prev.collapsedDirectories : [];
+      const exists = folds.includes(dir);
       return {
         ...prev,
+        groupBy: "folder",
+        autoGroup: false,
         collapsedDirectories: exists
           ? prev.collapsedDirectories.filter((d) => d !== dir)
-          : [...prev.collapsedDirectories, dir],
+          : [...folds, dir],
       };
     });
   };
@@ -246,6 +250,15 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       {/* TAB 3: SHORTEST DEPENDENCY PATH FINDER */}
       {activeTab === "paths" && (
         <PathFinderPanel
+          enabled={filter.enabledRelationshipKinds}
+          toggle={toggleRelationshipKind}
+          reveal={() =>
+            onUpdateFilter((p) => ({
+              ...createInitialFilterState(),
+              autoGroup: false,
+              enabledRelationshipKinds: p.enabledRelationshipKinds,
+            }))
+          }
           pathStartId={pathStartId}
           onChangePathStart={onChangePathStart}
           graph={graph}

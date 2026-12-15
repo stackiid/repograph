@@ -24,12 +24,12 @@ def verify_docs():
         assert f"({doc.name})" in row[1] and f"({doc.name})" in index, feature
         assert row[3].strip() in {"PLANNED","PARTIAL","BLOCKED","IN_PROGRESS","IMPLEMENTED-UNVERIFIED","EXISTING-VERIFIED","COMPLETE"}
         assert row[3].strip() in doc.read_text()
-        assert (row[3].strip()=="COMPLETE") == (n<=24), feature
+        assert (row[3].strip()=="COMPLETE") == (n<=34), feature
     for file in [*ROOT.glob("*.md"), *(ROOT/"docs").rglob("*.md")]:
         for link in re.findall(r'\[[^\]\n]+\]\(([^)\n]+)\)',file.read_text()):
             if not link.startswith(("http:", "https:", "#")):
                 assert (file.parent/link.split("#")[0]).is_file(), (file,link)
-    print("PASS 70 feature documents, index, status rows, Phase 3 scope and local documentation links")
+    print("PASS 70 feature documents, index, status rows, Phase 4 scope and local documentation links")
 
 
 def sources():

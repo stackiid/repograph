@@ -13,3 +13,7 @@ Abort checks run between files in the reference index and during flow constructi
 ## Phase 3 resource use
 
 After ordering adjacency and IDs, the iterative SCC passes take linear work in nodes and edges. Representative closed paths stay within disjoint groups. Requesting another path searches one component. Depth uses a queue cursor and sorted neighbors. Directory counts use one pass over directed pairs. Project and snapshot validation recomputes topology for integrity. Rule checks index literal path segments and use a bounded bit mask for matching directional exceptions. The 64 KiB rule limit bounds the pairwise overlap check. Policy matching, sorting, validation and report building still require main-thread work on interactive previews and exports. Most lists initially render 40 rows or fewer. A long selected path and complete Markdown can still be large. See [measurements](../testing/PERFORMANCE_BENCHMARKS.md).
+
+## Phase 4 view cost
+
+Build adjacency once per neighborhood or trace. Group membership uses path ancestry and one ordered-pair bucket per boundary connection. Use iterative traversal and preserve original filtered lists for inspection. Limit query length to 256 characters and 12 terms. Initially show 150 matching tree entries and 25 palette files. Native table rows remain complete. Initial card detail, labels, culling and folding are justified in the [measured renderer comparison](../testing/PERFORMANCE_BENCHMARKS.md).

@@ -28,3 +28,7 @@ See [capabilities](LANGUAGE_CAPABILITIES.md), [Phase 2 decisions](ADR/002-phase-
 ## Architecture health
 
 The toolbar and Health panel open ArchitectureDialog. App owns the active graph and explicit Save. Views under src/features/architecture own presentation, selection, local drafts and evidence navigation. The domain modules under src/core/architecture calculate entries, candidates, depth, coupling, centrality, branch indicators, dashboard data and risk flags. Graph traversal remains under src/core/graph. Rule contracts are defined in src/core/contracts/rules.ts. Matching, validation and application live in src/core/rules. No view computes a separate set of policy violations. See [ADR 003](ADR/003-phase-three.md), [formulas](METRICS.md) and [rule examples](RULES.md).
+
+## Phase 4 exploration
+
+The React-free core/graph/layouts modules produce geometry. core/graph/search, grouping and pathFinder produce derived results. features/navigation/useExplorer coordinates the active projection, canonical selection, saved navigation, jumps and panels. features/graph-explorer owns renderPolicy, buildEdges, viewport fitting, file cards and group inspection. features/settings validates display choices. See [ADR 004](ADR/004-phase-four.md).

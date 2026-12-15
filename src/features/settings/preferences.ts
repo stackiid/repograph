@@ -1,3 +1,4 @@
+import { readAppearance, type Appearance } from "./appearance";
 import { record } from "@/core/contracts/guards";
 import { validOptions } from "@/core/contracts/validateGraph";
 import {
@@ -9,6 +10,7 @@ import { PREFERENCES_STORAGE_KEY } from "@/core/persistence/indexedDbStore";
 import type { MotionPreference } from "@/shared/hooks/useMotion";
 
 export interface PersistedPreferences {
+  appearance: Appearance;
   theme: "dark" | "light";
   motionPref: MotionPreference;
   defaultLayout: LayoutMode;
@@ -30,13 +32,17 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
       if (!valid) warning = "Saved analysis limits were invalid. Defaults restored.";
 
       return {
+        appearance: readAppearance(parsed.appearance),
         theme: parsed.theme === "light" ? "light" : "dark",
         motionPref:
           parsed.motionPref === "reduced" || parsed.motionPref === "full"
             ? parsed.motionPref
             : "system",
         defaultLayout:
-          parsed.defaultLayout === "directory" || parsed.defaultLayout === "radial"
+          parsed.defaultLayout === "tree" ||
+          parsed.defaultLayout === "circular" ||
+          parsed.defaultLayout === "directory" ||
+          parsed.defaultLayout === "radial"
             ? parsed.defaultLayout
             : "hierarchical",
         localOnlyMode: Boolean(parsed.localOnlyMode),
@@ -54,6 +60,7 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
     warning = "Preferences could not be read. Local-only mode is enabled for safety.";
   }
   return {
+    appearance: readAppearance(null),
     theme: "dark",
     motionPref: "system",
     defaultLayout: "hierarchical",

@@ -1,9 +1,13 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExchangeAlt } from "@fortawesome/free-solid-svg-icons";
-import type { ProjectGraph } from "@/core/contracts/types";
+import { ALL_RELATIONSHIP_KINDS, RELATIONSHIP_VISUAL_META } from "@/shared/ui/IconMeta";
+import type { ProjectGraph, RelationshipKind } from "@/core/contracts/types";
 import type { PathDirectionMode, ShortestPathResult } from "@/core/graph/pathFinder";
 
 interface PathFinderPanelProps {
+  enabled: RelationshipKind[];
+  toggle: (k: RelationshipKind) => void;
+  reveal: () => void;
   pathStartId: string;
   onChangePathStart: (id: string) => void;
   graph: ProjectGraph;
@@ -17,6 +21,9 @@ interface PathFinderPanelProps {
 }
 
 export function PathFinderPanel({
+  enabled,
+  toggle,
+  reveal,
   pathStartId,
   onChangePathStart,
   graph,
@@ -116,19 +123,32 @@ export function PathFinderPanel({
             onChange={(e) => onChangePathMode(e.target.value as PathDirectionMode)}
             className="w-full px-2.5 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
           >
-            <option value="directed">Directed Imports (A imports ... -&gt; B)</option>
-            <option value="reverse">Reverse Impact (B reaches dependent A)</option>
+            <option value="directed">Directed (follow arrows from A to B)</option>
+            <option value="reverse">Reverse (follow arrows backwards from A)</option>
             <option value="undirected">Undirected Connection (Any link)</option>
           </select>
         </div>
       </div>
 
+      <fieldset className="grid grid-cols-2 gap-1 text-xs text-[var(--text-secondary)]">
+        <legend className="mb-1">Links on graph and trace</legend>
+        {ALL_RELATIONSHIP_KINDS.map((k) => (
+          <label key={k}>
+            <input type="checkbox" checked={enabled.includes(k)} onChange={() => toggle(k)} />{" "}
+            {RELATIONSHIP_VISUAL_META[k].label}
+          </label>
+        ))}
+      </fieldset>
+      <p className="text-xs text-[var(--text-secondary)]">
+        Search all files using enabled links. Other filters can hide steps. Arrows always point from
+        the referencing file to its dependency.
+      </p>
       {pathStartId && pathEndId && pathResult && (
         <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
           {!pathResult.found ? (
             <div className="rounded-lg border border-[var(--status-warning)]/40 bg-[var(--status-warning-soft)] p-3 text-xs text-[var(--text-primary)]">
-              No {pathMode} dependency path exists between these two files. Try switching Traversal
-              Direction to <strong>Undirected Connection</strong>.
+              No {pathMode} dependency path exists between these two files. Enable more link types
+              or change direction. Disconnected files cannot be traced.
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -136,6 +156,9 @@ export function PathFinderPanel({
                 Shortest Path Found ({pathResult.steps.length}{" "}
                 {pathResult.steps.length === 1 ? "hop" : "hops"})
               </div>
+              <button className="underline text-xs" onClick={reveal}>
+                Show entire trace and clear file filters
+              </button>
               {pathResult.nodeIds.map((id, idx) => (
                 <button
                   key={`${id}-${idx}`}
@@ -147,7 +170,7 @@ export function PathFinderPanel({
                     #{idx + 1}
                   </span>
                   <span className="font-mono text-[11px] text-[var(--text-primary)] truncate">
-                    {id}
+                    {id} {idx > 0 && "(" + pathResult.steps[idx - 1].direction + ")"}
                   </span>
                 </button>
               ))}

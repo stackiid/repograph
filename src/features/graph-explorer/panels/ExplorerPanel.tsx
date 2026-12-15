@@ -1,3 +1,4 @@
+import { compileSearch } from "@/core/graph/search";
 import { evidenceStates } from "@/core/analysis/evidence";
 import type { FolderRecord } from "@/core/contracts/types";
 import React from "react";
@@ -57,6 +58,20 @@ export function ExplorerPanel({
   onSelectNode,
   excludedByReason,
 }: ExplorerPanelProps) {
+  const error = React.useMemo(
+    () => compileSearch(graph, filter.searchQuery).error,
+    [graph, filter.searchQuery],
+  );
+  const [limit, setLimit] = React.useState(150);
+  const page = React.useMemo(() => {
+    let count = 0;
+    return filesByDirectory.slice(0, limit).flatMap((d) => {
+      if (count >= limit) return [];
+      const files = d.files.slice(0, limit - count);
+      count += files.length;
+      return [{ ...d, files, total: d.files.length }];
+    });
+  }, [filesByDirectory, limit]);
   return (
     <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
       {/* Search + Quick Toggles */}
@@ -68,6 +83,7 @@ export function ExplorerPanel({
           />
           <input
             type="search"
+            maxLength={256}
             aria-label="Filter graph by path, symbol, route or evidence state"
             value={filter.searchQuery}
             onChange={(e) => onUpdateFilter((prev) => ({ ...prev, searchQuery: e.target.value }))}
@@ -86,6 +102,28 @@ export function ExplorerPanel({
           )}
         </div>
 
+        {error ? (
+          <p role="alert" className="text-xs">
+            {error}
+          </p>
+        ) : (
+          !filesByDirectory.length && (
+            <p role="status" className="text-xs">
+              No matching files. Clear the query to try again.
+            </p>
+          )
+        )}
+        <details className="text-xs text-[var(--text-secondary)]">
+          <summary className="cursor-pointer">Search help</summary>
+          <p className="my-1">Combine up to 12 conditions with spaces. Quote phrases. Example</p>
+          <code>lang:typescript name:api in:&gt;=1</code>
+          <p>
+            Use path, name, lang, symbol, route, edge or state. Compare in, out, lines, bytes,
+            depth, centrality, instability or decisions with &lt;, &gt;, =, &lt;= or &gt;=. Edge
+            matches either endpoint.
+          </p>
+          <p>Tree results use the query. The canvas also applies the toggles below.</p>
+        </details>
         <details className="text-xs text-[var(--text-secondary)]">
           <summary className="cursor-pointer">Filter by evidence</summary>
           {Object.entries(evidenceStates).map(([state, explanation]) => (
@@ -161,6 +199,8 @@ export function ExplorerPanel({
             filter.hideIsolated ||
             filter.focusNodeId ||
             filter.selectedExtensions.length > 0 ||
+            filter.selectedDirectories.length > 0 ||
+            filter.enabledRelationshipKinds.length !== ALL_RELATIONSHIP_KINDS.length ||
             filter.collapsedDirectories.length > 0) && (
             <button
               type="button"
@@ -250,9 +290,15 @@ export function ExplorerPanel({
         </div>
 
         <div className="space-y-1">
-          {filesByDirectory.map(({ directory: dir, files }) => {
+          {filesByDirectory.reduce((s, d) => s + d.files.length, 0) > limit && (
+            <button className="underline text-xs" onClick={() => setLimit(limit + 150)}>
+              Show 150 more files
+            </button>
+          )}
+          {page.map(({ directory: dir, files, total }) => {
             const isOpen = expandedDirs[dir] ?? true;
-            const isFoldedInGraph = filter.collapsedDirectories.includes(dir);
+            const isFoldedInGraph =
+              filter.groupBy === "folder" && filter.collapsedDirectories.includes(dir);
 
             return (
               <div key={dir} className="space-y-0.5">
@@ -274,7 +320,7 @@ export function ExplorerPanel({
                       {dir === "." ? "(root)" : dir}
                     </span>
                     <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0">
-                      ({files.length})
+                      ({total})
                     </span>
                   </button>
 

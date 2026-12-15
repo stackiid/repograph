@@ -17,3 +17,7 @@ Project IDs distinguish new imports and survive save or export. Normalized paths
 ## Phase 3 analysis
 
 Clean Babel syntax supplies a compact decision profile during parsing. The worker computes ordered cycle groups and shared file metrics from resolved edges. Graph and workspace validation accept older schema records through [the 1.2.0 migration](ADR/003-phase-three.md). The architecture dialog builds an in-memory projection over the full validated graph. A rule draft has no effect until validated, previewed and applied. Application produces a new graph with the selected entries, recalculated metrics and validated rules. Save writes that graph only after user action. Findings and risk rows are derived again after restore. Source-free JSON keeps structural records and configuration. Markdown reports the applied findings and evidence.
+
+## Phase 4 view projection
+
+Start with canonical files and links. Derive enabled evidence and confidence, discover the neighborhood, intersect file predicates, then limit edges to matching endpoints and optionally drop isolates. Retain this filtered list. Project folded members and internal links separately from boundary contributors. Layout and rendering consume projected records. Inspectors resolve original IDs. Table View consumes filtered originals. The path finder uses the full graph and enabled kinds. Explicit Save stores a sibling navigation record. Portable JSON continues to use the canonical graph alone.

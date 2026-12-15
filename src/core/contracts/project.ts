@@ -51,10 +51,20 @@ export interface GraphFilterState {
   hideIsolated: boolean;
   focusNodeId: string | null;
   focusDepth: number;
+  focusDirection: "incoming" | "outgoing" | "both";
+  groupBy: "folder" | "package" | "feature";
+  autoGroup: boolean;
   collapsedDirectories: string[];
 }
 
+export interface Exploration {
+  history: string[];
+  cursor: number;
+  pins: string[];
+  bookmarks: { name: string; id: string }[];
+}
 export interface SavedWorkspaceRecord {
+  navigation?: Exploration;
   schemaVersion: typeof REPOGRAPH_SCHEMA_VERSION;
   id: string;
   name: string;

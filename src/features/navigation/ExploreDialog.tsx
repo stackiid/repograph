@@ -1,0 +1,78 @@
+import type { FileNode } from "@/core/contracts/types";
+import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
+import { GroupsPanel } from "../graph-explorer/GroupsPanel";
+import { GraphLegend } from "../graph-explorer/GraphLegend";
+import { AppearancePanel, type AppearanceProps } from "../settings/AppearancePanel";
+import { NavigationPanel } from "./NavigationPanel";
+import { sections, type Explorer } from "./useExplorer";
+export function ExploreDialog({
+  explorer: x,
+  files,
+  ...options
+}: AppearanceProps & { explorer: Explorer; files: FileNode[] }) {
+  const close = () => x.show(null);
+  const ref = useDialogFocus(Boolean(x.panel), close);
+  if (!x.panel) return null;
+  const details = !!(x.detail.edges || x.detail.group);
+  return (
+    <div className="explore-shade" onClick={close}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Explore graph"
+        className="explore-dialog"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="explore-row">
+          {sections.map((section) => (
+            <button
+              key={section}
+              data-initial-focus={!details && x.panel === section ? true : undefined}
+              aria-pressed={section === x.panel}
+              onClick={() => x.show(section)}
+            >
+              {section}
+            </button>
+          ))}
+          <button onClick={close} className="ml-auto">
+            Close
+          </button>
+        </div>
+        <section
+          data-initial-focus={details ? true : undefined}
+          tabIndex={0}
+          key={x.panel + (x.detail.group?.id ?? "")}
+          aria-label={x.panel}
+        >
+          {x.panel === "Navigation" && <NavigationPanel {...x} />}
+          {x.panel === "Groups" && <GroupsPanel files={files} explorer={x} />}
+          {x.panel === "Legend" && <GraphLegend />}
+          {x.panel === "Appearance" && <AppearancePanel {...options} />}
+          {x.panel === "Shortcuts" && (
+            <>
+              <h3>Keyboard navigation</h3>
+              <p>
+                <kbd>Ctrl + K</kbd> or <kbd>Cmd + K</kbd> opens commands outside editors and
+                dialogs. Use the Jump button if the shortcut is reserved.
+              </p>
+              <p>
+                Type a file, symbol or command. Use Up and Down to move through matches, Enter to
+                choose, and Escape to close.
+              </p>
+              <p>
+                Tab and Shift + Tab move between controls. Enter or Space selects a focused node,
+                link or table row. Use Table View to reach all matching files and relationships,
+                including those outside the viewport.
+              </p>
+              <p>
+                Back and Next follow recent visits. Click a breadcrumb to filter by folder, or the
+                filename to fit the selection.
+              </p>
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

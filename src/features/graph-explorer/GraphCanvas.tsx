@@ -1,16 +1,19 @@
-import { GraphLegend } from "@/features/graph-explorer/GraphLegend";
+import { useGraphViewport } from "./useGraphViewport";
+import { ReturnEdge } from "./ReturnEdge";
+import { renderPolicy } from "./renderPolicy";
+import { buildEdges } from "./buildEdges";
+import type { Appearance } from "../settings/appearance";
+import type { GraphView } from "@/core/graph/grouping";
 import { GraphTable } from "@/features/graph-explorer/GraphTable";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Background,
   BackgroundVariant,
   Controls,
-  MarkerType,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  type Edge,
   type Node,
 } from "@xyflow/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -18,7 +21,6 @@ import {
   faCompressArrowsAlt,
   faCrosshairs,
   faHandPaper,
-  faInfoCircle,
   faLock,
   faMap,
   faRedo,
@@ -28,17 +30,23 @@ import {
 import type { FileNode, LayoutMode, RelationshipEdge } from "../../core/contracts/types";
 import type { ShortestPathResult } from "../../core/graph/pathFinder";
 import { computeGraphLayout, type NodePosition } from "../../core/graph/layoutEngine";
-import { RELATIONSHIP_VISUAL_META } from "../../shared/ui/IconMeta";
+
 import { shouldReduceMotion, type MotionPreference } from "../../shared/hooks/useMotion";
-import { FileGraphNode, type FileGraphNodeData } from "./FileGraphNode";
+import { describeNode, FileGraphNode, type FileGraphNodeData } from "./FileGraphNode";
 import { DirectoryClusterNode, type DirectoryClusterNodeData } from "./DirectoryClusterNode";
 
+const EDGE_TYPES = { returnLink: ReturnEdge };
 const NODE_TYPES = {
   fileNode: FileGraphNode,
   clusterBox: DirectoryClusterNode,
 };
 
 interface GraphCanvasProps {
+  view: GraphView;
+  appearance: Appearance;
+  pins: string[];
+  openLink: (id: string) => void;
+  fitSelection: () => void;
   visibleNodes: FileNode[];
   visibleEdges: RelationshipEdge[];
   layoutMode: LayoutMode;
@@ -54,6 +62,11 @@ interface GraphCanvasProps {
 
 const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   visibleNodes,
+  view,
+  appearance,
+  pins,
+  openLink,
+  fitSelection,
   visibleEdges,
   layoutMode,
   selectedNodeId,
@@ -67,51 +80,38 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
 }) => {
   const reactFlow = useReactFlow();
   const [nodesDraggable, setNodesDraggable] = useState(false);
-  const [showMinimap, setShowMinimap] = useState(true);
-  const [showLegend, setShowLegend] = useState(false);
+  const policy = renderPolicy(view.files.length, view.links.length, appearance);
+  const [mapOverride, setMapOverride] = useState<boolean>();
+  const showMinimap = mapOverride ?? (!policy.cull && window.innerWidth > 700);
+  const pinned = useMemo(() => new Set(pins), [pins]);
   const [viewRepresentation, setViewRepresentation] = useState<"canvas" | "table">("canvas");
   const [manualOffsets, setManualOffsets] = useState<Record<string, NodePosition>>({});
   const [layoutResetKey, setLayoutResetKey] = useState(0);
 
   const reduced = shouldReduceMotion(motionPref);
 
-  const computedLayout = useMemo(() => {
-    setManualOffsets({});
-    return computeGraphLayout(visibleNodes, visibleEdges, layoutMode);
-  }, [visibleNodes, visibleEdges, layoutMode, layoutResetKey]);
-
-  // Fit viewport smoothly whenever layout mode or visible graph size changes meaningfully
+  const computedLayout = useMemo(
+    () =>
+      computeGraphLayout(
+        visibleNodes,
+        visibleEdges,
+        layoutMode,
+        { normal: 1, wide: 1.22, large: 1.5 }[appearance.spacing],
+      ),
+    [visibleNodes, visibleEdges, layoutMode, appearance.spacing, layoutResetKey],
+  );
+  useEffect(() => setManualOffsets({}), [computedLayout]);
   useEffect(() => {
-    if (visibleNodes.length === 0 || viewRepresentation !== "canvas") return;
-    const timer = setTimeout(() => {
-      reactFlow.fitView({
-        padding: 0.16,
-        duration: reduced ? 0 : 260,
-      });
-    }, 35);
-    return () => clearTimeout(timer);
-  }, [layoutMode, visibleNodes.length, layoutResetKey, viewRepresentation, reactFlow, reduced]);
-
-  // Center on selected node when requested explicitly from Inspector / Command Palette
-  useEffect(() => {
-    if (!selectedNodeId || focusRequestCounter === 0 || viewRepresentation !== "canvas") return;
-    const pos = manualOffsets[selectedNodeId] ?? computedLayout.positions[selectedNodeId];
-    if (pos) {
-      reactFlow.setCenter(pos.x + 118, pos.y + 38, {
-        zoom: 1.05,
-        duration: reduced ? 0 : 280,
-      });
-    }
-  }, [
-    focusRequestCounter,
-    selectedNodeId,
+    if (focusRequestCounter) setViewRepresentation("canvas");
+  }, [focusRequestCounter]);
+  useGraphViewport(
     computedLayout,
     manualOffsets,
-    reactFlow,
+    selectedNodeId,
+    focusRequestCounter,
+    viewRepresentation === "canvas" && visibleNodes.length > 0,
     reduced,
-    viewRepresentation,
-  ]);
-
+  );
   // Neighbor lookup relative to selected node
   const neighborLookup = useMemo(() => {
     const incoming = new Set<string>();
@@ -157,7 +157,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
 
   const rfNodes: Node[] = useMemo(() => {
     const clusterNodes: Node[] = computedLayout.clusters.map((cluster) => ({
-      id: `cluster:${cluster.directory}`,
+      id: `/cluster:${cluster.directory}`,
       type: "clusterBox",
       position: { x: cluster.x, y: cluster.y },
       data: {
@@ -192,25 +192,36 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       const isRelevant =
         isSelected || inOut !== null || stepIdx !== null || Boolean(onSelectedEdge);
 
+      const data: FileGraphNodeData = {
+        file,
+        isSelected,
+        neighborRole: inOut,
+        pathStepIndex: stepIdx,
+        isDimmed: hasHighlightContext && !isRelevant,
+        compact: policy.compact,
+        outline: appearance.style === "outline",
+        pinned: pinned.has(file.id),
+        internal: view.groups.get(file.id)?.internal.length,
+      };
       return {
         id: file.id,
         type: "fileNode",
         position: pos,
         draggable: nodesDraggable,
-        ariaLabel: `${file.path}, ${file.metrics.fanIn} dependents, ${file.metrics.fanOut} imports`,
-        data: {
-          file,
-          isSelected,
-          neighborRole: inOut,
-          pathStepIndex: stepIdx,
-          isDimmed: hasHighlightContext && !isRelevant,
-        } satisfies FileGraphNodeData,
+        ariaLabel: describeNode(data).description,
+        data,
+        initialWidth: 236,
+        initialHeight: policy.compact ? 50 : 94,
       };
     });
 
     return [...clusterNodes, ...fileNodes];
   }, [
     computedLayout,
+    view,
+    policy.compact,
+    appearance.style,
+    pinned,
     visibleNodes,
     manualOffsets,
     selectedNodeId,
@@ -221,93 +232,31 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     hasHighlightContext,
   ]);
 
-  const rfEdges: Edge[] = useMemo(() => {
-    const showEdgeLabels = visibleEdges.length <= 55;
-    return visibleEdges.map((edge) => {
-      const isSelected = edge.id === selectedEdgeId;
-      const onPath = pathEdgeSet.has(edge.id);
-      const isNeighborEdge = neighborLookup.connectedEdges.has(edge.id);
-      const relMeta = RELATIONSHIP_VISUAL_META[edge.primaryKind] ?? RELATIONSHIP_VISUAL_META.import;
-
-      let strokeColor = "var(--edge-default)";
-      let strokeWidth = 1.4;
-      let zIndex = 1;
-
-      if (isSelected) {
-        strokeColor = "var(--accent-primary)";
-        strokeWidth = 2.6;
-        zIndex = 20;
-      } else if (onPath) {
-        strokeColor = "var(--accent-secondary)";
-        strokeWidth = 2.5;
-        zIndex = 18;
-      } else if (isNeighborEdge) {
-        strokeColor =
-          edge.source === selectedNodeId ? "var(--accent-primary)" : "var(--accent-secondary)";
-        strokeWidth = 2.1;
-        zIndex = 15;
-      } else if (edge.inCycle) {
-        strokeColor = "var(--status-warning)";
-        strokeWidth = 1.9;
-        zIndex = 10;
-      } else if (hasHighlightContext) {
-        strokeColor = "var(--edge-muted)";
-        strokeWidth = 1.1;
-      }
-
-      const firstLine = edge.evidence[0]?.line;
-      const labelText =
-        isSelected || onPath || (showEdgeLabels && isNeighborEdge)
-          ? `${relMeta.shortCode}${firstLine ? ` :${firstLine}` : ""}${
-              edge.evidence.length > 1 ? ` (+${edge.evidence.length - 1})` : ""
-            }`
-          : undefined;
-
-      return {
-        id: edge.id,
-        source: edge.source,
-        target: edge.target,
-        type: "default",
-        animated: !reduced && (onPath || isSelected),
-        zIndex,
-        label: labelText,
-        labelStyle: {
-          fill: "var(--text-primary)",
-          fontFamily: "IBM Plex Mono, monospace",
-          fontSize: 10,
-          fontWeight: 500,
-        },
-        labelBgStyle: {
-          fill: "var(--bg-raised)",
-          stroke: "var(--border-default)",
-          strokeWidth: 1,
-          fillOpacity: 0.94,
-        },
-        labelBgPadding: [5, 3],
-        labelBgBorderRadius: 4,
-        style: {
-          stroke: strokeColor,
-          strokeWidth,
-          strokeDasharray: relMeta.strokeDasharray,
-        },
-        markerEnd: {
-          type: MarkerType.ArrowClosed,
-          width: 15,
-          height: 15,
-          color: strokeColor,
-        },
-      };
-    });
-  }, [
-    visibleEdges,
-    selectedEdgeId,
-    pathEdgeSet,
-    neighborLookup,
-    selectedNodeId,
-    hasHighlightContext,
-    reduced,
-  ]);
-
+  const rfEdges = useMemo(
+    () =>
+      buildEdges(
+        view,
+        selectedNodeId,
+        selectedEdgeId,
+        pathEdgeSet,
+        hasHighlightContext,
+        reduced,
+        policy.labels,
+        appearance.edge,
+        computedLayout.positions,
+      ),
+    [
+      view,
+      selectedNodeId,
+      selectedEdgeId,
+      pathEdgeSet,
+      hasHighlightContext,
+      reduced,
+      policy.labels,
+      appearance.edge,
+      computedLayout,
+    ],
+  );
   const handleNodeDragStop = useCallback((_e: unknown, node: Node) => {
     setManualOffsets((prev) => ({
       ...prev,
@@ -329,7 +278,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           <button
             type="button"
             onClick={onResetFilters}
-            className="px-4 py-2 rounded-md text-xs font-semibold bg-[var(--accent-primary)] text-[#061310] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
+            className="px-4 py-2 rounded-md text-xs font-semibold bg-[var(--accent-primary)] text-[var(--on-accent)] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
           >
             Reset Active Filters
           </button>
@@ -339,12 +288,23 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   }
 
   return (
-    <div className="relative h-full w-full bg-[var(--bg-canvas)]">
+    <div
+      className="relative h-full w-full bg-[var(--bg-canvas)]"
+      onKeyDownCapture={(e) => {
+        // Keep Enter on the current graph item when its action moves focus to a dialog.
+        if (
+          (e.key === "Enter" || e.key === " ") &&
+          e.target instanceof Element &&
+          e.target.matches(".react-flow__edge,.react-flow__node")
+        )
+          e.preventDefault();
+      }}
+    >
       {/* Top-Right Floating Canvas Controls */}
       <div
         role="toolbar"
         aria-label="Graph canvas controls"
-        className="absolute top-3 right-3 z-20 flex flex-wrap items-center gap-1.5 bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-default)] rounded-lg p-1 shadow-md"
+        className="absolute top-2 right-2 max-w-[calc(100%-16px)] z-20 flex flex-wrap items-center gap-1.5 bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-default)] rounded-lg p-1 shadow-md"
       >
         <button
           type="button"
@@ -380,16 +340,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             {selectedNodeId && (
               <button
                 type="button"
-                onClick={() => {
-                  const pos =
-                    manualOffsets[selectedNodeId] ?? computedLayout.positions[selectedNodeId];
-                  if (pos) {
-                    reactFlow.setCenter(pos.x + 118, pos.y + 38, {
-                      zoom: 1.05,
-                      duration: reduced ? 0 : 240,
-                    });
-                  }
-                }}
+                onClick={fitSelection}
                 title="Center viewport on selected node"
                 aria-label="Center viewport on selected node"
                 className="px-2 py-1 rounded text-xs font-mono text-[var(--accent-primary)] hover:bg-[var(--bg-hover)] flex items-center gap-1.5 cursor-pointer"
@@ -430,7 +381,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
 
             <button
               type="button"
-              onClick={() => setShowMinimap((m) => !m)}
+              onClick={() => setMapOverride(!showMinimap)}
               aria-pressed={showMinimap}
               title="Toggle minimap"
               aria-label="Toggle minimap"
@@ -442,34 +393,17 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             >
               <FontAwesomeIcon icon={faMap} />
             </button>
-
-            <button
-              type="button"
-              onClick={() => setShowLegend((l) => !l)}
-              aria-pressed={showLegend}
-              title="Toggle graph legend & relationship semantics"
-              aria-label="Toggle graph legend"
-              className={`px-2 py-1 rounded text-xs font-mono flex items-center gap-1 cursor-pointer ${
-                showLegend
-                  ? "text-[var(--accent-primary)] bg-[var(--accent-primary-soft)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <FontAwesomeIcon icon={faInfoCircle} />
-              <span className="hidden sm:inline">Legend</span>
-            </button>
           </>
         )}
       </div>
 
-      {/* Collapsible Legend & Visual Encoding Key (Phase 034) */}
-      {showLegend && viewRepresentation === "canvas" && <GraphLegend />}
-
-      {/* Accessible Structured Table View Alternative (Phase 058) */}
       {viewRepresentation === "table" ? (
         <GraphTable
-          visibleNodes={visibleNodes}
-          visibleEdges={visibleEdges}
+          visibleNodes={view.files}
+          visibleEdges={view.links}
+          openLink={openLink}
+          path={pathStepByNode}
+          pinned={pinned}
           onSelectNode={onSelectNode}
           selectedNodeId={selectedNodeId}
         />
@@ -478,6 +412,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           nodes={rfNodes}
           edges={rfEdges}
           nodeTypes={NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
           onEdgesChange={(changes) => {
             for (const change of changes)
               if (change.type === "select" && change.selected) onSelectEdge(change.id);
@@ -503,9 +438,11 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             onSelectEdge(null);
           }}
           onNodeDragStop={handleNodeDragStop}
-          minZoom={0.14}
+          minZoom={0.055}
           maxZoom={2.2}
-          onlyRenderVisibleElements={visibleNodes.length > 140}
+          onlyRenderVisibleElements={
+            (policy.cull && view.groups.size === 0) || visibleNodes.length >= 100
+          }
           proOptions={{ hideAttribution: false }}
         >
           <Background

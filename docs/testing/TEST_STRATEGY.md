@@ -34,3 +34,7 @@ Run `node_modules/.bin/vitest run src/test/languages` for the six focused suites
 ## Phase 3 checks
 
 Run `node_modules/.bin/vitest run src/test/architecture` for cycles, candidates, metrics, policies, syntax indicators, dashboard, signals, migrations and report output. Run `AXE_JS=../qa/node_modules/axe-core/axe.min.js python -B tests/browser/phase03.py` after the production build using the same Chromium setup. QA_DIR optionally receives screenshots. Both earlier browser suites remain regression gates. Two previous exact version assertions now expect schema 1.2.0. The 1.0.0 fixture is unchanged and the new suite additionally verifies 1.1.0 workspaces, source-free policy snapshots and canonical measurement checks. See the [Phase 3 report](../release/PHASE_03_REPORT.md).
+
+## Phase 4
+
+Run `node_modules/.bin/vitest run src/test/exploration` for layout, graph, search, state, storage and legend cases. Repeat the full checks above. With a built application, run all four browser suites. In the same browser environment, use `AXE_JS=../qa/node_modules/axe-core/axe.min.js python -B tests/browser/phase04.py`. Set CHROMIUM_BIN when using a custom Chromium path. It serves a local subpath and checks real ZIP imports, five layout geometries, keyboard behavior, nested UI, reduced motion, contrast, storage and a 400-file overview. See [timings](PERFORMANCE_BENCHMARKS.md) and [results](../release/PHASE_04_REPORT.md).

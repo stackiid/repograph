@@ -79,3 +79,53 @@ Same host, versions, commands and chain method as Phase 2. Three runs at each si
 | 800 | 193.9 | 150.8 | 157.3 | 2,483,858 | 90.0 | 36.7 | 37.8 MB |
 
 Production HTML grew from 1,997.81 to 2,047.85 kB and gzip from 617.23 to 633.34 kB. At 800 files, median first view rose by 71.4 ms. The extraction stage alone varied by 65.1 ms between phase medians, so these runs do not isolate a causal effect. Chromium heap estimates omit peak worker memory. Long direct runs and small sample sizes limit comparisons. The separate 20,000-node chain and ring test exercises the SCC algorithm only. It does not establish browser rendering capacity.
+
+## Phase 4 renderer comparison, 2026-12-12
+
+Linux x86-64, AMD EPYC 9V74 on a shared host with unknown resource allocation. Node 24.24.0, npm 11.21.3, Playwright Python 1.62.0, headless Chromium 158.0.8127.0 at 1400 by 950 with reduced motion. Phase 3 is the baseline. Three new browser contexts per size per build. Each number is a median for its own metric. Wall-clock milliseconds include scheduling and automation. Heap bytes are point samples of reported JavaScript heap. They exclude graphics memory and are not peak measurements.
+
+### Layered repositories
+
+Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/renderer.py` after building. Use this same runner against both production builds. The ZIP has 20 files per folder. Files after the first 20 import two nearby files. Open ends two animation frames after a graph element appears. After another 400 ms count rendered elements, record heap and filter to n0.ts. The projection can be much smaller than the unchanged underlying graph. Import, rendering and the fixed delay are separate from the later query timer.
+
+| Files / links | ZIP bytes | Open before / after ms | Query before / after ms | DOM elements before / after | Heap bytes before / after | Phase 4 rendered cards / arrows |
+|---|---|---|---|---|---|---|
+|40 / 40|5757|308.6 / 298.7|51.6 / 39.1|1366 / 1281|14195044 / 15409314|40 / 40|
+|100 / 160|15192|474.5 / 377.7|72.6 / 60.4|3265 / 2056|17702479 / 16476248|100 / 160|
+|200 / 360|31298|484.7 / 542.0|87.8 / 89.4|5984 / 3746|16039551 / 21175550|200 / 360|
+|400 / 760|64131|1189.1 / 978.9|151.2 / 32.6|7103 / 1364|22018230 / 15772112|20 / 19|
+|800 / 1560|129837|1311.2 / 906.8|286.3 / 35.6|9493 / 1624|39989772 / 18770752|40 / 39|
+
+The 40-link case is the last small sample before DOM size more than doubles. Keep automatic labels through 40 links and retain selection, direct neighbor, path and aggregate labels beyond that. At 100 files or 160 links reduce card detail and minimap work, and enable viewport culling on unfolded graphs. A folded projection with at least 100 cards also uses culling. The large jump between 200 and 400 motivated automatic branch grouping at 400 files or 760 links. Manual group, label, density and detail choices are available. These are joint design defaults from observed workloads. The experiment does not isolate the effect of any single optimization.
+
+The 200-file layered case displayed more cards simultaneously (200 versus 176), used more reported heap and opened 57.3 ms slower. The larger fixtures opened faster with fewer DOM elements. Avoid generalizing these short runs to other shapes or devices.
+
+### Single-folder chain
+
+Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/benchmark.py` for the same production chain method as Phase 1 plus dashboard and risk. There is no useful automatic folder split here. The downloaded graph has all original nodes and links.
+
+| Files / links | ZIP bytes | Open before / after ms | Query before / after ms | Heap before / after bytes | Save ms | JSON ms / bytes | Dashboard / risk ms |
+|---|---|---|---|---|---|---|---|
+|20 / 19|3274|353.1 / 239.8|32.7 / 32.5|13965059 / 14664555|84.2|101.8 / 61296|94.7 / 52.4|
+|200 / 199|33453|432.5 / 519.2|66.7 / 65.9|16909013 / 15999320|84.8|104.5 / 619055|91.7 / 37.4|
+|800 / 799|134853|1278.1 / 926.5|214.8 / 157.5|37863283 / 18363664|132.8|126.6 / 2483858|105.9 / 31.2|
+
+| Files | Extraction ms | Parsing ms | Resolution and graph assembly ms | Metrics ms | Worker total ms |
+|---|---|---|---|---|---|
+|20|10.2|21.1|2.8|1.2|35.7|
+|200|74.9|39.3|17.2|1.5|137.9|
+|800|259.9|113.4|96.9|4.7|504.3|
+
+### Direct Node measurements
+
+Run `REPOGRAPH_BENCHMARK=1 node_modules/.bin/vitest run src/test/performance.test.ts src/test/exploration/layouts.test.ts --reporter=verbose --disableConsoleIntercept --no-file-parallelism`. Direct analysis medians were 8.0, 43.9 and 103.6 ms at 20, 200 and 800 files. Pure layout on 800 nodes and 1,560 links, one warm-up then three samples, yielded the following timings in milliseconds.
+
+| Mode | Samples | Median |
+|---|---|---|
+|Layered|1.287, 1.099, 1.327|1.287|
+|Directory|0.316, 0.299, 0.357|0.316|
+|Radial|0.209, 0.264, 0.204|0.209|
+|Circular|0.214, 0.240, 0.209|0.214|
+|Tree|1.654, 1.719, 0.992|1.654|
+
+The separate 5,000-node geometry and 10,000-file search fixtures establish correctness on those inputs. They are not interactive throughput measurements.

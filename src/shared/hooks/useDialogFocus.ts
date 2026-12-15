@@ -36,8 +36,15 @@ export function useDialogFocus(open: boolean, close: () => void) {
         first?.focus();
       }
     }
+    // Removing a focused result or changing the panel can send focus back to the page.
+    const recovery = new MutationObserver(() => {
+      if (document.activeElement === document.body && panel.isConnected)
+        (panel.querySelector<HTMLElement>("[data-initial-focus]") ?? controls()[0])?.focus();
+    });
+    recovery.observe(panel, { childList: true, subtree: true });
     panel.addEventListener("keydown", handle);
     return () => {
+      recovery.disconnect();
       panel.removeEventListener("keydown", handle);
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };

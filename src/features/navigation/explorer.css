@@ -1,0 +1,121 @@
+.exploration,
+.explore-dialog {
+  font-size: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.exploration {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--border-default);
+  min-width: 0;
+}
+.explore-row,
+.exploration nav,
+.explore-dialog form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.exploration .explore-row,
+.exploration nav {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.exploration nav {
+  font: 11px monospace;
+  color: var(--text-secondary);
+}
+.explore-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #0009;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.explore-dialog {
+  width: min(640px, calc(100vw - 24px));
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  box-shadow: 0 20px 60px #0005;
+  border: 1px solid var(--border-strong);
+}
+.explore-dialog > .explore-row {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-default);
+}
+.explore-dialog section {
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 18px;
+  line-height: 1.6;
+}
+.explore-dialog h3 {
+  font-weight: 650;
+  font-size: 14px;
+  margin: 13px 0 6px;
+}
+.explore-dialog p {
+  color: var(--text-secondary);
+  margin: 6px 0 12px;
+}
+.explore-dialog section > div {
+  margin: 4px 0;
+}
+.exploration button,
+.explore-dialog :is(button, input, select) {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  max-width: 100%;
+  min-height: 29px;
+}
+.exploration button {
+  flex: none;
+  padding: 4px 7px;
+}
+.exploration nav button {
+  background: transparent;
+  border: none;
+}
+.explore-dialog label {
+  display: grid;
+  gap: 5px;
+}
+.explore-dialog form {
+  margin-top: 12px;
+  align-items: end;
+}
+.explore-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+}
+:is(.exploration, .explore-dialog) button:disabled {
+  opacity: 0.55;
+}
+:is(.exploration, .explore-dialog) button:enabled {
+  cursor: pointer;
+}
+:is(.exploration, .explore-dialog) button:enabled:hover {
+  background: var(--bg-hover);
+}
+.explore-dialog button[aria-pressed="true"],
+.exploration .explore-row button:first-child {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  font-weight: 600;
+}
+:is(.exploration, .explore-dialog) :focus-visible {
+  outline-offset: -2px;
+  outline: 2px solid var(--accent-primary);
+}

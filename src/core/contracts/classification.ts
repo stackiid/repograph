@@ -26,4 +26,4 @@ export type NodeCategory =
 
 export type AnalysisStatus = "analyzed" | "metadata-only" | "skipped-limit" | "parse-error";
 
-export type LayoutMode = "hierarchical" | "directory" | "radial";
+export type LayoutMode = "hierarchical" | "directory" | "radial" | "tree" | "circular";

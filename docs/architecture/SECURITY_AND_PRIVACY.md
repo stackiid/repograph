@@ -33,3 +33,7 @@ Validate schema 1.0.0 on read through the [compatibility path](ADR/002-phase-two
 ## Rule files and architecture measurements
 
 Local JSON rules contain selectors, ownership and entry information that may identify internal teams and services. They are retained in saved workspaces and default snapshots. Review the standalone rule export and all reports before sharing. Selectors are literal and bounded. Duplicate JSON keys, unsafe paths, overlapping assignments, unknown versions and inconsistent topology or metric records fail validation. Preview imports do not mutate active or saved rules. No repository-defined executable policy, remote request or plugin is supported. Source-free branch counts are supplied metadata. Structural validation cannot authenticate their origin. See [limits and matching](RULES.md).
+
+## Phase 4 navigation
+
+History, pins and bookmark names can reveal private project details. They remain in memory until Save writes a validated navigation record in IndexedDB. Delete a saved workspace or clear application storage to remove its persisted record. Removing a bookmark in the session requires Save to update its stored copy. Local preferences contain presentation enums, never the visit trail. Foreign snapshots cannot set navigation. Search uses bounded literal matching, fixed numeric comparisons and text rendering. No new remote request or dependency was introduced.

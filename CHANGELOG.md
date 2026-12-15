@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-12 - Macro-phase 4, Features 025 through 034
+
+- Added five deterministic layout options, directional focus, lossless nested grouping and edge-filtered shortest paths.
+- Combined file, language, metric, evidence and relationship searches. Added keyboard navigation, breadcrumbs, a semantic legend and a relationship list.
+- Added saved display preferences, measured adaptive rendering and opt-in workspace navigation through Save.
+- Preserved the graph snapshot schema and lockfile. See the [Phase 4 report](docs/release/PHASE_04_REPORT.md).
+
 ## 2026-12-12 - Macro-phase 3, Features 014 through 024
 
 - Replaced recursive cycle discovery with an iterative algorithm and added edge-specific closed paths.

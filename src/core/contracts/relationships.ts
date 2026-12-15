@@ -1,10 +1,12 @@
-export type RelationshipKind =
-  | "import"
-  | "re-export"
-  | "dynamic-import"
-  | "jsx-reference"
-  | "hook-usage"
-  | "call-reference";
+export const relationshipKinds = [
+  "import",
+  "re-export",
+  "dynamic-import",
+  "jsx-reference",
+  "hook-usage",
+  "call-reference",
+] as const;
+export type RelationshipKind = (typeof relationshipKinds)[number];
 
 export type ConfidenceLevel = "confirmed" | "inferred" | "unresolved" | "unsupported";
 

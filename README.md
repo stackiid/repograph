@@ -11,7 +11,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Use the URL printed by Vite. For production, run `npm run build` and serve `dist/index.html` from a static host. The CI workflow also targets GitHub Pages. All three browser suites serve the built HTML from a subdirectory.
+Use the URL printed by Vite. For production, run `npm run build` and serve `dist/index.html` from a static host. The CI workflow also targets GitHub Pages. All four browser suites serve the built HTML from a subdirectory.
 
 ## Explore a project
 
@@ -21,6 +21,15 @@ Use the URL printed by Vite. For production, run `npm run build` and serve `dist
 4. In Code, use Symbols to find a declaration and jump to its references. Open Calls to filter by confidence, inspect a call site's inputs and results, or trace a path between functions. The file inspector shows framework evidence with source locations. Reimport the original project to index older snapshots.
 5. Save explicitly to retain the graph and available source in this browser. Export creates a JSON snapshot, Markdown report, SVG, Mermaid or edge CSV. JSON excludes source and relationship snippets by default. Review all exports before sharing because paths, names, findings and configuration can still be sensitive.
 6. Reopen a saved workspace from the landing screen. Delete one project or clear saved data from settings after confirmation. Clearing saved data leaves the current in-memory session open.
+
+## Graph exploration
+
+- In Files, try `lang:typescript out:>=2` or `path:"my folder" edge:import state:confirmed`. Space-separated terms must all match. Search help lists fields. Reset all clears the graph restrictions.
+- Pick a file and use Focus Neighbors to choose direction and depth. Path traces directed, reverse or undirected connections with the enabled relationship kinds. Show entire trace opens hidden steps.
+- Groups folds folders, manifest-based packages or directories under features/ and modules/. Inspect a group to see its files, internal links and boundary records. Choose a grouped arrow to inspect an individual relationship. Table View and filtered exports use individual records.
+- View offers five layouts, spacing, styles and rendering detail. Large graphs may open as an automatic folder overview. Choose Expand all or Full for individual cards. Legend explains tags, evidence and link patterns.
+- Use Jump or Ctrl/Cmd + K outside editors. Arrow keys choose a result. Enter activates it. Escape closes the dialog. Folder breadcrumbs filter, and the filename centers its card.
+- Explore manages recent visits, pins and named bookmarks. Save captures them with this project in IndexedDB. Save again after edits. JSON exports exclude personal navigation. An imported snapshot starts a fresh navigation session.
 
 ## Architecture health
 
@@ -36,6 +45,7 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 
 ## Project records
 
+- [Phase 4 verification](docs/release/PHASE_04_REPORT.md) and [file inventory](docs/release/CHANGES_04.md)
 - [Phase 3 verification](docs/release/PHASE_03_REPORT.md) and [file inventory](docs/release/CHANGES_03.md)
 - [Phase 2 verification](docs/release/PHASE_02_REPORT.md) and [file inventory](docs/release/CHANGES_02.md)
 - [Phase 1 verification](docs/release/PHASE_01_REPORT.md) and [changelog](CHANGELOG.md)
@@ -43,4 +53,4 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 - [Architecture](docs/architecture/SYSTEM_OVERVIEW.md), [security and privacy](docs/architecture/SECURITY_AND_PRIVACY.md) and [performance](docs/architecture/PERFORMANCE.md)
 - [Testing](docs/testing/TEST_STRATEGY.md), [contributing](CONTRIBUTING.md) and [release process](docs/release/RELEASE_PROCESS.md)
 
-This delivery covers Features 014 through 024 and includes the verified work from Phases 1 and 2. Later entries are assessments of the supplied code.
+This delivery covers Features 025 through 034 and includes the verified work from Phases 1 through 3. Later entries are assessments of the supplied code.

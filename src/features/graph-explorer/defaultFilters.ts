@@ -12,6 +12,9 @@ export function createInitialFilterState(): GraphFilterState {
     hideIsolated: false,
     focusNodeId: null,
     focusDepth: 1,
+    focusDirection: "both",
+    groupBy: "folder",
+    autoGroup: true,
     collapsedDirectories: [],
   };
 }

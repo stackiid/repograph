@@ -1,3 +1,4 @@
+import { layouts } from "@/core/graph/layoutEngine";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChartSimple,
@@ -103,38 +104,18 @@ export function WorkspaceToolbar({
         </button>
       </div>
 
-      {/* Center: Layout Mode Switcher */}
-      <div
-        role="group"
+      <select
+        className="hidden lg:block rounded-md border border-[var(--border-default)] bg-[var(--bg-raised)] text-xs py-1 px-2"
         aria-label="Graph layout algorithm"
-        className="hidden md:flex items-center bg-[var(--bg-canvas)] border border-[var(--border-default)] rounded-md p-0.5"
+        value={layoutMode}
+        onChange={(e) => setLayoutMode(e.target.value as LayoutMode)}
       >
-        {(
-          [
-            { id: "hierarchical", label: "Flow" },
-            { id: "directory", label: "Folders" },
-            { id: "radial", label: "Radial" },
-          ] as const
-        ).map((item) => {
-          const active = layoutMode === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setLayoutMode(item.id)}
-              className={`px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer ${
-                active
-                  ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] font-semibold shadow-2xs"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-
+        {Object.entries(layouts).map(([k, v]) => (
+          <option key={k} value={k}>
+            {v}
+          </option>
+        ))}
+      </select>
       {/* Right: Command Palette, Save Local, Export, Theme, Settings */}
       <div className="flex items-center gap-1.5 shrink-0">
         <button
@@ -150,6 +131,8 @@ export function WorkspaceToolbar({
         <button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
+          aria-label="Open command palette"
+          aria-keyshortcuts="Control+k Meta+k"
           title="Open Command Palette (Ctrl/Cmd + K)"
           className="px-2.5 py-1 rounded text-xs font-mono bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
         >
@@ -176,7 +159,7 @@ export function WorkspaceToolbar({
           type="button"
           aria-label="Export"
           onClick={() => setExportModalOpen(true)}
-          className="px-2.5 py-1 rounded text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[#061310] flex items-center gap-1.5 cursor-pointer"
+          className="px-2.5 py-1 rounded text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--on-accent)] flex items-center gap-1.5 cursor-pointer"
         >
           <FontAwesomeIcon icon={faDownload} className="text-[11px]" />
           <span className="hidden sm:inline">Export</span>
