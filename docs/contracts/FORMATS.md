@@ -1,0 +1,45 @@
+# Portable formats
+
+All exports are local user actions. Treat generated files as private until reviewed. Version numbers below refer to distinct contracts.
+
+## Graph JSON 1.2.0
+
+The project snapshot is one UTF-8 JSON object. See [structural JSON Schema](graph-1.2.0.schema.json) and the executable guards in src/core/contracts/validateGraph.ts. The schema describes data shape. The reader additionally checks positive and bounded integer fields, relative paths, membership, unique identities, measured totals, closed cycle witnesses, rule semantics, references and source locations. Use the reader for untrusted inputs. Versions 1.0.0 and 1.1.0 migrate in memory. Unknown versions fail. The open project records snapshot-import as its origin kind.
+
+Run `node tests/graph_schema.mjs` to check drift. Use `node tests/graph_schema.mjs --write` only after an intentional contract change, then review the generated diff. The file size ceiling is 64 MiB. UTF-8 decoding is strict, duplicate object keys are rejected and nesting is limited to 64. The validator allows up to 20,000 nodes and 200,000 evidence statements. Retained text must reference a matching canonical file and have its recorded number of lines. Limits use binary MiB for bytes and UTF-16 units for JavaScript string lengths.
+
+By default sourceContents is empty and statement snippets are blank. Explicit source inclusion concerns the next JSON or .repograph request only. At most 8 Mi text units are accepted per retained source. Binary, skipped and unavailable files are outside the retained text set. Masked diagnostics, symbols, configuration and project names can still identify a project. Personal bookmarks are outside the contract.
+
+## .repograph container 1
+
+An ordinary ZIP contains exactly two regular UTF-8 JSON members. The writer stores both without compression. The bounded reader accepts stored and raw DEFLATE members with valid headers and CRCs. Input and total declared expansion are limited to 64 MiB each. No member path is extracted. Directory, traversal, symlink, encrypted and unexpected entries are invalid.
+
+- manifest.json follows the [manifest schema](bundle-1.schema.json) and is at most 4,096 bytes. Fields are format RepoGraph, integer version 1, schemaVersion matching graph.json before migration, mode analysis or source, and sourceCount.
+- graph.json follows the graph contract above. Analysis mode requires zero source entries and no nonempty code snippets. Source mode requires all retained text including empty strings for empty files. The UI rejects an incomplete source bundle and offers an analysis-only alternative.
+
+Open either format using the landing picker, drag and drop, or Insights and Compare. A container is unencrypted. Keep the original repository ZIP for reanalysis.
+
+## Edge CSV version 1
+
+The existing header is the stable contract. UTF-8, comma delimiter, CRLF records, double quoted fields where needed and doubled inner quotes. Each row is a filtered directed edge. Prefix cells beginning with spreadsheet operators, including controls before them, with an apostrophe. A tab or line break in the initial whitespace also triggers the guard. Spreadsheet applications may display the apostrophe.
+
+| Column | Meaning |
+|---|---|
+| edge_id | Recorded link ID |
+| source_file, target_file | Consumer and dependency paths |
+| primary_relationship, all_kinds | Primary kind and vertical-bar-separated kinds |
+| confidence, in_cycle | Evidence state and cycle flag |
+| evidence_count, first_line, resolution_method | Site count and first recorded evidence |
+
+The cap is 32 MiB. CSV is a presentation of selected links and cannot recreate the graph.
+
+## Presentation and documents
+
+| Format | Selection and limits |
+|---|---|
+| SVG | Ungrouped filtered records, 1,200 files, 3,600 links and 6 MiB maximum. Width 640 to 4096, height 420 to 3072. Title 80 and notes 160 units. |
+| Mermaid | Filtered subset ordered by path. Up to 120 files, 320 links and under 48,000 text units. Quoted labels use hexadecimal punctuation escapes. Emits a comment describing omissions. |
+| Markdown | Whole-project evidence, 24 MiB output budget and 262,144 units per encoded input. Uses analysis time for reproducibility. |
+| Print / PDF | The filtered diagram and full-project metrics. A4 portrait, 100 percent scale, browser headers off. Up to six sections with 24 entries each, six per block, plus the cover. Short sections can share a sheet. |
+
+Title and notes are user-written. The report does not infer business intent. A browser download request cannot confirm a write to disk, and closing native print does not confirm a PDF save.

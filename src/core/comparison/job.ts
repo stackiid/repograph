@@ -1,6 +1,6 @@
 import type { ProjectGraph } from "../contracts/types";
-import { MAX_SNAPSHOT_BYTES, validateGraph } from "../contracts/validateGraph";
-import { readSnapshot } from "../export/snapshot";
+import { validateGraph } from "../contracts/validateGraph";
+import { openSnapshotFile } from "../export/bundle/open";
 import { compareGraphs } from "./compare";
 import { fields, list, record, text } from "../contracts/guards";
 export type Input = File | ProjectGraph;
@@ -29,8 +29,7 @@ export const validResult = fields<ComparisonResult>({
 });
 async function load(input: unknown) {
   if (typeof File !== "undefined" && input instanceof File) {
-    if (input.size > MAX_SNAPSHOT_BYTES) throw new Error("Snapshot exceeds 64 MiB.");
-    return readSnapshot(await input.text());
+    return openSnapshotFile(input);
   }
   const graph = validateGraph(input);
   return { graph, version: graph.schemaVersion };

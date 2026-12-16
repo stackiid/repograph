@@ -2,14 +2,15 @@ import { architectureReport } from "./architectureReport";
 import { intelligenceReport } from "./intelligenceReport";
 import { type ProjectGraph } from "../contracts/types";
 
-function plain(value: string): string {
-  return value
-    .replace(/[\r\n]+/g, " ")
-    .replace(/[&<>\x60\[\]\\*_!|~]/g, (ch) => "&#" + ch.charCodeAt(0) + ";");
-}
-
+import { markdownEncoder, markdownLimit } from "./report/markdownText";
+import { overview } from "./report/overview";
+import { boundedText } from "./limits";
+import { ordered } from "../graph/cycleDetector";
 export function generateArchitectureMarkdownReport(graph: ProjectGraph): string {
-  const topHubs = [...graph.nodes].sort((a, b) => b.metrics.fanIn - a.metrics.fanIn).slice(0, 8);
+  const plain = markdownEncoder();
+  const topHubs = [...graph.nodes]
+    .sort((a, b) => b.metrics.fanIn - a.metrics.fanIn || ordered(a.id, b.id))
+    .slice(0, 8);
 
   const lines: string[] = [
     `# Architecture Report: ${plain(graph.name)}`,
@@ -32,6 +33,8 @@ export function generateArchitectureMarkdownReport(graph: ProjectGraph): string 
     `| Unresolved Local Specifiers | ${graph.summary.unresolvedLocalCount} |`,
     `| Circular Dependency Groups (SCCs) | ${graph.summary.cycleCount} |`,
     `| Static Orphan Module Candidates | ${graph.summary.orphanCandidateCount} |`,
+    ``,
+    ...overview(graph, plain),
     ``,
     `## 2. Highest Fan-In Modules (Most Depended Upon)`,
     ``,
@@ -99,5 +102,5 @@ export function generateArchitectureMarkdownReport(graph: ProjectGraph): string 
     `- Modules flagged as orphan candidates may still be invoked dynamically or referenced by external tooling.`,
   ];
 
-  return lines.join("\n");
+  return boundedText(lines.join("\n"), markdownLimit, "Markdown");
 }

@@ -164,3 +164,40 @@ Open time rose 44 ms on the 200-file sample. JSON export rose about 16 ms at 200
 ### Direct algorithms
 
 Run `REPOGRAPH_BENCHMARK=1 node_modules/.bin/vitest run src/test/performance.test.ts src/test/exploration/layouts.test.ts --reporter=verbose --disableConsoleIntercept --no-file-parallelism`. All eight checks passed. Node 24.24.0 analyzed pre-extracted chains in 12.4, 57.1 and 127.7 ms at 20, 200 and 800 files. On the deterministic 800-node fan-out fixture, median geometry time was 1.229 ms hierarchical, 0.499 directory, 0.687 radial, 0.334 circular and 1.114 tree. These timings exclude canvas painting.
+
+## Phase 6 exports, 13 December 2026
+
+Headless Chromium 158.0.8127.0 on Linux x86_64, shared AMD EPYC 9V74 host, 1400 by 950 viewport and reduced motion. Physical allocation and other loads were uncontrolled. Measurements are medians of three fresh pages per size, in milliseconds. Each TypeScript file exports a function and each subsequent file imports its predecessor. Files equal nodes. Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/export_benchmark.py` with a production build. The script checks each completed download and opens the print preview.
+
+| Files | Edges | ZIP bytes | Open preview | SVG | Mermaid | CSV | Markdown | Analysis bundle | Source bundle | Print preview | Sheets |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|20|19|3274|95.9|37.0|33.9|49.3|53.0|70.2|58.3|65.6|9|
+|200|199|33453|142.7|49.6|49.0|71.2|78.6|93.4|89.6|87.3|10|
+|800|799|134853|275.2|27.5|45.2|78.3|122.3|142.5|154.0|107.2|10|
+
+Open preview includes SVG generation and image loading. SVG and Mermaid downloads reuse prepared text. Remaining file times include the browser action, worker start, structured clone, generation and local download completion. Print preview ends when the diagram decodes and Print becomes available. Actual PDF generation and human print choices are separate. The independent PDF case uses a mixed fixture with cycles and invalid imports. Mermaid output intentionally limits large graphs. A long chain can be difficult to read at fit scale.
+
+| Files | SVG bytes | Mermaid bytes | CSV bytes | Markdown bytes | Analysis bundle bytes | Source bundle bytes |
+|---:|---:|---:|---:|---:|---:|---:|
+|20|16103|2193|2254|18139|41017|44299|
+|200|149860|11501|23172|153909|412476|447017|
+|800|598845|11533|93972|609910|1656277|1795818|
+
+### Before and after
+
+Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/benchmark.py`. Resolution includes graph indexing. Open runs through canvas attachment and two frames. Query filters to f0.ts. Heap is one browser sample per run, expressed in decimal MB. It excludes some process and worker allocations. JSON export measures the default analysis-only graph.
+
+| Phase | Files | Extract | Parse | Resolve and index | Metrics | Total analysis | Open | Query | Save | JSON | JSON bytes | Heap MB |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|5|20|11.5|21.4|2.3|1.3|36.6|247.4|29.2|93.4|67.7|61296|14.9|
+|6|20|9.9|23.6|2.6|1.2|40.6|287.2|31.1|76.6|59.0|40706|14.6|
+|5|200|72.7|45.8|17.5|1.9|140.6|399.9|65.6|77.8|105.5|619055|20.9|
+|6|200|71.0|43.3|17.5|1.9|132.8|360.7|66.6|82.2|81.4|412166|21.6|
+|5|800|245.0|130.4|97.0|5.6|476.6|953.6|157.4|162.2|116.3|2483854|16.1|
+|6|800|231.5|117.9|96.8|5.1|455.2|913.2|157.1|156.8|117.5|1655969|18.9|
+
+Compact JSON reduced the 800-file export by about a third. Its median export time rose 1.2 ms. The 20-file open rose 39.8 ms and the largest heap sample median rose 2.8 MB. Three runs cannot establish sustained differences. The extra inline worker and UI increased the Vite single-file build from 2139.88 to 2313.47 kB, or 667.49 to 725.38 kB gzip. No production package was added.
+
+### Geometry and analysis
+
+Run `REPOGRAPH_BENCHMARK=1 node_modules/.bin/vitest run src/test/performance.test.ts src/test/exploration/layouts.test.ts --reporter=verbose --disableConsoleIntercept --no-file-parallelism`. Eight checks passed. Node 24.24.0 analyzed pre-extracted 20-, 200- and 800-file chains in median times of 9.0, 44.5 and 108.2 ms. Median geometry-only time for the separate 800-node fan-out fixture was 3.211 ms hierarchical, 3.473 directory, 0.900 radial, 2.249 circular and 1.307 tree. These values exclude drawing and file serialization.

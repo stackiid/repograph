@@ -42,3 +42,22 @@ Run `node_modules/.bin/vitest run src/test/exploration` for layout, graph, searc
 ## Phase 5
 
 Run `node_modules/.bin/vitest run src/test/source src/test/insights` and the full checks. Serve the production build through the five Phase 1 through 5 browser suites. The new command is `CHROMIUM_BIN=/tmp/chromium AXE_JS=../qa/node_modules/axe-core/axe.min.js python -B tests/browser/phase05.py`. Adjust the two paths to a local Chromium executable and axe script. Include the axe file to run accessibility assertions. The new suite uses generated ZIP and snapshot fixtures, a static subpath and simulated worker delay and unavailability. Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/source_benchmark.py` for four-mode search and comparison. See [benchmark results](PERFORMANCE_BENCHMARKS.md) and the [release record](../release/PHASE_05_REPORT.md).
+
+## Phase 6
+
+Use `node tests/graph_schema.mjs` and `node_modules/.bin/vitest run src/test/export` alongside the standard checks. Run all six browser suites after building. Keep tools for file verification outside the runtime installation. The release used Chromium 158, Python Playwright 1.62.0, pypdf 6.21.4, jsonschema 4.26.0, axe-core 4.10.3, Mermaid 11.17.2 and Marked 15.0.12.
+
+For example, install the Python test libraries in a separate environment and the JavaScript consumers in a sibling qa directory. Use a matching Chromium executable. Browser scripts start temporary loopback servers. The Phase 6 suite opens local JS files only and denies renderer network requests.
+
+```sh
+python -m pip install playwright==1.62.0 pypdf==6.21.4 jsonschema==4.26.0
+python -m playwright install chromium
+npm install --prefix ../qa --no-audit --ignore-scripts axe-core@4.10.3 mermaid@11.17.2 marked@15.0.12
+export AXE_JS=../qa/node_modules/axe-core/axe.min.js
+export MERMAID_JS=../qa/node_modules/mermaid/dist/mermaid.min.js
+export MARKED_JS=../qa/node_modules/marked/lib/marked.umd.js
+python -B tests/browser/phase06.py
+python -B tests/browser/export_benchmark.py
+```
+
+Set CHROMIUM_BIN if using a custom executable. The suite verifies the native print button separately from PDF generation by Chromium. The browser cannot choose an operating-system print destination on behalf of the user. See the [measurements](PERFORMANCE_BENCHMARKS.md) and [Phase 6 report](../release/PHASE_06_REPORT.md).

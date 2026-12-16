@@ -178,6 +178,7 @@ const edge = fields<RelationshipEdge>({
   inCycle: flag,
   evidence: list(evidence),
 });
+export { edge as validEdge };
 const unresolved = fields<UnresolvedImportRecord>({
   id,
   sourceFileId: path,

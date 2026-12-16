@@ -25,3 +25,7 @@ All character counts here refer to UTF-16 units. Viewer and search accept up to 
 Debounce for 180 ms. Yield to timers at file or record boundaries after about 8 ms or 128 Ki text units. This is a scheduling target. A single operation can exceed it. Text and regex search stop at 32 Mi source units, 500,000 records or 200 hits. Lines beyond 16,384 units are skipped. Regex also stops at 32 Mi line-length times pattern-length units. Queries are limited to 256 units, or 128 for patterns.
 
 Compare in an inline worker by default. Validated snapshots can still require memory for both graphs and their maps. A synchronous fallback can delay input. Changed source spans share one sweep across sorted declaration boundaries. Impact builds reverse adjacency once and expands individual paths on request. See [repeated measurements](../testing/PERFORMANCE_BENCHMARKS.md).
+
+## Phase 6 output limits
+
+See [format limits](../contracts/FORMATS.md) and the [production measurements](../testing/PERFORMANCE_BENCHMARKS.md). Diagrams are bounded before layout. SVG preview retains only the current Blob URL. Mermaid uses a sorted subset. The print projection limits sections and rows and never inserts the graph source map into print markup. JSON, CSV, Markdown and portable archives use an inline module worker by default. Cloning data, holding two comparison inputs and image decoding still consume browser memory. A synchronous operation can delay cancellation in the announced local fallback. Use smaller imports or filter the diagram when needed.

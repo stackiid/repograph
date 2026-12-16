@@ -51,7 +51,7 @@ export function ArchivePicker({
       <input
         ref={jsonInputRef}
         type="file"
-        accept=".json,application/json"
+        accept=".json,.repograph,application/json"
         className="hidden"
         onChange={(e) => {
           handleFileSelection(e.target.files?.[0]);
@@ -92,7 +92,7 @@ export function ArchivePicker({
             className="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             <FontAwesomeIcon icon={faFileImport} />
-            Import .repograph.json
+            Import .repograph or JSON
           </button>
         </div>
       </div>

@@ -27,3 +27,10 @@ Start with canonical files and links. Derive enabled evidence and confidence, di
 Import continues to produce a canonical graph. A source selection reads retained text by own key, checks type and length, and translates one-based coordinates into a bounded page. The symbol index maps recorded uses to declarations. Code scans canonical records independently of canvas filters. Input changes abort pending scans and clear stale hits.
 
 Insights uses the project graph, focused file and saved project list. Opening source preserves dialog focus for return. Impact traverses incoming edges and joins symbol and test maps. Route and component panels join framework findings and optional selected-file syntax. Test links feed metrics, Impact and Tests. Comparison passes two independent inputs through validation and optional migration before matching paths, declarations and directed edges. Changing an input cancels a pending worker. Only the active response may update the dialog. Neither input is installed into the workspace.
+
+## Phase 6 export and import paths
+
+1. The dialog receives the canonical project and the ungrouped filtered files and links. The filtered view determines SVG, Mermaid and CSV. The canonical graph determines JSON, bundle, Markdown and report totals.
+2. Presentation settings produce SVG text. A local Blob URL loads it as an image. Download uses the same string, while report preview uses the same image. The print model reads a bounded projection of the architecture dashboard.
+3. Large data exports run as version 1 local worker tasks. A request consumes the source choice immediately. The UI checks response type and size, requests the download and revokes the Blob URL. Cancellation terminates the active worker or discards fallback results.
+4. Opening a snapshot validates size, encoding, record shape, versions and semantic consistency before activation. The .repograph reader additionally verifies ZIP members and the manifest. Comparison passes the result to the existing diff without activating it. A new import never writes a saved workspace by itself.

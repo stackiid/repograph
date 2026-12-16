@@ -1,0 +1,75 @@
+import { useState } from "react";
+import type { ProjectGraph, RelationshipEdge } from "@/core/contracts/types";
+import type { useExport } from "./useExport";
+interface Props {
+  graph: ProjectGraph;
+  edges: RelationshipEdge[];
+  job: ReturnType<typeof useExport>;
+}
+export function Downloads({ graph, job }: Omit<Props, "edges">) {
+  const [source, choose] = useState(false);
+  const count = Object.keys(graph.sourceContents).length;
+  function snapshot(kind: "bundle" | "json") {
+    const includeSource = source && count > 0;
+    choose(false);
+    job.run(
+      { kind, graph: includeSource ? graph : { ...graph, sourceContents: {} }, includeSource },
+      kind === "bundle" ? ".repograph" : ".repograph.json",
+    );
+  }
+  return (
+    <section className="rg-box">
+      <h3>Project data</h3>
+      <div className="rg-actions">
+        <button onClick={() => snapshot("bundle")}>Download .repograph</button>
+        <button onClick={() => snapshot("json")}>Download JSON</button>
+      </div>
+      <label className="rg-consent">
+        <input
+          checked={source}
+          disabled={!count}
+          type="checkbox"
+          onChange={(e) => choose(e.target.checked)}
+        />
+        Include source in the next snapshot ({count} files)
+      </label>
+      <p>
+        {!count
+          ? "No retained source. Reimport a ZIP to include text."
+          : source
+            ? "Source and snippets can contain secrets. Only share with trusted recipients."
+            : "Analysis only. Paths, identifiers and project rules may still be private."}
+      </p>
+      <p>
+        Both snapshot formats contain the full graph. Source is excluded from reports, diagrams and
+        CSV.
+      </p>
+    </section>
+  );
+}
+export function Inventories({ graph, edges, job }: Props) {
+  return (
+    <section className="rg-inventories">
+      <h3>Documentation</h3>
+      <div className="rg-actions">
+        <button
+          onClick={() =>
+            job.run(
+              { kind: "markdown", graph: { ...graph, sourceContents: {} } },
+              "-architecture.md",
+            )
+          }
+        >
+          Architecture Doc (.md)
+        </button>
+        <button onClick={() => job.run({ kind: "csv", edges }, "-edges.csv")}>
+          Edge Inventory (.csv)
+        </button>
+      </div>
+      <p>
+        Markdown covers the whole project. SVG, Mermaid and CSV use the filtered files and links
+        before grouping.
+      </p>
+    </section>
+  );
+}

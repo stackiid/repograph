@@ -1,11 +1,11 @@
-import { rejectDuplicateKeys } from "../contracts/jsonKeys";
-import { MAX_SNAPSHOT_BYTES, validateGraph } from "../contracts/validateGraph";
+import { parseSnapshotObject, encodeSnapshot } from "./json";
+import { validateGraph } from "../contracts/validateGraph";
 import type { ProjectGraph } from "../contracts/types";
-import { OperationError } from "../diagnostics/operationError";
+import { validateRetainedSource } from "./sourceValidation";
 
 export function snapshotPayload(graph: ProjectGraph, includeSource = false): ProjectGraph {
   validateGraph(graph);
-  if (includeSource) return graph;
+  if (includeSource === true) return graph;
   return {
     ...graph,
     sourceContents: {},
@@ -20,33 +20,17 @@ export function serializeProjectSnapshot(
   graph: ProjectGraph,
   includeSourceContents = false,
 ): string {
-  const json = JSON.stringify(snapshotPayload(graph, includeSourceContents), null, 2);
-  if (new Blob([json]).size > MAX_SNAPSHOT_BYTES)
-    throw new OperationError(
-      "export",
-      "Snapshot exceeds 64 MiB.",
-      "Exclude source or import a smaller project.",
-    );
-  return json;
+  const payload = snapshotPayload(graph, includeSourceContents);
+  if (includeSourceContents) validateRetainedSource(payload);
+  return encodeSnapshot(payload);
 }
 export function parseAndValidateSnapshotJson(rawJson: string): ProjectGraph {
   return readSnapshot(rawJson).graph;
 }
 export function readSnapshot(rawJson: string) {
-  if (rawJson.length > MAX_SNAPSHOT_BYTES || new Blob([rawJson]).size > MAX_SNAPSHOT_BYTES)
-    throw new OperationError("snapshot", "Snapshot exceeds 64 MiB.", "Import a smaller export.");
-  let value: unknown;
-  try {
-    value = JSON.parse(rawJson);
-  } catch {
-    throw new OperationError(
-      "snapshot",
-      "Invalid JSON snapshot.",
-      "Choose a RepoGraph snapshot file.",
-    );
-  }
-  rejectDuplicateKeys(rawJson);
+  const value = parseSnapshotObject(rawJson);
   const graph: ProjectGraph = { ...validateGraph(value), sourceKind: "snapshot-import" };
+  validateRetainedSource(graph);
   const version =
     typeof value === "object" && value && "schemaVersion" in value
       ? String(value.schemaVersion)

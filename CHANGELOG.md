@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-13 - Macro-phase 6, Features 043 through 049
+
+- Added an export dialog with a live SVG preview, presentation controls, zoom, Mermaid orientation and explicit scope and omission counts.
+- Added paginated architecture review with browser print and PDF, expanded deterministic Markdown and hardened CSV and JSON handling.
+- Added version 1 .repograph ZIP snapshots, opt-in retained text and validated import and comparison. Preserved JSON 1.2.0, earlier migrations and local workspace storage.
+- Added downloadable file, print, accessibility, hostile input and benchmark tests. Increased extension count contrast after an accessibility check. See the [Phase 6 report](docs/release/PHASE_06_REPORT.md).
+
 ## 2026-12-13 - Macro-phase 5, Features 035 through 042
 
 - Added paged source, syntax highlighting, outline navigation, linked references and explanations for unresolved sites.

@@ -11,7 +11,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Use the URL printed by Vite. For production, run `npm run build` and serve `dist/index.html` from a static host. The CI workflow also targets GitHub Pages. All five browser suites serve the built HTML from a subdirectory.
+Use the URL printed by Vite. For production, run `npm run build` and serve `dist/index.html` from a static host. The CI workflow also targets GitHub Pages. All six browser suites serve the built HTML from a subdirectory.
 
 ## Explore a project
 
@@ -19,7 +19,7 @@ Use the URL printed by Vite. For production, run `npm run build` and serve `dist
 2. Select a ZIP. A valid file with unsupported syntax can appear alongside analyzed files. Review the Health tab for exclusions and diagnostics. Cancel stops the active import.
 3. Choose a node, edge or Table View row. Inspect a file's analysis scope or jump from evidence to its source. The Files filter accepts a path, route, symbol or an evidence state like `state:inferred`. Code searches available source text. Path traces imports, dependents or undirected connections.
 4. In Code, use Symbols to find a declaration and jump to its references. Open Calls to filter by confidence, inspect a call site's inputs and results, or trace a path between functions. The file inspector shows framework evidence with source locations. Reimport the original project to index older snapshots.
-5. Save explicitly to retain the graph and available source in this browser. Export creates a JSON snapshot, Markdown report, SVG, Mermaid or edge CSV. JSON excludes source and relationship snippets by default. Review all exports before sharing because paths, names, findings and configuration can still be sensitive.
+5. Save explicitly to retain the graph and available source in this browser. Export offers diagrams, data files, reports and portable snapshots. Source and relationship snippets are excluded by default. Review all exports before sharing because paths, names, findings and configuration can still be sensitive.
 6. Reopen a saved workspace from the landing screen. Delete one project or clear saved data from settings after confirmation. Clearing saved data leaves the current in-memory session open.
 
 ## Review source and plan a change
@@ -28,6 +28,20 @@ Use the URL printed by Vite. For production, run `npm run build` and serve `dist
 2. In Code choose Source text, Identifiers, Filenames or Safe regex. Try `^export\s+function` on a TypeScript project. Anchors, dot, classes, `\d`, `\w`, `\s`, `\t`, escaped punctuation and single-atom `?`, `*` and `+` are supported. Groups, alternation, empty matches and multiline matches are excluded. Search limits and incomplete results are shown in the panel.
 3. Open Insights from the toolbar or command palette. In Impact, choose a file and expand a dependent to see its path and potentially affected symbols. Routes shows declarations and root selection. Components shows uses, explicit JSX props and consumers. Tests lists related candidates. These are static findings. The app does not run your project or measure coverage.
 4. In Compare choose Before and After from the current graph, saved projects or local snapshot files. Only validated formats are accepted. Retaining source on both sides lets the comparator detect equal-size text changes and suggest possible moves. Treat source-inclusive exports as private. The comparison leaves the open workspace unchanged.
+
+## Export a project
+
+Open Export in the toolbar. File creation stays in the browser.
+
+| Goal | Action and scope |
+|---|---|
+| Share a diagram | Set title, notes, canvas size, theme, background, spacing, labels and legend. Zoom affects preview only. Export SVG downloads the preview. |
+| Embed a flowchart | Pick one of four Mermaid directions. Copy or download the .mmd file. Read the omission summary. |
+| Work in a spreadsheet | Edge Inventory downloads CSV. Like SVG and Mermaid, it uses filtered file links before group folding. |
+| Review a project | Architecture Doc generates Markdown for the full project. Preview print / PDF uses the selected diagram and full-project findings. Use A4 portrait at 100 percent scale with browser headers off. |
+| Reopen or compare | Download .repograph for a validated portable archive or JSON for the established graph format. Reopen either from the landing screen or choose it in Insights, Compare. |
+
+Source is off by default. Include source applies to the next snapshot request only. Enable it only when all retained text may be shared. Snapshot files are unencrypted. An analysis-only copy still contains paths, identifiers and configuration. A source-bearing snapshot cannot restore files excluded during import. Use the original ZIP for reanalysis. See [format details and limits](docs/contracts/FORMATS.md).
 
 ## Graph exploration
 
@@ -52,6 +66,7 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 
 ## Project records
 
+- [Phase 6 verification](docs/release/PHASE_06_REPORT.md) and [file inventory](docs/release/CHANGES_06.md)
 - [Phase 5 verification](docs/release/PHASE_05_REPORT.md) and [file inventory](docs/release/CHANGES_05.md)
 - [Phase 4 verification](docs/release/PHASE_04_REPORT.md) and [file inventory](docs/release/CHANGES_04.md)
 - [Phase 3 verification](docs/release/PHASE_03_REPORT.md) and [file inventory](docs/release/CHANGES_03.md)
@@ -61,4 +76,4 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 - [Architecture](docs/architecture/SYSTEM_OVERVIEW.md), [security and privacy](docs/architecture/SECURITY_AND_PRIVACY.md) and [performance](docs/architecture/PERFORMANCE.md)
 - [Testing](docs/testing/TEST_STRATEGY.md), [contributing](CONTRIBUTING.md) and [release process](docs/release/RELEASE_PROCESS.md)
 
-This delivery covers Features 035 through 042 and includes the verified work from Phases 1 through 4. Later entries are assessments of the supplied code.
+This delivery covers Features 043 through 049 and includes the verified work from Phases 1 through 5. Later entries are assessments of the supplied code.

@@ -233,7 +233,7 @@ export function ExplorerPanel({
                     : "bg-[var(--bg-raised)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
                 }`}
               >
-                {ext} <span className="opacity-65">{count}</span>
+                {ext} <span>{count}</span>
               </button>
             );
           })}

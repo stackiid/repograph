@@ -1,0 +1,1308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RepoGraph project 1.2.0",
+  "description": "Structural contract. Apply the runtime validator for canonical paths, numeric limits, graph identities, source and evidence constraints.",
+  "$ref": "#/$defs/ProjectGraph",
+  "$defs": {
+    "Layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        }
+      },
+      "required": [
+        "name",
+        "paths",
+        "allow"
+      ]
+    },
+    "Owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "allow": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 200000
+            }
+          ]
+        },
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        }
+      },
+      "required": [
+        "name",
+        "paths",
+        "allow",
+        "deny"
+      ]
+    },
+    "RuleSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "entries": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 200000
+            }
+          ]
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Layer"
+          },
+          "maxItems": 200000
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Owner"
+          },
+          "maxItems": 200000
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "maxItems": 200000
+        }
+      },
+      "required": [
+        "version",
+        "entries",
+        "layers",
+        "owners",
+        "exclude",
+        "exceptions"
+      ]
+    },
+    "AnalysisOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ignoredDirectories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 512
+        },
+        "maxArchiveBytes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxDecompressedBytes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxFileCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxSingleFileBytes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "includeSymbolEdges": {
+          "type": "boolean"
+        },
+        "scanSecretPatterns": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ignoredDirectories",
+        "maxArchiveBytes",
+        "maxDecompressedBytes",
+        "maxFileCount",
+        "maxSingleFileBytes",
+        "includeSymbolEdges",
+        "scanSecretPatterns"
+      ]
+    },
+    "TsConfigAliases": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configPath": {
+          "type": "string"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "paths": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200000
+          },
+          "propertyNames": {
+            "not": {
+              "const": "__proto__"
+            }
+          }
+        }
+      },
+      "required": [
+        "configPath",
+        "baseUrl",
+        "paths"
+      ]
+    },
+    "BranchProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decisions": {
+          "type": "number",
+          "minimum": 0
+        },
+        "nesting": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxItems": 200000
+        }
+      },
+      "required": [
+        "decisions",
+        "nesting",
+        "lines"
+      ]
+    },
+    "SymbolDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "class",
+            "component",
+            "enum",
+            "function",
+            "hook",
+            "interface",
+            "method",
+            "type",
+            "variable"
+          ]
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "column": {
+          "type": "number",
+          "minimum": 0
+        },
+        "endLine": {
+          "type": "number",
+          "minimum": 0
+        },
+        "endColumn": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scope": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "async": {
+          "type": "boolean"
+        },
+        "decorated": {
+          "type": "boolean"
+        },
+        "exported": {
+          "type": "boolean"
+        },
+        "isDefaultExport": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "line",
+        "exported"
+      ]
+    },
+    "FrameworkFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "framework": {
+          "type": "string",
+          "enum": [
+            "Angular",
+            "Next.js",
+            "React",
+            "React Router",
+            "Redux",
+            "Svelte",
+            "Vue"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "component",
+            "hook",
+            "navigation",
+            "provider",
+            "route",
+            "service",
+            "store"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "column": {
+          "type": "number",
+          "minimum": 0
+        },
+        "method": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "inferred"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "framework",
+        "role",
+        "label",
+        "line",
+        "column",
+        "method",
+        "confidence",
+        "explanation"
+      ]
+    },
+    "NodeMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fanIn": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fanOut": {
+          "type": "number",
+          "minimum": 0
+        },
+        "instability": {
+          "type": "number",
+          "minimum": 0
+        },
+        "depthFromEntry": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number",
+              "minimum": 0
+            }
+          ]
+        },
+        "centralityScore": {
+          "type": "number",
+          "minimum": 0
+        },
+        "isEntryCandidate": {
+          "type": "boolean"
+        },
+        "isOrphanCandidate": {
+          "type": "boolean"
+        },
+        "inCycle": {
+          "type": "boolean"
+        },
+        "relatedTestIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        }
+      },
+      "required": [
+        "fanIn",
+        "fanOut",
+        "instability",
+        "depthFromEntry",
+        "centralityScore",
+        "isEntryCandidate",
+        "isOrphanCandidate",
+        "inCycle",
+        "relatedTestIds"
+      ]
+    },
+    "FileNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branches": {
+          "$ref": "#/$defs/BranchProfile"
+        },
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "extension": {
+          "type": "string"
+        },
+        "directory": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "css",
+            "go",
+            "html",
+            "java",
+            "javascript",
+            "json",
+            "jsx",
+            "markdown",
+            "other",
+            "python",
+            "tsx",
+            "typescript"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "asset",
+            "component",
+            "config",
+            "entry",
+            "hook",
+            "module",
+            "python",
+            "route",
+            "style",
+            "test"
+          ]
+        },
+        "sizeBytes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lineCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "analysisStatus": {
+          "type": "string",
+          "enum": [
+            "analyzed",
+            "metadata-only",
+            "parse-error",
+            "skipped-limit"
+          ]
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SymbolDefinition"
+          },
+          "maxItems": 200000
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FrameworkFinding"
+          },
+          "maxItems": 200000
+        },
+        "routesDetected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "metrics": {
+          "$ref": "#/$defs/NodeMetrics"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "name",
+        "extension",
+        "directory",
+        "language",
+        "category",
+        "sizeBytes",
+        "lineCount",
+        "analysisStatus",
+        "symbols",
+        "routesDetected",
+        "metrics"
+      ]
+    },
+    "RelationshipEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "statementId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "call-reference",
+            "dynamic-import",
+            "hook-usage",
+            "import",
+            "jsx-reference",
+            "re-export"
+          ]
+        },
+        "specifier": {
+          "type": "string"
+        },
+        "symbolName": {
+          "type": "string"
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "column": {
+          "type": "number",
+          "minimum": 0
+        },
+        "codeSnippet": {
+          "type": "string"
+        },
+        "resolutionMethod": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "inferred",
+            "unresolved",
+            "unsupported"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "statementId",
+        "kind",
+        "specifier",
+        "line",
+        "column",
+        "codeSnippet",
+        "resolutionMethod",
+        "confidence",
+        "explanation"
+      ]
+    },
+    "RelationshipEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "primaryKind": {
+          "type": "string",
+          "enum": [
+            "call-reference",
+            "dynamic-import",
+            "hook-usage",
+            "import",
+            "jsx-reference",
+            "re-export"
+          ]
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "call-reference",
+              "dynamic-import",
+              "hook-usage",
+              "import",
+              "jsx-reference",
+              "re-export"
+            ]
+          },
+          "maxItems": 6
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "inferred",
+            "unresolved",
+            "unsupported"
+          ]
+        },
+        "inCycle": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationshipEvidence"
+          },
+          "maxItems": 200000
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "target",
+        "primaryKind",
+        "kinds",
+        "confidence",
+        "inCycle",
+        "evidence"
+      ]
+    },
+    "DataFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "callId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "argument",
+            "assignment",
+            "return"
+          ]
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "position": {
+          "type": "number",
+          "minimum": 0
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "inferred"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "callId",
+        "kind",
+        "from",
+        "to",
+        "confidence",
+        "explanation"
+      ]
+    },
+    "SymbolReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "fileId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "qualifier": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "call",
+            "jsx",
+            "read",
+            "type"
+          ]
+        },
+        "ownerId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "column": {
+          "type": "number",
+          "minimum": 0
+        },
+        "endLine": {
+          "type": "number",
+          "minimum": 0
+        },
+        "endColumn": {
+          "type": "number",
+          "minimum": 0
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "inferred",
+            "unresolved",
+            "unsupported"
+          ]
+        },
+        "method": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "fileId",
+        "name",
+        "kind",
+        "line",
+        "column",
+        "endLine",
+        "endColumn",
+        "confidence",
+        "method",
+        "explanation"
+      ]
+    },
+    "UnresolvedImportRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sourceFileId": {
+          "type": "string"
+        },
+        "specifier": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "dynamic-import",
+            "import",
+            "re-export"
+          ]
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "column": {
+          "type": "number",
+          "minimum": 0
+        },
+        "codeSnippet": {
+          "type": "string"
+        },
+        "resolutionMethod": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "ambiguous-target",
+            "dynamic-expression",
+            "external-package",
+            "missing-local-target",
+            "unsupported-alias",
+            "unsupported-export"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "inferred",
+            "unresolved",
+            "unsupported"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sourceFileId",
+        "specifier",
+        "kind",
+        "line",
+        "column",
+        "codeSnippet",
+        "reason",
+        "confidence",
+        "explanation"
+      ]
+    },
+    "ExcludedEntryRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "binary-file",
+            "file-limit-reached",
+            "file-too-large",
+            "ignored-directory",
+            "ignored-pattern",
+            "unsafe-path"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "reason",
+        "detail"
+      ]
+    },
+    "DiagnosticItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "error",
+            "info",
+            "warning"
+          ]
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "analysis",
+            "archive",
+            "export",
+            "inventory",
+            "parser",
+            "persistence",
+            "resolver",
+            "security",
+            "snapshot",
+            "worker"
+          ]
+        },
+        "filePath": {
+          "type": "string"
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "message": {
+          "type": "string"
+        },
+        "remediation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "severity",
+        "stage",
+        "message"
+      ]
+    },
+    "CycleGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "nodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "cyclePath": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        },
+        "edgeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 200000
+        }
+      },
+      "required": [
+        "id",
+        "nodeIds",
+        "cyclePath",
+        "edgeIds"
+      ]
+    },
+    "SecretFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "filePath": {
+          "type": "string"
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ruleName": {
+          "type": "string"
+        },
+        "maskedPreview": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "filePath",
+        "line",
+        "ruleName",
+        "maskedPreview",
+        "note"
+      ]
+    },
+    "AnalysisTimings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "extractionMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "parsingMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "resolutionMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "metricsMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "totalMs": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "extractionMs",
+        "parsingMs",
+        "resolutionMs",
+        "metricsMs",
+        "totalMs"
+      ]
+    },
+    "AnalysisSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "totalDiscoveredEntries": {
+          "type": "number",
+          "minimum": 0
+        },
+        "analyzedFiles": {
+          "type": "number",
+          "minimum": 0
+        },
+        "metadataOnlyFiles": {
+          "type": "number",
+          "minimum": 0
+        },
+        "excludedEntries": {
+          "type": "number",
+          "minimum": 0
+        },
+        "parseErrorCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "resolvedEdgeCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "totalEvidenceCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "externalImportCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unresolvedLocalCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cycleCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "orphanCandidateCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "secretCandidateCount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "languageBreakdown": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          },
+          "propertyNames": {
+            "not": {
+              "const": "__proto__"
+            }
+          }
+        },
+        "timings": {
+          "$ref": "#/$defs/AnalysisTimings"
+        }
+      },
+      "required": [
+        "totalDiscoveredEntries",
+        "analyzedFiles",
+        "metadataOnlyFiles",
+        "excludedEntries",
+        "parseErrorCount",
+        "resolvedEdgeCount",
+        "totalEvidenceCount",
+        "externalImportCount",
+        "unresolvedLocalCount",
+        "cycleCount",
+        "orphanCandidateCount",
+        "secretCandidateCount",
+        "languageBreakdown",
+        "timings"
+      ]
+    },
+    "ProjectGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "$ref": "#/$defs/RuleSet"
+        },
+        "schemaVersion": {
+          "const": "1.2.0"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": [
+            "demo-fixture",
+            "github-archive",
+            "snapshot-import",
+            "zip-upload"
+          ]
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "sourceOriginLabel": {
+          "type": "string"
+        },
+        "analyzedAt": {
+          "type": "string"
+        },
+        "optionsUsed": {
+          "$ref": "#/$defs/AnalysisOptions"
+        },
+        "tsConfig": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/TsConfigAliases"
+            }
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileNode"
+          },
+          "maxItems": 20000
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RelationshipEdge"
+          },
+          "maxItems": 200000
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataFlow"
+          },
+          "maxItems": 200000
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SymbolReference"
+          },
+          "maxItems": 200000
+        },
+        "unresolvedImports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnresolvedImportRecord"
+          },
+          "maxItems": 200000
+        },
+        "excludedEntries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExcludedEntryRecord"
+          },
+          "maxItems": 200000
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DiagnosticItem"
+          },
+          "maxItems": 200000
+        },
+        "cycles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CycleGroup"
+          },
+          "maxItems": 200000
+        },
+        "secretFindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SecretFinding"
+          },
+          "maxItems": 200000
+        },
+        "summary": {
+          "$ref": "#/$defs/AnalysisSummary"
+        },
+        "sourceContents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "propertyNames": {
+            "not": {
+              "const": "__proto__"
+            }
+          }
+        }
+      },
+      "required": [
+        "rules",
+        "schemaVersion",
+        "id",
+        "name",
+        "sourceKind",
+        "isDemo",
+        "sourceOriginLabel",
+        "analyzedAt",
+        "optionsUsed",
+        "tsConfig",
+        "nodes",
+        "edges",
+        "unresolvedImports",
+        "excludedEntries",
+        "diagnostics",
+        "cycles",
+        "secretFindings",
+        "summary",
+        "sourceContents"
+      ]
+    }
+  }
+}

@@ -29,7 +29,7 @@ function Snapshot({
           }}
         >
           <option value="active">Current · {graph.name}</option>
-          <option value="json">Open JSON snapshot</option>
+          <option value="json">Open JSON or .repograph</option>
           {saved.map((r) => (
             <option key={r.id} value={"saved:" + r.id}>
               {r.name} · {r.savedAt}
@@ -41,7 +41,7 @@ function Snapshot({
         <input
           type="file"
           aria-label={label + " JSON"}
-          accept=".json,application/json"
+          accept=".json,.repograph,application/json"
           onChange={(e) => update(e.target.files?.[0])}
         />
       )}
@@ -104,8 +104,9 @@ export function ComparePanel(props: Projects) {
     <>
       <h3>Compare snapshots</h3>
       <p>
-        Choose the earlier and later projects. Local comparisons do not replace or save the current
-        workspace. Legacy 1.0 and 1.1 exports are validated and migrated in memory.
+        Choose the earlier and later projects or open JSON and .repograph files. Local comparisons
+        do not replace or save the current workspace. Legacy 1.0 and 1.1 exports are validated and
+        migrated in memory.
       </p>
       <div className="ins-grid">
         <Snapshot

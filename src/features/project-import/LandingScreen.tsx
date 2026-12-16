@@ -98,7 +98,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
   const handleFileSelection = (file: File | undefined) => {
     if (!file) return;
     const lower = file.name.toLowerCase();
-    if (lower.endsWith(".json")) {
+    if (lower.endsWith(".json") || lower.endsWith(".repograph")) {
       onImportSnapshotFile(file);
     } else {
       onUploadZipFile(file);

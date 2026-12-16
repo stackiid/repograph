@@ -43,3 +43,11 @@ History, pins and bookmark names can reveal private project details. They remain
 Source, diagnostics, prop names and comparison labels can contain untrusted or sensitive text. The viewer emits text nodes with fixed class names. No repository markup, script, import or test is run. A fixed lexical scanner colors short lines. Regular expression searches use a bounded state machine without compiling user queries. Oversized or binary files and long search lines are reported. See [limits](PERFORMANCE.md).
 
 The comparison worker is built into the app. It receives two inputs under protocol version 1. The receiver validates graphs and schema versions. The UI validates reply structure and can rerun locally if workers fail. JSON inputs are limited to 64 MiB each. A comparison or query does not save, upload or replace a project. Retained source still belongs to the workspace. Review exports privately and delete local projects when no longer needed. No new endpoint, network dependency or remote script is involved.
+
+## Phase 6 file boundaries
+
+The app never renders uploaded Mermaid, Markdown, HTML or SVG in an active frame. SVG is constructed from fixed elements and escaped labels. The visible preview is a local image. Mermaid paths become quoted text with a restricted alphabet. Markdown controls and formatting characters are escaped. CSV preserves field boundaries and guards formula prefixes, including control, invisible and fullwidth variants. Check untrusted data before enabling spreadsheet features.
+
+Source inclusion is a one-request opt-in for JSON or .repograph. Both still disclose paths, configuration, symbols, diagnostics and findings. The app does not encrypt files or authenticate their author. Never interpret a successful structural check as proof of provenance. The printed document excludes workspace controls, source bodies and snippets. Review titles and notes before sharing.
+
+Import validates canonical paths and allowed ZIP names, directory and member bounds, CRCs, strict UTF-8, duplicate keys, depth, source count and mode. A source field cannot reference a file outside the graph. No archive member is executed or written to the filesystem. Malformed data fails before activation. Local QA renderers are separate from the shipped app. No new service, production dependency or remote request was added.

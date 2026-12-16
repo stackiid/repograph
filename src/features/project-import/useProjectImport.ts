@@ -9,7 +9,8 @@ import type { AnalysisOptions, AnalysisProgressEvent, ProjectGraph } from "@/cor
 import { MAX_SNAPSHOT_BYTES } from "@/core/contracts/validateGraph";
 import { buildDemoRepositoryZip } from "@/core/demo/sampleProjects";
 import { checkCancellation, describeFailure } from "@/core/diagnostics/operationError";
-import { parseAndValidateSnapshotJson, triggerBrowserDownload } from "@/core/export/exporters";
+import { fileInBrowser } from "@/workers/fileInBrowser";
+import { triggerBrowserDownload } from "@/core/export/exporters";
 
 type Progress = (event: AnalysisProgressEvent) => void;
 type ImportJob = (progress: Progress, signal: AbortSignal) => Promise<ProjectGraph | undefined>;
@@ -73,11 +74,16 @@ export function useProjectImport(
     );
 
   const handleImportSnapshotFile = (file: File) =>
-    run("Validating snapshot...", async (_, signal) => {
+    run("Validating snapshot...", async (update, signal) => {
       if (file.size > MAX_SNAPSHOT_BYTES) throw new Error("Snapshot exceeds the 64 MiB limit.");
-      const content = await file.text();
-      checkCancellation(signal);
-      return parseAndValidateSnapshotJson(content);
+      const graph = await fileInBrowser({ kind: "open", file }, signal, () =>
+        update({
+          stage: "reading-archive",
+          message: "Worker unavailable. Validating snapshot locally...",
+        }),
+      );
+      if (graph instanceof Blob) throw new Error("Unexpected snapshot response.");
+      return graph;
     });
 
   const handleImportGitHubUrl = (url: string) =>

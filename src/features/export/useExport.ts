@@ -1,0 +1,76 @@
+import { useEffect, useRef, useState } from "react";
+import type { FileTask } from "@/workers/fileProtocol";
+import { fileInBrowser } from "@/workers/fileInBrowser";
+import { triggerBrowserDownload } from "@/core/export/download";
+import { describeFailure } from "@/core/diagnostics/operationError";
+export function useExport(name: string) {
+  const pending = useRef<AbortController | null>(null);
+  const [error, warn] = useState(""),
+    [status, say] = useState(""),
+    [busy, lock] = useState(false);
+  const slug =
+    name
+      .replace(/[^A-Za-z0-9_-]+/g, "-")
+      .slice(0, 70)
+      .toLowerCase() || "project";
+  useEffect(() => () => pending.current?.abort(), []);
+  function save(filename: string, body: Blob | string, type: string) {
+    triggerBrowserDownload(slug + filename, body, type);
+    say("Download requested. Check your browser downloads.");
+  }
+  function download(filename: string, data: string, mime: string) {
+    warn("");
+    say("");
+    try {
+      save(filename, data, mime);
+    } catch (err) {
+      warn(describeFailure(err));
+    }
+  }
+  function cancel() {
+    pending.current?.abort();
+    pending.current = null;
+    lock(false);
+    say("Export cancelled.");
+  }
+  async function run(task: Exclude<FileTask, { kind: "open" }>, filename: string) {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    const { signal } = controller;
+    lock(true);
+    warn("");
+    say("Preparing your file locally...");
+    try {
+      const result = await fileInBrowser(task, signal, () =>
+        say("Worker unavailable. Preparing locally on the main thread..."),
+      );
+      if (signal.aborted) return;
+      if (!(result instanceof Blob)) throw new Error("Unexpected export response.");
+      save(filename, result, result.type);
+    } catch (e) {
+      if (!signal.aborted) {
+        say("");
+        warn(describeFailure(e));
+      }
+    } finally {
+      if (pending.current === controller) {
+        pending.current = null;
+        lock(false);
+      }
+    }
+  }
+  async function copy(text: string) {
+    warn("");
+    say("");
+    try {
+      if (!navigator.clipboard)
+        throw new Error("Clipboard unavailable. Download the Mermaid file instead.");
+      await navigator.clipboard.writeText(text);
+      say("Mermaid copied.");
+    } catch (e) {
+      warn(describeFailure(e));
+    }
+  }
+  return { error, status, busy, cancel, download, run, copy };
+}

@@ -36,3 +36,7 @@ The React-free core/graph/layouts modules produce geometry. core/graph/search, g
 ## Phase 5 source and project insights
 
 The source-viewer UI owns paging and escaped token rendering. core/source guards retained text and indexes documents. core/symbols provides navigation and core/search owns query budgets. The search hook controls debounce, cancellation and reporting. InsightsDialog coordinates focused panels. Each panel projects validated records through core/impact, comparison, frameworks, components or testing. The comparison worker and browser adapter handle the execution boundary. See [ADR 005](ADR/005-phase-five.md).
+
+## Phase 6 exports
+
+The features/export dialog coordinates a preview, presentation fields, Mermaid actions, downloads and a dedicated print view. core/export owns format-specific logic. Its vector, report and bundle subdirectories separate rendering geometry, report projections and portable archives. The file worker handles expensive jobs. Landing import and comparison share the same file reader. The existing analysis and storage boundaries remain intact. See [ADR 006](ADR/006-phase-six.md) and [formats](../contracts/FORMATS.md).

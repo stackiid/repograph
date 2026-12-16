@@ -1,0 +1,249 @@
+.rg-export-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #020b11b8;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: var(--text-primary);
+}
+.rg-export-dialog {
+  width: min(1060px, calc(100vw - 24px));
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-elevated);
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.rg-export-dialog,
+.rg-studio:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+  min-height: 0;
+}
+.rg-studio[hidden] {
+  display: none;
+}
+.rg-bar,
+.rg-actions,
+.rg-line,
+.rg-export-status,
+.rg-consent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rg-bar,
+.rg-line,
+.rg-export-status {
+  justify-content: space-between;
+}
+.rg-bar,
+.rg-export-status,
+.rg-instructions {
+  padding: 12px 20px;
+  background: var(--bg-raised);
+}
+.rg-bar {
+  border-bottom: 1px solid var(--border-default);
+}
+.rg-bar > div {
+  min-width: 0;
+  flex: 1;
+}
+.rg-bar p {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.rg-bar h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.rg-export-scroll,
+.rg-preview-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  min-height: 0;
+}
+.rg-preview-scroll {
+  background: var(--bg-canvas);
+}
+.rg-export-status {
+  border-top: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  min-height: 40px;
+}
+.rg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(310px, 1fr);
+  gap: 18px 22px;
+  min-width: 0;
+}
+.rg-studio h3,
+.rg-style legend {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+.rg-style {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  min-width: 0;
+}
+.rg-style legend {
+  margin-bottom: 10px;
+}
+.rg-wide {
+  grid-column: 1/-1;
+}
+.rg-studio p,
+.rg-line span,
+.rg-style label,
+.rg-instructions {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.rg-style label {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.rg-export-dialog :is(button, select, input:not([type="checkbox"])) {
+  min-height: 33px;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-width: 0;
+  font: inherit;
+}
+.rg-export-dialog :is(select, input:not([type="checkbox"])) {
+  background: var(--bg-canvas);
+}
+.rg-export-dialog button {
+  font-weight: 550;
+  cursor: pointer;
+}
+.rg-export-dialog button:not(:disabled):hover {
+  border-color: var(--accent-primary);
+}
+.rg-export-dialog button.rg-primary {
+  color: var(--on-accent);
+  background: var(--accent-primary);
+  border-color: transparent;
+}
+.rg-export-dialog button:disabled {
+  cursor: not-allowed;
+  background: var(--bg-canvas);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+}
+.rg-export-dialog button {
+  transition-property: none;
+}
+.rg-export-dialog :focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.rg-export-dialog .rg-export-scroll:focus-visible,
+.rg-preview-scroll:focus-visible {
+  outline-offset: -3px;
+}
+.rg-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.rg-image[tabindex="0"] {
+  overflow: auto;
+  display: block;
+}
+.rg-image {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  background: var(--bg-canvas);
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  min-height: 180px;
+  position: relative;
+}
+.rg-image img {
+  transition-property: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+}
+.rg-image[data-paper="dark"] img {
+  background: #0b1116;
+}
+.rg-image[data-paper="light"] img {
+  background: #f5f8fa;
+}
+.rg-image p {
+  position: relative;
+  background: var(--bg-canvas);
+  padding: 12px;
+  max-width: 360px;
+}
+.rg-box,
+.rg-inventories {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  border-top: 1px solid var(--border-default);
+  padding-top: 12px;
+}
+.rg-inventories {
+  margin-top: 13px;
+}
+.rg-export-dialog [role="alert"] {
+  color: var(--status-error);
+  overflow-wrap: anywhere;
+}
+.rg-consent {
+  margin-top: 4px;
+  cursor: pointer;
+}
+.rg-consent input {
+  accent-color: var(--accent-primary);
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 820px) {
+  .rg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rg-image {
+    min-height: clamp(180px, 52vw, 350px);
+  }
+  .rg-export-scroll,
+  .rg-preview-scroll {
+    padding: 12px;
+  }
+  .rg-bar,
+  .rg-export-status {
+    padding: 10px 12px;
+  }
+  .rg-style {
+    gap: 8px;
+  }
+  .rg-consent {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+}

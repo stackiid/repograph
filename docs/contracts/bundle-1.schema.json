@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RepoGraph bundle manifest version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "RepoGraph"
+    },
+    "version": {
+      "const": 1
+    },
+    "schemaVersion": {
+      "enum": [
+        "1.0.0",
+        "1.1.0",
+        "1.2.0"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "analysis",
+        "source"
+      ]
+    },
+    "sourceCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20000
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "schemaVersion",
+    "mode",
+    "sourceCount"
+  ]
+}
