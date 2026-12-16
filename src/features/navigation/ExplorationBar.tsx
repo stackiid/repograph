@@ -2,7 +2,13 @@ import type { Explorer } from "./useExplorer";
 import { relationshipKinds } from "@/core/contracts/types";
 import { createInitialFilterState } from "../graph-explorer/defaultFilters";
 import "./explorer.css";
-export function ExplorationBar({ explorer: x }: { explorer: Explorer }) {
+export function ExplorationBar({
+  explorer: x,
+  insights,
+}: {
+  explorer: Explorer;
+  insights: () => void;
+}) {
   const { nav, travel, show, selected, filter: f, view } = x;
   const parts = selected?.split("/") ?? [];
   const active = [
@@ -22,6 +28,7 @@ export function ExplorationBar({ explorer: x }: { explorer: Explorer }) {
     <div className="exploration">
       <div className="explore-row">
         <button onClick={() => show("Navigation")}>Explore</button>
+        <button onClick={insights}>Insights</button>
         <button
           aria-label="Back in history"
           disabled={nav.cursor === 0}

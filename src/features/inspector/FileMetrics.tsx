@@ -43,7 +43,7 @@ export function FileMetrics({ selectedNode, nodeConnections, onSelectNode }: Fil
         <div className="rounded-md bg-[var(--bg-raised)]/70 border border-[var(--border-subtle)] p-2">
           <div className="text-[10px] text-[var(--text-muted)]">Blast Radius</div>
           <div className="text-sm font-semibold text-[var(--text-primary)]">
-            {nodeConnections.blastRadiusCount} files
+            {nodeConnections.blastRadiusCount} files · up to 8 hops
           </div>
         </div>
       </div>

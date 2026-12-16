@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Definition } from "@/core/symbols/catalog";
 import type { SymbolReference } from "@/core/contracts/types";
 import { LocationActions, type Navigation } from "./LocationActions";
@@ -6,6 +7,7 @@ export function SymbolRow({
   refs,
   ...nav
 }: Navigation & { entry: Definition; refs: SymbolReference[] }) {
+  const [limit, setLimit] = useState(80);
   const { symbol: s, file } = entry;
   return (
     <details className="p-3 break-words text-xs">
@@ -39,7 +41,7 @@ export function SymbolRow({
         />
         <h4 className="font-semibold pt-1">References</h4>
         {!refs.length && <p>No references resolved in this snapshot.</p>}
-        {refs.slice(0, 80).map((r) => (
+        {refs.slice(0, limit).map((r) => (
           <div key={r.id} className="space-y-1 pt-1 border-t border-[var(--border-subtle)]">
             <p>
               {r.qualifier ? r.qualifier + "." : ""}
@@ -55,7 +57,11 @@ export function SymbolRow({
             <p className="text-[var(--text-secondary)]">{r.explanation}</p>
           </div>
         ))}
-        {refs.length > 80 && <p>Showing the first 80 references. JSON includes the rest.</p>}
+        {refs.length > limit && (
+          <button className="underline" onClick={() => setLimit(limit + 80)}>
+            More references
+          </button>
+        )}
       </div>
     </details>
   );

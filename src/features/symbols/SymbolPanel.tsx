@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { definitionCatalog } from "@/core/symbols/catalog";
-import type { SymbolReference } from "@/core/contracts/types";
+import { navigationIndex } from "@/core/symbols/navigation";
+import { UnlinkedReferences } from "./UnlinkedReferences";
 import type { Navigation } from "./LocationActions";
 import { SymbolRow } from "./SymbolRow";
 
@@ -8,17 +8,8 @@ export function SymbolPanel(nav: Navigation) {
   const { graph } = nav;
   const [term, setTerm] = useState("");
   const [limit, setLimit] = useState(60);
-  const items = useMemo(() => [...definitionCatalog(graph.nodes).byId.values()], [graph.nodes]);
-  const incoming = useMemo(() => {
-    const byTarget = new Map<string, SymbolReference[]>();
-    for (const ref of graph.references ?? [])
-      if (ref.targetId) {
-        const list = byTarget.get(ref.targetId) ?? [];
-        list.push(ref);
-        byTarget.set(ref.targetId, list);
-      }
-    return byTarget;
-  }, [graph.references]);
+  const { definitions, incoming, unlinked } = useMemo(() => navigationIndex(graph), [graph]);
+  const items = useMemo(() => Array.from(definitions.values()), [definitions]);
   const matches = useMemo(() => {
     const query = term.trim().toLowerCase();
     return items.filter(({ file, symbol }) =>
@@ -69,6 +60,7 @@ export function SymbolPanel(nav: Navigation) {
           Show more definitions
         </button>
       )}
+      <UnlinkedReferences {...nav} refs={unlinked} term={term} />
     </section>
   );
 }

@@ -38,3 +38,7 @@ Run `node_modules/.bin/vitest run src/test/architecture` for cycles, candidates,
 ## Phase 4
 
 Run `node_modules/.bin/vitest run src/test/exploration` for layout, graph, search, state, storage and legend cases. Repeat the full checks above. With a built application, run all four browser suites. In the same browser environment, use `AXE_JS=../qa/node_modules/axe-core/axe.min.js python -B tests/browser/phase04.py`. Set CHROMIUM_BIN when using a custom Chromium path. It serves a local subpath and checks real ZIP imports, five layout geometries, keyboard behavior, nested UI, reduced motion, contrast, storage and a 400-file overview. See [timings](PERFORMANCE_BENCHMARKS.md) and [results](../release/PHASE_04_REPORT.md).
+
+## Phase 5
+
+Run `node_modules/.bin/vitest run src/test/source src/test/insights` and the full checks. Serve the production build through the five Phase 1 through 5 browser suites. The new command is `CHROMIUM_BIN=/tmp/chromium AXE_JS=../qa/node_modules/axe-core/axe.min.js python -B tests/browser/phase05.py`. Adjust the two paths to a local Chromium executable and axe script. Include the axe file to run accessibility assertions. The new suite uses generated ZIP and snapshot fixtures, a static subpath and simulated worker delay and unavailability. Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/source_benchmark.py` for four-mode search and comparison. See [benchmark results](PERFORMANCE_BENCHMARKS.md) and the [release record](../release/PHASE_05_REPORT.md).

@@ -1,3 +1,4 @@
+import { testConvention } from "../testing/conventions";
 import type { LanguageId, NodeCategory } from "../contracts/types";
 
 export interface SafePathResult {
@@ -158,16 +159,8 @@ export function hasBinaryNullBytes(bytes: Uint8Array): boolean {
   return false;
 }
 
-export function isTestFilePath(filePath: string): boolean {
-  const lower = filePath.toLowerCase();
-  const base = getBaseName(lower);
-  return (
-    /\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$/.test(base) ||
-    /^test_.*\.py$/.test(base) ||
-    /_test\.py$/.test(base) ||
-    lower.includes("/__tests__/") ||
-    lower.startsWith("__tests__/")
-  );
+export function isTestFilePath(filePath: string) {
+  return !!testConvention(filePath);
 }
 
 export function classifyLanguage(filePath: string): LanguageId {

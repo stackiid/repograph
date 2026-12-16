@@ -30,6 +30,9 @@ export function serializeProjectSnapshot(
   return json;
 }
 export function parseAndValidateSnapshotJson(rawJson: string): ProjectGraph {
+  return readSnapshot(rawJson).graph;
+}
+export function readSnapshot(rawJson: string) {
   if (rawJson.length > MAX_SNAPSHOT_BYTES || new Blob([rawJson]).size > MAX_SNAPSHOT_BYTES)
     throw new OperationError("snapshot", "Snapshot exceeds 64 MiB.", "Import a smaller export.");
   let value: unknown;
@@ -43,5 +46,10 @@ export function parseAndValidateSnapshotJson(rawJson: string): ProjectGraph {
     );
   }
   rejectDuplicateKeys(rawJson);
-  return { ...validateGraph(value), sourceKind: "snapshot-import" };
+  const graph: ProjectGraph = { ...validateGraph(value), sourceKind: "snapshot-import" };
+  const version =
+    typeof value === "object" && value && "schemaVersion" in value
+      ? String(value.schemaVersion)
+      : graph.schemaVersion;
+  return { graph, version };
 }

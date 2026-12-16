@@ -21,3 +21,9 @@ Clean Babel syntax supplies a compact decision profile during parsing. The worke
 ## Phase 4 view projection
 
 Start with canonical files and links. Derive enabled evidence and confidence, discover the neighborhood, intersect file predicates, then limit edges to matching endpoints and optionally drop isolates. Retain this filtered list. Project folded members and internal links separately from boundary contributors. Layout and rendering consume projected records. Inspectors resolve original IDs. Table View consumes filtered originals. The path finder uses the full graph and enabled kinds. Explicit Save stores a sibling navigation record. Portable JSON continues to use the canonical graph alone.
+
+## Phase 5 review flows
+
+Import continues to produce a canonical graph. A source selection reads retained text by own key, checks type and length, and translates one-based coordinates into a bounded page. The symbol index maps recorded uses to declarations. Code scans canonical records independently of canvas filters. Input changes abort pending scans and clear stale hits.
+
+Insights uses the project graph, focused file and saved project list. Opening source preserves dialog focus for return. Impact traverses incoming edges and joins symbol and test maps. Route and component panels join framework findings and optional selected-file syntax. Test links feed metrics, Impact and Tests. Comparison passes two independent inputs through validation and optional migration before matching paths, declarations and directed edges. Changing an input cancels a pending worker. Only the active response may update the dialog. Neither input is installed into the workspace.

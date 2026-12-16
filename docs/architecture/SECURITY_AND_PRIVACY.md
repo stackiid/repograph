@@ -37,3 +37,9 @@ Local JSON rules contain selectors, ownership and entry information that may ide
 ## Phase 4 navigation
 
 History, pins and bookmark names can reveal private project details. They remain in memory until Save writes a validated navigation record in IndexedDB. Delete a saved workspace or clear application storage to remove its persisted record. Removing a bookmark in the session requires Save to update its stored copy. Local preferences contain presentation enums, never the visit trail. Foreign snapshots cannot set navigation. Search uses bounded literal matching, fixed numeric comparisons and text rendering. No new remote request or dependency was introduced.
+
+## Phase 5 source review
+
+Source, diagnostics, prop names and comparison labels can contain untrusted or sensitive text. The viewer emits text nodes with fixed class names. No repository markup, script, import or test is run. A fixed lexical scanner colors short lines. Regular expression searches use a bounded state machine without compiling user queries. Oversized or binary files and long search lines are reported. See [limits](PERFORMANCE.md).
+
+The comparison worker is built into the app. It receives two inputs under protocol version 1. The receiver validates graphs and schema versions. The UI validates reply structure and can rerun locally if workers fail. JSON inputs are limited to 64 MiB each. A comparison or query does not save, upload or replace a project. Retained source still belongs to the workspace. Review exports privately and delete local projects when no longer needed. No new endpoint, network dependency or remote script is involved.

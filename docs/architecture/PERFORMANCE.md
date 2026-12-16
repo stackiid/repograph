@@ -17,3 +17,11 @@ After ordering adjacency and IDs, the iterative SCC passes take linear work in n
 ## Phase 4 view cost
 
 Build adjacency once per neighborhood or trace. Group membership uses path ancestry and one ordered-pair bucket per boundary connection. Use iterative traversal and preserve original filtered lists for inspection. Limit query length to 256 characters and 12 terms. Initially show 150 matching tree entries and 25 palette files. Native table rows remain complete. Initial card detail, labels, culling and folding are justified in the [measured renderer comparison](../testing/PERFORMANCE_BENCHMARKS.md).
+
+## Phase 5 UI budgets
+
+All character counts here refer to UTF-16 units. Viewer and search accept up to 4 Mi units per text. The importer may apply lower configured byte limits. Store one index per 80-line page and show long lines in 8,192-unit parts. Color short lines up to 2,048 units. Additional JSX and consumer inspection stops at 256 Ki units per selected file.
+
+Debounce for 180 ms. Yield to timers at file or record boundaries after about 8 ms or 128 Ki text units. This is a scheduling target. A single operation can exceed it. Text and regex search stop at 32 Mi source units, 500,000 records or 200 hits. Lines beyond 16,384 units are skipped. Regex also stops at 32 Mi line-length times pattern-length units. Queries are limited to 256 units, or 128 for patterns.
+
+Compare in an inline worker by default. Validated snapshots can still require memory for both graphs and their maps. A synchronous fallback can delay input. Changed source spans share one sweep across sorted declaration boundaries. Impact builds reverse adjacency once and expands individual paths on request. See [repeated measurements](../testing/PERFORMANCE_BENCHMARKS.md).

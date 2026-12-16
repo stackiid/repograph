@@ -129,3 +129,38 @@ Run `REPOGRAPH_BENCHMARK=1 node_modules/.bin/vitest run src/test/performance.tes
 |Tree|1.654, 1.719, 0.992|1.654|
 
 The separate 5,000-node geometry and 10,000-file search fixtures establish correctness on those inputs. They are not interactive throughput measurements.
+
+## Phase 5 production workflows, 2026-12-13
+
+Headless Chromium 158.0.8127.0 on Linux x86_64, shared AMD EPYC 9V74 host, 1400 x 950 viewport and reduced motion. Physical allocation and competing loads were uncontrolled. Each cell is the median of three independent pages per size unless labeled maximum. Times are in milliseconds. The TypeScript fixture has one exported function per file, a single folder and a chain of imports. Node count equals file count. This stresses traversal more than file size.
+
+### Search and comparison
+
+Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/source_benchmark.py` with the production build. All 36 searches exhausted the project with zero matches. Each measurement includes 180 ms debounce, browser work and Playwright status polling, so timings can cluster at polling intervals. Maximum gap is the largest observed interval between animation frames across all 12 searches of that size. Comparison checks the active graph against itself, including worker startup, validation and UI. Separate browser cases exercise differences and invalid inputs.
+
+| Files | Edges | ZIP bytes | Source | Identifiers | Filenames | Regex | Maximum gap | Compare |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|20|19|3274|192.0|189.5|190.8|288.5|16.8|73.8|
+|200|199|33453|194.8|194.6|194.8|293.8|33.4|127.2|
+|800|799|134853|191.1|288.9|190.4|291.7|16.8|133.6|
+
+The measured frame intervals support yielding between scan batches for these projects. An unusually long line or complex permitted pattern can take longer. These results do not bound worst-case latency. Separate unit fixtures exercise the long-line, work and cancellation paths.
+
+### Import and graph regression
+
+Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/benchmark.py`. Resolution includes graph indexing. Open measures ZIP selection through first canvas attachment and two animation frames, including analysis. Files query filters to f0.ts. Heap is a single browser sample after open in decimal MB and does not account for all worker or process memory.
+
+| Phase | Files | Extract | Parse | Resolve and index | Metrics | Analysis total | Open | Files query | Save | JSON export | Heap MB |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|4|20|9.7|27.7|3.0|1.0|40.8|288.7|28.0|67.9|109.0|14.8|
+|5|20|8.2|19.1|2.1|0.8|30.8|237.9|27.8|83.5|98.2|14.9|
+|4|200|73.7|41.5|17.7|2.9|146.3|456.6|64.6|89.6|75.7|20.6|
+|5|200|76.5|46.4|16.9|1.9|141.4|500.6|60.7|80.1|91.3|17.2|
+|4|800|264.1|147.0|97.9|5.3|542.5|990.1|156.1|165.0|151.1|18.3|
+|5|800|234.5|119.0|96.3|5.2|457.5|926.4|156.0|153.4|167.8|14.5|
+
+Open time rose 44 ms on the 200-file sample. JSON export rose about 16 ms at 200 and 800. Other measurements varied in both directions. With three runs and small text fixtures these differences cannot establish a sustained change. Vite single-file output grew from 2069.73 to 2139.88 kB, or 643.07 to 667.49 kB gzip. This includes the comparison worker.
+
+### Direct algorithms
+
+Run `REPOGRAPH_BENCHMARK=1 node_modules/.bin/vitest run src/test/performance.test.ts src/test/exploration/layouts.test.ts --reporter=verbose --disableConsoleIntercept --no-file-parallelism`. All eight checks passed. Node 24.24.0 analyzed pre-extracted chains in 12.4, 57.1 and 127.7 ms at 20, 200 and 800 files. On the deterministic 800-node fan-out fixture, median geometry time was 1.229 ms hierarchical, 0.499 directory, 0.687 radial, 0.334 circular and 1.114 tree. These timings exclude canvas painting.

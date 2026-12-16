@@ -40,3 +40,15 @@ Named aliases and supported namespace references are matched against value impor
 Code > Symbols shows indexed declarations and matched incoming references. Code > Calls shows call sites, including uncertain ones. A trace connects named owners to matched callable declarations. Only confirmed edges participate by default. Select the same endpoint twice to search for recursion. A site can have an argument-to-parameter link, a result assigned to a name, or a result returned by a caller when the syntax supports it. This analysis does not evaluate values, prove order, follow mutations or track taint. An unresolved site contributes no guessed data flow.
 
 The graph's file-level evidence summarizes dependencies. A symbol-level call is a separate, scoped observation and can have a different confidence. Identifiers and spans are stable for the same files and parser version. Reimport after editing. See [decisions](ADR/002-phase-two.md), [QA](../testing/MANUAL_QA.md) and [tests](../testing/TEST_STRATEGY.md).
+
+## Phase 5 additions
+
+| Input | Recognized evidence | Limits |
+|---|---|---|
+| React Router | Imported Route elements, useRoutes and createBrowserRouter, createHashRouter or createMemoryRouter with inline arrays | Nested children remain relative. Computed values receive no invented URL. |
+| Vue and Angular | Imported createRouter with inline routes and provideRouter arrays in JavaScript or TypeScript | No runtime evaluation or arbitrary wrapper expansion. |
+| Next.js | pages and app page conventions with a project signal and default export | File-level inference only. Special, private and intercepted routes have incomplete support. |
+| JS and TS with JSX | Composition, explicit JSX names, provider and context clues, Redux consumers, hooks and Vue inject | Spreads, shadowing and dynamic providers can hide targets. Syntax details require readable, clean selected source. |
+| JS, TS, Python, Go, Java | Test suffix or directory conventions, direct imports, nearby or unique matching stems | May include setup helpers or miss custom runners. No test execution or coverage measurement. |
+
+Source mode scans available text independently of parse support. Identifier and reference navigation use the indexed subset. Reimport the original ZIP to acquire newly recognized framework data for an old snapshot.

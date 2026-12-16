@@ -1,6 +1,6 @@
 import { createInitialFilterState } from "./defaultFilters";
 import { CodePanel } from "./panels/CodePanel";
-import { searchSource } from "../search/searchSource";
+
 import { groupFiles } from "@/core/graph/groupFiles";
 import { ExplorerPanel } from "@/features/graph-explorer/panels/ExplorerPanel";
 import { SourceSearchPanel } from "@/features/search/SourceSearchPanel";
@@ -91,11 +91,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   const filesByDirectory = useMemo(
     () => groupFiles(graph, filter.searchQuery),
     [graph, filter.searchQuery],
-  );
-
-  const fullTextHits = useMemo(
-    () => searchSource(graph, sourceQuery, caseSensitive),
-    [graph, sourceQuery, caseSensitive],
   );
 
   // Excluded summary grouped by reason
@@ -240,7 +235,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             caseSensitive={caseSensitive}
             setCaseSensitive={setCaseSensitive}
             graph={graph}
-            fullTextHits={fullTextHits}
             onSelectNode={onSelectNode}
             onOpenSourceAtLine={onOpenSourceAtLine}
           />

@@ -1,97 +1,154 @@
-import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheckSquare, faSquare } from "@fortawesome/free-solid-svg-icons";
+import { useState } from "react";
 import type { ProjectGraph } from "@/core/contracts/types";
-
-interface SourceSearchPanelProps {
-  sourceQuery: string;
-  setSourceQuery: React.Dispatch<React.SetStateAction<string>>;
-  caseSensitive: boolean;
-  setCaseSensitive: React.Dispatch<React.SetStateAction<boolean>>;
+import type { SearchMode } from "@/core/search/projectSearch";
+import { readSource } from "@/core/source/document";
+import { useSourceSearch } from "./searchSource";
+interface Props {
   graph: ProjectGraph;
-  fullTextHits: { fileId: string; line: number; preview: string }[];
-  onSelectNode: (nodeId: string) => void;
-  onOpenSourceAtLine: (fileId: string, line?: number | undefined) => void;
+  sourceQuery: string;
+  setSourceQuery: (v: string) => void;
+  caseSensitive: boolean;
+  setCaseSensitive: (v: boolean) => void;
+  onSelectNode: (id: string) => void;
+  onOpenSourceAtLine: (id: string, line?: number) => void;
 }
-
 export function SourceSearchPanel({
+  graph,
   sourceQuery,
   setSourceQuery,
   caseSensitive,
   setCaseSensitive,
-  graph,
-  fullTextHits,
   onSelectNode,
   onOpenSourceAtLine,
-}: SourceSearchPanelProps) {
+}: Props) {
+  const [mode, choose] = useState<SearchMode>("source");
+  const { state, runAgain, cancel } = useSourceSearch(graph, sourceQuery, mode, caseSensitive),
+    { result } = state;
+  const unit =
+    mode === "identifier"
+      ? "identifier occurrence"
+      : mode === "filename"
+        ? "file path"
+        : "matching line";
   return (
-    <div className="flex-1 overflow-y-auto p-3 space-y-3">
-      <div className="space-y-2">
-        <label
-          htmlFor="full-source-search"
-          className="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]"
+    <section
+      aria-label="Project search"
+      className="flex-1 overflow-auto p-3 space-y-3 text-xs text-[var(--text-secondary)]"
+    >
+      <label className="block" htmlFor="full-source-search">
+        Search project
+      </label>
+      <input
+        type="search"
+        id="full-source-search"
+        maxLength={256}
+        value={sourceQuery}
+        onChange={(e) => setSourceQuery(e.target.value)}
+        placeholder="Search files in this workspace"
+        className="w-full px-3 py-2 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
+      />
+      <div className="flex items-center gap-2 flex-wrap">
+        <select
+          aria-label="Search mode"
+          value={mode}
+          onChange={(e) => choose(e.target.value as SearchMode)}
+          className="p-1 rounded bg-[var(--bg-raised)]"
         >
-          Local Source Code Search
+          <option value="source">Source text</option>
+          <option value="identifier">Identifiers</option>
+          <option value="filename">Filenames</option>
+          <option value="regex">Safe regex</option>
+        </select>
+        <label>
+          <input
+            type="checkbox"
+            checked={caseSensitive}
+            onChange={() => setCaseSensitive(!caseSensitive)}
+          />{" "}
+          Match case
         </label>
-        <input
-          id="full-source-search"
-          type="search"
-          value={sourceQuery}
-          onChange={(e) => setSourceQuery(e.target.value)}
-          placeholder="Search code across all files..."
-          className="w-full px-3 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-        />
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked={caseSensitive}
-          onClick={() => setCaseSensitive((c) => !c)}
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-secondary)] cursor-pointer"
-        >
-          <FontAwesomeIcon
-            icon={caseSensitive ? faCheckSquare : faSquare}
-            className="text-[var(--accent-primary)]"
-          />
-          Match case (`Aa`)
-        </button>
       </div>
-
-      {sourceQuery.trim().length < 2 ? (
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-          Enter at least 2 characters to search across {Object.keys(graph.sourceContents).length}{" "}
-          in-memory text files. Click any line match to highlight in the safe source viewer.
+      {mode === "regex" && (
+        <p>
+          Line patterns up to 128 characters. Use ^, $, ., [a-z], \d, \w, \s, +, * or ?. No groups,
+          alternatives, backreferences or empty matches.
         </p>
-      ) : fullTextHits.length === 0 ? (
-        <p className="text-xs text-[var(--text-secondary)]">
-          No matches found for <code className="font-mono">"{sourceQuery}"</code>.
-        </p>
-      ) : (
-        <div className="space-y-1.5">
-          <div className="font-mono text-[10px] text-[var(--text-muted)]">
-            Showing {fullTextHits.length} {fullTextHits.length === 120 ? "(max cap) " : ""}
-            matches
-          </div>
-          {fullTextHits.map((hit, idx) => (
-            <button
-              key={`${hit.fileId}:${hit.line}:${idx}`}
-              type="button"
-              onClick={() => {
-                onSelectNode(hit.fileId);
-                onOpenSourceAtLine(hit.fileId, hit.line);
-              }}
-              className="w-full text-left p-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-raised)]/60 hover:border-[var(--accent-primary)] transition-colors space-y-1 cursor-pointer"
-            >
-              <div className="flex items-center justify-between font-mono text-[10px] text-[var(--accent-primary)]">
-                <span className="truncate">{hit.fileId}</span>
-                <span className="shrink-0 ml-1">:{hit.line}</span>
-              </div>
-              <div className="font-mono text-[11px] text-[var(--text-secondary)] truncate">
-                {hit.preview}
-              </div>
-            </button>
-          ))}
-        </div>
       )}
-    </div>
+      {mode === "identifier" && (
+        <p>
+          Declarations and indexed uses.{" "}
+          {graph.references && graph.optionsUsed.includeSymbolEdges
+            ? ""
+            : "References unavailable for this analysis."}
+        </p>
+      )}
+      <details>
+        <summary>Search limits</summary>
+        <p>
+          Up to 200 results, 500,000 records or 32 Mi characters. Regex work is capped at 32 Mi
+          character and pattern pairs. Files over 4 Mi characters, binary files and lines over
+          16,384 characters are skipped.
+        </p>
+      </details>
+      {state.error && <p role="alert">{state.error}</p>}
+      <div role="status">
+        {state.status === "idle" && "Enter a query to search this project."}
+        {state.status === "searching" && (
+          <>
+            Searching · {state.scanned} files{" "}
+            <button className="underline" onClick={cancel}>
+              Cancel search
+            </button>
+          </>
+        )}
+        {state.status === "cancelled" && (
+          <>
+            Search cancelled.{" "}
+            <button className="underline" onClick={runAgain}>
+              Search again
+            </button>
+          </>
+        )}
+        {result && (
+          <>
+            {result.hits.length}
+            {result.limit ? "+" : ""} {unit}
+            {result.hits.length !== 1 && "s"} · {result.scanned} file{result.scanned !== 1 && "s"}{" "}
+            fully scanned. {result.limit && "Stopped at " + result.limit + ". Narrow your query."}
+            {!!result.skipped && (
+              <p>
+                {result.skipped} file{result.skipped !== 1 && "s"} skipped due to missing, binary or
+                oversized source.
+              </p>
+            )}
+            {!!result.longLines && (
+              <p>
+                {result.longLines} long line{result.longLines !== 1 && "s"} skipped.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+      {result?.hits.map((h, i) => {
+        const source = h.line !== undefined && readSource(graph, h.fileId) !== undefined;
+        return (
+          <button
+            key={i}
+            className="block w-full text-left rounded-md p-2 bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] break-all"
+            onClick={() => {
+              onSelectNode(h.fileId);
+              if (source) onOpenSourceAtLine(h.fileId, h.line);
+            }}
+          >
+            <span className="text-[var(--accent-primary)]">
+              {h.fileId}
+              {h.line ? " · L" + h.line : ""}
+              {source ? "" : " · Select file"}
+            </span>
+            <span className="block font-mono">{h.preview}</span>
+          </button>
+        );
+      })}
+    </section>
   );
 }

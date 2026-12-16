@@ -40,3 +40,7 @@ Overview shows retained language counts, total edges, cycle groups, non-package 
 Each of five columns contributes one flag at most. Rows sort by descending flag count then file ID. The columns are membership in a cycle group, at least one non-package unresolved statement, high directed degree, syntax complexity and at least one outgoing policy violation. Hub threshold is max(3, ceil(0.75 × maximum directed degree)). It highlights relatively connected files while excluding simple chains. Complexity starts at 10 decisions or 4 nested controls. These fixed review cutoffs are heuristics. The per-file explanation includes the underlying values, evidence or links to inspect them. N/A indicates missing syntax coverage. An unflagged file may still require review.
 
 See [rule semantics](RULES.md), [decisions](ADR/003-phase-three.md) and [benchmark limitations](../testing/PERFORMANCE_BENCHMARKS.md).
+
+## Phase 5 impact and related tests
+
+The inspector retains its eight-hop reverse summary. The Impact view follows all resolved kinds to exhaustion, even when the canvas is filtered. It excludes the focus file from the dependent set and preserves one shortest chain per reached file. Uses must target a different, nearer file. Unresolved local and dynamic evidence remains separate. Test membership uses the same import and naming rules as the Tests panel. Saved snapshots preserve earlier metric values until reanalysis. Neither count predicts production failures or test coverage.

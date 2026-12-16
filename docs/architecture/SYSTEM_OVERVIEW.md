@@ -32,3 +32,7 @@ The toolbar and Health panel open ArchitectureDialog. App owns the active graph 
 ## Phase 4 exploration
 
 The React-free core/graph/layouts modules produce geometry. core/graph/search, grouping and pathFinder produce derived results. features/navigation/useExplorer coordinates the active projection, canonical selection, saved navigation, jumps and panels. features/graph-explorer owns renderPolicy, buildEdges, viewport fitting, file cards and group inspection. features/settings validates display choices. See [ADR 004](ADR/004-phase-four.md).
+
+## Phase 5 source and project insights
+
+The source-viewer UI owns paging and escaped token rendering. core/source guards retained text and indexes documents. core/symbols provides navigation and core/search owns query budgets. The search hook controls debounce, cancellation and reporting. InsightsDialog coordinates focused panels. Each panel projects validated records through core/impact, comparison, frameworks, components or testing. The comparison worker and browser adapter handle the execution boundary. See [ADR 005](ADR/005-phase-five.md).

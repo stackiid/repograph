@@ -1,25 +1,61 @@
+import { useEffect, useState, useRef } from "react";
 import type { ProjectGraph } from "@/core/contracts/types";
-export function searchSource(graph: ProjectGraph, sourceQuery: string, caseSensitive: boolean) {
-  const q = sourceQuery.trim();
-  if (q.length < 2) return [];
-  const needle = caseSensitive ? q : q.toLowerCase();
-  const hits: Array<{ fileId: string; line: number; preview: string }> = [];
-
-  for (const n of graph.nodes) {
-    const raw = graph.sourceContents[n.id];
-    if (!raw) continue;
-    const lines = raw.split(/\r\n|[\n\r\u2028\u2029]/);
-    for (let i = 0; i < lines.length; i++) {
-      const hay = caseSensitive ? lines[i] : lines[i].toLowerCase();
-      if (hay.includes(needle)) {
-        hits.push({
-          fileId: n.id,
-          line: i + 1,
-          preview: lines[i].trim().slice(0, 120),
-        });
-        if (hits.length >= 120) return hits;
-      }
+import { projectSearch, type ScanResult, type SearchMode } from "@/core/search/projectSearch";
+interface State {
+  status: "idle" | "searching" | "cancelled" | "complete" | "error";
+  scanned?: number;
+  result?: ScanResult;
+  error?: string;
+}
+export function useSourceSearch(
+  graph: ProjectGraph,
+  query: string,
+  mode: SearchMode,
+  matchCase: boolean,
+) {
+  const pending = useRef<AbortController | null>(null);
+  const [state, set] = useState<State>({ status: "idle" });
+  const [run, restart] = useState(0);
+  useEffect(() => {
+    if (!query) {
+      set({ status: "idle" });
+      return;
     }
-  }
-  return hits;
+    const task = new AbortController();
+    pending.current = task;
+    set({ status: "searching", scanned: 0 });
+    const timer = setTimeout(() => {
+      projectSearch(graph, {
+        query,
+        mode,
+        matchCase,
+        signal: task.signal,
+        progress: (scanned) => {
+          if (!task.signal.aborted) set({ status: "searching", scanned });
+        },
+      })
+        .then((result) => {
+          if (!task.signal.aborted) set({ status: "complete", result });
+        })
+        .catch((error: unknown) => {
+          if (!task.signal.aborted)
+            set({
+              status: "error",
+              error: error instanceof Error ? error.message : "Search failed. Try a simpler query.",
+            });
+        });
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      task.abort();
+    };
+  }, [graph, query, mode, matchCase, run]);
+  return {
+    state,
+    runAgain: () => restart((n) => n + 1),
+    cancel: () => {
+      pending.current?.abort();
+      set({ status: "cancelled" });
+    },
+  };
 }

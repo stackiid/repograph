@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-13 - Macro-phase 5, Features 035 through 042
+
+- Added paged source, syntax highlighting, outline navigation, linked references and explanations for unresolved sites.
+- Added cancellable project search with four modes, resource budgets and a restricted regex matcher.
+- Added Insights for change impact, two-project comparison, routes, component relationships and related test candidates.
+- Extended framework detection and unified test matching. Preserved the snapshot schema, dependencies and lockfile. See the [Phase 5 report](docs/release/PHASE_05_REPORT.md).
+
 ## 2026-12-12 - Macro-phase 4, Features 025 through 034
 
 - Added five deterministic layout options, directional focus, lossless nested grouping and edge-filtered shortest paths.

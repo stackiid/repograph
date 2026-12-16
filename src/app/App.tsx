@@ -38,7 +38,9 @@ import {
   SettingsPrivacyModal,
 } from "@/features/modals/WorkspaceModals";
 
+import { InsightsDialog, type InsightTab } from "@/features/insights/InsightsDialog";
 export default function App() {
+  const [insight, setInsight] = useState<InsightTab | null>(null);
   const wide = useWideWorkspace();
   const [architecture, setArchitecture] = useState(false);
   const openArchitecture = () => {
@@ -402,7 +404,7 @@ export default function App() {
 
         {/* Center Graph Canvas */}
         <main className="flex-1 min-w-0 h-full flex flex-col">
-          <ExplorationBar explorer={explorer} />
+          <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")} />
           <div className="flex-1 min-h-0">
             <GraphCanvas
               view={filteredView}
@@ -457,7 +459,23 @@ export default function App() {
       />
 
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
+      {insight && (
+        <InsightsDialog
+          initial={insight}
+          graph={activeGraph}
+          saved={savedWorkspaces}
+          selected={selectedNodeId}
+          close={() => setInsight(null)}
+          source={(fileId, line) => setSourcePreviewTarget({ fileId, line })}
+          select={(id) => {
+            setInsight(null);
+            explorer.jump(id);
+          }}
+        />
+      )}
       <SourceViewerModal
+        graph={activeGraph}
+        open={(fileId, line) => setSourcePreviewTarget({ fileId, line })}
         file={previewFileObj}
         sourceText={
           sourcePreviewTarget ? activeGraph.sourceContents[sourcePreviewTarget.fileId] : undefined
@@ -483,6 +501,11 @@ export default function App() {
         nodes={activeGraph.nodes}
         onSelectFile={explorer.jump}
         commands={[
+          {
+            id: "insights",
+            label: "Project insights and change impact",
+            run: () => setInsight("Impact"),
+          },
           {
             id: "help",
             label: "Show keyboard shortcut help",

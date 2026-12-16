@@ -3,7 +3,7 @@ import { detectFrameworks } from "../frameworks/detect";
 import { jsImports } from "./javascript/imports";
 import { jsDeclarations } from "./javascript/declarations";
 import { jsObservations } from "./javascript/observations";
-import { parse, type ParserPlugin } from "@babel/parser";
+import { syntaxTree } from "./javascript/program";
 import type { DiagnosticItem, LanguageId, NodeCategory } from "../contracts/types";
 import type { ParserAdapter, ParsedFileResult } from "./adapterContract";
 export const babelJsTsAdapter: ParserAdapter = {
@@ -26,33 +26,9 @@ export const babelJsTsAdapter: ParserAdapter = {
     const lines = source.split(/\r\n|[\n\r\u2028\u2029]/);
     const diagnostics: DiagnosticItem[] = [];
 
-    const plugins: ParserPlugin[] = [
-      "decorators-legacy",
-      "classProperties",
-      "classPrivateProperties",
-      "classPrivateMethods",
-      "dynamicImport",
-      "topLevelAwait",
-      "importAttributes",
-      "exportDefaultFrom",
-      "optionalChaining",
-      "nullishCoalescingOperator",
-    ];
-
-    if (language === "typescript" || language === "tsx") {
-      plugins.push("typescript");
-    }
-    if (language === "tsx" || language === "jsx" || language === "javascript") {
-      plugins.push("jsx");
-    }
-
-    let ast: ReturnType<typeof parse>;
+    let ast: ReturnType<typeof syntaxTree>;
     try {
-      ast = parse(source, {
-        sourceType: "unambiguous",
-        errorRecovery: true,
-        plugins,
-      });
+      ast = syntaxTree(source, language);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Syntax error during AST parse";
       diagnostics.push({
@@ -90,7 +66,17 @@ export const babelJsTsAdapter: ParserAdapter = {
     }
 
     const imports = jsImports(ast.program, lines);
-    const frameworks = detectFrameworks(ast.program, imports);
+    const frameworks = detectFrameworks(ast.program, imports, (n, reason) => {
+      if (n.loc)
+        diagnostics.push({
+          id: "dynamic-route:" + filePath + ":" + n.loc.start.line + ":" + n.loc.start.column,
+          stage: "parser",
+          severity: "info",
+          message: reason,
+          filePath,
+          line: n.loc.start.line,
+        });
+    });
     const { symbols, owners } = jsDeclarations(ast.program, filePath, frameworks);
     const { observations, usages } = jsObservations(ast.program, imports, owners, lines);
     const routesDetected = new Set(
