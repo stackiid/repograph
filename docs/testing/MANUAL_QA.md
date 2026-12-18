@@ -102,3 +102,7 @@ Procedures use the generated ZIP fixture in tests/browser/phase06.py. Results re
 | 047 | Edit all nine settings and inspect at 200 percent zoom. Compare the preview with the downloaded file. Try a width of 8 and reset. Repeat at 375 pixels in light mode. | Passed |
 | 048 | Download Architecture Doc twice. Compare the bytes and inspect the entry and language tables, closed path, real main.ts line 2 evidence and caveats. Confirm the private source comment is absent. | Passed |
 | 049 | Download analysis and source bundles separately. Reject a malformed file, compare the analysis copy with the active project, then import both in turn. Source Preview should be disabled for analysis and show the original comment only for the explicit source copy. | Passed |
+
+## Phase 6.1 | PNG
+
+Load the first demo and open Export. Choose Export PNG with the keyboard. Check exact sizes and zoom at each level. Inspect the project, date, graph, legend and analysis summary. Return, change title, notes and theme. Save at 16K, zoom into a card and check the arrows. Cancel another download during rendering. Check a filtered view, transparency, narrow width and Escape focus. The Phase 6.1 production suite covers these interactions. Visual inspection included light and dark samples and native-size label detail. Physical print, assistive hardware and non-Chromium engines were not tested.

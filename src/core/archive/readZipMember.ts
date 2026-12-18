@@ -1,10 +1,6 @@
+import { crc32 } from "../binary/crc32";
 import { archiveFailure, type ZipMember } from "./zipDirectory";
 import { checkCancellation, OperationError } from "../diagnostics/operationError";
-
-const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
-  for (let bit = 0; bit < 8; bit++) index = index & 1 ? 0xedb88320 ^ (index >>> 1) : index >>> 1;
-  return index >>> 0;
-});
 
 export async function readZipMember(
   bytes: Uint8Array,
@@ -43,8 +39,6 @@ export async function readZipMember(
       reader?.releaseLock();
     }
   }
-  let crc = 0xffffffff;
-  for (const b of output) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
-  if (~crc >>> 0 !== member.crc) archiveFailure("ZIP member checksum mismatch.");
+  if (crc32(output) !== member.crc) archiveFailure("ZIP member checksum mismatch.");
   return output;
 }

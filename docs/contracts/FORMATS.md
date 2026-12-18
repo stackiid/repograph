@@ -38,8 +38,13 @@ The cap is 32 MiB. CSV is a presentation of selected links and cannot recreate t
 | Format | Selection and limits |
 |---|---|
 | SVG | Ungrouped filtered records, 1,200 files, 3,600 links and 6 MiB maximum. Width 640 to 4096, height 420 to 3072. Title 80 and notes 160 units. |
+| PNG | Branded map with filtered file records and whole-project summary, same file, link and artwork limits as SVG. 4,096, 8,192, 12,288 or 16,384 px long edge. 64 MiB maximum download. |
 | Mermaid | Filtered subset ordered by path. Up to 120 files, 320 links and under 48,000 text units. Quoted labels use hexadecimal punctuation escapes. Emits a comment describing omissions. |
 | Markdown | Whole-project evidence, 24 MiB output budget and 262,144 units per encoded input. Uses analysis time for reproducibility. |
 | Print / PDF | The filtered diagram and full-project metrics. A4 portrait, 100 percent scale, browser headers off. Up to six sections with 24 entries each, six per block, plus the cover. Short sections can share a sheet. |
 
 Title and notes are user-written. The report does not infer business intent. A browser download request cannot confirm a write to disk, and closing native print does not confirm a PDF save.
+
+## PNG artwork
+
+Noninterlaced, 8-bit per channel RGBA, sRGB, 11,811 pixels per meter in each direction, one zlib stream, filter None or Up. Text chunks contain Software (RepoGraph) and Creation Time (UTC). The diagram includes a separate analysis time. File names use the project slug, layout identifier and exact pixel dimensions. No graph state can be restored from this presentation format. See [PNG usage and limits](../features/PNG_EXPORT.md).

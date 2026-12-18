@@ -40,3 +40,7 @@ The source-viewer UI owns paging and escaped token rendering. core/source guards
 ## Phase 6 exports
 
 The features/export dialog coordinates a preview, presentation fields, Mermaid actions, downloads and a dedicated print view. core/export owns format-specific logic. Its vector, report and bundle subdirectories separate rendering geometry, report projections and portable archives. The file worker handles expensive jobs. Landing import and comparison share the same file reader. The existing analysis and storage boundaries remain intact. See [ADR 006](ADR/006-phase-six.md) and [formats](../contracts/FORMATS.md).
+
+## Phase 6.1 PNG
+
+The PNG preview in `src/features/export/png` owns the size picker, zoom and browser adapter. `src/core/export/png` owns layout fitting, annotations, dimensions and the PNG encoder. `src/core/export/vector/scene.ts` shares geometry and graph primitives with SVG. `src/core/contracts/brand.ts` contains the landing logo geometry. `src/core/binary/crc32.ts` supplies the common checksum for ZIP and PNG. See [the design decision](ADR/006-1-png.md).

@@ -1,3 +1,4 @@
+import { PngPreview } from "./png/PngPreview";
 import { createPortal } from "react-dom";
 import { useRef, useState } from "react";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
@@ -32,28 +33,49 @@ function Studio({
   layoutMode,
 }: ExportModalProps) {
   const [style, change] = useState(standard),
-    [report, show] = useState(false);
+    [panel, show] = useState<"studio" | "print" | "png">("studio");
   const job = useExport(graph.name);
   const diagram = useDiagram(graph.name, files, edges, layoutMode, style);
 
   const previous = useRef<HTMLElement | null>(null);
+  function open(panel: "print" | "png") {
+    previous.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    show(panel);
+  }
   function back() {
-    show(false);
+    show("studio");
     requestAnimationFrame(() => previous.current?.focus());
   }
-  const ref = useDialogFocus(true, report ? back : onClose);
+  const ref = useDialogFocus(true, panel === "studio" ? onClose : back);
   const scope = files.length + " files · " + edges.length + " links · " + layoutMode;
   return (
     <div className="rg-export-layer" onClick={onClose}>
       <div
         role="dialog"
         ref={ref}
-        aria-label={report ? "Print preview" : "Export graph artifacts"}
+        aria-label={
+          panel === "png"
+            ? "PNG preview"
+            : panel === "print"
+              ? "Print preview"
+              : "Export graph artifacts"
+        }
         aria-modal="true"
         className="rg-export-dialog"
         onClick={(e) => e.stopPropagation()}
       >
-        {report && (
+        {panel === "png" && (
+          <PngPreview
+            graph={graph}
+            files={files}
+            edges={edges}
+            layout={layoutMode}
+            style={style}
+            back={back}
+          />
+        )}
+        {panel === "print" && (
           <PrintPreview
             graph={graph}
             scope={scope}
@@ -64,7 +86,7 @@ function Studio({
             back={back}
           />
         )}
-        <div className="rg-noprint rg-studio" hidden={report}>
+        <div className="rg-noprint rg-studio" hidden={panel !== "studio"}>
           <div className="rg-bar">
             <div>
               <h2>Export project</h2>
@@ -80,11 +102,8 @@ function Studio({
                 style={style}
                 scope={scope}
                 diagram={diagram}
-                preview={() => {
-                  previous.current =
-                    document.activeElement instanceof HTMLElement ? document.activeElement : null;
-                  show(true);
-                }}
+                preview={() => open("print")}
+                png={() => open("png")}
                 download={() =>
                   job.download("-" + layoutMode + ".svg", diagram.text, "image/svg+xml")
                 }

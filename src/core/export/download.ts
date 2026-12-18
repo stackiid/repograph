@@ -1,3 +1,4 @@
+import { maxDownloadBytes } from "./limits";
 import { OperationError } from "../diagnostics/operationError";
 export function triggerBrowserDownload(
   filename: string,
@@ -5,7 +6,7 @@ export function triggerBrowserDownload(
   mimeType: string,
 ): void {
   const blob = content instanceof Blob ? content : new Blob([content], { type: mimeType });
-  if (blob.size > 64 * 1024 * 1024)
+  if (blob.size > maxDownloadBytes)
     throw new OperationError(
       "export",
       "Download exceeds 64 MiB.",

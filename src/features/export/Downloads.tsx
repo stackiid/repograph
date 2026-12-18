@@ -67,8 +67,8 @@ export function Inventories({ graph, edges, job }: Props) {
         </button>
       </div>
       <p>
-        Markdown covers the whole project. SVG, Mermaid and CSV use the filtered files and links
-        before grouping.
+        Markdown covers the whole project. PNG, SVG, Mermaid and CSV use the filtered files and
+        links before grouping.
       </p>
     </section>
   );

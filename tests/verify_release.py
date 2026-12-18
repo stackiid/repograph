@@ -29,7 +29,10 @@ def verify_docs():
         for link in re.findall(r'\[[^\]\n]+\]\(([^)\n]+)\)',file.read_text()):
             if not link.startswith(("http:", "https:", "#")):
                 assert (file.parent/link.split("#")[0]).is_file(), (file,link)
-    print("PASS 70 feature documents, index, status rows, Phase 6 scope and local documentation links")
+    assert "(PNG_EXPORT.md)" in index and "(PNG_EXPORT.md)" in registry
+    assert "COMPLETE" in (DOCS / "PNG_EXPORT.md").read_text()
+    assert (ROOT / "tests/browser/phase061.py").is_file()
+    print("PASS 70 feature documents, index, status rows, Phase 6.1 PNG addendum and local documentation links")
 
 
 def sources():

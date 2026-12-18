@@ -11,7 +11,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Use the URL printed by Vite. For production, run `npm run build` and serve `dist/index.html` from a static host. The CI workflow also targets GitHub Pages. All six browser suites serve the built HTML from a subdirectory.
+Use the URL printed by Vite. For production, run `npm run build` and serve `dist/index.html` from a static host. The CI workflow also targets GitHub Pages. All seven browser suites serve the built HTML from a subdirectory.
 
 ## Explore a project
 
@@ -36,6 +36,7 @@ Open Export in the toolbar. File creation stays in the browser.
 | Goal | Action and scope |
 |---|---|
 | Share a diagram | Set title, notes, canvas size, theme, background, spacing, labels and legend. Zoom affects preview only. Export SVG downloads the preview. |
+| Export a detailed PNG | Choose **Export PNG** to preview a branded dependency map. Select 4K, 8K, 12K or 16K on the long edge. Check labels at 100%, then choose **Download PNG**. See the [PNG guide](docs/features/PNG_EXPORT.md). |
 | Embed a flowchart | Pick one of four Mermaid directions. Copy or download the .mmd file. Read the omission summary. |
 | Work in a spreadsheet | Edge Inventory downloads CSV. Like SVG and Mermaid, it uses filtered file links before group folding. |
 | Review a project | Architecture Doc generates Markdown for the full project. Preview print / PDF uses the selected diagram and full-project findings. Use A4 portrait at 100 percent scale with browser headers off. |
@@ -66,6 +67,7 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 
 ## Project records
 
+- [Phase 6.1 verification](docs/release/PHASE_06_1_REPORT.md) and [file inventory](docs/release/CHANGES_06_1.md)
 - [Phase 6 verification](docs/release/PHASE_06_REPORT.md) and [file inventory](docs/release/CHANGES_06.md)
 - [Phase 5 verification](docs/release/PHASE_05_REPORT.md) and [file inventory](docs/release/CHANGES_05.md)
 - [Phase 4 verification](docs/release/PHASE_04_REPORT.md) and [file inventory](docs/release/CHANGES_04.md)
@@ -76,4 +78,4 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 - [Architecture](docs/architecture/SYSTEM_OVERVIEW.md), [security and privacy](docs/architecture/SECURITY_AND_PRIVACY.md) and [performance](docs/architecture/PERFORMANCE.md)
 - [Testing](docs/testing/TEST_STRATEGY.md), [contributing](CONTRIBUTING.md) and [release process](docs/release/RELEASE_PROCESS.md)
 
-This delivery covers Features 043 through 049 and includes the verified work from Phases 1 through 5. Later entries are assessments of the supplied code.
+This delivery includes Phase 6.1 high-resolution PNG export and Features 001 through 049. Later entries are assessments of the supplied code.

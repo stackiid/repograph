@@ -1,0 +1,157 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { describeFailure } from "@/core/diagnostics/operationError";
+import { planPoster, type PosterInput } from "@/core/export/png/poster";
+import { pixelSize, type PngEdge } from "@/core/export/png/resolution";
+import { useExport } from "../useExport";
+import { useVectorPreview } from "../useVectorPreview";
+import { renderPng } from "./renderPng";
+import { PngSettings } from "./PngSettings";
+import "./png.css";
+
+export function PngPreview({
+  graph,
+  files,
+  edges,
+  style,
+  layout,
+  back,
+}: PosterInput & { back: () => void }) {
+  const [edge, pick] = useState<PngEdge>(8192),
+    [fit, setFit] = useState(true),
+    [zoom, setZoom] = useState(0);
+  const [created, setCreated] = useState(() => new Date().toISOString());
+  const viewport = useRef<HTMLDivElement>(null);
+  const job = useExport(graph.name);
+  const plan = useMemo(() => {
+    try {
+      const poster = planPoster({ graph, files, edges, style, layout }, fit);
+      return { poster, error: "" };
+    } catch (e) {
+      return { text: "", error: describeFailure(e) };
+    }
+  }, [graph, files, edges, style, layout, fit]);
+  const { poster } = plan;
+  const artwork = useMemo(() => {
+    try {
+      return { text: poster?.svg(created) ?? "", error: plan.error };
+    } catch (e) {
+      return { text: "", error: describeFailure(e) };
+    }
+  }, [poster, plan.error, created]);
+  const preview = useVectorPreview(artwork);
+  const pixels = poster ? pixelSize(poster.size, edge) : null;
+  const detail =
+    poster?.labelHeight && pixels ? (poster.labelHeight * pixels.width) / poster.size.width : null;
+  useEffect(() => {
+    const el = viewport.current;
+    if (el)
+      el.scrollTo((el.scrollWidth - el.clientWidth) / 2, (el.scrollHeight - el.clientHeight) / 2);
+  }, [zoom, edge, fit]);
+  function download() {
+    if (!poster || !pixels || !preview.ready) return;
+    const now = new Date().toISOString();
+    setCreated(now);
+    job.prepare(
+      "-" + layout + "-" + pixels.width + "x" + pixels.height + ".png",
+      (signal, progress) => renderPng(poster, edge, now, signal, progress),
+    );
+  }
+  return (
+    <>
+      <div className="rg-bar rg-png-bar">
+        <button type="button" autoFocus data-initial-focus onClick={back}>
+          Back to exports
+        </button>
+        <h2>PNG preview</h2>
+        <button
+          className="rg-primary"
+          type="button"
+          onClick={download}
+          disabled={!preview.ready || job.busy}
+        >
+          Download PNG
+        </button>
+      </div>
+      <div className="rg-png-panel">
+        <PngSettings
+          edge={edge}
+          pick={pick}
+          fit={fit}
+          setFit={setFit}
+          zoom={zoom}
+          setZoom={setZoom}
+          pixels={pixels}
+          background={style.background}
+          busy={job.busy}
+        />
+        <div
+          className="rg-image"
+          ref={viewport}
+          data-paper={style.theme}
+          tabIndex={zoom ? 0 : -1}
+          role="region"
+          aria-label="PNG artwork"
+        >
+          {preview.url && pixels && (
+            <img
+              alt={
+                graph.name +
+                " dependency map with " +
+                files.length +
+                " files and " +
+                edges.length +
+                " links. " +
+                style.notes
+              }
+              src={preview.url}
+              style={
+                zoom
+                  ? {
+                      left: 0,
+                      top: 0,
+                      width: pixels.width * zoom,
+                      height: pixels.height * zoom,
+                      maxWidth: "none",
+                    }
+                  : undefined
+              }
+              onLoad={preview.onLoad}
+              onError={preview.onError}
+            />
+          )}
+          {preview.error ? (
+            <p role="alert">{preview.error}</p>
+          ) : (
+            !preview.ready && !job.busy && <p role="status">Preparing preview...</p>
+          )}
+        </div>
+        <div className="rg-png-help">
+          {detail !== null && detail < 12 && (
+            <p>
+              <strong>Small labels at this size.</strong> Filter the graph, choose a larger size or
+              use SVG for deeper zoom.
+            </p>
+          )}
+          <p>
+            The long edge sets the resolution. Zoom affects the preview only. The creation time
+            updates on download. Review paths and notes before sharing.
+          </p>
+          {style.background === "transparent" && (
+            <p>Transparent areas use the theme background in preview.</p>
+          )}
+          {edge >= 12288 && (
+            <p>Large images can take longer to save and require more memory to open.</p>
+          )}
+        </div>
+      </div>
+      <div className="rg-export-status">
+        {job.error ? (
+          <p role="alert">{job.error}</p>
+        ) : (
+          <span role="status">{job.status || "Generated locally in your browser."}</span>
+        )}
+        {job.busy && <button onClick={job.cancel}>Cancel export</button>}
+      </div>
+    </>
+  );
+}

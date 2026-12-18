@@ -6,9 +6,10 @@ interface Props {
   style: Presentation;
   scope: string;
   preview: () => void;
+  png: () => void;
   download: () => void;
 }
-export function DiagramPreview({ diagram: d, style, scope, preview, download }: Props) {
+export function DiagramPreview({ diagram: d, style, scope, preview, png, download }: Props) {
   const [zoom, setZoom] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -71,7 +72,10 @@ export function DiagramPreview({ diagram: d, style, scope, preview, download }: 
         Preview zoom leaves the export size unchanged.
       </p>
       <div className="rg-actions">
-        <button disabled={!d.ready} className="rg-primary" onClick={download}>
+        <button disabled={!d.ready} className="rg-primary" onClick={png}>
+          Export PNG
+        </button>
+        <button disabled={!d.ready} onClick={download}>
           Export SVG
         </button>
         <button disabled={!d.ready} onClick={preview}>

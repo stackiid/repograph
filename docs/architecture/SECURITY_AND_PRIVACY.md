@@ -51,3 +51,7 @@ The app never renders uploaded Mermaid, Markdown, HTML or SVG in an active frame
 Source inclusion is a one-request opt-in for JSON or .repograph. Both still disclose paths, configuration, symbols, diagnostics and findings. The app does not encrypt files or authenticate their author. Never interpret a successful structural check as proof of provenance. The printed document excludes workspace controls, source bodies and snippets. Review titles and notes before sharing.
 
 Import validates canonical paths and allowed ZIP names, directory and member bounds, CRCs, strict UTF-8, duplicate keys, depth, source count and mode. A source field cannot reference a file outside the graph. No archive member is executed or written to the filesystem. Malformed data fails before activation. Local QA renderers are separate from the shipped app. No new service, production dependency or remote request was added.
+
+## Phase 6.1 PNG
+
+A poster is generated from fixed SVG elements with escaped text. Graph-provided values cannot supply markup, image references or fonts. User files are never used as renderable SVG. The local PNG includes visible labels, notes, project metrics and timestamps. Its only text chunks identify RepoGraph and the UTC creation time. Review metadata before sharing. No source text, evidence snippets, search terms, raw source URL, serialized graph or comments from code are embedded. Preview and raster images use short-lived local Blob URLs. No persistent preference, network request, dependency or service is added.

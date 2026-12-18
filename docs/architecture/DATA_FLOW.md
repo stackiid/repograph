@@ -6,7 +6,7 @@
 4. linkRelationships resolves syntax records against the local inventory and traces imported bindings. It groups evidence by the source and target pair. External names, ambiguity and unsupported expressions retain their own records and never generate placeholder targets. The definition catalog indexes local and exported names. Scoped observations and import bindings produce graph.references, including call sites. Argument, assignment and return records in graph.flows refer to a specific call ID. The symbol relationship setting controls both stages. The cycle detector and metrics engine enrich the resulting graph.
 5. validateGraph checks the assembled graph and the receiving worker boundary. Progress is scoped to the current job. Abort terminates the worker. When worker creation or transport fails, local code reruns the same analysis with a visible diagnostic. Archive or parser errors do not cause a silent retry.
 6. The app keeps the canonical graph separate from search, fold and layout projections. Folder IDs derive from directory paths. Selecting a folded link expands the view to the first contributing real edge. A file or evidence selection can open plain source text. A snapshot without source has limited preview and search.
-7. Save validates a workspace and awaits transaction completion. Restore validates each record independently. A bad entry remains available in storage for recovery and produces a warning. Export uses the full graph for JSON and Markdown and the displayed selection for SVG, Mermaid and CSV.
+7. Save validates a workspace and awaits transaction completion. Restore validates each record independently. A bad entry remains available in storage for recovery and produces a warning. Export uses the full graph for JSON and Markdown and the displayed selection for SVG, PNG, Mermaid and CSV.
 
 ## Meaning of results
 
@@ -34,3 +34,7 @@ Insights uses the project graph, focused file and saved project list. Opening so
 2. Presentation settings produce SVG text. A local Blob URL loads it as an image. Download uses the same string, while report preview uses the same image. The print model reads a bounded projection of the architecture dashboard.
 3. Large data exports run as version 1 local worker tasks. A request consumes the source choice immediately. The UI checks response type and size, requests the download and revokes the Blob URL. Cancellation terminates the active worker or discards fallback results.
 4. Opening a snapshot validates size, encoding, record shape, versions and semantic consistency before activation. The .repograph reader additionally verifies ZIP members and the manifest. Comparison passes the result to the existing diff without activating it. A new import never writes a saved workspace by itself.
+
+## Phase 6.1 PNG
+
+Filtered files and links feed the shared diagram scene. Project counts, analysis date and display identity come from the full graph. The preview uses the same poster plan as the export. Download sets a fresh UTC timestamp, decodes local vector artwork at final dimensions and encodes strips to one PNG. The export hook owns cancellation. Unmount aborts the active job and releases image resources. There is no change to imported records or workspace state.

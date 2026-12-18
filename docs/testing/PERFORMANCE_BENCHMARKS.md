@@ -201,3 +201,15 @@ Compact JSON reduced the 800-file export by about a third. Its median export tim
 ### Geometry and analysis
 
 Run `REPOGRAPH_BENCHMARK=1 node_modules/.bin/vitest run src/test/performance.test.ts src/test/exploration/layouts.test.ts --reporter=verbose --disableConsoleIntercept --no-file-parallelism`. Eight checks passed. Node 24.24.0 analyzed pre-extracted 20-, 200- and 800-file chains in median times of 9.0, 44.5 and 108.2 ms. Median geometry-only time for the separate 800-node fan-out fixture was 3.211 ms hierarchical, 3.473 directory, 0.900 radial, 2.249 circular and 1.307 tree. These values exclude drawing and file serialization.
+
+## Phase 6.1 | High-resolution PNG
+
+Production HTML on Linux x86_64, Chromium 158, 1,400 × 950 viewport. Each row reports medians of three fresh pages with a synthetic TypeScript chain. Measure PNG preview from the Export PNG action to the enabled download. Measure download from the click to reading the saved bytes. Each file passed independent validation. The benchmark runs locally using `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/png_benchmark.py`. Adjust the executable path for your machine.
+
+| Files | Output pixels | Preview ms | Download ms | Bytes |
+|---:|---:|---:|---:|---:|
+| 20 | 8192 × 6381 | 99.6 | 1,624.8 | 941,162 |
+| 200 | 7914 × 8192 | 117.9 | 2,351.4 | 1,633,313 |
+| 800 | 7986 × 8192 | 231.8 | 2,656.0 | 2,092,635 |
+
+The Phase 6 build measured 2,313.47 kB and 725.38 kB gzip. Phase 6.1 measured 2,329.20 kB and 731.79 kB gzip. There was no prior PNG workflow to time. Dependency density, card text, device memory and browser scheduling affect results. A dense 16K diagram can take much longer than the chain benchmark. The 8K default balances available detail and viewer memory.

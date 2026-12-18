@@ -29,3 +29,7 @@ Compare in an inline worker by default. Validated snapshots can still require me
 ## Phase 6 output limits
 
 See [format limits](../contracts/FORMATS.md) and the [production measurements](../testing/PERFORMANCE_BENCHMARKS.md). Diagrams are bounded before layout. SVG preview retains only the current Blob URL. Mermaid uses a sorted subset. The print projection limits sections and rows and never inserts the graph source map into print markup. JSON, CSV, Markdown and portable archives use an inline module worker by default. Cloning data, holding two comparison inputs and image decoding still consume browser memory. A synchronous operation can delay cancellation in the announced local fallback. Use smaller imports or filter the diagram when needed.
+
+## Phase 6.1 PNG
+
+Limit each dimension to 16,384 pixels, the strip to 1,048,576 pixels and the compressed download to 64 MiB. PNG uses the SVG data and artwork limits. The default long edge is 8,192 pixels. The renderer retains compressed chunks and yields between strips. The budget is not a cap on browser caches, decoding, compression buffers or viewer memory. See [measurements](../testing/PERFORMANCE_BENCHMARKS.md).

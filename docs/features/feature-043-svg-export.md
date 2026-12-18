@@ -78,3 +78,7 @@ The Chromium workflow and focused fixtures passed. See the [QA record](../testin
 A dense graph can have tiny labels or crossing paths. Long labels are shortened and full file paths appear in card titles. The artifact draws graph primitives and does not include canvas controls or personal navigation.
 
 Retry after reducing the selection or project size. Preserve the original ZIP. For rollback to Phase 5, export a private JSON snapshot first. The older version can read the graph JSON but cannot open the new container directly.
+
+## Phase 6.1 addition
+
+[High-resolution PNG](PNG_EXPORT.md) reuses the vector graph scene and presentation controls. See the [Phase 6.1 verification](../release/PHASE_06_1_REPORT.md). The original Phase 6 checks above describe that release.

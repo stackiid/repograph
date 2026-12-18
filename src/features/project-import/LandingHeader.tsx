@@ -1,3 +1,4 @@
+import { brandMark } from "@/core/contracts/brand";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCodeBranch, faLock, faMoon, faSliders, faSun } from "@fortawesome/free-solid-svg-icons";
 import { REPOGRAPH_GITHUB_REPO_URL } from "@/core/contracts/types";
@@ -27,12 +28,12 @@ export function LandingHeader({
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.2"
+            strokeWidth={brandMark.stroke}
           >
-            <circle cx="6" cy="6" r="2.5" />
-            <circle cx="18" cy="6" r="2.5" />
-            <circle cx="12" cy="18" r="2.5" />
-            <path d="M8.5 6H15.5M7.2 8.2L10.8 15.8M16.8 8.2L13.2 15.8" />
+            {brandMark.points.map(([x, y]) => (
+              <circle key={x} cx={x} cy={y} r={brandMark.radius} />
+            ))}
+            <path d={brandMark.links} />
           </svg>
         </div>
         <div className="flex items-baseline gap-2.5">

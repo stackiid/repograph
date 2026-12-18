@@ -61,3 +61,15 @@ python -B tests/browser/export_benchmark.py
 ```
 
 Set CHROMIUM_BIN if using a custom executable. The suite verifies the native print button separately from PDF generation by Chromium. The browser cannot choose an operating-system print destination on behalf of the user. See the [measurements](PERFORMANCE_BENCHMARKS.md) and [Phase 6 report](../release/PHASE_06_REPORT.md).
+
+## Phase 6.1
+
+Keep the Phase 6 setup. Install Pillow in the Python QA environment with `python -m pip install Pillow==13.0.0`. Use a recent Node 22 or 24 runtime. After building, run the previous suites and these commands.
+
+```sh
+npx --no-install vitest run src/test/export/png.test.ts src/test/export/pngEncoding.test.ts
+python -B tests/browser/phase061.py
+python -B tests/browser/png_benchmark.py
+```
+
+Set AXE_JS for all accessibility assertions and CHROMIUM_BIN if needed. Set RG_PNG_EXAMPLE to a new file path to retain the 16K demo. The PNG suite runs offline after page load. Pillow, zlib and CRC checks are independent of the production writer. A separate single-canvas render checks the strip output in the same browser at 4K with a mean error tolerance of 0.1 per channel out of 255. Large exports are verified without allocating a full 16K canvas. See [the report](../release/PHASE_06_1_REPORT.md).

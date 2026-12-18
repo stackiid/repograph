@@ -72,3 +72,7 @@ Features 001 through 049 are complete for their documented scope. The remaining 
 - 068 [Architecture decision records](feature-068-architecture-decision-records.md)
 - 069 [Design-system relationship map](feature-069-design-system-relationship-map.md)
 - 070 [Integrated acceptance and release hardening](feature-070-integrated-acceptance-and-release-hardening.md)
+
+## Phase 6.1 addendum
+
+[High-resolution PNG export](PNG_EXPORT.md) is COMPLETE. This extension to 043 and 047 preserves the original 70 IDs. See [verification](../release/PHASE_06_1_REPORT.md) and the [file inventory](../release/CHANGES_06_1.md).

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { FileTask } from "@/workers/fileProtocol";
+import type { FileTask, FileResult } from "@/workers/fileProtocol";
 import { fileInBrowser } from "@/workers/fileInBrowser";
 import { triggerBrowserDownload } from "@/core/export/download";
 import { describeFailure } from "@/core/diagnostics/operationError";
@@ -33,7 +33,17 @@ export function useExport(name: string) {
     lock(false);
     say("Export cancelled.");
   }
-  async function run(task: Exclude<FileTask, { kind: "open" }>, filename: string) {
+  function run(task: Exclude<FileTask, { kind: "open" }>, filename: string) {
+    return prepare(filename, (signal, progress) =>
+      fileInBrowser(task, signal, () =>
+        progress("Worker unavailable. Preparing locally on the main thread..."),
+      ),
+    );
+  }
+  async function prepare(
+    filename: string,
+    create: (signal: AbortSignal, progress: (message: string) => void) => Promise<FileResult>,
+  ) {
     if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
@@ -42,9 +52,9 @@ export function useExport(name: string) {
     warn("");
     say("Preparing your file locally...");
     try {
-      const result = await fileInBrowser(task, signal, () =>
-        say("Worker unavailable. Preparing locally on the main thread..."),
-      );
+      const result = await create(signal, (message) => {
+        if (!signal.aborted) say(message);
+      });
       if (signal.aborted) return;
       if (!(result instanceof Blob)) throw new Error("Unexpected export response.");
       save(filename, result, result.type);
@@ -72,5 +82,5 @@ export function useExport(name: string) {
       warn(describeFailure(e));
     }
   }
-  return { error, status, busy, cancel, download, run, copy };
+  return { error, status, busy, cancel, download, run, prepare, copy };
 }

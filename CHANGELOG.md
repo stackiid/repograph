@@ -2,6 +2,12 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-13 - Phase 6.1, high-resolution PNG
+
+- Export a local, branded dependency map with project details, analysis and creation times in UTC, project and selection counts, file types and a visual legend.
+- Preview and download at four sizes up to 16,384 pixels on the long edge with lossless compression, 300 ppi metadata and optional transparency.
+- Reuse the vector renderer, RepoGraph mark and CRC32 calculation. Add fit and ratio modes, cancellation, progress and small-label warnings. See [verification](docs/release/PHASE_06_1_REPORT.md).
+
 ## 2026-12-13 - Macro-phase 6, Features 043 through 049
 
 - Added an export dialog with a live SVG preview, presentation controls, zoom, Mermaid orientation and explicit scope and omission counts.

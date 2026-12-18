@@ -17,7 +17,9 @@ export function bounds({ positions, clusters }: ComputedLayout, files: FileNode[
   }
   for (const file of files) add(positions[file.id], w, h);
   for (const c of clusters) add(c, c.width, c.height);
-  return [left - 48, top - 56, right - left + 96, bottom - top + 96].join(" ");
+  const width = right - left + 96,
+    height = bottom - top + 96;
+  return { width, height, viewBox: [left - 48, top - 56, width, height].join(" ") };
 }
 export function curve(a: NodePosition, b: NodePosition) {
   const dx = b.x - a.x,

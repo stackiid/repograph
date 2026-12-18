@@ -74,3 +74,7 @@ Features 001 through 008 passed Phase 1. Features 009 through 013 passed Phase 2
 | 068 | [Architecture decision records](feature-068-architecture-decision-records.md) | 9 | PLANNED | - | Acceptance suite absent | Baseline assessment | ADR workflow | Input ZIP |
 | 069 | [Design-system relationship map](feature-069-design-system-relationship-map.md) | 9 | PARTIAL | src/core/parsers/babelJsTsAdapter.ts | Acceptance suite absent | Baseline assessment | JSX matches lack consumer map | Input ZIP |
 | 070 | [Integrated acceptance and release hardening](feature-070-integrated-acceptance-and-release-hardening.md) | 10 | PLANNED | - | Acceptance suite absent | Baseline assessment | Requires all earlier gates | Input ZIP |
+
+## Phase 6.1 addendum
+
+[High-resolution PNG export](PNG_EXPORT.md) is COMPLETE. This extension to 043 and 047 preserves the original 70 IDs. See [verification](../release/PHASE_06_1_REPORT.md) and the [file inventory](../release/CHANGES_06_1.md).
