@@ -5,9 +5,11 @@ import "./explorer.css";
 export function ExplorationBar({
   explorer: x,
   insights,
+  children,
 }: {
   explorer: Explorer;
   insights: () => void;
+  children?: React.ReactNode;
 }) {
   const { nav, travel, show, selected, filter: f, view } = x;
   const parts = selected?.split("/") ?? [];
@@ -29,6 +31,7 @@ export function ExplorationBar({
       <div className="explore-row">
         <button onClick={() => show("Navigation")}>Explore</button>
         <button onClick={insights}>Insights</button>
+        {children}
         <button
           aria-label="Back in history"
           disabled={nav.cursor === 0}

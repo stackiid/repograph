@@ -1,10 +1,13 @@
+import { OfflineSettings } from "../offline/OfflineSettings";
+import type { useCatalog } from "../workspaces/useCatalog";
+import { StorageManager } from "../workspaces/storage/StorageManager";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import { describeFailure } from "@/core/diagnostics/operationError";
 import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faSliders, faTimes, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
-import type { AnalysisOptions, SavedWorkspaceRecord } from "../../core/contracts/types";
-import { formatBytes } from "../../shared/ui/IconMeta";
+import type { AnalysisOptions } from "../../core/contracts/types";
+
 import type { MotionPreference } from "../../shared/hooks/useMotion";
 
 interface SettingsPrivacyModalProps {
@@ -16,7 +19,7 @@ interface SettingsPrivacyModalProps {
   onChangeMotionPref: (pref: MotionPreference) => void;
   localOnlyMode: boolean;
   onChangeLocalOnlyMode: (val: boolean) => void;
-  savedWorkspaces: SavedWorkspaceRecord[];
+  catalog: ReturnType<typeof useCatalog>;
   onClearAllLocalData: () => Promise<void>;
 }
 
@@ -29,7 +32,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
   onChangeMotionPref,
   localOnlyMode,
   onChangeLocalOnlyMode,
-  savedWorkspaces,
+  catalog,
   onClearAllLocalData,
 }) => {
   const dialogRef = useDialogFocus(open, onClose);
@@ -42,8 +45,6 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
   }, [options.ignoredDirectories, open]);
 
   if (!open) return null;
-
-  const totalSavedBytes = savedWorkspaces.reduce((s, w) => s + w.estimatedBytes, 0);
 
   return (
     <div
@@ -247,16 +248,16 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             </div>
           </section>
 
+          <StorageManager catalog={catalog} />
+          <OfflineSettings />
           {clearError && <p role="alert">{clearError}</p>}
           {/* Local Storage & Clear All Data */}
           <section className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
             <div>
-              <div className="font-semibold text-[var(--text-primary)]">
-                Local Browser Cache ({savedWorkspaces.length} saved workspaces,{" "}
-                {formatBytes(totalSavedBytes)})
-              </div>
+              <div className="font-semibold text-[var(--text-primary)]">Remove workspace data</div>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Source files remain volatile in RAM unless explicitly saved to IndexedDB.
+                Clears projects, views, drafts and preferences. The open project stays in memory.
+                Manage offline launch separately.
               </p>
             </div>
             <button
@@ -264,7 +265,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
               onClick={async () => {
                 if (
                   !window.confirm(
-                    "Clear all saved RepoGraph workspaces and preferences from this browser?",
+                    "Clear all saved RepoGraph workspaces, views, drafts and preferences from this browser?",
                   )
                 )
                   return;

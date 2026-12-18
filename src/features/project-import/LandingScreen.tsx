@@ -1,3 +1,4 @@
+import type { SavedView } from "@/core/persistence/views/schema";
 import { LandingHeader } from "@/features/project-import/LandingHeader";
 import { ImportProgress } from "@/features/project-import/ImportProgress";
 import { ImportFailure } from "@/features/project-import/ImportFailure";
@@ -21,6 +22,7 @@ interface LandingScreenProps {
   errorMessage: string | null;
   githubFailure: GitHubFetchFailureInfo | null;
   savedWorkspaces: SavedWorkspaceRecord[];
+  catalog: ReturnType<typeof import("@/features/workspaces/useCatalog").useCatalog>;
   onClearError: () => void;
   onCancelAnalysis: () => void;
   onUploadZipFile: (file: File) => void;
@@ -28,7 +30,7 @@ interface LandingScreenProps {
   onImportGitHubUrl: (url: string) => void;
   onLoadDemo: (demoId: string) => void;
   onDownloadDemoZip: (demoId: string) => void;
-  onOpenSavedWorkspace: (record: SavedWorkspaceRecord) => void;
+  onOpenSavedWorkspace: (record: SavedWorkspaceRecord, view?: SavedView) => void;
   onDeleteSavedWorkspace: (id: string) => void;
   onOpenSettings: () => void;
 }
@@ -73,6 +75,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
   errorMessage,
   githubFailure,
   savedWorkspaces,
+  catalog,
   onClearError,
   onCancelAnalysis,
   onUploadZipFile,
@@ -189,13 +192,14 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
           />
 
           {/* Saved Local Workspaces (IndexedDB) */}
-          {savedWorkspaces.length > 0 && (
-            <SavedProjects
-              savedWorkspaces={savedWorkspaces}
-              onOpenSavedWorkspace={onOpenSavedWorkspace}
-              onDeleteSavedWorkspace={onDeleteSavedWorkspace}
-            />
-          )}
+          <SavedProjects
+            books={catalog.books}
+            status={catalog.status}
+            reload={catalog.refresh}
+            savedWorkspaces={savedWorkspaces}
+            onOpenSavedWorkspace={onOpenSavedWorkspace}
+            onDeleteSavedWorkspace={onDeleteSavedWorkspace}
+          />
         </section>
 
         {/* Right Column: Interactive Sample Preview, Demo Projects & Coverage Matrix */}

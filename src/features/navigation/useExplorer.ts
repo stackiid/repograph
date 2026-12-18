@@ -1,3 +1,5 @@
+import { restoreView } from "@/core/persistence/views/actions";
+import type { ViewState } from "@/core/persistence/views/schema";
 import { useMemo, useState } from "react";
 import type {
   Exploration,
@@ -67,6 +69,15 @@ export function useExplorer(
     open(null);
     setDetail({});
     center(0);
+  }
+  function applyView(project: ProjectGraph, state: ViewState) {
+    const restored = restoreView(project, state);
+    update(restored.filter);
+    setSelected(restored.selected);
+    setEdge(restored.edge);
+    announce(restored.notice);
+    center((n) => n + 1);
+    show(null);
   }
   function show(tab: Section | null, detail: Detail = {}) {
     setDetail(detail);
@@ -139,6 +150,8 @@ export function useExplorer(
     view,
     ids,
     notice,
+    manual,
+    applyView,
     automatic: filter !== manual,
     show,
     setFilter,

@@ -73,3 +73,17 @@ python -B tests/browser/png_benchmark.py
 ```
 
 Set AXE_JS for all accessibility assertions and CHROMIUM_BIN if needed. Set RG_PNG_EXAMPLE to a new file path to retain the 16K demo. The PNG suite runs offline after page load. Pillow, zlib and CRC checks are independent of the production writer. A separate single-canvas render checks the strip output in the same browser at 4K with a mean error tolerance of 0.1 per channel out of 255. Large exports are verified without allocating a full 16K canvas. See [the report](../release/PHASE_06_1_REPORT.md).
+
+## Phase 7
+
+Keep the Phase 6.1 environment, run all preceding suites and include the two files emitted by npm run build. Use the same CHROMIUM_BIN and AXE_JS environment variables for the checks below.
+
+```sh
+npx --no-install vitest run src/test/workspaces
+python -B tests/browser/phase07.py
+python -B tests/browser/benchmark.py
+python -B tests/browser/incremental_benchmark.py
+python -B tests/verify_release.py ../RepoGraph_Phase_7_Verified.zip
+```
+
+Phase 7 creates isolated contexts and a temporary static subdirectory. It verifies an actual ZIP import, IndexedDB records, download bytes, revision conflicts, quota denial, reload, mobile layout, worker revisions and offline navigation. The release test swaps only temporary copies of the static artifacts and disables HTTP caching to distinguish consecutive deployments within one second. It tests failed integrity, a changed build, damaged cache, repair and scoped cleanup while preserving an unrelated cache. The benchmark compares independent fresh contexts with the warm update and fails if normalized graph contents differ.

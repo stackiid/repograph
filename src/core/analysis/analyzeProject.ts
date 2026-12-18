@@ -36,6 +36,7 @@ export async function analyzeZipProject(
   options?: Partial<AnalysisOptions>,
   onProgress?: (event: AnalysisProgressEvent) => void,
   signal?: AbortSignal,
+  parserSession?: AnalyzeVirtualProjectInput["parserSession"],
 ): Promise<ProjectGraph> {
   const mergedOptions: AnalysisOptions = {
     ...DEFAULT_ANALYSIS_OPTIONS,
@@ -65,6 +66,7 @@ export async function analyzeZipProject(
     options: mergedOptions,
     onProgress,
     signal,
+    parserSession,
   });
 }
 
@@ -104,6 +106,7 @@ export async function analyzeExtractedFiles(
     }
   }
 
+  input.parserSession?.begin(input.files, options, input.signal);
   const configFor = configLookup(sourceContents, diagnostics);
   const tsConfig = configFor("tsconfig.json");
   const packages = indexPackages(sourceContents, diagnostics);
@@ -222,6 +225,8 @@ export async function analyzeExtractedFiles(
     sourceContents,
   };
   validateGraph(graph);
+  checkCancellation(input.signal);
+  input.parserSession?.commit();
   input.onProgress?.({ stage: "ready", message: "Graph analysis complete." });
   return graph;
 }

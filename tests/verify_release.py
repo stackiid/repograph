@@ -24,7 +24,7 @@ def verify_docs():
         assert f"({doc.name})" in row[1] and f"({doc.name})" in index, feature
         assert row[3].strip() in {"PLANNED","PARTIAL","BLOCKED","IN_PROGRESS","IMPLEMENTED-UNVERIFIED","EXISTING-VERIFIED","COMPLETE"}
         assert row[3].strip() in doc.read_text()
-        assert (row[3].strip()=="COMPLETE") == (n<=49), feature
+        assert (row[3].strip()=="COMPLETE") == (n<=54), feature
     for file in [*ROOT.glob("*.md"), *(ROOT/"docs").rglob("*.md")]:
         for link in re.findall(r'\[[^\]\n]+\]\(([^)\n]+)\)',file.read_text()):
             if not link.startswith(("http:", "https:", "#")):
@@ -32,7 +32,9 @@ def verify_docs():
     assert "(PNG_EXPORT.md)" in index and "(PNG_EXPORT.md)" in registry
     assert "COMPLETE" in (DOCS / "PNG_EXPORT.md").read_text()
     assert (ROOT / "tests/browser/phase061.py").is_file()
-    print("PASS 70 feature documents, index, status rows, Phase 6.1 PNG addendum and local documentation links")
+    assert (ROOT / "tests/browser/phase07.py").is_file()
+    assert (ROOT / "src/features/offline/shell.js").is_file()
+    print("PASS 70 feature documents, index, status rows through Phase 7, Phase 6.1 PNG addendum and local documentation links")
 
 
 def sources():

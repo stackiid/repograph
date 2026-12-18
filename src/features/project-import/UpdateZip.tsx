@@ -1,0 +1,137 @@
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { analyzeInBrowser } from "@/workers/analyzeInBrowser";
+import { updateGraph } from "@/core/analysis/incremental/update";
+import type { AnalysisOptions, ProjectGraph } from "@/core/contracts/types";
+import type { ReuseStats } from "@/core/analysis/incremental/parserSession";
+import { describeFailure } from "@/core/diagnostics/operationError";
+import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
+
+interface Props {
+  graph: ProjectGraph;
+  options: AnalysisOptions;
+  replace: (next: ProjectGraph) => void;
+}
+export function UpdateZip({ graph, options, replace }: Props) {
+  const [open, show] = useState(false),
+    [progress, report] = useState(""),
+    [error, warn] = useState(""),
+    [summary, say] = useState("");
+  const job = useRef<AbortController | null>(null);
+  function close() {
+    job.current?.abort();
+    show(false);
+  }
+  const ref = useDialogFocus(open, close);
+  useEffect(() => () => job.current?.abort(), []);
+  async function update(file: File) {
+    const current = new AbortController();
+    job.current = current;
+    report("Reading ZIP...");
+    warn("");
+    say("");
+    let stats: ReuseStats = { reused: 0, parsed: 0, reason: "No parser cache" };
+    try {
+      const next = await analyzeInBrowser(
+        file,
+        {
+          name: graph.name,
+          sourceKind: "zip-upload",
+          sourceOriginLabel: "Local ZIP (" + file.name + ")",
+        },
+        options,
+        (event) => {
+          if (!current.signal.aborted) report(event.message);
+        },
+        current.signal,
+        (info) => {
+          stats = info;
+        },
+      );
+      current.signal.throwIfAborted();
+      replace(updateGraph(graph, next));
+      say(
+        (stats.reason ? "Full analysis · " + stats.reason + ". " : "") +
+          "Reused " +
+          stats.reused +
+          (stats.reused === 1 ? " parser result · Parsed " : " parser results · Parsed ") +
+          stats.parsed +
+          (stats.parsed === 1 ? " file. " : " files. ") +
+          "Rebuilt all links. Choose Save to keep the update.",
+      );
+    } catch (e) {
+      if (!current.signal.aborted)
+        warn(describeFailure(e) + " The previous analysis is still open.");
+    } finally {
+      if (job.current === current) {
+        report("");
+        job.current = null;
+      }
+    }
+  }
+  if (graph.isDemo) return null;
+  return (
+    <>
+      <button
+        onClick={() => {
+          show(true);
+          warn("");
+          say("");
+        }}
+      >
+        Update ZIP
+      </button>
+      {open &&
+        createPortal(
+          <div className="explore-shade">
+            <div
+              className="ws-ui ws-box"
+              style={{ width: "min(480px,94vw)", maxHeight: "90dvh", overflow: "auto" }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Update ZIP"
+              ref={ref}
+            >
+              <h3>Update {graph.name}</h3>
+              <p>
+                Select a new ZIP of this project. A successful analysis replaces the open graph and
+                keeps its rules and views. Choose Save to replace the local graph.
+              </p>
+              <p>
+                Unchanged parser results can be reused in this tab. After reopening a project, the
+                first update runs a full analysis.
+              </p>
+              <label>
+                Revision ZIP
+                <input
+                  type="file"
+                  accept=".zip"
+                  disabled={!!progress}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void update(file);
+                  }}
+                />
+              </label>
+              {error ? <p role="alert">{error}</p> : <p role="status">{progress || summary}</p>}
+              {progress && (
+                <button
+                  onClick={() => {
+                    job.current?.abort();
+                    say("Update cancelled. The previous analysis is still open.");
+                  }}
+                >
+                  Cancel update
+                </button>
+              )}
+              <button data-initial-focus onClick={close}>
+                Close
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}

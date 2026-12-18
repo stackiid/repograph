@@ -1,6 +1,6 @@
 # RepoGraph architecture
 
-RepoGraph is a React 19 application built by Vite. The production artifact is one HTML page with local styles, JavaScript, icons and an inline analysis worker. There is no application server. The supplied build, lockfile and Pages workflow remain in place.
+RepoGraph is a React 19 application built by Vite. The production build emits an HTML page with local styles, JavaScript, icons and inline workers, plus a sibling repograph-sw.js for optional offline launch. There is no application server. The supplied build, lockfile and Pages workflow remain in place.
 
 ## Ownership and public interfaces
 
@@ -44,3 +44,9 @@ The features/export dialog coordinates a preview, presentation fields, Mermaid a
 ## Phase 6.1 PNG
 
 The PNG preview in `src/features/export/png` owns the size picker, zoom and browser adapter. `src/core/export/png` owns layout fitting, annotations, dimensions and the PNG encoder. `src/core/export/vector/scene.ts` shares geometry and graph primitives with SVG. `src/core/contracts/brand.ts` contains the landing logo geometry. `src/core/binary/crc32.ts` supplies the common checksum for ZIP and PNG. See [the design decision](ADR/006-1-png.md).
+
+## Phase 7 ownership
+
+The landing page reads useCatalog and renders one ProjectCard per validated record. SavedProjects owns refresh and connection messages. WorkspaceViews composes the editor, list, recovery controls and focus-managed dialog. The explorer applies the validated selection and filters. StorageManager owns per-record actions and StorageMeter queries browser estimates. Database access, record validation, view revisions and summary calculation live in core/persistence.
+
+UpdateZip owns the file picker, cancellation and status. The inline analysis worker owns ParserSession. The service worker in features/offline/shell.js runs separately, gets a build digest from Vite and talks to OfflineSettings through registration.ts. See [ADR 007](ADR/007-phase-seven.md).

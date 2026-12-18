@@ -2,7 +2,7 @@
 
 ## What leaves the browser
 
-- The static host serves the application. Icons and the worker are bundled. There is no remote font stylesheet, telemetry, AI service or remote plugin loader. Local ZIP and snapshot analysis issue no repository requests. The browser regression records and rejects external HTTP requests in this flow.
+- The static host serves the application. Icons and analysis workers are bundled. The optional offline worker uses a sibling file. There is no remote font stylesheet, telemetry, AI service or remote plugin loader. Local ZIP and snapshot analysis issue no repository requests. The browser regression records and rejects external HTTP requests in this flow.
 - An explicit public import requests repository metadata and a recursive Git tree from api.github.com, then public file bodies from raw.githubusercontent.com. The host sees the IP address, usual HTTP metadata, owner, repository, ref and requested public paths. These GETs carry no local files or graph payload. A truncated tree, over 260 candidate blobs or a failed response results in a ZIP fallback. Up to eight file requests can run together.
 - Strict Local-Only Mode disables the public import form and its action. External links such as the GitHub project link and direct ZIP download are separate user-initiated navigations. Normal browser or hosting infrastructure traffic is outside the app.
 
@@ -55,3 +55,11 @@ Import validates canonical paths and allowed ZIP names, directory and member bou
 ## Phase 6.1 PNG
 
 A poster is generated from fixed SVG elements with escaped text. Graph-provided values cannot supply markup, image references or fonts. User files are never used as renderable SVG. The local PNG includes visible labels, notes, project metrics and timestamps. Its only text chunks identify RepoGraph and the UTC creation time. Review metadata before sharing. No source text, evidence snippets, search terms, raw source URL, serialized graph or comments from code are embedded. Preview and raster images use short-lived local Blob URLs. No persistent preference, network request, dependency or service is added.
+
+## Phase 7 local boundaries
+
+Saved views and opt-in recovery can contain private searches, paths, notes and tags. Their JSON download includes named annotations. Drafts and views stay out of project snapshots. Deleting a project removes its companion record. Clear Local Data also clears preferences and releases the parser cache. It leaves the open graph available in memory. Separate controls manage the offline app.
+
+Local ZIP updates retain successful parser outputs and matching text only in the current worker. Terminating the session drops them. Imported snapshots cannot seed the parser cache. The fingerprint detects differences and exact text comparison prevents a hash collision from reusing changed source.
+
+After opt-in, browser updates can request the sibling service worker and static HTML on the same origin. Install and repair fetch the canonical index without credentials, reject redirects and verify the full HTML digest. Cache Storage receives only this file. Only GET navigation to the deployment folder or its index.html without a query is eligible. No upload, GitHub request, API response, object URL or arbitrary matching subpath is added. Updates require a trusted static host. A digest detects a mismatched deployment and accidental corruption. Anyone able to replace both files can replace the app. Clear offline cache only touches the current scope's own registration and named caches.

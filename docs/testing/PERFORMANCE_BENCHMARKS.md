@@ -213,3 +213,27 @@ Production HTML on Linux x86_64, Chromium 158, 1,400 × 950 viewport. Each row r
 | 800 | 7986 × 8192 | 231.8 | 2,656.0 | 2,092,635 |
 
 The Phase 6 build measured 2,313.47 kB and 725.38 kB gzip. Phase 6.1 measured 2,329.20 kB and 731.79 kB gzip. There was no prior PNG workflow to time. Dependency density, card text, device memory and browser scheduling affect results. A dense 16K diagram can take much longer than the chain benchmark. The 8K default balances available detail and viewer memory.
+
+## Phase 7 | 2026-12-13
+
+Chromium 158.0.8127.0, Playwright Python 1.62.0, Linux x86-64 on shared AMD EPYC 9V74 hardware. Dedicated CPU and physical memory limits were unknown. Local production server, headless, reduced motion. Each row is the median of three runs in increasing size order. The synthetic ZIPs contain TypeScript chains with one node per file and one fewer directed edges. The columns report milliseconds except where labeled.
+
+### Revision benchmark
+
+Run tests/browser/incremental_benchmark.py at 1440 by 960. After one import, append an export to the final file and choose Update ZIP. Compare the source-free graph download with a fresh import of the identical revised archive in another context. All nine comparisons matched after excluding id, analyzedAt and summary.timings. Each update parsed exactly one file. These are the graph's internal timers, excluding UI rendering and final validation. Worker startup and warm runtime effects can influence the difference.
+
+| Files | Results reused | Update parsing | Fresh parsing | Update total | Fresh total |
+|---:|---:|---:|---:|---:|---:|
+| 20 | 19 | 2.1 | 23.0 | 11.7 | 39.8 |
+| 200 | 199 | 4.8 | 66.0 | 108.7 | 162.7 |
+| 800 | 799 | 48.3 | 159.7 | 404.3 | 571.6 |
+
+### Full browser workflow
+
+Run tests/browser/benchmark.py at 1400 by 950. Open covers import, graph assembly, layout, first attached node and two animation frames. Layout and render are measured together. Query narrows results to one node. Save waits for acknowledgement and export waits for the JSON download. Heap is the Chromium page estimate in bytes, excluding independent worker allocations. These fixtures do not establish a universal speedup or maximum project size.
+
+| Files | ZIP bytes | Extract | Parse | Resolve | Metrics | Analysis total | Open | Query | Save | Export | Page heap bytes |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 20 | 3274 | 10.7 | 26.9 | 3.4 | 1.2 | 42.1 | 273.0 | 36.3 | 111.9 | 69.7 | 16040719 |
+| 200 | 33453 | 78.9 | 53.7 | 18.2 | 2.5 | 163.3 | 524.6 | 73.3 | 124.4 | 74.4 | 16488300 |
+| 800 | 134853 | 265.5 | 149.3 | 98.6 | 5.6 | 532.5 | 988.4 | 158.2 | 213.1 | 131.2 | 16540642 |

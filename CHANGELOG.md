@@ -2,6 +2,15 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-13 - Phase 7, local projects and revision analysis
+
+- Added a dashboard based on saved graph evidence with one-click access to named views.
+- Added view annotations, export, migration, stale selection warnings and optional recovery drafts.
+- Added storage estimates, confirmed cleanup, separate downloads and explicit write failure messages.
+- Added Update ZIP with session-scoped parser reuse and a full dependency rebuild.
+- Added optional offline launch with verified static assets, scoped update, repair and removal. Deploy both files in dist.
+- Preserved graph format 1.2.0, local projects and the existing high-resolution PNG exporter. See [Phase 7](docs/release/PHASE_07_REPORT.md).
+
 ## 2026-12-13 - Phase 6.1, high-resolution PNG
 
 - Export a local, branded dependency map with project details, analysis and creation times in UTC, project and selection counts, file types and a visual legend.

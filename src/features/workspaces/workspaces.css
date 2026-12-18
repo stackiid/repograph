@@ -1,0 +1,122 @@
+.ws-ui {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.ws-box,
+.ws-project,
+.ws-row,
+.ws-stack,
+.ws-actions {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+.ws-box,
+.ws-project,
+.ws-stack {
+  flex-direction: column;
+}
+.ws-row,
+.ws-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ws-row > :first-child {
+  margin-right: auto;
+}
+.ws-box {
+  padding: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+}
+.ws-project {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-default);
+  gap: 7px;
+}
+.ws-ui :is(h3, h4) {
+  font-size: 15px;
+  font-weight: 650;
+}
+.ws-ui p,
+.ws-ui small,
+.ws-ui .ws-types {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.ws-ui :is(button, input:not([type="checkbox"]), textarea, select) {
+  border: 1px solid var(--border-strong);
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--bg-raised);
+  font-size: 12px;
+  color: var(--text-primary);
+  max-width: 100%;
+}
+.ws-ui :is(input:not([type="checkbox"]), textarea, select) {
+  background: var(--bg-canvas);
+  width: 100%;
+}
+.ws-ui button {
+  min-height: 32px;
+  cursor: pointer;
+  font-weight: 550;
+}
+.ws-ui button:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+}
+.ws-ui button.ws-accent {
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.ws-ui button:disabled {
+  color: var(--text-secondary);
+  background: var(--bg-canvas);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.ws-ui :focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.ws-ui [role="alert"] {
+  color: var(--status-error);
+}
+.ws-strip {
+  display: flex;
+  gap: 2px;
+  border-radius: 4px;
+  overflow: hidden;
+  height: 6px;
+}
+.ws-types {
+  display: flex;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+}
+.ws-types b {
+  color: var(--text-primary);
+}
+.ws-totals {
+  font-size: 12px;
+}
+.ws-totals strong {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+.ws-ui label {
+  display: grid;
+  gap: 4px;
+}
+.ws-ui input[type="checkbox"] {
+  accent-color: var(--accent-primary);
+}
+.ws-ui .ws-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

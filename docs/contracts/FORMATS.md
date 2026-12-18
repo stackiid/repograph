@@ -48,3 +48,13 @@ Title and notes are user-written. The report does not infer business intent. A b
 ## PNG artwork
 
 Noninterlaced, 8-bit per channel RGBA, sRGB, 11,811 pixels per meter in each direction, one zlib stream, filter None or Up. Text chunks contain Software (RepoGraph) and Creation Time (UTC). The diagram includes a separate analysis time. File names use the project slug, layout identifier and exact pixel dimensions. No graph state can be restored from this presentation format. See [PNG usage and limits](../features/PNG_EXPORT.md).
+
+## Phase 7 local views and recovery
+
+IndexedDB repograph_local_db remains version 1. In workspaces a project uses its existing string id and validated graph schema 1.2.0. A companion object has id equal to the array ["repograph.views", projectId] and a book. The book has version 2, a nonnegative revision, views and a nullable draft. No companion is equivalent to an empty book. Version 1 defaults missing annotations to empty strings and lists, missing edge to null, revision to zero and draft to null. The next committed edit writes version 2. Unknown or malformed books are isolated.
+
+Each view has a unique trimmed name of 1 to 80 characters, notes up to 4,096 characters, up to 12 distinct tags of 1 to 40 characters, updatedAt, filter, layout and nullable selected and edge IDs. A file and edge cannot both be selected. See src/core/persistence/views/schema.ts for exact nested limits. The book supports 100 named views and at most 2 MiB of serialized UTF-8.
+
+Export views writes a JSON object containing format "RepoGraph views", version 2, project name in project and the named views array. The draft, revision and graph are absent. Treat all strings as private. This is a separate review export. Existing JSON and .repograph project import paths do not accept this format.
+
+The analysis protocol remains version 1. The optional incremental request and reuse response carry a boolean and a validated parsed count, reused count and reason. Cache contents stay in the worker. Neither the worker cache nor the application shell is a graph format.

@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import type { ReuseStats } from "../core/analysis/incremental/parserSession";
 import AnalysisWorker from "./analysis.worker?worker&inline";
 import { analyzeZipProject } from "../core/analysis/analyzeProject";
 import { validateGraph } from "../core/contracts/validateGraph";
@@ -12,21 +13,35 @@ import {
 } from "./analysisProtocol";
 
 class WorkerUnavailable extends Error {}
+let session: Worker | undefined;
+export function forgetAnalysis() {
+  session?.terminate();
+  session = undefined;
+}
 function runWorker(
   job: AnalysisRequest,
   update: (event: AnalysisProgressEvent) => void,
   signal: AbortSignal,
+  summary?: (stats: ReuseStats) => void,
 ): Promise<ProjectGraph> {
   return new Promise((resolve, reject) => {
     let worker: Worker;
     try {
-      worker = new AnalysisWorker();
+      if (!job.incremental) forgetAnalysis();
+      worker = session ?? new AnalysisWorker();
+      session = undefined;
     } catch {
       reject(new WorkerUnavailable());
       return;
     }
-    const close = () => {
-      worker.terminate();
+    const close = (keep = false) => {
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.onmessageerror = null;
+      if (keep) {
+        forgetAnalysis();
+        session = worker;
+      } else worker.terminate();
       signal.removeEventListener("abort", abort);
     };
     const abort = () => {
@@ -49,9 +64,11 @@ function runWorker(
           update(reply.event);
           return;
         }
-        close();
-        if (reply.kind === "complete") resolve(reply.graph);
-        else reject(new OperationError(reply.stage, reply.message, reply.recovery));
+        close(reply.kind === "complete" && job.meta.sourceKind === "zip-upload");
+        if (reply.kind === "complete") {
+          if (reply.reuse) summary?.(reply.reuse);
+          resolve(reply.graph);
+        } else reject(new OperationError(reply.stage, reply.message, reply.recovery));
       } catch (err) {
         close();
         reject(err);
@@ -72,15 +89,26 @@ export async function analyzeInBrowser(
   options: AnalysisOptions,
   update: (e: AnalysisProgressEvent) => void,
   signal: AbortSignal,
+  incremental?: (stats: ReuseStats) => void,
 ) {
   checkCancellation(signal);
   try {
-    return await runWorker({ version: 1, archive, meta, options }, update, signal);
+    return await runWorker(
+      { version: 1, archive, meta, options, incremental: !!incremental },
+      update,
+      signal,
+      incremental,
+    );
   } catch (err) {
     if (!(err instanceof WorkerUnavailable)) throw err;
     checkCancellation(signal);
     update({ stage: "reading-archive", message: "Worker unavailable. Continuing in this tab." });
     const graph = await analyzeZipProject(archive, meta, options, update, signal);
+    incremental?.({
+      reason: "Worker unavailable",
+      reused: 0,
+      parsed: graph.summary.analyzedFiles + graph.summary.parseErrorCount,
+    });
     graph.diagnostics.push({
       id: "worker-fallback",
       severity: "warning",

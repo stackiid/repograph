@@ -38,3 +38,11 @@ Insights uses the project graph, focused file and saved project list. Opening so
 ## Phase 6.1 PNG
 
 Filtered files and links feed the shared diagram scene. Project counts, analysis date and display identity come from the full graph. The preview uses the same poster plan as the export. Download sets a fresh UTC timestamp, decodes local vector artwork at final dimensions and encodes strips to one PNG. The export hook owns cancellation. Unmount aborts the active job and releases image resources. There is no change to imported records or workspace state.
+
+## Phase 7 state changes
+
+1. Read keys and records in one transaction. Validate each row independently, sort projects by descending save time and join views by workspace ID. Show invalid keys separately. A refresh generation prevents older requests from replacing newer responses.
+2. Capture the explicit filter state, layout and selection. Apply changes after checking that the project exists and the view revision still matches. Publish the new record to the UI only on transaction completion. The optional draft uses the same checks. A stale revision needs a refresh.
+3. On restore, discard absent node, edge, focus, group, folder and extension IDs from the applied state. Keep the original named view until the user chooses to update it. Preserve the query text even when no files match.
+4. On Update ZIP, read and validate every member as usual. The worker can reuse cloned parser results. Recompute resolution, indices, cycles, findings and metrics. Validate the graph, restore the project ID, name and rules, and reconcile the active view. A failed or cancelled update leaves the current graph open. Saving the revised graph is explicit.
+5. Offline launch is independent of the workspace. Fetch the app from the network first and use a verified cached response on a connection failure or server error. A failed offline integrity check shows a recovery message when the network is unavailable.

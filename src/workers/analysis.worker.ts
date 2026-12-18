@@ -1,7 +1,9 @@
+import { ParserSession } from "../core/analysis/incremental/parserSession";
 import { analyzeZipProject } from "../core/analysis/analyzeProject";
 import { isAnalysisRequest, type AnalysisReply } from "./analysisProtocol";
 import { OperationError } from "../core/diagnostics/operationError";
 
+let active: ParserSession | undefined;
 const send = (reply: AnalysisReply) => self.postMessage(reply);
 self.onmessage = async (event: MessageEvent<unknown>) => {
   try {
@@ -12,11 +14,19 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
         "Retry with a supported repository ZIP.",
       );
     const { archive, meta, options } = event.data;
-    const graph = await analyzeZipProject(archive, meta, options, (progress) =>
-      send({ version: 1, kind: "progress", event: progress }),
+    if (!event.data.incremental) active = undefined;
+    if (meta.sourceKind === "zip-upload") active ??= new ParserSession();
+    const graph = await analyzeZipProject(
+      archive,
+      meta,
+      options,
+      (progress) => send({ version: 1, kind: "progress", event: progress }),
+      undefined,
+      active,
     );
-    send({ version: 1, kind: "complete", graph });
+    send({ version: 1, kind: "complete", graph, reuse: active?.stats });
   } catch (err) {
+    active = undefined;
     send({
       version: 1,
       kind: "error",

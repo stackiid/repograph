@@ -11,7 +11,7 @@ npm ci --legacy-peer-deps
 npm run dev
 ```
 
-Use the URL printed by Vite. For production, run `npm run build` and serve `dist/index.html` from a static host. The CI workflow also targets GitHub Pages. All seven browser suites serve the built HTML from a subdirectory.
+Use the URL printed by Vite. For production, run `npm run build` and serve the entire `dist/` directory from a static host. Keep `index.html` and `repograph-sw.js` together, with their original bytes. The Pages workflow publishes this directory. The browser suites use a local static server.
 
 ## Explore a project
 
@@ -21,6 +21,15 @@ Use the URL printed by Vite. For production, run `npm run build` and serve `dist
 4. In Code, use Symbols to find a declaration and jump to its references. Open Calls to filter by confidence, inspect a call site's inputs and results, or trace a path between functions. The file inspector shows framework evidence with source locations. Reimport the original project to index older snapshots.
 5. Save explicitly to retain the graph and available source in this browser. Export offers diagrams, data files, reports and portable snapshots. Source and relationship snippets are excluded by default. Review all exports before sharing because paths, names, findings and configuration can still be sensitive.
 6. Reopen a saved workspace from the landing screen. Delete one project or clear saved data from settings after confirmation. Clearing saved data leaves the current in-memory session open.
+
+## Work with saved projects
+
+- **Saved projects** shows the last analysis, save time, file types, links and findings. Open the project or select a named view directly. Refresh to see saves from another tab.
+- **Saved views** captures the graph filters, layout and selected file or edge. Save the project locally first. Give the view a name and add notes or comma-separated tags. Editing preserves the original graph settings unless you check the replacement option. Export views downloads a separate JSON record with the named views and their notes. This file is for review and has no import action.
+- **Autosave view recovery for this session** keeps one local draft after 750 ms of inactivity. Wait for the saved message before leaving. Reopen the saved project and choose Saved views, then Recover view or Discard draft. Save graph changes separately, including revisions and rule changes.
+- **Update ZIP** analyzes a complete replacement ZIP in the open project. Use another revision of the same repository. The current project name, ID and rules carry forward. Unchanged parser results can be reused in the current tab. Reopening a project starts with a full analysis. Review the result and choose Save to replace the local copy.
+- **Limits and privacy** shows estimated storage, analysis and view downloads, project removal and damaged entries. Browser storage can be cleared or evicted. Keep the original ZIP and separate backups. Treat notes and file paths as private.
+- **Offline launch** is optional. On HTTPS or localhost open Limits and privacy and enable it once while online. Bookmark the deployed directory ending in a slash or its index.html page without a query string. Use Update offline copy to check for a new build. Repair a damaged copy while online. Clearing the offline app keeps saved projects. Clearing project data keeps the offline app. Public GitHub import still needs internet access.
 
 ## Review source and plan a change
 
@@ -67,6 +76,7 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 
 ## Project records
 
+- [Phase 7 verification](docs/release/PHASE_07_REPORT.md) and [file inventory](docs/release/CHANGES_07.md)
 - [Phase 6.1 verification](docs/release/PHASE_06_1_REPORT.md) and [file inventory](docs/release/CHANGES_06_1.md)
 - [Phase 6 verification](docs/release/PHASE_06_REPORT.md) and [file inventory](docs/release/CHANGES_06.md)
 - [Phase 5 verification](docs/release/PHASE_05_REPORT.md) and [file inventory](docs/release/CHANGES_05.md)

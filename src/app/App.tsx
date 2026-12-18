@@ -1,3 +1,8 @@
+import { UpdateZip } from "@/features/project-import/UpdateZip";
+import { forgetAnalysis } from "@/workers/analyzeInBrowser";
+import { WorkspaceViews } from "@/features/workspaces/views/WorkspaceViews";
+import type { SavedView, ViewState } from "@/core/persistence/views/schema";
+import { useCatalog } from "@/features/workspaces/useCatalog";
 import { useExplorer } from "@/features/navigation/useExplorer";
 import { ExplorationBar } from "@/features/navigation/ExplorationBar";
 import { ExploreDialog } from "@/features/navigation/ExploreDialog";
@@ -23,7 +28,6 @@ import {
   PREFERENCES_STORAGE_KEY,
   clearAllLocalRepoGraphData,
   deleteSavedWorkspace,
-  listSavedWorkspaces,
   saveWorkspaceLocally,
 } from "@/core/persistence/indexedDbStore";
 import type { MotionPreference } from "@/shared/hooks/useMotion";
@@ -57,6 +61,9 @@ export default function App() {
 
   // Active workspace & ingestion states
   const [activeGraph, setActiveGraph] = useState<ProjectGraph | null>(null);
+  useEffect(() => {
+    if (!activeGraph) forgetAnalysis();
+  }, [activeGraph]);
   // Explorer / Selection / Panels state
   const [appearance, setAppearance] = useState(initialPrefs.appearance);
   const [leftTab, setLeftTab] = useState<LeftSidebarTab>("explorer");
@@ -84,6 +91,15 @@ export default function App() {
     select: handleSelectNode,
     link: handleSelectEdge,
   } = explorer;
+  const currentView = useMemo<ViewState>(
+    () => ({
+      filter: explorer.manual,
+      layout: layoutMode,
+      selected: selectedNodeId,
+      edge: selectedEdgeId,
+    }),
+    [explorer.manual, layoutMode, selectedNodeId, selectedEdgeId],
+  );
   // Source viewer & dialogs
   const [sourcePreviewTarget, setSourcePreviewTarget] = useState<{
     fileId: string;
@@ -94,7 +110,9 @@ export default function App() {
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
 
   // Saved IndexedDB workspaces
-  const [savedWorkspaces, setSavedWorkspaces] = useState<SavedWorkspaceRecord[]>([]);
+  const catalog = useCatalog();
+  const [linked, setLinked] = useState<string | null>(null);
+  const { items: savedWorkspaces, refresh: refreshSavedWorkspaces } = catalog;
   const [saveToastState, setSaveToastState] = useState<"idle" | "saved">("idle");
 
   const [storageError, setStorageError] = useState<string | null>(initialPrefs.warning ?? null);
@@ -122,16 +140,6 @@ export default function App() {
     }
   }, [theme, motionPref, appearance, layoutMode, localOnlyMode, analysisOptions]);
 
-  // Load saved IndexedDB workspaces on mount
-  const refreshSavedWorkspaces = useCallback(async () => {
-    const list = await listSavedWorkspaces(setStorageError);
-    setSavedWorkspaces(list);
-  }, []);
-
-  useEffect(() => {
-    void refreshSavedWorkspaces().catch((err) => setStorageError(describeFailure(err)));
-  }, [refreshSavedWorkspaces]);
-
   // Global keyboard shortcut: Ctrl/Cmd + K for Command Palette, Escape to clear mobile drawer
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -149,10 +157,20 @@ export default function App() {
   }, [activeGraph, mobileDrawer]);
 
   const activateLoadedGraph = useCallback(
-    (graph: ProjectGraph, saved?: SavedWorkspaceRecord["navigation"]) => {
+    (
+      graph: ProjectGraph,
+      saved?: SavedWorkspaceRecord["navigation"],
+      local = false,
+      view?: SavedView,
+    ) => {
+      setLinked(local ? graph.id : null);
       setActiveGraph(graph);
       setSaveToastState("idle");
       explorer.load(graph, saved);
+      if (view) {
+        explorer.applyView(graph, view);
+        setLayoutMode(view.layout);
+      }
       setPathMode("directed");
       setPathStartId("");
       setPathEndId("");
@@ -179,9 +197,18 @@ export default function App() {
 
   const handleSaveCurrentWorkspace = async () => {
     if (!activeGraph) return;
+    if (
+      linked !== activeGraph.id &&
+      savedWorkspaces.some((item) => item.id === activeGraph.id) &&
+      !window.confirm(
+        "Replace the existing local project with this imported snapshot and keep its views?",
+      )
+    )
+      return;
     try {
       setSaveToastState("idle");
       await saveWorkspaceLocally(activeGraph, true, explorer.nav);
+      setLinked(activeGraph.id);
       setStorageError(null);
       await refreshSavedWorkspaces();
       setSaveToastState("saved");
@@ -223,12 +250,17 @@ export default function App() {
       onChangeMotionPref={setMotionPref}
       localOnlyMode={localOnlyMode}
       onChangeLocalOnlyMode={setLocalOnlyMode}
-      savedWorkspaces={savedWorkspaces}
+      catalog={catalog}
       onClearAllLocalData={async () => {
-        await clearAllLocalRepoGraphData();
-        explorer.setNav(emptyNavigation());
-        setStorageError(null);
-        await refreshSavedWorkspaces();
+        try {
+          await clearAllLocalRepoGraphData();
+          forgetAnalysis();
+          explorer.setNav(emptyNavigation());
+          setLinked(null);
+          setStorageError(null);
+        } finally {
+          await refreshSavedWorkspaces();
+        }
       }}
     />
   );
@@ -246,10 +278,12 @@ export default function App() {
           localOnlyMode={localOnlyMode}
           isAnalyzing={isAnalyzing}
           progress={progress}
-          errorMessage={errorMessage ?? storageError}
+          errorMessage={errorMessage ?? storageError ?? (catalog.problem || null)}
+          catalog={catalog}
           githubFailure={githubFailure}
           savedWorkspaces={savedWorkspaces}
           onClearError={() => {
+            catalog.warn("");
             setStorageError(null);
             setErrorMessage(null);
             setGithubFailure(null);
@@ -260,12 +294,17 @@ export default function App() {
           onImportGitHubUrl={handleImportGitHubUrl}
           onLoadDemo={handleLoadDemo}
           onDownloadDemoZip={handleDownloadDemoZip}
-          onOpenSavedWorkspace={(rec) => {
+          onOpenSavedWorkspace={(rec, view) => {
             cancel();
-            activateLoadedGraph(rec.graph, rec.navigation);
+            activateLoadedGraph(rec.graph, rec.navigation, true, view);
           }}
           onDeleteSavedWorkspace={async (id) => {
-            if (!window.confirm("Delete this saved project from this browser?")) return;
+            if (
+              !window.confirm(
+                "Delete this saved project, its views and recovery draft from this browser?",
+              )
+            )
+              return;
             try {
               await deleteSavedWorkspace(id);
               await refreshSavedWorkspaces();
@@ -337,9 +376,17 @@ export default function App() {
    * ======================================================================== */
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {storageError && (
+      {(storageError || catalog.problem) && (
         <div role="alert" className="bg-[var(--bg-surface)] px-3 py-2">
-          {storageError} <button onClick={() => setStorageError(null)}>Dismiss</button>
+          {storageError || catalog.problem}{" "}
+          <button
+            onClick={() => {
+              setStorageError(null);
+              catalog.warn("");
+            }}
+          >
+            Dismiss
+          </button>
         </div>
       )}
       {/* 1. TOP WORKSPACE BAR */}
@@ -404,7 +451,41 @@ export default function App() {
 
         {/* Center Graph Canvas */}
         <main className="flex-1 min-w-0 h-full flex flex-col">
-          <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")} />
+          <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")}>
+            <WorkspaceViews
+              storageError={storageError || catalog.problem}
+              key={activeGraph.id}
+              id={activeGraph.id}
+              name={activeGraph.name}
+              saved={
+                linked === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id)
+              }
+              data={linked === activeGraph.id ? catalog.books.get(activeGraph.id) : undefined}
+              update={catalog.updateBook}
+              state={currentView}
+              saveProject={handleSaveCurrentWorkspace}
+              refresh={catalog.refresh}
+              apply={(view) => {
+                setPathStartId("");
+                setPathEndId("");
+                setLayoutMode(view.layout);
+                explorer.applyView(activeGraph, view);
+              }}
+            />
+            <UpdateZip
+              graph={activeGraph}
+              options={analysisOptions}
+              replace={(graph) => {
+                setActiveGraph(graph);
+                setSaveToastState("idle");
+                explorer.load(graph, explorer.nav);
+                explorer.applyView(graph, currentView);
+                setPathStartId("");
+                setPathEndId("");
+                setMobileDrawer("none");
+              }}
+            />
+          </ExplorationBar>
           <div className="flex-1 min-h-0">
             <GraphCanvas
               view={filteredView}

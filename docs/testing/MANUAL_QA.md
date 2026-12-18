@@ -106,3 +106,13 @@ Procedures use the generated ZIP fixture in tests/browser/phase06.py. Results re
 ## Phase 6.1 | PNG
 
 Load the first demo and open Export. Choose Export PNG with the keyboard. Check exact sizes and zoom at each level. Inspect the project, date, graph, legend and analysis summary. Return, change title, notes and theme. Save at 16K, zoom into a card and check the arrows. Cancel another download during rendering. Check a filtered view, transparency, narrow width and Escape focus. The Phase 6.1 production suite covers these interactions. Visual inspection included light and dark samples and native-size label detail. Physical print, assistive hardware and non-Chromium engines were not tested.
+
+## Phase 7 acceptance walkthrough
+
+Use a local production build under a subdirectory, a fresh browser profile and a small test ZIP. The automated Chromium suite exercised these paths. Physical device and assistive technology checks remain separate.
+
+1. With no data, verify the dashboard offers guidance. Import the archive, save it and reload. Compare file type totals, links, last analysis and findings with the graph. Disconnect, then open the saved project.
+2. Select a file and change the layout and filter. Save a named view with notes and tags, rename it and inspect the downloaded JSON. Reopen it from the landing page. Confirm that cancelling deletion preserves the entry. With an older record containing missing file IDs, verify a visible warning and a usable graph.
+3. Opt into recovery. Change the filter or draft notes, wait for the success message and reload. Recover the draft and check the notes. Discard it with confirmation. Test blocked storage or simulated quota in an isolated test profile. Confirm that failures produce a warning and existing data survives. In Limits and privacy, review estimates and download the source-free analysis before removing an entry.
+4. Import a clean project. Use Update ZIP with a changed import, a new target and a deletion. Compare the export with a fresh import of the new ZIP, excluding the project ID, timestamp and timings. Try a broken archive and cancel a large update. The previously displayed graph should survive.
+5. On localhost enable offline launch. Inspect the scoped cache for the single index file. In a fresh offline tab open the app and saved project. Test a mismatched digest followed by a valid update in a throwaway deployment. Check that damaged bytes cannot launch offline. Reconnect, repair and clear the cache, then verify the saved project is still present.

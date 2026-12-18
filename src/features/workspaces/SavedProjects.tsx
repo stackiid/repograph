@@ -1,71 +1,77 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrashAlt } from "@fortawesome/free-solid-svg-icons";
-import { type SavedWorkspaceRecord } from "@/core/contracts/types";
-import { formatBytes } from "@/shared/ui/IconMeta";
+import type { SavedView, ViewBook } from "@/core/persistence/views/schema";
+import { useEffect, useState } from "react";
+import type { SavedWorkspaceRecord } from "@/core/contracts/types";
+import { ProjectCard } from "./ProjectCard";
+import "./workspaces.css";
 
-interface SavedProjectsProps {
-  savedWorkspaces: SavedWorkspaceRecord[];
-  onOpenSavedWorkspace: (record: SavedWorkspaceRecord) => void;
-  onDeleteSavedWorkspace: (id: string) => void;
-}
-
+export type CatalogStatus = "loading" | "ready" | "error";
 export function SavedProjects({
+  books,
   savedWorkspaces,
+  status,
+  reload,
   onOpenSavedWorkspace,
   onDeleteSavedWorkspace,
-}: SavedProjectsProps) {
+}: {
+  books: Map<string, ViewBook>;
+  savedWorkspaces: SavedWorkspaceRecord[];
+  status: CatalogStatus;
+  reload: () => void;
+  onOpenSavedWorkspace: (record: SavedWorkspaceRecord, view?: SavedView) => void;
+  onDeleteSavedWorkspace: (id: string) => void;
+}) {
+  const [offline, setOffline] = useState(!navigator.onLine);
+  useEffect(() => {
+    const online = () => setOffline(false),
+      disconnected = () => setOffline(true);
+    window.addEventListener("online", online);
+    window.addEventListener("offline", disconnected);
+    return () => {
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", disconnected);
+    };
+  }, []);
   return (
-    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
-          Saved Local Workspaces ({savedWorkspaces.length})
-        </h3>
-        <span className="text-[11px] font-mono text-[var(--text-muted)]">
-          Stored in browser IndexedDB
-        </span>
+    <section className="ws-box ws-ui" aria-label="Project dashboard">
+      <div className="ws-row">
+        <h3>Saved projects · {savedWorkspaces.length}</h3>
+        <button onClick={reload} disabled={status === "loading"}>
+          {status === "error" ? "Retry storage" : "Refresh"}
+        </button>
       </div>
-      <div className="divide-y divide-[var(--border-subtle)]">
-        {savedWorkspaces.map((item) => (
-          <div
+      {offline && (
+        <p role="status">
+          Offline. Local projects and ZIP import work without a network connection.
+        </p>
+      )}
+      {status === "loading" ? (
+        <p role="status">Reading saved projects...</p>
+      ) : status === "error" ? (
+        <p>Saved projects unavailable. Check browser storage permissions and retry.</p>
+      ) : savedWorkspaces.length === 0 ? (
+        <p>
+          No saved projects yet. Open a project, then choose Save to keep a copy in this browser.
+        </p>
+      ) : (
+        savedWorkspaces.map((item) => (
+          <ProjectCard
             key={item.id}
-            className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+            item={item}
+            open={() => onOpenSavedWorkspace(item)}
+            remove={() => onDeleteSavedWorkspace(item.id)}
           >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-medium text-[var(--text-primary)] truncate">
-                  {item.name}
-                </span>
-                {item.isDemo && (
-                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-[var(--status-warning-soft)] text-[var(--status-warning)] border border-[var(--status-warning)]/30">
-                    DEMO
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] font-mono text-[var(--text-muted)]">
-                {item.nodeCount} files, {item.edgeCount} edges, {formatBytes(item.estimatedBytes)}
-              </p>
+            <div className="ws-actions">
+              <small>Saved views · {books.get(item.id)?.views.length ?? 0}</small>
+              {books.get(item.id)?.views.map((v) => (
+                <button key={v.name} onClick={() => onOpenSavedWorkspace(item, v)}>
+                  {v.name}
+                </button>
+              ))}
+              {books.get(item.id)?.draft && <small>Recovery draft available in Saved views</small>}
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => onOpenSavedWorkspace(item)}
-                className="px-2.5 py-1 rounded text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-pointer"
-              >
-                Open
-              </button>
-              <button
-                type="button"
-                onClick={() => onDeleteSavedWorkspace(item.id)}
-                aria-label={`Delete saved workspace ${item.name}`}
-                title="Delete from local storage"
-                className="w-7 h-7 rounded bg-[var(--bg-raised)] hover:bg-[var(--status-error-soft)] border border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--status-error)] flex items-center justify-center cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faTrashAlt} className="text-[11px]" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+          </ProjectCard>
+        ))
+      )}
+    </section>
   );
 }

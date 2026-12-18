@@ -33,3 +33,9 @@ See [format limits](../contracts/FORMATS.md) and the [production measurements](.
 ## Phase 6.1 PNG
 
 Limit each dimension to 16,384 pixels, the strip to 1,048,576 pixels and the compressed download to 64 MiB. PNG uses the SVG data and artwork limits. The default long edge is 8,192 pixels. The renderer retains compressed chunks and yields between strips. The budget is not a cap on browser caches, decoding, compression buffers or viewer memory. See [measurements](../testing/PERFORMANCE_BENCHMARKS.md).
+
+## Phase 7 storage and revision costs
+
+A dashboard load reads all saved workspaces into memory. Each project summary counts nodes and findings once per record reference. A view write reads the project key and its own small companion record. Recovery waits for 750 ms of inactivity. The view book allows 100 named entries and 2 MiB total serialized UTF-8 data including its draft. Browser quota is shared by the origin.
+
+ParserSession budgets 16,777,216 UTF-16 code units for path, source, serialized outputs and configuration. This is a retention budget. Actual peak memory can be higher during parsing, cloning and validation. Overflow discards the pending generation. Checking a warm generation scans the cached data. All archives still undergo extraction and full graph reconstruction. See the [measured revision and browser timings](../testing/PERFORMANCE_BENCHMARKS.md).

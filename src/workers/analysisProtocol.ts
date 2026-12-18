@@ -1,4 +1,14 @@
-import { fields, flag, number, oneOf, optional, record, text } from "../core/contracts/guards";
+import type { ReuseStats } from "../core/analysis/incremental/parserSession";
+import {
+  count,
+  fields,
+  flag,
+  number,
+  oneOf,
+  optional,
+  record,
+  text,
+} from "../core/contracts/guards";
 import { validOptions, validateGraph } from "../core/contracts/validateGraph";
 import type { AnalysisOptions, AnalysisProgressEvent, ProjectGraph } from "../core/contracts/types";
 import {
@@ -16,15 +26,17 @@ export interface ArchiveMetadata {
 export type ArchiveData = Blob | ArrayBuffer | Uint8Array;
 export interface AnalysisRequest {
   version: 1;
+  incremental?: boolean;
   archive: ArchiveData;
   meta: ArchiveMetadata;
   options: AnalysisOptions;
 }
 export type AnalysisReply =
   | { version: 1; kind: "progress"; event: AnalysisProgressEvent }
-  | { version: 1; kind: "complete"; graph: ProjectGraph }
+  | { version: 1; kind: "complete"; graph: ProjectGraph; reuse?: ReuseStats }
   | { version: 1; kind: "error"; stage: OperationStage; message: string; recovery: string };
 
+const validStats = fields<ReuseStats>({ reused: count, parsed: count, reason: text });
 const metadata = fields<ArchiveMetadata>({
   name: text,
   sourceKind: oneOf("zip-upload", "github-archive", "snapshot-import", "demo-fixture"),
@@ -51,6 +63,7 @@ export function isAnalysisRequest(v: unknown): v is AnalysisRequest {
     (v.archive instanceof Blob ||
       v.archive instanceof Uint8Array ||
       v.archive instanceof ArrayBuffer) &&
+    optional(flag)(v.incremental) &&
     metadata(v.meta) &&
     validOptions(v.options)
   );
@@ -59,8 +72,13 @@ export function readReply(v: unknown): AnalysisReply {
   if (record(v) && v.version === 1) {
     if (v.kind === "progress" && progress(v.event))
       return { version: 1, kind: "progress", event: v.event };
-    if (v.kind === "complete")
-      return { version: 1, kind: "complete", graph: validateGraph(v.graph) };
+    if (v.kind === "complete" && optional(validStats)(v.reuse))
+      return {
+        version: 1,
+        kind: "complete",
+        graph: validateGraph(v.graph),
+        ...(v.reuse ? { reuse: v.reuse } : {}),
+      };
     if (v.kind === "error" && isOperationStage(v.stage) && text(v.message) && text(v.recovery))
       return {
         version: 1,

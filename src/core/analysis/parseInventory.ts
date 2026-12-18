@@ -76,7 +76,9 @@ export async function parseInventory(
       continue;
     }
 
-    const parsed = parseWithRecovery(adapter, file.path, file.content, language);
+    const parsed = input.parserSession
+      ? input.parserSession.parse(adapter, file.path, file.content, language)
+      : parseWithRecovery(adapter, file.path, file.content, language);
     parsedByFile.set(file.path, parsed);
     diagnostics.push(...parsed.diagnostics);
 

@@ -8,6 +8,7 @@ import {
 import { type ExtractedRawFile } from "../archive/zipReader";
 
 export interface AnalyzeVirtualProjectInput {
+  parserSession?: import("./incremental/parserSession").ParserSession;
   name: string;
   sourceKind: ProjectGraph["sourceKind"];
   isDemo: boolean;
