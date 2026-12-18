@@ -10,7 +10,7 @@ import { FormatGuide } from "@/features/project-import/FormatGuide";
 import React, { useRef, useState } from "react";
 import { type AnalysisProgressEvent, type SavedWorkspaceRecord } from "../../core/contracts/types";
 import type { GitHubFetchFailureInfo } from "../../core/archive/githubFetcher";
-import { useGsapEntrance, type MotionPreference } from "../../shared/hooks/useMotion";
+import { useEntrance, type MotionPreference } from "../../shared/hooks/useMotion";
 
 interface LandingScreenProps {
   theme: "dark" | "light";
@@ -93,7 +93,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
 
   const zipInputRef = useRef<HTMLInputElement | null>(null);
   const jsonInputRef = useRef<HTMLInputElement | null>(null);
-  const containerRef = useGsapEntrance<HTMLDivElement>("landing", motionPref);
+  const containerRef = useEntrance<HTMLDivElement>("landing", motionPref);
 
   const activePreview =
     PREVIEW_EDGES.find((item) => item.id === selectedPreviewEdgeId) ?? PREVIEW_EDGES[0];
@@ -118,7 +118,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
 
   const handleUrlSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!repoUrl.trim() || isAnalyzing) return;
+    if (localOnlyMode || !repoUrl.trim() || isAnalyzing) return;
     onImportGitHubUrl(repoUrl.trim());
   };
 
@@ -164,7 +164,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
           {/* Error or GitHub Fallback Explanation Panel */}
           {(errorMessage || githubFailure) && (
             <ImportFailure
-              githubFailure={githubFailure}
+              githubFailure={localOnlyMode ? null : githubFailure}
               errorMessage={errorMessage}
               onClearError={onClearError}
               zipInputRef={zipInputRef}

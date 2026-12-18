@@ -21,7 +21,7 @@ export function PngPreview({
     [zoom, setZoom] = useState(0);
   const [created, setCreated] = useState(() => new Date().toISOString());
   const viewport = useRef<HTMLDivElement>(null);
-  const job = useExport(graph.name);
+  const job = useExport(graph.name, graph.summary.timings);
   const plan = useMemo(() => {
     try {
       const poster = planPoster({ graph, files, edges, style, layout }, fit);

@@ -1,3 +1,4 @@
+import { recordFailure } from "@/core/diagnostics/issues";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { analyzeInBrowser } from "@/workers/analyzeInBrowser";
@@ -60,6 +61,7 @@ export function UpdateZip({ graph, options, replace }: Props) {
           "Rebuilt all links. Choose Save to keep the update.",
       );
     } catch (e) {
+      if (!current.signal.aborted) recordFailure(graph.summary.timings, e, "archive");
       if (!current.signal.aborted)
         warn(describeFailure(e) + " The previous analysis is still open.");
     } finally {

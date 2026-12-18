@@ -1,3 +1,5 @@
+import { NetworkSettings } from "../privacy/NetworkSettings";
+import { ReportReview } from "../diagnostics/ReportReview";
 import { OfflineSettings } from "../offline/OfflineSettings";
 import type { useCatalog } from "../workspaces/useCatalog";
 import { StorageManager } from "../workspaces/storage/StorageManager";
@@ -5,12 +7,15 @@ import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import { describeFailure } from "@/core/diagnostics/operationError";
 import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLock, faSliders, faTimes, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
-import type { AnalysisOptions } from "../../core/contracts/types";
+import { faSliders, faTimes, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+import { ScannerSettings } from "../privacy/ScannerSettings";
+import type { AnalysisSettings as AnalysisOptions } from "@/core/security/exclusions";
 
 import type { MotionPreference } from "../../shared/hooks/useMotion";
 
 interface SettingsPrivacyModalProps {
+  graph?: import("@/core/contracts/types").ProjectGraph;
+  lastFailure?: import("@/core/diagnostics/operationError").OperationStage;
   open: boolean;
   onClose: () => void;
   options: AnalysisOptions;
@@ -24,6 +29,8 @@ interface SettingsPrivacyModalProps {
 }
 
 export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
+  graph,
+  lastFailure,
   open,
   onClose,
   options,
@@ -77,27 +84,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
-          {/* Privacy & Network Inventory */}
-          <section className="rounded-lg border border-[var(--status-success)]/35 bg-[var(--status-success-soft)] p-3.5 space-y-2">
-            <div className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
-              <FontAwesomeIcon icon={faLock} className="text-[var(--status-success)]" />
-              Zero-Server Privacy Guarantee
-            </div>
-            <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-              Archive extraction, AST parsing, dependency resolution, and layout run 100% inside
-              this browser tab. Zero telemetry or analytics exist. Outbound requests occur only when
-              explicitly importing a public GitHub repository.
-            </p>
-            <label className="flex items-center gap-2 pt-1 font-medium text-[var(--text-primary)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={localOnlyMode}
-                onChange={(e) => onChangeLocalOnlyMode(e.target.checked)}
-              />
-              <span>Strict Local-Only Mode (blocks all optional public GitHub API downloads)</span>
-            </label>
-          </section>
-
+          <NetworkSettings strict={localOnlyMode} change={onChangeLocalOnlyMode} />
           {/* Exclusion Rules */}
           <section className="space-y-2">
             <label
@@ -197,18 +184,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
               </span>
             </label>
 
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={options.scanSecretPatterns}
-                onChange={(e) =>
-                  onChangeOptions({ ...options, scanSecretPatterns: e.target.checked })
-                }
-              />
-              <span className="text-[var(--text-primary)]">
-                Scan source locally for potential credential patterns (masked preview only)
-              </span>
-            </label>
+            <ScannerSettings options={options} change={onChangeOptions} />
 
             <div className="flex items-center justify-between pt-2">
               <span className="font-mono text-[11px] text-[var(--text-secondary)]">
@@ -248,8 +224,9 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             </div>
           </section>
 
+          <ReportReview graph={graph} lastFailure={lastFailure} />
           <StorageManager catalog={catalog} />
-          <OfflineSettings />
+          <OfflineSettings strict={localOnlyMode} />
           {clearError && <p role="alert">{clearError}</p>}
           {/* Local Storage & Clear All Data */}
           <section className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">

@@ -1,3 +1,5 @@
+import { githubGet } from "../privacy/network";
+const validName = (value: string) => /^[A-Za-z0-9_.-]+$/.test(value) && !/^\.{1,2}$/.test(value);
 import { normalizeRepoPath } from "./pathUtils";
 export interface ParsedGitHubRepo {
   owner: string;
@@ -17,7 +19,7 @@ export function parseGitHubRepoInput(rawInput: string): ParsedGitHubRepo | null 
 
   // Shorthand `owner/repo`
   const shortMatch = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/.exec(trimmed);
-  if (shortMatch) {
+  if (shortMatch && validName(shortMatch[1]) && validName(shortMatch[2])) {
     return { owner: shortMatch[1], repo: shortMatch[2] };
   }
 
@@ -26,10 +28,13 @@ export function parseGitHubRepoInput(rawInput: string): ParsedGitHubRepo | null 
     if (url.hostname !== "github.com" && url.hostname !== "www.github.com") {
       return null;
     }
+    if (url.username || url.password || url.port || !["http:", "https:"].includes(url.protocol))
+      return null;
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts.length < 2) return null;
     const owner = parts[0];
     const repo = parts[1];
+    if (!validName(owner) || !validName(repo)) return null;
     let branch: string | undefined;
     if (parts[2] === "tree" && parts[3]) {
       branch = parts.slice(3).join("/");
@@ -48,13 +53,7 @@ export function buildDirectGitHubZipUrl(parsed: ParsedGitHubRepo): string {
   return `https://github.com/${parsed.owner}/${parsed.repo}/archive/refs/heads/${ref}.zip`;
 }
 
-/**
- * Attempts a strictly client-side public GitHub repository archive download without proxies or tokens.
- * Note: GitHub's zipball redirect target (`codeload.github.com`) often omits CORS `Access-Control-Allow-Origin`
- * headers for cross-origin browser `fetch()` requests, or enforces unauthenticated API rate limits (60 req/hr).
- * If blocked, we reconstruct an archive client-side via GitHub's public CORS-enabled Git Trees + Raw/Blobs API
- * for small/medium public repos, and otherwise return a clear explanation + 1-click direct ZIP download link!
- */
+// Rebuild small public projects from GitHub metadata, tree and selected raw blobs.
 export async function fetchPublicGitHubArchive(
   parsed: ParsedGitHubRepo,
   maxBytes: number,
@@ -70,12 +69,9 @@ export async function fetchPublicGitHubArchive(
 
   let defaultBranch = parsed.branch;
   try {
-    const metaRes = await fetch(
+    const metaRes = await githubGet(
       `https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`,
-      {
-        headers: { Accept: "application/vnd.github+json" },
-        signal,
-      },
+      signal,
     );
 
     if (metaRes.status === 404) {
@@ -166,14 +162,11 @@ export async function fetchPublicGitHubArchive(
     const JSZip = (await import("jszip")).default;
     onStatus?.(`Fetching file tree for '${defaultBranch}'...`);
 
-    const treeRes = await fetch(
+    const treeRes = await githubGet(
       `https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(
         parsed.repo,
       )}/git/trees/${encodeURIComponent(defaultBranch)}?recursive=1`,
-      {
-        headers: { Accept: "application/vnd.github+json" },
-        signal,
-      },
+      signal,
     );
 
     if (!treeRes.ok) {
@@ -243,7 +236,7 @@ export async function fetchPublicGitHubArchive(
             .map(encodeURIComponent)
             .join("/")}`;
 
-          const r = await fetch(rawUrl, { signal });
+          const r = await githubGet(rawUrl, signal);
           if (!r.ok || !r.body)
             throw new Error(
               "Could not read all public files. Download the repository ZIP and retry.",

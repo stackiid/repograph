@@ -2,9 +2,21 @@
 
 ## What leaves the browser
 
-- The static host serves the application. Icons and analysis workers are bundled. The optional offline worker uses a sibling file. There is no remote font stylesheet, telemetry, AI service or remote plugin loader. Local ZIP and snapshot analysis issue no repository requests. The browser regression records and rejects external HTTP requests in this flow.
-- An explicit public import requests repository metadata and a recursive Git tree from api.github.com, then public file bodies from raw.githubusercontent.com. The host sees the IP address, usual HTTP metadata, owner, repository, ref and requested public paths. These GETs carry no local files or graph payload. A truncated tree, over 260 candidate blobs or a failed response results in a ZIP fallback. Up to eight file requests can run together.
-- Strict Local-Only Mode disables the public import form and its action. External links such as the GitHub project link and direct ZIP download are separate user-initiated navigations. Normal browser or hosting infrastructure traffic is outside the app.
+This inventory covers the production application. Local ZIP, demo and snapshot analysis, search, comparison, source review, persistence, printing and file generation need no remote service. Inline code and workers, bundled icons, local system fonts and Blob URLs avoid CDN requests. There is no analytics transport, external parser, AI integration, account or upload endpoint.
+
+| When | Destination and method | Data and bounds |
+|---|---|---|
+| Open or reload | Static deployment URL, normally GET to the base or index.html | Host sees the requested location, IP and usual browser metadata. Avoid secrets in URLs. |
+| Opt in to offline launch, check or repair | Same deployment directory, GET repograph-sw.js and canonical index.html | Browser registration and update checks. Installer fetches HTML without credentials, rejects redirects and verifies its hash. No workspace data in the cache. |
+| Analyze Public Repo | GET https://api.github.com/repos/{owner}/{repo} | Public identifiers for metadata and default branch. |
+| Continue public import | GET https://api.github.com/repos/{owner}/{repo}/git/trees/{ref}?recursive=1 | Encoded identifiers and branch. Truncation or more than 260 candidate files offers ZIP fallback. |
+| Fetch public text | GET https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path} | Public file paths, up to eight concurrent requests. These three fetch types omit credentials and referrer, reject redirects, bypass HTTP cache and have no body. The host may see IP, Origin and browser headers. |
+| Follow project or fallback link | User navigation to https://github.com/repograph-dev/repograph or https://github.com/{owner}/{repo}/archive/HEAD.zip or the refs/heads/{ref}.zip variant | GitHub may redirect downloads. Navigation uses the browser's own cookies and policies. |
+| Follow React Flow attribution | User navigation to https://reactflow.dev | Ordinary browser navigation, separate from graph processing. |
+
+In Limits and privacy, expand Requests and storage. Strict Local-Only Mode cancels active public imports, blocks new ones, removes outbound links, keeps the text credit and disables manual offline installation, updates and repairs. Cancellation cannot retract identifiers already sent. The preference is local to this browser origin. Recheck it if storage is unavailable. Normal navigation, browser checks for an installed worker and its same-host refresh are still possible. Remove the offline cache to unregister it. Browser extensions, OS print services, hosting infrastructure, development hot reload, package registry and CI traffic are outside the production app.
+
+In Chromium a fresh local import and Save made no request after the document. Intercepted public import produced only the three expected GETs for one public file. Tests also covered fallback, forced form submission, reload and in-flight cancellation. No live GitHub content was requested.
 
 ## Input and output boundaries
 
@@ -63,3 +75,13 @@ Saved views and opt-in recovery can contain private searches, paths, notes and t
 Local ZIP updates retain successful parser outputs and matching text only in the current worker. Terminating the session drops them. Imported snapshots cannot seed the parser cache. The fingerprint detects differences and exact text comparison prevents a hash collision from reusing changed source.
 
 After opt-in, browser updates can request the sibling service worker and static HTML on the same origin. Install and repair fetch the canonical index without credentials, reject redirects and verify the full HTML digest. Cache Storage receives only this file. Only GET navigation to the deployment folder or its index.html without a query is eligible. No upload, GitHub request, API response, object URL or arbitrary matching subpath is added. Updates require a trusted static host. A digest detects a mismatched deployment and accidental corruption. Anyone able to replace both files can replace the app. Clear offline cache only touches the current scope's own registration and named caches.
+
+## Local scanner and reviewed diagnostics
+
+The scanner checks retained text for GitHub, AWS, Stripe, Slack, bearer, private key and generic assignment patterns. It suppresses common examples, keeps at most 500 findings, hides a whole line on reaching 64 candidates and masks key blocks through their footer. Matches list a rule, file, line and safe preview. Analysis uses a same-length masked copy for scanned files. This preserves offsets but may change symbols, imports, configuration or parser results. A candidate is a review prompt. There is no validation request or assurance that a credential works.
+
+Settings accept up to 64 case-sensitive project-relative file names or slash-terminated directory prefixes of up to 256 characters each. For example, fixtures/ skips fixtures/key.txt but leaves fixtures2/key.txt eligible. Exclusions persist across projects on this origin, stay outside snapshots and do not remove nodes. They apply on the next analysis. An invalid list leaves the last valid preference intact. Changing the setting does not rescan an imported snapshot.
+
+The preview and source search also mask recognizable text. Source retained for explicit Save or source-inclusive export remains original. Excluded, unrecognized, split, encoded or suppressed values, names, notes and foreign metadata can still expose sensitive data. Review every export. A missing footer can hide the remainder of a file.
+
+Diagnostics export is a separate [allowlisted projection](../contracts/FORMATS.md). It ignores even the masked finding text. No stack, raw error, URL, path, source or graph object is forwarded. A reviewed file can still describe project scale and environment. The user must decide whether to share it.

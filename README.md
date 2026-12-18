@@ -7,7 +7,8 @@ Explore a repository as a dependency graph in your browser. Choose a local ZIP, 
 Use npm with a recent Node 22 or 24 release. The verification environment used Node 24.24.0 and npm 11.21.3.
 
 ```sh
-npm ci --legacy-peer-deps
+npm run check:dependencies
+npm ci --legacy-peer-deps --ignore-scripts --no-audit
 npm run dev
 ```
 
@@ -74,7 +75,20 @@ Babel parses JavaScript, JSX, TypeScript and TSX. Lezer parses Python, Java and 
 
 Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. IndexedDB is needed to save. Built-in samples are isolated from imported projects. Public import sends repository identifiers and requested public file paths to GitHub and may fail due to request limits or CORS. For private repositories, use a local ZIP.
 
+## Privacy and diagnostics
+
+In Limits and privacy, open Requests and storage to see what each optional action sends. Strict Local-Only Mode blocks public import, external links and manual offline downloads. The browser can still contact the app host for navigation and checks on an installed worker. Clear the offline cache to unregister it.
+
+The local scanner flags possible credentials under Health. Add one relative file or folder per line under Scanner exclusions, for example `fixtures/`. This preference applies across projects on the next analysis. The parser uses masked text for recognized candidates, which can change static results. The scanner can miss credentials or flag examples. Explicit Save and exports with source retain the original text. Check all project metadata before sharing.
+
+Use Tab to skip to graph controls and choose Table View. Move through explorer tabs with arrow keys, Home or End. Escape closes dialogs and returns to the initiating control where available.
+
+Open Diagnostics in the workspace to inspect timings. Reopen it after a search, save or file download to refresh. Select Review diagnostics, read the JSON and check the approval box before downloading. Cancel discards that review. A limited report is also available in settings after a failed import. No report is sent automatically.
+
 ## Project records
+
+- [Phase 8 verification](docs/release/PHASE_08_REPORT.md) and [file inventory](docs/release/CHANGES_08.md)
+- [Dependency review](docs/dependencies/REVIEW.md), [benchmark results](docs/testing/PERFORMANCE_BENCHMARKS.md) and [keyboard checks](docs/testing/MANUAL_QA.md)
 
 - [Phase 7 verification](docs/release/PHASE_07_REPORT.md) and [file inventory](docs/release/CHANGES_07.md)
 - [Phase 6.1 verification](docs/release/PHASE_06_1_REPORT.md) and [file inventory](docs/release/CHANGES_06_1.md)
@@ -88,4 +102,4 @@ Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. Ind
 - [Architecture](docs/architecture/SYSTEM_OVERVIEW.md), [security and privacy](docs/architecture/SECURITY_AND_PRIVACY.md) and [performance](docs/architecture/PERFORMANCE.md)
 - [Testing](docs/testing/TEST_STRATEGY.md), [contributing](CONTRIBUTING.md) and [release process](docs/release/RELEASE_PROCESS.md)
 
-This delivery includes Phase 6.1 high-resolution PNG export and Features 001 through 049. Later entries are assessments of the supplied code.
+This delivery includes Phase 6.1 high-resolution PNG export and Features 001 through 060. Later entries are assessments of the supplied code.

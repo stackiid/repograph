@@ -9,8 +9,9 @@ import {
   record,
   text,
 } from "../core/contracts/guards";
-import { validOptions, validateGraph } from "../core/contracts/validateGraph";
-import type { AnalysisOptions, AnalysisProgressEvent, ProjectGraph } from "../core/contracts/types";
+import { validSettings, type AnalysisSettings } from "../core/security/exclusions";
+import { validateGraph } from "../core/contracts/validateGraph";
+import type { AnalysisProgressEvent, ProjectGraph } from "../core/contracts/types";
 import {
   OperationError,
   isOperationStage,
@@ -29,11 +30,17 @@ export interface AnalysisRequest {
   incremental?: boolean;
   archive: ArchiveData;
   meta: ArchiveMetadata;
-  options: AnalysisOptions;
+  options: AnalysisSettings;
 }
 export type AnalysisReply =
   | { version: 1; kind: "progress"; event: AnalysisProgressEvent }
-  | { version: 1; kind: "complete"; graph: ProjectGraph; reuse?: ReuseStats }
+  | {
+      version: 1;
+      kind: "complete";
+      graph: ProjectGraph;
+      reuse?: ReuseStats;
+      constructionMs?: number;
+    }
   | { version: 1; kind: "error"; stage: OperationStage; message: string; recovery: string };
 
 const validStats = fields<ReuseStats>({ reused: count, parsed: count, reason: text });
@@ -65,18 +72,23 @@ export function isAnalysisRequest(v: unknown): v is AnalysisRequest {
       v.archive instanceof ArrayBuffer) &&
     optional(flag)(v.incremental) &&
     metadata(v.meta) &&
-    validOptions(v.options)
+    validSettings(v.options)
   );
 }
 export function readReply(v: unknown): AnalysisReply {
   if (record(v) && v.version === 1) {
     if (v.kind === "progress" && progress(v.event))
       return { version: 1, kind: "progress", event: v.event };
-    if (v.kind === "complete" && optional(validStats)(v.reuse))
+    if (
+      v.kind === "complete" &&
+      optional(validStats)(v.reuse) &&
+      optional(number)(v.constructionMs)
+    )
       return {
         version: 1,
         kind: "complete",
         graph: validateGraph(v.graph),
+        ...(v.constructionMs !== undefined ? { constructionMs: v.constructionMs } : {}),
         ...(v.reuse ? { reuse: v.reuse } : {}),
       };
     if (v.kind === "error" && isOperationStage(v.stage) && text(v.message) && text(v.recovery))

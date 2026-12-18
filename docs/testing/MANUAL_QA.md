@@ -116,3 +116,24 @@ Use a local production build under a subdirectory, a fresh browser profile and a
 3. Opt into recovery. Change the filter or draft notes, wait for the success message and reload. Recover the draft and check the notes. Discard it with confirmation. Test blocked storage or simulated quota in an isolated test profile. Confirm that failures produce a warning and existing data survives. In Limits and privacy, review estimates and download the source-free analysis before removing an entry.
 4. Import a clean project. Use Update ZIP with a changed import, a new target and a deletion. Compare the export with a fresh import of the new ZIP, excluding the project ID, timestamp and timings. Try a broken archive and cancel a large update. The previously displayed graph should survive.
 5. On localhost enable offline launch. Inspect the scoped cache for the single index file. In a fresh offline tab open the app and saved project. Test a mismatched digest followed by a valid update in a throwaway deployment. Check that damaged bytes cannot launch offline. Reconnect, repair and clear the cache, then verify the saved project is still present.
+
+## Phase 8 walkthrough on 2026-12-13
+
+I stepped through the production UI using keyboard events in an interactive Playwright session and inspected active controls, focus styles and the reading order in Guidepup virtual screen reader 0.33.0. Headless Chromium 158.0.8127.0 ran at 1400 by 950 and a 390 by 844 mobile viewport. The regression suite independently repeats these interactions and runs axe. This is a virtual-reader and keyboard check. No user study or compliance certification was performed.
+
+| Action | Observed result |
+|---|---|
+| Tab from landing, Enter on Limits and privacy | Pass. Focus moved to the dialog close button. The virtual reader identified the settings dialog and unchecked Strict Local-Only Mode. |
+| Shift+Tab, Tab, Escape | Pass. Focus wrapped through Clear Local Data to Close and returned to the opener. |
+| Open the synthetic three-file ZIP, Tab and Enter on Skip to graph controls | Pass. Table View received focus. A transient empty-list control was removed during development. |
+| Enter the table, expand the relationships summary, tab to a relationship and activate a file with Space | Pass. The selection state and live region identified src/main.ts, three visible files and one relationship. |
+| Read table and tab list | Pass. Virtual output included the caption, File Path header, pressed Inspect src/main.ts, Files as the first of four tabs and the selected tab. |
+| From Files use Left, Home, Right, End | Pass. Health, Files, Code and Health received focus and selection in order. Visible focus outlines measured at least two CSS pixels. |
+| Tab to the dashboard control, open Ctrl+K, then Escape | Pass. Focus entered command search and returned to the prior control. |
+| Enter Source Preview and use Escape | Pass. Reader identified the read-only dialog and Close control. Focus returned to Source Preview. |
+| Open the mobile explorer with Enter, Tab, Escape | Pass. Close received focus first, then the selected tab. Closing restored the drawer trigger. |
+| Review desktop and mobile diagnostics | Pass. The preview scrolls inside the dialog. Text wraps, confirmation precedes download and the initial button is disabled. |
+| Check contrast and reduced motion | Automated pass in sampled light and dark states. Reduced motion suppressed animated graph edges. Dark desktop and mobile diagnostics screenshots were inspected. No exhaustive contrast certification. |
+| Native speech, braille, NVDA, JAWS, VoiceOver and TalkBack | NOT RUN. Repeat the dialog, table headings, selected states, status announcements and drawer sequence on target systems. Virtual output cannot validate platform speech or braille. |
+
+The complete Chromium run reported 37 axe scans with empty violation lists. Six were Phase 8 screens. The scripted privacy, scanner and report checks also passed for public cancellation, local imports, excluded text, error categories, preview cancellation and the downloaded file. [Test setup](TEST_STRATEGY.md) covers the optional reader bundle.

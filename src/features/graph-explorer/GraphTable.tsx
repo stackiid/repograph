@@ -41,19 +41,32 @@ export function GraphTable({
               </button>
             </div>
           ))}
-          {count < visibleEdges.length && (
+          {count > 0 && count < visibleEdges.length && (
             <button onClick={() => more(count + 100)}>Show more links</button>
           )}
         </details>
         <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
+            <caption className="sr-only">
+              Project files and dependency counts. Activate a file name to inspect it.
+            </caption>
             <thead>
               <tr className="border-b border-[var(--border-default)] bg-[var(--bg-raised)] font-mono text-[11px] text-[var(--text-secondary)]">
-                <th className="py-2.5 px-3">File Path</th>
-                <th className="py-2.5 px-3">Category</th>
-                <th className="py-2.5 px-3">Dependents (In)</th>
-                <th className="py-2.5 px-3">Imports (Out)</th>
-                <th className="py-2.5 px-3">Status</th>
+                <th scope="col" className="py-2.5 px-3">
+                  File Path
+                </th>
+                <th scope="col" className="py-2.5 px-3">
+                  Category
+                </th>
+                <th scope="col" className="py-2.5 px-3">
+                  Dependents (In)
+                </th>
+                <th scope="col" className="py-2.5 px-3">
+                  Imports (Out)
+                </th>
+                <th scope="col" className="py-2.5 px-3">
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -61,8 +74,10 @@ export function GraphTable({
                 <tr
                   key={n.id}
                   onClick={() => onSelectNode(n.id)}
-                  tabIndex={0}
+                  tabIndex={-1}
+                  aria-selected={n.id === selectedNodeId}
                   onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       onSelectNode(n.id);
@@ -75,7 +90,18 @@ export function GraphTable({
                   }`}
                 >
                   <td className="py-2 px-3 font-mono text-[var(--text-primary)]">
-                    {n.path} {n.id === selectedNodeId && " SEL"} {pinned.has(n.id) && " PIN"}{" "}
+                    <button
+                      className="text-left underline underline-offset-2 break-all"
+                      aria-pressed={n.id === selectedNodeId}
+                      aria-label={"Inspect " + n.path}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onSelectNode(n.id);
+                      }}
+                    >
+                      {n.path}
+                    </button>{" "}
+                    {n.id === selectedNodeId && " Selected"} {pinned.has(n.id) && " Pinned"}{" "}
                     {path.has(n.id) && "#" + path.get(n.id)}
                   </td>
                   <td className="py-2 px-3 font-mono text-[var(--text-secondary)]">

@@ -1,3 +1,4 @@
+import { sample } from "../performance/session";
 import {
   REPOGRAPH_SCHEMA_VERSION,
   type ProjectGraph,
@@ -15,6 +16,7 @@ export async function saveWorkspaceLocally(
   includeSourceText: boolean,
   navigation?: SavedWorkspaceRecord["navigation"],
 ): Promise<SavedWorkspaceRecord> {
+  const started = performance.now();
   const payload = snapshotPayload(graph, includeSourceText);
   const record = validateWorkspace({
     schemaVersion: REPOGRAPH_SCHEMA_VERSION,
@@ -34,6 +36,7 @@ export async function saveWorkspaceLocally(
     store.put(record);
     done();
   });
+  sample(graph.summary.timings, "saveMs", performance.now() - started);
   return record;
 }
 

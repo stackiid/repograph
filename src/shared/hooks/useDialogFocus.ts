@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 const focusable =
-  'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex="0"]';
+  'summary,button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex="0"]';
 export function useDialogFocus(open: boolean, close: () => void) {
   const dialog = useRef<HTMLDivElement>(null);
   const currentClose = useRef(close);
@@ -13,7 +13,11 @@ export function useDialogFocus(open: boolean, close: () => void) {
     const previous = document.activeElement;
     const controls = () =>
       [...panel.querySelectorAll<HTMLElement>(focusable)].filter(
-        (el) => el.getClientRects().length,
+        (el) =>
+          el.tabIndex >= 0 &&
+          !el.closest("[inert]") &&
+          el.getClientRects().length &&
+          getComputedStyle(el).visibility !== "hidden",
       );
     const first = panel.querySelector<HTMLElement>("[data-initial-focus]") ?? controls()[0];
     first?.focus();
@@ -28,6 +32,15 @@ export function useDialogFocus(open: boolean, close: () => void) {
       const items = controls(),
         first = items[0],
         last = items[items.length - 1];
+      if (!items.length) {
+        event.preventDefault();
+        return;
+      }
+      if (!items.some((el) => el === document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last?.focus();

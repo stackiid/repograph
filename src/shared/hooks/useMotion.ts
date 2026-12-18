@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 export type MotionPreference = "system" | "full" | "reduced";
 
@@ -12,26 +11,39 @@ export function shouldReduceMotion(pref: MotionPreference): boolean {
   return false;
 }
 
-export function useGsapEntrance<T extends HTMLElement>(
+function listen(listener: () => void) {
+  const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  media?.addEventListener("change", listener);
+  return () => media?.removeEventListener("change", listener);
+}
+export function useReducedMotion(pref: MotionPreference) {
+  return useSyncExternalStore(
+    listen,
+    () => shouldReduceMotion(pref),
+    () => true,
+  );
+}
+export function useEntrance<T extends HTMLElement>(
   dependencyKey: string | number | boolean,
-  motionPref: MotionPreference
+  motionPref: MotionPreference,
 ) {
+  const reduced = useReducedMotion(motionPref);
   const ref = useRef<T | null>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || shouldReduceMotion(motionPref)) return;
+    if (!el || reduced) return;
 
-    const tween = gsap.fromTo(
-      el,
-      { opacity: 0, y: 6 },
-      { opacity: 1, y: 0, duration: 0.22, ease: "power2.out", clearProps: "transform" }
+    if (typeof el.animate !== "function") return;
+    const entrance = el.animate(
+      [
+        { opacity: 0, transform: "translateY(6px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 220, easing: "ease-out" },
     );
-
-    return () => {
-      tween.kill();
-    };
-  }, [dependencyKey, motionPref]);
+    return () => entrance.cancel();
+  }, [dependencyKey, reduced]);
 
   return ref;
 }

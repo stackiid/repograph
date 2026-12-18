@@ -1,11 +1,7 @@
 import { readAppearance, type Appearance } from "./appearance";
 import { record } from "@/core/contracts/guards";
-import { validOptions } from "@/core/contracts/validateGraph";
-import {
-  DEFAULT_ANALYSIS_OPTIONS,
-  type AnalysisOptions,
-  type LayoutMode,
-} from "@/core/contracts/types";
+import { validSettings, type AnalysisSettings } from "@/core/security/exclusions";
+import { DEFAULT_ANALYSIS_OPTIONS, type LayoutMode } from "@/core/contracts/types";
 import { PREFERENCES_STORAGE_KEY } from "@/core/persistence/indexedDbStore";
 import type { MotionPreference } from "@/shared/hooks/useMotion";
 
@@ -15,7 +11,7 @@ export interface PersistedPreferences {
   motionPref: MotionPreference;
   defaultLayout: LayoutMode;
   localOnlyMode: boolean;
-  options: AnalysisOptions;
+  options: AnalysisSettings;
 }
 
 export function loadPreferences(): PersistedPreferences & { warning?: string } {
@@ -28,7 +24,7 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
       const options = record(parsed.options)
         ? { ...DEFAULT_ANALYSIS_OPTIONS, ...parsed.options }
         : DEFAULT_ANALYSIS_OPTIONS;
-      const valid = validOptions(options);
+      const valid = validSettings(options);
       if (!valid) warning = "Saved analysis limits were invalid. Defaults restored.";
 
       return {

@@ -58,3 +58,18 @@ Each view has a unique trimmed name of 1 to 80 characters, notes up to 4,096 cha
 Export views writes a JSON object containing format "RepoGraph views", version 2, project name in project and the named views array. The draft, revision and graph are absent. Treat all strings as private. This is a separate review export. Existing JSON and .repograph project import paths do not accept this format.
 
 The analysis protocol remains version 1. The optional incremental request and reuse response carry a boolean and a validated parsed count, reused count and reason. Cache contents stay in the worker. Neither the worker cache nor the application shell is a graph format.
+
+## Phase 8 support file
+
+repograph-diagnostics.json is a UTF-8 JSON support document, independent of graph schema 1.2.0. It cannot be opened as a project. The string in Review diagnostics is frozen until that review ends.
+
+| Field | Allowed content |
+|---|---|
+| format, version | RepoGraph diagnostics, integer 1 |
+| appVersion, graphSchema | Release identifier phase-8 and the supported schema version |
+| capabilities | Boolean workers, indexedDB, streams, decompression, webCrypto and offlineAPIs. Presence does not prove permission or capacity. |
+| counts | Null without a project or numeric files, links, cycles, excluded, parseErrors, unresolved, patternCandidates and diagnostics |
+| timingsMs | Subset of the twelve predefined names in src/core/performance/session.ts, numeric finite milliseconds from zero through 86400000, rounded to tenths |
+| issues | Groups by known operation stage with fixed category text and integer errors, warnings, information and operationFailures. Unknown text is discarded. |
+
+No graph migration is required. The optional constructionMs value in a successful worker response belongs to the session. scanExclusions is a local setting absent from optionsUsed. The graph's source dictionary is unchanged for explicit full snapshots. The stricter validator rejects invalid finding previews. Legacy or untrusted exports should be reviewed before opening or sharing.

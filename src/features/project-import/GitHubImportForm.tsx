@@ -37,6 +37,8 @@ export function GitHubImportForm({
 
       <div className="flex flex-col sm:flex-row gap-2.5">
         <input
+          spellCheck={false}
+          autoComplete="off"
           id="github-repo-url"
           type="text"
           value={repoUrl}

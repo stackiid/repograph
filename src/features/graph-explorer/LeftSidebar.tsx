@@ -1,3 +1,4 @@
+import { nextTab } from "../accessibility/tabKeys";
 import { createInitialFilterState } from "./defaultFilters";
 import { CodePanel } from "./panels/CodePanel";
 
@@ -159,6 +160,20 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       {/* Top Mode Tabs */}
       <div
         role="tablist"
+        onKeyDown={(event) => {
+          const controls = [
+            ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+          ];
+          const index = nextTab(
+            event.key,
+            controls.findIndex((el) => el === event.target),
+            controls.length,
+          );
+          if (index === null) return;
+          event.preventDefault();
+          controls[index].focus();
+          controls[index].click();
+        }}
         aria-label="Sidebar sections"
         className="grid grid-cols-4 border-b border-[var(--border-default)] bg-[var(--bg-raised)]/50 px-1.5 pt-1.5 gap-1"
       >
@@ -180,6 +195,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             <button
               key={tab.id}
               role="tab"
+              id={"sidebar-" + tab.id}
+              aria-controls="sidebar-content"
+              tabIndex={active ? 0 : -1}
               type="button"
               aria-selected={active}
               onClick={() => onChangeTab(tab.id)}
@@ -201,83 +219,90 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         })}
       </div>
 
-      {/* TAB 1: FILE TREE & GRAPH FILTERS */}
-      {activeTab === "explorer" && (
-        <ExplorerPanel
-          filter={filter}
-          onUpdateFilter={onUpdateFilter}
-          graph={graph}
-          onResetFilters={onResetFilters}
-          extensionsSummary={extensionsSummary}
-          toggleExtension={toggleExtension}
-          toggleRelationshipKind={toggleRelationshipKind}
-          kindCounts={kindCounts}
-          filesByDirectory={filesByDirectory}
-          expandedDirs={expandedDirs}
-          setExpandedDirs={setExpandedDirs}
-          toggleFoldDirectoryInGraph={toggleFoldDirectoryInGraph}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={onSelectNode}
-          excludedByReason={excludedByReason}
-        />
-      )}
+      <div
+        className="flex flex-1 min-h-0 flex-col"
+        role="tabpanel"
+        aria-labelledby={"sidebar-" + activeTab}
+        id="sidebar-content"
+      >
+        {/* TAB 1: FILE TREE & GRAPH FILTERS */}
+        {activeTab === "explorer" && (
+          <ExplorerPanel
+            filter={filter}
+            onUpdateFilter={onUpdateFilter}
+            graph={graph}
+            onResetFilters={onResetFilters}
+            extensionsSummary={extensionsSummary}
+            toggleExtension={toggleExtension}
+            toggleRelationshipKind={toggleRelationshipKind}
+            kindCounts={kindCounts}
+            filesByDirectory={filesByDirectory}
+            expandedDirs={expandedDirs}
+            setExpandedDirs={setExpandedDirs}
+            toggleFoldDirectoryInGraph={toggleFoldDirectoryInGraph}
+            selectedNodeId={selectedNodeId}
+            onSelectNode={onSelectNode}
+            excludedByReason={excludedByReason}
+          />
+        )}
 
-      {/* TAB 2: FULL-PROJECT SOURCE CODE SEARCH */}
-      {activeTab === "search" && (
-        <CodePanel
-          graph={graph}
-          onSelectNode={onSelectNode}
-          onOpenSourceAtLine={onOpenSourceAtLine}
-        >
-          <SourceSearchPanel
-            sourceQuery={sourceQuery}
-            setSourceQuery={setSourceQuery}
-            caseSensitive={caseSensitive}
-            setCaseSensitive={setCaseSensitive}
+        {/* TAB 2: FULL-PROJECT SOURCE CODE SEARCH */}
+        {activeTab === "search" && (
+          <CodePanel
             graph={graph}
             onSelectNode={onSelectNode}
             onOpenSourceAtLine={onOpenSourceAtLine}
+          >
+            <SourceSearchPanel
+              sourceQuery={sourceQuery}
+              setSourceQuery={setSourceQuery}
+              caseSensitive={caseSensitive}
+              setCaseSensitive={setCaseSensitive}
+              graph={graph}
+              onSelectNode={onSelectNode}
+              onOpenSourceAtLine={onOpenSourceAtLine}
+            />
+          </CodePanel>
+        )}
+
+        {/* TAB 3: SHORTEST DEPENDENCY PATH FINDER */}
+        {activeTab === "paths" && (
+          <PathFinderPanel
+            enabled={filter.enabledRelationshipKinds}
+            toggle={toggleRelationshipKind}
+            reveal={() =>
+              onUpdateFilter((p) => ({
+                ...createInitialFilterState(),
+                autoGroup: false,
+                enabledRelationshipKinds: p.enabledRelationshipKinds,
+              }))
+            }
+            pathStartId={pathStartId}
+            onChangePathStart={onChangePathStart}
+            graph={graph}
+            pathEndId={pathEndId}
+            onChangePathEnd={onChangePathEnd}
+            onClearPath={onClearPath}
+            pathMode={pathMode}
+            onChangePathMode={onChangePathMode}
+            pathResult={pathResult}
+            onSelectNode={onSelectNode}
           />
-        </CodePanel>
-      )}
+        )}
 
-      {/* TAB 3: SHORTEST DEPENDENCY PATH FINDER */}
-      {activeTab === "paths" && (
-        <PathFinderPanel
-          enabled={filter.enabledRelationshipKinds}
-          toggle={toggleRelationshipKind}
-          reveal={() =>
-            onUpdateFilter((p) => ({
-              ...createInitialFilterState(),
-              autoGroup: false,
-              enabledRelationshipKinds: p.enabledRelationshipKinds,
-            }))
-          }
-          pathStartId={pathStartId}
-          onChangePathStart={onChangePathStart}
-          graph={graph}
-          pathEndId={pathEndId}
-          onChangePathEnd={onChangePathEnd}
-          onClearPath={onClearPath}
-          pathMode={pathMode}
-          onChangePathMode={onChangePathMode}
-          pathResult={pathResult}
-          onSelectNode={onSelectNode}
-        />
-      )}
-
-      {/* TAB 4: ARCHITECTURE HEALTH, CYCLES, UNRESOLVED & SECRET PATTERNS */}
-      {activeTab === "health" && (
-        <HealthPanel
-          openArchitecture={openArchitecture}
-          graph={graph}
-          onUpdateFilter={onUpdateFilter}
-          filter={filter}
-          onSelectNode={onSelectNode}
-          unresolvedLocalList={unresolvedLocalList}
-          onOpenSourceAtLine={onOpenSourceAtLine}
-        />
-      )}
+        {/* TAB 4: ARCHITECTURE HEALTH, CYCLES, UNRESOLVED & SECRET PATTERNS */}
+        {activeTab === "health" && (
+          <HealthPanel
+            openArchitecture={openArchitecture}
+            graph={graph}
+            onUpdateFilter={onUpdateFilter}
+            filter={filter}
+            onSelectNode={onSelectNode}
+            unresolvedLocalList={unresolvedLocalList}
+            onOpenSourceAtLine={onOpenSourceAtLine}
+          />
+        )}
+      </div>
     </aside>
   );
 };

@@ -102,6 +102,7 @@
 }
 
 /* Accessible focus ring across all interactive elements */
+summary:focus-visible,
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -199,4 +200,33 @@ textarea:focus-visible,
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
+}
+.rg-skip {
+  position: fixed;
+  top: 6px;
+  left: 8px;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: 6px;
+  z-index: 45;
+  transform: translateY(-160%);
+}
+.rg-skip:focus {
+  transform: none;
+}
+summary {
+  cursor: pointer;
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+  }
+  [aria-selected="true"],
+  [aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+  .react-flow__edge-path {
+    stroke: CanvasText;
+  }
 }

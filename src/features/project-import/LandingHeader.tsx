@@ -75,15 +75,17 @@ export function LandingHeader({
           <FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} />
         </button>
 
-        <a
-          href={REPOGRAPH_GITHUB_REPO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5"
-        >
-          <FontAwesomeIcon icon={faCodeBranch} />
-          <span className="hidden sm:inline">GitHub</span>
-        </a>
+        {!localOnlyMode && (
+          <a
+            href={REPOGRAPH_GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5"
+          >
+            <FontAwesomeIcon icon={faCodeBranch} />
+            <span className="hidden sm:inline">GitHub</span>
+          </a>
+        )}
       </nav>
     </header>
   );

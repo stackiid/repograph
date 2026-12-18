@@ -1,3 +1,4 @@
+import { maskText } from "@/core/security/secretScanner";
 import type { DiagnosticItem } from "@/core/contracts/types";
 export function AnalysisDiagnostics({ items }: { items: DiagnosticItem[] }) {
   return (
@@ -14,8 +15,8 @@ export function AnalysisDiagnostics({ items }: { items: DiagnosticItem[] }) {
             </strong>{" "}
             {d.filePath}
             {d.line && `:${d.line}`}
-            <p>{d.message}</p>
-            {d.remediation && <p>{d.remediation}</p>}
+            <p>{maskText(d.message)}</p>
+            {d.remediation && <p>{maskText(d.remediation)}</p>}
           </li>
         ))}
       </ul>

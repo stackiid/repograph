@@ -5,3 +5,7 @@ Local imports run in the browser. Limit the archive to necessary files, omit cre
 For a suspected issue, use a private channel to the maintainers. Supply browser and version, the failing stage, a minimal synthetic reproduction and the unexpected behavior. Omit real project files, access tokens, raw snapshots and personal paths. The supplied repository lists no dedicated reporting address.
 
 See [input validation, storage, network and limits](docs/architecture/SECURITY_AND_PRIVACY.md).
+
+Strict mode also blocks external links and manual offline downloads. Browser checks for an installed offline worker can still reach the static host. Clear its cache to unregister it. Prefer the reviewed diagnostics JSON for support. It contains aggregate counts, timings, capability flags and error categories. Review even those details before sharing them.
+
+Scanner exclusions affect the next analysis across projects. The parser processes a masked copy of scanned files. False matches can alter static evidence. Disabled, excluded or undetected cases may leave sensitive metadata. Remove credentials at the source. See the [dependency inventory and review policy](docs/dependencies/REVIEW.md).

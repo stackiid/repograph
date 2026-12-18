@@ -1,3 +1,4 @@
+import { maskText } from "@/core/security/secretScanner";
 import { evidenceStates } from "@/core/analysis/evidence";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -106,7 +107,7 @@ export function EdgeInspector({
 
               {ev.codeSnippet && (
                 <pre className="font-mono text-[11px] text-[var(--text-primary)] bg-[var(--bg-canvas)] p-2 rounded border border-[var(--border-subtle)] overflow-x-auto">
-                  {ev.codeSnippet}
+                  {maskText(ev.codeSnippet)}
                 </pre>
               )}
 

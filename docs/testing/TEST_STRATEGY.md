@@ -3,7 +3,10 @@
 Install from the lockfile, then run from the repository root.
 
 ```sh
-npm ci --legacy-peer-deps --no-audit --fetch-retries=1
+npm run check:dependencies
+npm ci --ignore-scripts --legacy-peer-deps --no-audit --fetch-retries=1
+npm ls --all
+node tests/graph_schema.mjs
 npx --no-install tsc --noEmit
 npx --no-install vitest run
 node tests/architecture.mjs
@@ -87,3 +90,19 @@ python -B tests/verify_release.py ../RepoGraph_Phase_7_Verified.zip
 ```
 
 Phase 7 creates isolated contexts and a temporary static subdirectory. It verifies an actual ZIP import, IndexedDB records, download bytes, revision conflicts, quota denial, reload, mobile layout, worker revisions and offline navigation. The release test swaps only temporary copies of the static artifacts and disables HTTP caching to distinguish consecutive deployments within one second. It tests failed integrity, a changed build, damaged cache, repair and scoped cleanup while preserving an unrelated cache. The benchmark compares independent fresh contexts with the warm update and fails if normalized graph contents differ.
+
+## Phase 8
+
+Use the previous browser dependencies. The Phase 8 accessibility check additionally loads Guidepup virtual screen reader 0.33.0 in a test page only. This reproducible setup keeps test tools outside the app. Use the installed esbuild binary from the lockfile.
+
+```sh
+npm install --prefix ../qa8 --ignore-scripts --no-audit --save-exact @guidepup/virtual-screen-reader@0.33.0
+node_modules/.bin/esbuild ../qa8/node_modules/@guidepup/virtual-screen-reader --bundle --format=iife --platform=browser --global-name=Guidepup --outfile=../qa8/reader.js
+export RG_READER=../qa8/reader.js
+npx --no-install vitest run src/test/trust
+python -B tests/browser/phase08.py
+python -B tests/browser/phase08_benchmark.py
+python -B tests/verify_release.py ../RepoGraph_Phase_8_Verified.zip
+```
+
+Set AXE_JS and RG_READER to run both checks. Without RG_READER the virtual pass is explicitly skipped. Run phase01 through phase08 including phase061 separately on the built app. The privacy suite intercepts public responses and records host, method, headers and body. Other cases require only local document requests. See [manual results](MANUAL_QA.md), [benchmark method](PERFORMANCE_BENCHMARKS.md) and [registry-based dependency review](../dependencies/REVIEW.md).

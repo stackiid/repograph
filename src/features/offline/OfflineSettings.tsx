@@ -3,7 +3,7 @@ import { checkOffline, clearOffline, enableOffline, supported } from "./registra
 import { describeFailure } from "@/core/diagnostics/operationError";
 
 type Mode = "disabled" | "ready" | "damaged" | "unknown";
-export function OfflineSettings() {
+export function OfflineSettings({ strict }: { strict: boolean }) {
   const [mode, setMode] = useState<Mode>("unknown");
   const [busy, lock] = useState(false),
     [error, warn] = useState("");
@@ -64,10 +64,13 @@ export function OfflineSettings() {
                 ? "Unable to check the offline copy."
                 : titles[mode]}
           </p>
+          {strict && (
+            <p>Disable Strict Local-Only Mode to install, update or repair the offline copy.</p>
+          )}
           <div className="ws-actions">
             <button
-              disabled={busy || (!error && mode === "unknown")}
-              onClick={() => run(enableOffline)}
+              disabled={strict || busy || (!error && mode === "unknown")}
+              onClick={() => !strict && run(enableOffline)}
             >
               {mode === "ready"
                 ? "Update offline copy"

@@ -1,3 +1,4 @@
+import { timings } from "../core/performance/session";
 import { ParserSession } from "../core/analysis/incremental/parserSession";
 import { analyzeZipProject } from "../core/analysis/analyzeProject";
 import { isAnalysisRequest, type AnalysisReply } from "./analysisProtocol";
@@ -24,7 +25,13 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
       undefined,
       active,
     );
-    send({ version: 1, kind: "complete", graph, reuse: active?.stats });
+    send({
+      version: 1,
+      kind: "complete",
+      graph,
+      constructionMs: timings(graph.summary.timings).constructionMs,
+      reuse: active?.stats,
+    });
   } catch (err) {
     active = undefined;
     send({

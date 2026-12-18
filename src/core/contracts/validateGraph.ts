@@ -231,7 +231,8 @@ const secret = fields<SecretFinding>({
   filePath: path,
   line: positive,
   ruleName: text,
-  maskedPreview: text,
+  maskedPreview: (v): v is string =>
+    text(v) && /^(?:\[masked\]|.{1,4}\*{12}|-----BEGIN \[REDACTED\] PRIVATE KEY-----)$/.test(v),
   note: text,
 });
 const aliases = fields<TsConfigAliases>({

@@ -1,5 +1,4 @@
 import {
-  type AnalysisOptions,
   type AnalysisProgressEvent,
   type DiagnosticItem,
   type ExcludedEntryRecord,
@@ -18,7 +17,7 @@ export interface AnalyzeVirtualProjectInput {
   initialExcluded?: ExcludedEntryRecord[];
   initialDiagnostics?: DiagnosticItem[];
   extractionMs?: number;
-  options?: Partial<AnalysisOptions>;
+  options?: Partial<import("../security/exclusions").AnalysisSettings>;
   onProgress?: (event: AnalysisProgressEvent) => void;
   signal?: AbortSignal;
 }

@@ -237,3 +237,29 @@ Run tests/browser/benchmark.py at 1400 by 950. Open covers import, graph assembl
 | 20 | 3274 | 10.7 | 26.9 | 3.4 | 1.2 | 42.1 | 273.0 | 36.3 | 111.9 | 69.7 | 16040719 |
 | 200 | 33453 | 78.9 | 53.7 | 18.2 | 2.5 | 163.3 | 524.6 | 73.3 | 124.4 | 74.4 | 16488300 |
 | 800 | 134853 | 265.5 | 149.3 | 98.6 | 5.6 | 532.5 | 988.4 | 158.2 | 213.1 | 131.2 | 16540642 |
+
+## Phase 8 local timing diagnostics
+
+On 2026-12-13, the production build ran on a shared Linux x86-64 host reporting AMD EPYC 9V74. Dedicated CPU and RAM allocations were unknown. Node 24.24.0, npm 11.21.3, headless Chromium 158.0.8127.0 with precise memory info, Python Playwright 1.62.0, viewport 1440 by 960, reduced motion. Run `npm run build` then `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/phase08_benchmark.py`, setting the browser path for your system.
+
+Each row gives the median of three fresh contexts per size, in ascending size order. No warmup was discarded. Each ZIP contains a TypeScript chain with one fewer link than files. The script checks counts in the actual downloaded JSON and asserts that only the initial document was requested. [All measurements](phase08-measurements.json) include the byte counts and sampled heap values.
+
+| Stage in ms | 20 files | 200 files | 800 files | Median ceiling in ms |
+|---|---:|---:|---:|---|
+| extractionMs | 20.4 | 72.2 | 286.5 | Recorded |
+| parsingMs | 26 | 50 | 160.7 | Recorded |
+| resolutionMs | 2.8 | 17.4 | 100.1 | Recorded |
+| constructionMs | 0.1 | 0.4 | 1.5 | Recorded |
+| metricsMs | 1 | 2.2 | 5.4 | Recorded |
+| totalMs | 55.8 | 136.6 | 562.6 | 500 / 1500 / 4000 |
+| layoutMs | 0.5 | 1.1 | 3.3 | 1500 |
+| renderMs | 53.1 | 84.6 | 206.6 | 3000 |
+| filterMs | 0.1 | 0.3 | 0.9 | 500 |
+| searchMs | 0.8 | 1.3 | 2.7 | 1000 |
+| saveMs | 15.9 | 17.5 | 65.7 | 1500 |
+| exportMs | 27.3 | 37.1 | 74.9 | 2000 |
+| openMs | 349.5 | 501.6 | 1058.5 | 1800 / 3500 / 8000 |
+
+All median budgets passed. The external open clock begins at file selection and ends after the first attached graph node and two more frames. It includes browser automation and worker startup. Analysis excludes final validation and display. Construction is part of resolution. Rendering measures two frame callbacks after layout. Component times overlap. The benchmark retains first-view timings, then fills missing samples after filtering for f0.ts, searching Code for return 1, saving and downloading default JSON. Download request time excludes disk completion.
+
+The 800-file case can select a grouped overview. Results depend on scheduling, cache, machine, clustering and fixture shape. Heap is a single JavaScript sample after opening, excluding other processes and native or GPU memory. No peak-memory, interactive frame rate, worst-case or device guarantee follows. On a regression rerun the same build and environment, identify the changed stage and investigate before editing budgets.

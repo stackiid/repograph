@@ -1,3 +1,4 @@
+import { maskText } from "@/core/security/secretScanner";
 import { AnalysisDiagnostics } from "./AnalysisDiagnostics";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExclamationCircle, faKey, faSyncAlt } from "@fortawesome/free-solid-svg-icons";
@@ -130,6 +131,12 @@ export function HealthPanel({
           <FontAwesomeIcon icon={faKey} className="text-[var(--status-warning)]" />
           Secret Pattern Candidates ({graph.secretFindings.length})
         </span>
+        {graph.optionsUsed.scanSecretPatterns && (
+          <p>
+            Local patterns can miss secrets or flag examples. Review originals before sharing.
+            Results are limited to 500 per project and 64 per line.
+          </p>
+        )}
         {graph.secretFindings.length === 0 ? (
           <p className="text-[11px] text-[var(--text-muted)]">
             {graph.optionsUsed.scanSecretPatterns
@@ -152,7 +159,7 @@ export function HealthPanel({
                 <span>L{sec.line}</span>
               </div>
               <div className="font-mono text-[11px] text-[var(--text-primary)]">
-                {sec.ruleName}: {sec.maskedPreview}
+                {maskText(sec.ruleName)} · {sec.maskedPreview}
               </div>
             </button>
           ))

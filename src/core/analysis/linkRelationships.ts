@@ -203,6 +203,7 @@ export async function linkRelationships(
     }
   }
 
+  const assemblyStart = performance.now();
   const priorityOrder: RelationshipKind[] = [
     "import",
     "re-export",
@@ -229,6 +230,7 @@ export async function linkRelationships(
 
   return {
     rawEdges,
+    constructionMs: performance.now() - assemblyStart,
     bindings,
     unresolvedImports,
     externalImportCount,

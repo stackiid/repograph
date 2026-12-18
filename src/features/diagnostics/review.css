@@ -1,0 +1,40 @@
+.rg-review pre {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  max-height: clamp(150px, 30vh, 320px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+}
+.rg-review > button {
+  align-self: flex-start;
+}
+.rg-review label.ws-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.rg-review input[type="checkbox"] {
+  min-width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.explore-dialog .rg-review,
+.explore-dialog section[aria-label="Local performance"] {
+  overflow: visible;
+  flex-shrink: 0;
+  padding: 0;
+}
+.rg-review :focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.rg-review pre:focus-visible {
+  outline-offset: -3px;
+}

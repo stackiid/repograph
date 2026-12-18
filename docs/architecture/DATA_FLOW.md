@@ -46,3 +46,10 @@ Filtered files and links feed the shared diagram scene. Project counts, analysis
 3. On restore, discard absent node, edge, focus, group, folder and extension IDs from the applied state. Keep the original named view until the user chooses to update it. Preserve the query text even when no files match.
 4. On Update ZIP, read and validate every member as usual. The worker can reuse cloned parser results. Recompute resolution, indices, cycles, findings and metrics. Validate the graph, restore the project ID, name and rules, and reconcile the active view. A failed or cancelled update leaves the current graph open. Saving the revised graph is explicit.
 5. Offline launch is independent of the workspace. Fetch the app from the network first and use a verified cached response on a connection failure or server error. A failed offline integrity check shows a recovery message when the network is unavailable.
+
+## Phase 8 processing boundaries
+
+1. Local-only policy gates the public action before requests. Toggling it aborts a pending public job. Local archive extraction receives only resource and graph options.
+2. The worker validates scanner exclusions, retains original source separately and masks eligible text before configuration, parsing and linking. Findings carry public previews. Excluded files still participate in analysis. Local-only options stay outside serialized graphs.
+3. Optional edge construction timing travels with a successful worker reply. The UI associates recent operation durations and failure categories with the timing record in memory. Save still uses the original workspace contract.
+4. Review diagnostics creates a fresh scalar-only JSON string. Approval releases that exact string through the download helper. Cancel discards the preview, each download resets consent and no server receives the result.

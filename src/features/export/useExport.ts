@@ -1,9 +1,11 @@
+import { recordFailure } from "@/core/diagnostics/issues";
+import { sample } from "@/core/performance/session";
 import { useEffect, useRef, useState } from "react";
 import type { FileTask, FileResult } from "@/workers/fileProtocol";
 import { fileInBrowser } from "@/workers/fileInBrowser";
 import { triggerBrowserDownload } from "@/core/export/download";
 import { describeFailure } from "@/core/diagnostics/operationError";
-export function useExport(name: string) {
+export function useExport(name: string, key?: import("@/core/contracts/analysis").AnalysisTimings) {
   const pending = useRef<AbortController | null>(null);
   const [error, warn] = useState(""),
     [status, say] = useState(""),
@@ -45,6 +47,7 @@ export function useExport(name: string) {
     create: (signal: AbortSignal, progress: (message: string) => void) => Promise<FileResult>,
   ) {
     if (pending.current) return;
+    const started = performance.now();
     const controller = new AbortController();
     pending.current = controller;
     const { signal } = controller;
@@ -58,9 +61,11 @@ export function useExport(name: string) {
       if (signal.aborted) return;
       if (!(result instanceof Blob)) throw new Error("Unexpected export response.");
       save(filename, result, result.type);
+      if (key) sample(key, "exportMs", performance.now() - started);
     } catch (e) {
       if (!signal.aborted) {
         say("");
+        if (key) recordFailure(key, e, "export");
         warn(describeFailure(e));
       }
     } finally {
@@ -79,6 +84,7 @@ export function useExport(name: string) {
       await navigator.clipboard.writeText(text);
       say("Mermaid copied.");
     } catch (e) {
+      if (key) recordFailure(key, e, "export");
       warn(describeFailure(e));
     }
   }

@@ -50,3 +50,9 @@ The PNG preview in `src/features/export/png` owns the size picker, zoom and brow
 The landing page reads useCatalog and renders one ProjectCard per validated record. SavedProjects owns refresh and connection messages. WorkspaceViews composes the editor, list, recovery controls and focus-managed dialog. The explorer applies the validated selection and filters. StorageManager owns per-record actions and StorageMeter queries browser estimates. Database access, record validation, view revisions and summary calculation live in core/persistence.
 
 UpdateZip owns the file picker, cancellation and status. The inline analysis worker owns ParserSession. The service worker in features/offline/shell.js runs separately, gets a build digest from Vite and talks to OfflineSettings through registration.ts. See [ADR 007](ADR/007-phase-seven.md).
+
+## Phase 8 ownership
+
+The privacy feature presents optional requests and local settings. The import hook owns cancellation, and the core network module owns the permitted GitHub fetch options. The security folder separates fixed patterns, exclusion validation, line masking and inventory traversal. Local settings extend the worker input without entering graph options.
+
+Accessibility components provide live status, responsive dialog shells and tab movement. The session timing module records numeric samples. The performance view reads those samples, and the diagnostics view owns review and approval. Only the core report constructor chooses the downloadable fields. See [ADR 008](ADR/008-phase-eight.md) and [the build dependency review](../dependencies/REVIEW.md).

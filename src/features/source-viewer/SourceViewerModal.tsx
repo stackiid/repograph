@@ -1,3 +1,4 @@
+import { maskText } from "@/core/security/secretScanner";
 import { LineSymbols } from "./LineSymbols";
 import type { ProjectGraph } from "@/core/contracts/types";
 import { useMemo } from "react";
@@ -28,7 +29,7 @@ export function SourceViewerModal({
   const ref = useDialogFocus(!!file, onClose);
   const error = useMemo(() => (file ? sourceProblem(file, sourceText) : ""), [file, sourceText]);
   const doc = useMemo(
-    () => (typeof sourceText === "string" && !error ? indexDocument(sourceText) : null),
+    () => (typeof sourceText === "string" && !error ? indexDocument(maskText(sourceText)) : null),
     [sourceText, error],
   );
   if (!file) return null;
@@ -46,7 +47,7 @@ export function SourceViewerModal({
       >
         <div className="source-controls">
           <strong>{file.path}</strong>
-          <span>{file.language} · Read only</span>
+          <span>{file.language} · Read only · Pattern matches masked</span>
           <button data-initial-focus aria-label="Close source preview" onClick={onClose}>
             Close
           </button>

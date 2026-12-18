@@ -1,4 +1,5 @@
 import type { ProjectGraph } from "../contracts/types";
+import { maskText } from "../security/secretScanner";
 import { readSource, sourceProblem, sourceLines } from "../source/document";
 import { isBinaryExtension } from "../archive/pathUtils";
 import { compilePattern } from "./pattern";
@@ -113,7 +114,7 @@ export async function projectSearch(
       }
       units += source.length;
       let line = 0;
-      for (const text of sourceLines(source)) {
+      for (const text of sourceLines(maskText(source))) {
         visit(text, file.id, ++line);
         since += text.length + 1;
         if (result.limit) return result;

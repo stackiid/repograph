@@ -1,4 +1,8 @@
+import { recordFailure } from "@/core/diagnostics/issues";
 import { UpdateZip } from "@/features/project-import/UpdateZip";
+import { PerformanceDialog } from "@/features/performance/PerformanceDialog";
+import { WorkspaceDrawer } from "@/features/accessibility/WorkspaceDrawer";
+import { GraphStatus } from "@/features/accessibility/GraphStatus";
 import { forgetAnalysis } from "@/workers/analyzeInBrowser";
 import { WorkspaceViews } from "@/features/workspaces/views/WorkspaceViews";
 import type { SavedView, ViewState } from "@/core/persistence/views/schema";
@@ -17,7 +21,6 @@ import { WorkspaceToolbar } from "@/app/WorkspaceToolbar";
 import { WorkspaceStatusBar } from "@/app/WorkspaceStatusBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  type AnalysisOptions,
   type LayoutMode,
   type ProjectGraph,
   type SavedWorkspaceRecord,
@@ -57,7 +60,9 @@ export default function App() {
   const [motionPref, setMotionPref] = useState<MotionPreference>(initialPrefs.motionPref);
   const [layoutMode, setLayoutMode] = useState<LayoutMode>(initialPrefs.defaultLayout);
   const [localOnlyMode, setLocalOnlyMode] = useState<boolean>(initialPrefs.localOnlyMode);
-  const [analysisOptions, setAnalysisOptions] = useState<AnalysisOptions>(initialPrefs.options);
+  const [analysisOptions, setAnalysisOptions] = useState<PersistedPreferences["options"]>(
+    initialPrefs.options,
+  );
 
   // Active workspace & ingestion states
   const [activeGraph, setActiveGraph] = useState<ProjectGraph | null>(null);
@@ -181,6 +186,7 @@ export default function App() {
   );
 
   const {
+    lastFailure,
     progress,
     isAnalyzing,
     errorMessage,
@@ -214,6 +220,7 @@ export default function App() {
       setSaveToastState("saved");
       setTimeout(() => setSaveToastState("idle"), 2000);
     } catch (err) {
+      recordFailure(activeGraph.summary.timings, err, "persistence");
       setStorageError(describeFailure(err));
     }
   };
@@ -242,6 +249,8 @@ export default function App() {
 
   const settingsDialog = (
     <SettingsPrivacyModal
+      graph={activeGraph ?? undefined}
+      lastFailure={activeGraph ? undefined : lastFailure}
       open={settingsModalOpen}
       onClose={() => setSettingsModalOpen(false)}
       options={analysisOptions}
@@ -389,6 +398,25 @@ export default function App() {
           </button>
         </div>
       )}
+      <button
+        className="rg-skip"
+        onClick={() =>
+          document
+            .querySelector<HTMLElement>(
+              "#graph-controls button, #graph-controls [role=toolbar] button",
+            )
+            ?.focus()
+        }
+      >
+        Skip to graph controls
+      </button>
+      <GraphStatus
+        graph={activeGraph}
+        files={filteredView.files.length}
+        links={filteredView.links.length}
+        file={selectedNodeId}
+        edge={selectedEdgeId}
+      />
       {/* 1. TOP WORKSPACE BAR */}
       {architecture && (
         <ArchitectureDialog
@@ -436,22 +464,15 @@ export default function App() {
 
         {/* Mobile Left Slide-Over Sheet */}
         {!wide && mobileDrawer === "left" && (
-          <div
-            className="lg:hidden fixed inset-0 z-40 bg-black/55 flex"
-            onClick={() => setMobileDrawer("none")}
-          >
-            <div
-              className="w-80 max-w-[88vw] h-full bg-[var(--bg-surface)]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {sidebar}
-            </div>
-          </div>
+          <WorkspaceDrawer side="left" close={() => setMobileDrawer("none")}>
+            {sidebar}
+          </WorkspaceDrawer>
         )}
 
         {/* Center Graph Canvas */}
         <main className="flex-1 min-w-0 h-full flex flex-col">
           <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")}>
+            <PerformanceDialog graph={activeGraph} />
             <WorkspaceViews
               storageError={storageError || catalog.problem}
               key={activeGraph.id}
@@ -486,8 +507,10 @@ export default function App() {
               }}
             />
           </ExplorationBar>
-          <div className="flex-1 min-h-0">
+          <div id="graph-controls" className="flex-1 min-h-0">
             <GraphCanvas
+              timeKey={activeGraph.summary.timings}
+              strict={localOnlyMode}
               view={filteredView}
               appearance={appearance}
               pins={explorer.nav.pins}
@@ -515,17 +538,9 @@ export default function App() {
 
         {/* Mobile Right Slide-Over Inspector Sheet */}
         {!wide && mobileDrawer === "right" && (
-          <div
-            className="lg:hidden fixed inset-0 z-40 bg-black/55 flex justify-end"
-            onClick={() => setMobileDrawer("none")}
-          >
-            <div
-              className="w-84 max-w-[90vw] h-full bg-[var(--bg-surface)]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {inspector}
-            </div>
-          </div>
+          <WorkspaceDrawer side="right" close={() => setMobileDrawer("none")}>
+            {inspector}
+          </WorkspaceDrawer>
         )}
       </div>
 

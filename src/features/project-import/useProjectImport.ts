@@ -1,3 +1,5 @@
+import { failureStage } from "@/core/diagnostics/issues";
+import type { OperationStage } from "@/core/diagnostics/operationError";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { analyzeInBrowser } from "@/workers/analyzeInBrowser";
 import {
@@ -20,23 +22,29 @@ export function useProjectImport(
   localOnly: boolean,
   activate: (graph: ProjectGraph) => void,
 ) {
+  const [lastFailure, setFailure] = useState<OperationStage>();
   const [progress, setProgress] = useState<AnalysisProgressEvent | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [githubFailure, setGithubFailure] = useState<GitHubFetchFailureInfo | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const remote = useRef<AbortSignal | null>(null);
   const cancel = useCallback(() => controller.current?.abort(), []);
   useEffect(() => cancel, [cancel]);
   useEffect(() => {
-    if (localOnly) cancel();
+    if (localOnly) {
+      if (remote.current === controller.current?.signal) cancel();
+      setGithubFailure(null);
+    }
   }, [localOnly, cancel]);
 
-  async function run(message: string, job: ImportJob) {
+  async function run(message: string, job: ImportJob, fallback: OperationStage = "archive") {
     cancel();
     const current = new AbortController();
     controller.current = current;
     const update: Progress = (event) => {
       if (controller.current === current && !current.signal.aborted) setProgress(event);
     };
+    setFailure(undefined);
     setErrorMessage(null);
     setGithubFailure(null);
     update({ stage: "reading-archive", message });
@@ -45,6 +53,8 @@ export function useProjectImport(
       checkCancellation(current.signal);
       if (graph && controller.current === current) activate(graph);
     } catch (err) {
+      if (controller.current === current && !current.signal.aborted)
+        setFailure(failureStage(err, fallback));
       if (controller.current === current)
         setErrorMessage(
           current.signal.aborted
@@ -53,6 +63,7 @@ export function useProjectImport(
         );
     } finally {
       if (controller.current === current) {
+        remote.current = null;
         controller.current = null;
         setProgress(null);
       }
@@ -74,22 +85,27 @@ export function useProjectImport(
     );
 
   const handleImportSnapshotFile = (file: File) =>
-    run("Validating snapshot...", async (update, signal) => {
-      if (file.size > MAX_SNAPSHOT_BYTES) throw new Error("Snapshot exceeds the 64 MiB limit.");
-      const graph = await fileInBrowser({ kind: "open", file }, signal, () =>
-        update({
-          stage: "reading-archive",
-          message: "Worker unavailable. Validating snapshot locally...",
-        }),
-      );
-      if (graph instanceof Blob) throw new Error("Unexpected snapshot response.");
-      return graph;
-    });
+    run(
+      "Validating snapshot...",
+      async (update, signal) => {
+        if (file.size > MAX_SNAPSHOT_BYTES) throw new Error("Snapshot exceeds the 64 MiB limit.");
+        const graph = await fileInBrowser({ kind: "open", file }, signal, () =>
+          update({
+            stage: "reading-archive",
+            message: "Worker unavailable. Validating snapshot locally...",
+          }),
+        );
+        if (graph instanceof Blob) throw new Error("Unexpected snapshot response.");
+        return graph;
+      },
+      "snapshot",
+    );
 
   const handleImportGitHubUrl = (url: string) =>
     run("Reading public GitHub repository...", async (update, signal) => {
       if (localOnly)
         throw new Error("Local-only mode is enabled. Upload a ZIP or change this setting.");
+      remote.current = signal;
       const parsed = parseGitHubRepoInput(url);
       if (!parsed) throw new Error("Enter a public GitHub repository URL or owner/repository.");
       const result = await fetchPublicGitHubArchive(
@@ -100,6 +116,7 @@ export function useProjectImport(
       );
       checkCancellation(signal);
       if (!result.ok) {
+        setFailure("archive");
         setGithubFailure(result.failure);
         return;
       }
@@ -142,6 +159,7 @@ export function useProjectImport(
     }
   }
   return {
+    lastFailure,
     progress,
     isAnalyzing: !!progress,
     errorMessage,

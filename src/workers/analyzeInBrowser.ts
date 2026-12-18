@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { sample } from "../core/performance/session";
 import type { ReuseStats } from "../core/analysis/incremental/parserSession";
 import AnalysisWorker from "./analysis.worker?worker&inline";
 import { analyzeZipProject } from "../core/analysis/analyzeProject";
@@ -66,6 +67,8 @@ function runWorker(
         }
         close(reply.kind === "complete" && job.meta.sourceKind === "zip-upload");
         if (reply.kind === "complete") {
+          if (reply.constructionMs !== undefined)
+            sample(reply.graph.summary.timings, "constructionMs", reply.constructionMs);
           if (reply.reuse) summary?.(reply.reuse);
           resolve(reply.graph);
         } else reject(new OperationError(reply.stage, reply.message, reply.recovery));

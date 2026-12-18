@@ -2,6 +2,14 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-13 - Phase 8, privacy and diagnostics
+
+- Added a request inventory to settings. Strict mode also cancels active GitHub imports and disables external navigation and manual offline downloads.
+- Added local scanner exclusions and masked analysis and source views. Saved source and explicitly requested source downloads keep original text.
+- Pinned direct dependencies, patched the build tools, removed two packages and added an offline license and lockfile check.
+- Added keyboard shortcuts for tabs, a graph skip link, labelled mobile drawers, focus restoration and live graph status.
+- Added a local timing panel, repeatable project benchmarks and a diagnostics JSON preview with one-time approval.
+
 ## 2026-12-13 - Phase 7, local projects and revision analysis
 
 - Added a dashboard based on saved graph evidence with one-click access to named views.

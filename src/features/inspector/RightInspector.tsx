@@ -1,3 +1,4 @@
+import { maskText } from "@/core/security/secretScanner";
 import { FrameworkFindings } from "@/features/frameworks/FrameworkFindings";
 import { ParserCoverage } from "./ParserCoverage";
 import { EdgeInspector } from "@/features/inspector/EdgeInspector";
@@ -145,7 +146,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         key={ev.statementId}
                         type="button"
                         onClick={() => onOpenSourceAtLine(selectedNode.id, ev.line)}
-                        title={ev.codeSnippet}
+                        title={maskText(ev.codeSnippet)}
                         className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] cursor-pointer"
                       >
                         {RELATIONSHIP_VISUAL_META[ev.kind]?.shortCode ?? ev.kind} :L{ev.line}
@@ -187,7 +188,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         key={ev.statementId}
                         type="button"
                         onClick={() => onOpenSourceAtLine(edge.source, ev.line)}
-                        title={ev.codeSnippet}
+                        title={maskText(ev.codeSnippet)}
                         className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-secondary)] cursor-pointer"
                       >
                         {RELATIONSHIP_VISUAL_META[ev.kind]?.shortCode ?? ev.kind} :L{ev.line}

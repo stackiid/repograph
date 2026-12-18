@@ -1,3 +1,4 @@
+import { sample } from "@/core/performance/session";
 import { useEffect, useState, useRef } from "react";
 import type { ProjectGraph } from "@/core/contracts/types";
 import { projectSearch, type ScanResult, type SearchMode } from "@/core/search/projectSearch";
@@ -25,6 +26,7 @@ export function useSourceSearch(
     pending.current = task;
     set({ status: "searching", scanned: 0 });
     const timer = setTimeout(() => {
+      const started = performance.now();
       projectSearch(graph, {
         query,
         mode,
@@ -35,7 +37,10 @@ export function useSourceSearch(
         },
       })
         .then((result) => {
-          if (!task.signal.aborted) set({ status: "complete", result });
+          if (!task.signal.aborted) {
+            sample(graph.summary.timings, "searchMs", performance.now() - started);
+            set({ status: "complete", result });
+          }
         })
         .catch((error: unknown) => {
           if (!task.signal.aborted)

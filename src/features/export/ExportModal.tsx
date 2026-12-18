@@ -34,7 +34,7 @@ function Studio({
 }: ExportModalProps) {
   const [style, change] = useState(standard),
     [panel, show] = useState<"studio" | "print" | "png">("studio");
-  const job = useExport(graph.name);
+  const job = useExport(graph.name, graph.summary.timings);
   const diagram = useDiagram(graph.name, files, edges, layoutMode, style);
 
   const previous = useRef<HTMLElement | null>(null);

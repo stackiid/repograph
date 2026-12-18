@@ -1,13 +1,15 @@
+import { sample } from "../performance/session";
 import { emptyRules } from "../contracts/rules";
 import { deriveFlows } from "../calls/dataFlow";
 import { indexReferences } from "../symbols/references";
 import { normalizeRepoPath } from "../archive/pathUtils";
-import { validOptions, validateGraph } from "../contracts/validateGraph";
+import { scanInventory } from "../security/scanInventory";
+import { validSettings, type AnalysisSettings } from "../security/exclusions";
+import { validateGraph } from "../contracts/validateGraph";
 import { OperationError } from "../diagnostics/operationError";
 import {
   DEFAULT_ANALYSIS_OPTIONS,
   REPOGRAPH_SCHEMA_VERSION,
-  type AnalysisOptions,
   type AnalysisProgressEvent,
   type DiagnosticItem,
   type ExcludedEntryRecord,
@@ -33,18 +35,19 @@ export async function analyzeZipProject(
     isDemo?: boolean;
     sourceOriginLabel: string;
   },
-  options?: Partial<AnalysisOptions>,
+  options?: Partial<AnalysisSettings>,
   onProgress?: (event: AnalysisProgressEvent) => void,
   signal?: AbortSignal,
   parserSession?: AnalyzeVirtualProjectInput["parserSession"],
 ): Promise<ProjectGraph> {
-  const mergedOptions: AnalysisOptions = {
+  const mergedOptions: AnalysisSettings = {
     ...DEFAULT_ANALYSIS_OPTIONS,
     ...options,
   };
 
   const t0 = performance.now();
-  const extracted = await extractZipArchive(archive, mergedOptions, onProgress, signal);
+  const { scanExclusions: _localPaths, ...archiveOptions } = mergedOptions;
+  const extracted = await extractZipArchive(archive, archiveOptions, onProgress, signal);
   if (!extracted.files.length)
     throw new OperationError(
       "inventory",
@@ -75,7 +78,7 @@ export async function analyzeExtractedFiles(
 ): Promise<ProjectGraph> {
   checkCancellation(input.signal);
   const overallStart = performance.now();
-  const options: AnalysisOptions = {
+  const options: AnalysisSettings = {
     ...DEFAULT_ANALYSIS_OPTIONS,
     ...input.options,
   };
@@ -84,7 +87,7 @@ export async function analyzeExtractedFiles(
   const excludedEntries: ExcludedEntryRecord[] = [...(input.initialExcluded ?? [])];
   const sourceContents: Record<string, string> = Object.create(null);
 
-  if (!validOptions(options) || input.files.length > Math.min(options.maxFileCount, 20000)) {
+  if (!validSettings(options) || input.files.length > Math.min(options.maxFileCount, 20000)) {
     throw new OperationError(
       "inventory",
       "Invalid options or file count.",
@@ -106,10 +109,18 @@ export async function analyzeExtractedFiles(
     }
   }
 
+  const { scanExclusions = [], ...publicOptions } = options;
+  const scan = options.scanSecretPatterns
+    ? await scanInventory(input.files, scanExclusions, diagnostics, input.signal)
+    : { files: input.files, findings: [] };
+  const localInput = { ...input, files: scan.files };
+  const analysisText = Object.fromEntries(
+    scan.files.flatMap((f) => (f.content === null ? [] : [[f.path, f.content]])),
+  );
   input.parserSession?.begin(input.files, options, input.signal);
-  const configFor = configLookup(sourceContents, diagnostics);
+  const configFor = configLookup(analysisText, diagnostics);
   const tsConfig = configFor("tsconfig.json");
-  const packages = indexPackages(sourceContents, diagnostics);
+  const packages = indexPackages(analysisText, diagnostics);
 
   const {
     parsedByFile,
@@ -118,11 +129,11 @@ export async function analyzeExtractedFiles(
     metadataOnlyFiles,
     parseErrorCount,
     parsingMs,
-    secretFindings,
     languageBreakdown,
-  } = await parseInventory(input, options, diagnostics);
+  } = await parseInventory(localInput, diagnostics);
   const {
     rawEdges,
+    constructionMs,
     bindings,
     unresolvedImports,
     externalImportCount,
@@ -130,7 +141,7 @@ export async function analyzeExtractedFiles(
     totalEvidenceCount,
     resolutionMs,
   } = await linkRelationships(
-    input,
+    localInput,
     options,
     preliminaryNodes,
     parsedByFile,
@@ -185,7 +196,7 @@ export async function analyzeExtractedFiles(
     isDemo: input.isDemo,
     sourceOriginLabel: input.sourceOriginLabel,
     analyzedAt: new Date().toISOString(),
-    optionsUsed: options,
+    optionsUsed: publicOptions,
     tsConfig,
     nodes: finalNodes,
     references,
@@ -198,7 +209,7 @@ export async function analyzeExtractedFiles(
     excludedEntries,
     diagnostics,
     cycles: cycleAnalysis.cycles,
-    secretFindings,
+    secretFindings: scan.findings,
     summary: {
       totalDiscoveredEntries:
         input.totalDiscoveredEntries ?? input.files.length + excludedEntries.length,
@@ -212,7 +223,7 @@ export async function analyzeExtractedFiles(
       unresolvedLocalCount,
       cycleCount: cycleAnalysis.cycles.length,
       orphanCandidateCount,
-      secretCandidateCount: secretFindings.length,
+      secretCandidateCount: scan.findings.length,
       languageBreakdown,
       timings: {
         extractionMs: input.extractionMs ?? 0,
@@ -225,6 +236,7 @@ export async function analyzeExtractedFiles(
     sourceContents,
   };
   validateGraph(graph);
+  sample(graph.summary.timings, "constructionMs", constructionMs);
   checkCancellation(input.signal);
   input.parserSession?.commit();
   input.onProgress?.({ stage: "ready", message: "Graph analysis complete." });

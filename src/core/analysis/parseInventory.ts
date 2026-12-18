@@ -1,9 +1,4 @@
-import {
-  type AnalysisOptions,
-  type DiagnosticItem,
-  type FileNode,
-  type SecretFinding,
-} from "../contracts/types";
+import { type DiagnosticItem, type FileNode } from "../contracts/types";
 import {
   classifyInitialCategory,
   classifyLanguage,
@@ -13,16 +8,14 @@ import {
 } from "../archive/pathUtils";
 import { yieldToBrowser } from "../archive/zipReader";
 import { adapterFor, parseWithRecovery, type ParsedFileResult } from "../parsers/adapterRegistry";
-import { scanFileForSecretPatterns } from "../security/secretScanner";
 
 import type { AnalyzeVirtualProjectInput } from "./analysisInput";
 export async function parseInventory(
   input: AnalyzeVirtualProjectInput,
-  options: AnalysisOptions,
   diagnostics: DiagnosticItem[],
 ) {
   const languageBreakdown: Record<string, number> = {};
-  const secretFindings: SecretFinding[] = [];
+
   // Stage 1: Parse files with registered language adapters
   const parseStart = performance.now();
   const parsedByFile = new Map<string, ParsedFileResult>();
@@ -45,11 +38,6 @@ export async function parseInventory(
     const initialCategory = classifyInitialCategory(file.path, language);
     const lineCount =
       file.content !== null ? file.content.split(/\r\n|[\n\r\u2028\u2029]/).length : 0;
-
-    if (file.content !== null && options.scanSecretPatterns) {
-      const secrets = scanFileForSecretPatterns(file.path, file.content);
-      secretFindings.push(...secrets);
-    }
 
     const adapter = adapterFor(language);
 
@@ -121,7 +109,6 @@ export async function parseInventory(
     metadataOnlyFiles,
     parseErrorCount,
     parsingMs,
-    secretFindings,
     languageBreakdown,
   };
 }

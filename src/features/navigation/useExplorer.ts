@@ -1,6 +1,7 @@
 import { restoreView } from "@/core/persistence/views/actions";
 import type { ViewState } from "@/core/persistence/views/schema";
-import { useMemo, useState } from "react";
+import { measure, sample } from "@/core/performance/session";
+import { useEffect, useMemo, useState } from "react";
 import type {
   Exploration,
   GraphFilterState,
@@ -38,10 +39,15 @@ export function useExplorer(
     () => (graph ? automaticFolders(graph, manual, appearance, trace) : manual),
     [graph, manual, appearance, trace],
   );
-  const view = useMemo(
-    () => (graph ? filterProjectGraphView(graph, filter) : foldView([], [], filter, [])),
+  const filtered = useMemo(
+    () =>
+      measure(() => (graph ? filterProjectGraphView(graph, filter) : foldView([], [], filter, []))),
     [graph, filter],
   );
+  const view = filtered.value;
+  useEffect(() => {
+    if (graph && filter.searchQuery) sample(graph.summary.timings, "filterMs", filtered.elapsed);
+  }, [graph, filtered, filter.searchQuery]);
   const shown = useMemo(() => new Set(view.nodes.map((n) => n.id)), [view]);
   function reset() {
     update(createInitialFilterState());

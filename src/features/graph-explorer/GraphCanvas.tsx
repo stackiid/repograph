@@ -4,6 +4,8 @@ import { renderPolicy } from "./renderPolicy";
 import { buildEdges } from "./buildEdges";
 import type { Appearance } from "../settings/appearance";
 import type { GraphView } from "@/core/graph/grouping";
+import { measure } from "@/core/performance/session";
+import { useLayoutSample } from "../performance/useLayoutSample";
 import { GraphTable } from "@/features/graph-explorer/GraphTable";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -31,7 +33,7 @@ import type { FileNode, LayoutMode, RelationshipEdge } from "../../core/contract
 import type { ShortestPathResult } from "../../core/graph/pathFinder";
 import { computeGraphLayout, type NodePosition } from "../../core/graph/layoutEngine";
 
-import { shouldReduceMotion, type MotionPreference } from "../../shared/hooks/useMotion";
+import { useReducedMotion, type MotionPreference } from "../../shared/hooks/useMotion";
 import { describeNode, FileGraphNode, type FileGraphNodeData } from "./FileGraphNode";
 import { DirectoryClusterNode, type DirectoryClusterNodeData } from "./DirectoryClusterNode";
 
@@ -42,6 +44,8 @@ const NODE_TYPES = {
 };
 
 interface GraphCanvasProps {
+  timeKey: import("@/core/contracts/analysis").AnalysisTimings;
+  strict: boolean;
   view: GraphView;
   appearance: Appearance;
   pins: string[];
@@ -61,6 +65,8 @@ interface GraphCanvasProps {
 }
 
 const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
+  timeKey,
+  strict,
   visibleNodes,
   view,
   appearance,
@@ -88,18 +94,22 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   const [manualOffsets, setManualOffsets] = useState<Record<string, NodePosition>>({});
   const [layoutResetKey, setLayoutResetKey] = useState(0);
 
-  const reduced = shouldReduceMotion(motionPref);
+  const reduced = useReducedMotion(motionPref);
 
-  const computedLayout = useMemo(
+  const layoutSample = useMemo(
     () =>
-      computeGraphLayout(
-        visibleNodes,
-        visibleEdges,
-        layoutMode,
-        { normal: 1, wide: 1.22, large: 1.5 }[appearance.spacing],
+      measure(() =>
+        computeGraphLayout(
+          visibleNodes,
+          visibleEdges,
+          layoutMode,
+          { normal: 1, wide: 1.22, large: 1.5 }[appearance.spacing],
+        ),
       ),
     [visibleNodes, visibleEdges, layoutMode, appearance.spacing, layoutResetKey],
   );
+  useLayoutSample(timeKey, layoutSample);
+  const computedLayout = layoutSample.value;
   useEffect(() => setManualOffsets({}), [computedLayout]);
   useEffect(() => {
     if (focusRequestCounter) setViewRepresentation("canvas");
@@ -443,8 +453,16 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           onlyRenderVisibleElements={
             (policy.cull && view.groups.size === 0) || visibleNodes.length >= 100
           }
-          proOptions={{ hideAttribution: false }}
+          proOptions={{ hideAttribution: strict }}
         >
+          {strict && (
+            <div
+              className="react-flow__attribution react-flow__panel bottom right"
+              style={{ pointerEvents: "none" }}
+            >
+              React Flow
+            </div>
+          )}
           <Background
             variant={BackgroundVariant.Dots}
             gap={20}

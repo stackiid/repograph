@@ -39,3 +39,11 @@ Limit each dimension to 16,384 pixels, the strip to 1,048,576 pixels and the com
 A dashboard load reads all saved workspaces into memory. Each project summary counts nodes and findings once per record reference. A view write reads the project key and its own small companion record. Recovery waits for 750 ms of inactivity. The view book allows 100 named entries and 2 MiB total serialized UTF-8 data including its draft. Browser quota is shared by the origin.
 
 ParserSession budgets 16,777,216 UTF-16 code units for path, source, serialized outputs and configuration. This is a retention budget. Actual peak memory can be higher during parsing, cloning and validation. Overflow discards the pending generation. Checking a warm generation scans the cached data. All archives still undergo extraction and full graph reconstruction. See the [measured revision and browser timings](../testing/PERFORMANCE_BENCHMARKS.md).
+
+## Phase 8 stage timings
+
+The Diagnostics panel reads five existing analysis fields and seven optional session fields. Extraction includes archive checks. Parsing times the file adapter pass. Resolution includes relationship linking, reference indexing and flows. Construction measures the part that finalizes grouped edges. Metrics includes cycles. Total includes extraction and the masked analysis pass through metrics, before final graph validation.
+
+Layout times computation. Render spans the end of layout through two frame callbacks. Filter covers file search and filtering. Code search excludes debounce. Save includes transaction completion. Generated file export ends at the browser download request. Printing, clipboard and direct SVG preview actions are outside this sample. Reopen the panel after an operation to refresh. Missing timings read Not measured. Imported analysis times may describe a different environment.
+
+Per-session data uses weak references keyed by analysis timing records. No history or telemetry leaves the browser. Scanning and display masking add work proportional to text checked and can allocate extra strings. See [three fixture sizes and budgets](../testing/PERFORMANCE_BENCHMARKS.md).
