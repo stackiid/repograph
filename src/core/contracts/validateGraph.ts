@@ -1,3 +1,4 @@
+import { consistentRelationships } from "./relationshipIntegrity";
 import { emptyRules, type RuleSet } from "./rules";
 import { validateRules } from "../rules/schema";
 import { rebuildTopology } from "../rules/apply";
@@ -395,6 +396,8 @@ export function validateGraph(value: unknown): ProjectGraph {
     s.totalEvidenceCount !== value.edges.reduce((sum, e) => sum + e.evidence.length, 0)
   )
     invalid("inconsistent inventory counts.");
+  if (!consistentRelationships(value.edges))
+    invalid("relationship summaries disagree with their evidence.");
   let fresh: ProjectGraph;
   try {
     fresh = rebuildTopology(value);

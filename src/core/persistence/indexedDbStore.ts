@@ -1,3 +1,4 @@
+import { commitWorkspace } from "./workspaceCommit";
 import { profileKey } from "../profiles/storage";
 import { sample } from "../performance/session";
 import {
@@ -16,6 +17,7 @@ export async function saveWorkspaceLocally(
   graph: ProjectGraph,
   includeSourceText: boolean,
   navigation?: SavedWorkspaceRecord["navigation"],
+  expectedSavedAt: string | null = null,
 ): Promise<SavedWorkspaceRecord> {
   const started = performance.now();
   const payload = snapshotPayload(graph, includeSourceText);
@@ -33,12 +35,9 @@ export async function saveWorkspaceLocally(
     ...(navigation ? { navigation } : {}),
     graph: payload,
   });
-  await transaction<void>("readwrite", (store, done) => {
-    store.put(record);
-    done();
-  });
+  const saved = await commitWorkspace(record, expectedSavedAt);
   sample(graph.summary.timings, "saveMs", performance.now() - started);
-  return record;
+  return saved;
 }
 
 export async function listSavedWorkspaces(

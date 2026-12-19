@@ -1,6 +1,6 @@
 # Feature registry
 
-Features 001 through 008 passed Phase 1. Features 009 through 013 passed Phase 2. Features 014 through 024 passed Phase 3. Features 025 through 034 passed Phase 4. Features 035 through 042 passed Phase 5. Features 043 through 049 passed Phase 6. Features 050 through 054 passed Phase 7. Features 055 through 060 passed Phase 8. Features 061 through 069 passed Phase 9. Evidence for future phases refers to the original ZIP. Each gap describes a remaining acceptance requirement.
+Features 001 through 008 passed Phase 1. Features 009 through 013 passed Phase 2. Features 014 through 024 passed Phase 3. Features 025 through 034 passed Phase 4. Features 035 through 042 passed Phase 5. Features 043 through 049 passed Phase 6. Features 050 through 054 passed Phase 7. Features 055 through 060 passed Phase 8. Features 061 through 069 passed Phase 9. Feature 070 passed Phase 10. Earlier artifact names identify the first delivery. The [integrated report](../release/PHASE_10_REPORT.md) covers the current release.
 
 | ID | Feature | Phase | Status | Implementation | Tests | Documentation | Open requirement | Artifact |
 |---|---|---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ Features 001 through 008 passed Phase 1. Features 009 through 013 passed Phase 2
 | 067 | [User-defined analysis profiles](feature-067-user-defined-analysis-profiles.md) | 9 | COMPLETE | src/core/profiles/schema.ts, src/core/profiles/evaluate.ts | src/test/workflows/profiles.test.ts and tests/browser/profile_checks.py | Verified 2026-12-14 | None for Phase 9 | RepoGraph_Phase_9_Verified.zip |
 | 068 | [Architecture decision records](feature-068-architecture-decision-records.md) | 9 | COMPLETE | src/core/decisions/records.ts, src/core/decisions/markdown.ts | src/test/workflows/decisions.test.ts and tests/browser/decision_checks.py | Verified 2026-12-14 | None for Phase 9 | RepoGraph_Phase_9_Verified.zip |
 | 069 | [Design-system relationship map](feature-069-design-system-relationship-map.md) | 9 | COMPLETE | src/core/design/reuseMap.ts, src/core/design/propEvidence.ts | src/test/workflows/design.test.ts and tests/browser/design_checks.py | Verified 2026-12-14 | None for Phase 9 | RepoGraph_Phase_9_Verified.zip |
-| 070 | [Integrated acceptance and release hardening](feature-070-integrated-acceptance-and-release-hardening.md) | 10 | PLANNED | - | Acceptance suite absent | Baseline assessment | Requires all earlier gates | Input ZIP |
+| 070 | [Integrated acceptance and release hardening](feature-070-integrated-acceptance-and-release-hardening.md) | 10 | COMPLETE | src/core/contracts/relationshipIntegrity.ts, src/core/persistence/workspaceCommit.ts | src/test/release/integrity.test.ts and tests/browser/phase10.py | Verified 2026-12-14 | None for Phase 10 | RepoGraph_Phase_10_Verified.zip |
 
 ## Phase 6.1 addendum
 

@@ -1,0 +1,11 @@
+# Phase 10 plan for Feature 070
+
+The accepted Phase 9 source contains 573 files and all 69 earlier feature documents with implementation and test paths. The baseline passed 227 tests, 10 production browser suites, the lock and build gates and the Pages subpath smoke tests. The registry checker stops at 069. Individual browser tests can omit accessibility helpers, and a green smoke gate alone cannot certify the full release.
+
+1. Review every numbered record, the PNG addendum, earlier reports, runtime contracts, build and dependency inventory. Trace paths in the registry to live source and runnable tests. Keep dated measurements historical.
+2. Reproduce stale workspace writes, inconsistent edge evidence and the handling of source-free files with names inherited from Object. Limit production changes to proven boundary or interaction gaps. Test both a valid round trip and malformed data, real IndexedDB transactions across tabs, cancellation and recovery.
+3. Extend the release scripts and CI. Require all prior suites, the new cross-phase browser flow, independent export readers, keyboard and accessibility checks. Exercise the legacy graph and view migration, a strict local session, offline behavior, and configuration or version changes. Inspect production layouts and local requests. Check the production worker and Pages base path.
+4. Rerun performance samples on 20, 200 and 800 files with the earlier budgets. Retain raw measurements. Validate the final release against itself and the prior build using the same offline import and update paths.
+5. Update the feature record, registry, README, changelog, contributor and release documentation. Produce scope, evidence, known limitations, compatible formats, recovery steps, inventory and final report. Package only validated source. Test archive integrity, clean installation, all gates and reproducibility from the extraction.
+
+No changes are planned to parser semantics, graph version, database version, native ZIP or report formats, the application dependency set, distribution license or hosting provider. Reuse existing QA tools. No publication or external project upload is part of this phase. A failing required gate blocks release until fixed and rerun.

@@ -83,3 +83,7 @@ The Chromium workflow and focused fixtures passed. See the [QA record](../testin
 Analysis still contains names, import metadata, diagnostics and rules. Source-free exports are not anonymous. CSV consumers differ in how they display the protective apostrophe. Treat repository metadata as untrusted.
 
 Retry after reducing the selection or project size. Preserve the original ZIP. For rollback to Phase 5, export a private JSON snapshot first. The older version can read the graph JSON but cannot open the new container directly.
+
+## Phase 10 verification
+
+JSON import now rejects aggregate values that contradict statement evidence. See [Feature 070](feature-070-integrated-acceptance-and-release-hardening.md).

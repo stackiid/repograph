@@ -62,3 +62,7 @@ Filtered files and links feed the shared diagram scene. Project counts, analysis
 4. Profiles consume the selected graph and produce sorted review flags. A JSON import changes only the editor draft. Named profiles use separate, versioned browser storage.
 5. Decisions are private children of a saved view book. Writes check the project and revision before committing. Rename updates the target and deletion detaches it. The view export is a separate projection and omits the journal.
 6. The component index joins source references with the symbol catalog. Expand a site to inspect prop evidence on demand. Unknown bindings are kept separate from linked uses.
+
+## Phase 10 restore and save
+
+A decoded graph passes structural and relationship checks before migration. A successful local open keeps the saved revision in the app. An unrelated import with a matching ID requires replacement confirmation. Save validates the payload, reads the expected key or row and writes within one transaction. A completed transaction updates the in-memory revision and dashboard. A mismatch aborts with a recovery message and the open graph stays available for export. No code from a snapshot is run.

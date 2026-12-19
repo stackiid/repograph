@@ -64,3 +64,7 @@ The commands feature owns registration, aliases and global keyboard policy. App 
 The core extensions folder defines API 1, reviewed registrations and the validated execution boundary. The parser registry selects registered languages. Core profiles owns format, storage and evaluation. Core decisions validates local records and creates a Markdown file. View actions own atomic linking and revision checks. The design folder groups existing references and reads optional JSX evidence. Separate feature panels expose these tools under Insights.
 
 See the [workflow guide](WORKFLOWS.md), [build-time API](EXTENSIONS.md) and [decision record](ADR/009-phase-nine.md). The workflow and package scripts share a local verification command documented in the [test strategy](../testing/TEST_STRATEGY.md).
+
+## Release boundaries
+
+The analyzer and importer share relationship priority. The contract layer checks aggregates in relationshipIntegrity.ts. App tracks which workspace revision was opened. Only the persistence layer compares and commits it. Preview availability uses the same source lookup as the document viewer. See [ADR 010](ADR/010-integrated-release.md). Python release checks and browser drivers are development tooling and stay outside the Vite entry point.

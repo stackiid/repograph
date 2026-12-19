@@ -95,3 +95,7 @@ A profile may reveal names and relative folders. Its file is a limited JSON data
 Authored decisions can contain confidential rationale. The app displays Markdown as text. Keep the local browser profile private. Export Markdown writes the chosen entry and its links. Treat downloaded files as private. Project snapshots, support diagnostics and view export exclude journal entries. Removing a saved workspace deletes its journal. Clear Local Data removes workspaces, view books, local profiles and the preference key. Current in-memory UI choices can be written again after later changes. Removal of the offline shell remains separate.
 
 Build and test setup can contact package registries and the Playwright browser distributor. The hosted workflow also uses GitHub Actions and Pages. These are maintainer tools outside the running app.
+
+## Phase 10 trust boundaries
+
+Contradictory relationship evidence fails on import. Source availability requires an actual retained string for that key. The save guard prevents a stale tab overwriting another save or reviving a removed workspace when it still expects the previous revision. It cannot prevent a privileged same-origin script from modifying storage. The checks add no network requests or retained source fields. See [release limitations](../release/KNOWN_LIMITATIONS.md).

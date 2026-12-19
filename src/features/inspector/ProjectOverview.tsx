@@ -28,7 +28,7 @@ export function ProjectOverview({ graph, entryNodes, onSelectNode }: ProjectOver
 
       <div className="p-4 space-y-2.5 text-xs">
         <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-          Analysis Telemetry
+          Local analysis summary
         </div>
         <div className="space-y-1.5 font-mono text-[11px]">
           <div className="flex justify-between">

@@ -68,3 +68,7 @@ Export the three-file graph, reopen it and try a malformed snapshot. The restore
 ## Limits, non-goals and recovery
 
 Schema checks assess structure rather than the truth of submitted claims. Custom fields and unknown versions can be rejected. Reimport the source ZIP to regenerate the record. The scope ends at the Phase 1 acceptance conditions. For rollback, export needed workspaces first and retain original repository archives. Restore the prior source and lockfile as a unit. No destructive database migration is required. See [decision 001](../architecture/ADR/001-phase-one.md) and the [feature registry](PHASE_STATUS.md).
+
+## Phase 10 verification
+
+Validate primary kind, confidence, evidence IDs and ordered file pairs before migration. See [Feature 070](feature-070-integrated-acceptance-and-release-hardening.md).

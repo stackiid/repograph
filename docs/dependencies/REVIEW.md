@@ -24,3 +24,9 @@ For a proposed change, review the purpose, native alternatives, maintenance, pro
 ## Phase 9 follow-up
 
 The Phase 9 lock is byte-identical to Phase 8. The manifest adds package scripts only. Lint uses the existing TypeScript AST. Playwright 1.62.0 and axe-core 4.10.3 remain isolated test tools and now also gate the hosted build. They are outside the application inventory and runtime. The offline policy gate still validates all 238 entries. The earlier online advisory result is a historical measurement.
+
+## Phase 10 review on 14 December 2026
+
+Compared the locked [inventory](INVENTORY.md) with the accepted Phase 9 archive. The dependency declarations, lockfile and all 238 entries are unchanged. A clean installation selected 164 packages. The declared expressions break down into 199 MIT, 16 ISC, 12 MPL-2.0, four Apache-2.0, two BSD-3-Clause and one each for 0BSD, (MIT AND Zlib), CC-BY-4.0, (CC-BY-4.0 AND MIT) and (MIT OR GPL-3.0-or-later). No project license or new redistribution grant was added.
+
+npm ls --all passed. npm audit --json returned zero listed findings at review time. npm outdated --json identified 16 direct dependencies with newer versions. The installed versions match the manifest selections. No dependency upgrade is part of this compatibility release. Review future upgrades independently. These results concern the application lock. The [isolated QA environment](../testing/FINAL_ACCEPTANCE.md) uses separate pinned direct tools, including axe-core, the virtual reader, Mermaid, Marked, Playwright, Pillow, jsonschema and pypdf. Those packages and browser binaries are not distributed in the source or client build.

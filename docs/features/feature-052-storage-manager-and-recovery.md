@@ -65,3 +65,7 @@ Draft text and circular layout were recovered after reload. Denied storage, simu
 ## Limitations and recovery
 
 Estimates exclude damaged payloads and database overhead. No permanent storage guarantee. Browser eviction and private sessions can lose data. A draft must commit before closing. Save revised graphs explicitly. Damaged projects require a good backup or reimport. See [compatibility and rollback](../architecture/ADR/007-phase-seven.md) and the [verification report](../release/PHASE_07_REPORT.md).
+
+## Phase 10 verification
+
+A workspace save compares the opened revision in a single IndexedDB transaction. On conflict export open work and reload. See [Feature 070](feature-070-integrated-acceptance-and-release-hardening.md).

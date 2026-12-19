@@ -1,9 +1,39 @@
-# Phase handoff
+# Releasing RepoGraph
 
-1. Read the [baseline](../architecture/BASELINE_AUDIT.md) and [feature registry](../features/PHASE_STATUS.md). Track changes only for the authorized phase. Keep passing original tests.
-2. Run `npm run ci` with the local browser and axe setup. Follow the [locked dependency review](../dependencies/REVIEW.md). Run [typecheck, unit tests, architecture checks and the production build](../testing/TEST_STRATEGY.md). Check browser behavior on a static subpath and run the independent file consumers and schema check. Review errors, accessibility, input bounds, network, persistence compatibility and [performance](../testing/PERFORMANCE_BENCHMARKS.md).
-3. Review the full changed-file inventory. Update feature documents, dates, evidence, remaining limits, changelog and phase report. Use the existing package manager, workflow and lockfile.
-4. Archive the RepoGraph directory with source, tests, docs, root manifests and build configuration, including the Pages workflow. Exclude dependency trees, caches, outputs, Git history, credentials, private data and local logs.
-5. From this checkout run `python tests/verify_release.py ../RepoGraph_Phase_9_Verified.zip`. Compare all bytes and check CRCs. Extract into a fresh directory, repeat the locked installation and regression checks, and recheck the archive. The verifier is scoped to Phase 9 and the first 69 numbered features. Update its expected completion set for subsequent approved phases.
-6. Compare both generated files in dist across the original and extracted builds. Test a production subpath with opt-in offline launch, a rejected upgrade and a successful replacement. Keep index.html and repograph-sw.js together on the static host.
-7. Deliver the verified ZIP and report. Wait for explicit confirmation before starting the next phase. A local static test does not publish a site.
+1. Check the [registry](../features/PHASE_STATUS.md), all changed files and [dependency review](../dependencies/REVIEW.md). Compare the tree against the previous approved source. Keep the [inventory](CHANGES_10.md) synchronized when adding or removing files. Update the feature documents and reports. Verify the owner's distribution terms before public release.
+2. Run the [full acceptance sequence](../testing/FINAL_ACCEPTANCE.md) on a clean tree. Review the individual results, visual states and local requests. Stop on a failed test, missing evidence, privacy regression, incompatible migration or unresolved severe defect.
+3. Retain the previous production pair in a separate directory. Save a synthetic project in that build. The previous_release test switches builds at the same origin, checks the restored project, view, linked decision, profile and JSON, and saves again.
+4. Create a fresh ZIP outside the repository. The command refuses to overwrite an existing path. Run the steps below from the project directory with the QA environment still active. Supply the previous source and build paths as shown or adjust them for your staging area.
+
+```sh
+set -e
+original="$PWD"
+prior="$original/../RepoGraph_Phase_9_Verified.zip"
+current="$original/../RepoGraph_Phase_10_Verified.zip"
+python -B tests/browser/previous_release.py ../baseline-dist
+npm run package:source -- "$current"
+python -B tests/verify_release.py "$current"
+fresh="$(mktemp -d)"
+python -m zipfile -e "$current" "$fresh"
+cd "$fresh/RepoGraph"
+npm run check:dependencies
+npm ci --ignore-scripts --legacy-peer-deps --no-audit
+npm ls --all
+npm run ci
+npm run benchmark
+cmp dist/index.html "$original/dist/index.html"
+cmp dist/repograph-sw.js "$original/dist/repograph-sw.js"
+python -B tests/browser/archive_parity.py "$prior" "$current"
+npm run package:source -- "$fresh/rebuilt.zip"
+cmp "$fresh/rebuilt.zip" "$current"
+python -B tests/verify_release.py "$current"
+sha256sum "$current"
+```
+
+The archive checker compares all expected paths, file types, sizes, CRCs and bytes. The writer fixes entry order, permissions and timestamp. Use the same Python and compression library for a byte comparison. The in-app check analyzes the actual current archive offline. It compares every path and checks that both updating the earlier ZIP and updating the current ZIP to itself reproduce a fresh analysis after removing the generated ID, analysis date and timing observations.
+
+## Deployment and rollback
+
+Keep the ZIP for source delivery. Serve both production files from `dist/` under the same HTTPS directory without rewriting their bytes. Test a fresh profile under the deployment subpath and the opt-in offline cache. The workflow checks pull requests and main builds. Only a successful main branch run outside pull requests can upload the Pages artifact and deploy with Pages permissions. This requires configured hosting. The local verification does not publish anything.
+
+Back up sensitive data privately. For a bad rollout, restore the previous matched HTML and worker together. Refresh the offline copy online or clear it and reload. Retain user storage. Reopen projects and compare exports before continuing. Avoid mixing clients during rollback since older clients lack the conflict guard. If the ZIP fails any comparison, investigate the differences and issue a new tested archive with a new checksum.

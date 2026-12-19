@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-14 - Phase 10, integrated acceptance
+
+- Protected local saves against stale writes from another tab, including after deletion. Clarified the source replacement prompt.
+- Rejected contradictory relationship metadata before snapshot migration. Disabled unavailable preview actions for source-free files with inherited object names.
+- Labeled local analysis measurements more clearly. Kept the portable graph, bundle and database versions unchanged.
+- Required all browser suites, independent readers, accessibility results, benchmark budgets and verified source packaging in the release workflow. See [release notes](docs/release/RELEASE_NOTES.md) and [known limits](docs/release/KNOWN_LIMITATIONS.md).
+
 ## 2026-12-14 - Phase 9, product workflows
 
 - Unified import and workspace commands. Added discoverable palette shortcuts and an opt-out for the global binding. Fixed focus after saving a bookmark name.

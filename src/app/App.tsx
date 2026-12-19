@@ -1,3 +1,4 @@
+import { readSource } from "@/core/source/document";
 import { recordFailure } from "@/core/diagnostics/issues";
 import { UpdateZip } from "@/features/project-import/UpdateZip";
 import { PerformanceDialog } from "@/features/performance/PerformanceDialog";
@@ -125,7 +126,7 @@ export default function App() {
 
   // Saved IndexedDB workspaces
   const catalog = useCatalog();
-  const [linked, setLinked] = useState<string | null>(null);
+  const [linked, setLinked] = useState<Pick<SavedWorkspaceRecord, "id" | "savedAt"> | null>(null);
   const { items: savedWorkspaces, refresh: refreshSavedWorkspaces } = catalog;
   const [saveToastState, setSaveToastState] = useState<"idle" | "saved">("idle");
 
@@ -172,12 +173,12 @@ export default function App() {
     (
       graph: ProjectGraph,
       saved?: SavedWorkspaceRecord["navigation"],
-      local = false,
+      savedAt?: string,
       view?: SavedView,
     ) => {
       setCommandPaletteOpen(false);
       mark(new Map());
-      setLinked(local ? graph.id : null);
+      setLinked(savedAt ? { id: graph.id, savedAt } : null);
       setActiveGraph(graph);
       setSaveToastState("idle");
       explorer.load(graph, saved);
@@ -213,18 +214,21 @@ export default function App() {
 
   const handleSaveCurrentWorkspace = async () => {
     if (!activeGraph) return;
+    const existing = savedWorkspaces.find((item) => item.id === activeGraph.id);
     if (
-      linked !== activeGraph.id &&
-      savedWorkspaces.some((item) => item.id === activeGraph.id) &&
+      linked?.id !== activeGraph.id &&
+      existing &&
       !window.confirm(
-        "Replace the existing local project with this imported snapshot and keep its views?",
+        "Replace this local project, including any retained source, and keep its views and decisions?",
       )
     )
       return;
     try {
       setSaveToastState("idle");
-      await saveWorkspaceLocally(activeGraph, true, explorer.nav);
-      setLinked(activeGraph.id);
+      const expected =
+        existing && linked?.id === activeGraph.id ? linked.savedAt : existing?.savedAt;
+      const saved = await saveWorkspaceLocally(activeGraph, true, explorer.nav, expected ?? null);
+      setLinked({ id: saved.id, savedAt: saved.savedAt });
       setStorageError(null);
       await refreshSavedWorkspaces();
       setSaveToastState("saved");
@@ -339,7 +343,7 @@ export default function App() {
           onDownloadDemoZip={handleDownloadDemoZip}
           onOpenSavedWorkspace={(rec, view) => {
             cancel();
-            activateLoadedGraph(rec.graph, rec.navigation, true, view);
+            activateLoadedGraph(rec.graph, rec.navigation, rec.savedAt, view);
           }}
           onDeleteSavedWorkspace={async (id) => {
             if (
@@ -371,7 +375,7 @@ export default function App() {
     explorer.applyView(activeGraph, view);
   };
   const isLinked =
-    linked === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id);
+    linked?.id === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id);
   const sidebar = (
     <LeftSidebar
       openArchitecture={openArchitecture}
@@ -526,7 +530,7 @@ export default function App() {
               id={activeGraph.id}
               name={activeGraph.name}
               saved={isLinked}
-              data={linked === activeGraph.id ? catalog.books.get(activeGraph.id) : undefined}
+              data={linked?.id === activeGraph.id ? catalog.books.get(activeGraph.id) : undefined}
               update={catalog.updateBook}
               state={currentView}
               saveProject={handleSaveCurrentWorkspace}
@@ -627,7 +631,7 @@ export default function App() {
         open={(fileId, line) => setSourcePreviewTarget({ fileId, line })}
         file={previewFileObj}
         sourceText={
-          sourcePreviewTarget ? activeGraph.sourceContents[sourcePreviewTarget.fileId] : undefined
+          sourcePreviewTarget ? readSource(activeGraph, sourcePreviewTarget.fileId) : undefined
         }
         highlightedLine={sourcePreviewTarget?.line ?? null}
         onClose={() => setSourcePreviewTarget(null)}
@@ -673,7 +677,7 @@ export default function App() {
             );
           },
           source:
-            selectedNodeId && activeGraph.sourceContents[selectedNodeId] !== undefined
+            selectedNodeId && readSource(activeGraph, selectedNodeId) !== undefined
               ? () => setSourcePreviewTarget({ fileId: selectedNodeId, line: 1 })
               : undefined,
         })}

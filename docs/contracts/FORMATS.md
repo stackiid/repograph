@@ -99,3 +99,7 @@ repograph_profiles stores a version 1 collection with a revision and up to 24 pr
 Version 2 view books accept an optional journal of version 1. Existing books without the field remain valid and the prior version 1 view migration is preserved. A journal holds up to 100 entries, subject to the 2 MiB book limit. Each entry has a unique revision-derived ID, kind Decision or Note, title up to 120 characters, Markdown body up to 16384 characters, nullable module and view links, and update timestamp. The module is a canonical project-relative path. Missing modules are handled in the UI. View names must exist in the book.
 
 Old app versions can reject books containing a journal. Export entries before downgrading. The Markdown download is independent of project and view serialization. Graph version 1.2.0 and the IndexedDB database version are unchanged.
+
+## Phase 10 consistency checks
+
+Each ordered file pair occurs at most once. Resolved evidence has unique statement identifiers across the graph. Its distinct kinds must equal the edge kinds without duplicates. The first present kind in the shared relationshipKinds priority order supplies primaryKind. Any confirmed statement yields confirmed confidence, otherwise all must be inferred. The runtime guard applies before upgrading older graphs. The structural schema alone cannot express these checks. Workspace savedAt is local concurrency metadata and stays outside the graph download.

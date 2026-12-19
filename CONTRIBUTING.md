@@ -11,7 +11,7 @@ npm run verify
 npm run dev
 ```
 
-Open the URL shown by Vite. Stop the server with Ctrl+C. For the full CI check, set up [browser QA](docs/testing/TEST_STRATEGY.md) and run `npm run ci`. Production hosting uses the entire dist directory. Keep index.html and repograph-sw.js together.
+Open the URL shown by Vite. Stop the server with Ctrl+C. For the full CI check, set up [browser QA](docs/testing/FINAL_ACCEPTANCE.md) and run `npm run ci` followed by `npm run benchmark`. Keep [the inventory](docs/release/CHANGES_10.md) aligned with any file additions and removals. Production hosting uses the entire dist directory. Keep index.html and repograph-sw.js together.
 
 ## Preparing a change
 

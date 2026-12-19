@@ -1,3 +1,4 @@
+import { relationshipKinds } from "../contracts/relationships";
 import { rememberBindings, type ModuleBindings } from "../symbols/bindings";
 import { goResolver } from "../resolution/go";
 import { javaResolver } from "../resolution/java";
@@ -204,17 +205,8 @@ export async function linkRelationships(
   }
 
   const assemblyStart = performance.now();
-  const priorityOrder: RelationshipKind[] = [
-    "import",
-    "re-export",
-    "dynamic-import",
-    "jsx-reference",
-    "hook-usage",
-    "call-reference",
-  ];
-
   const rawEdges: RelationshipEdge[] = Array.from(edgeAccumulator.values()).map((item) => {
-    const kinds = priorityOrder.filter((k) => item.kinds.has(k));
+    const kinds = relationshipKinds.filter((k) => item.kinds.has(k));
     const primaryKind = kinds[0] ?? "import";
     return {
       id: `edge:${escapeEdgePart(item.source)}->${escapeEdgePart(item.target)}`,

@@ -1,0 +1,49 @@
+# Integrated acceptance
+
+Use an extracted source tree, Node 24 with npm 11, and Python 3.12 in an isolated environment. Run from RepoGraph on a Linux development host. The commands below match the checks before the Pages deployment job. Browser tools run only in test contexts. Choose a separate directory for their dependencies.
+
+```sh
+set -e
+npm run check:dependencies
+npm ci --legacy-peer-deps --ignore-scripts --no-audit
+npm ls --all
+python -m pip install playwright==1.62.0 pypdf==6.21.4 jsonschema==4.26.0 Pillow==13.0.0
+python -m playwright install --with-deps chromium
+qa="$(mktemp -d)"
+npm install --prefix "$qa" --ignore-scripts --no-audit --no-fund --save-exact axe-core@4.10.3 mermaid@11.17.2 marked@15.0.12 @guidepup/virtual-screen-reader@0.33.0
+node_modules/.bin/esbuild "$qa/node_modules/@guidepup/virtual-screen-reader" --bundle --format=iife --platform=browser --global-name=Guidepup --outfile="$qa/reader.js"
+export AXE_JS="$qa/node_modules/axe-core/axe.min.js"
+export RG_READER="$qa/reader.js"
+export MERMAID_JS="$qa/node_modules/mermaid/dist/mermaid.min.js"
+export MARKED_JS="$qa/node_modules/marked/lib/marked.umd.js"
+npm run ci
+npm run benchmark
+```
+
+If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path and skip browser installation. The install with system dependencies may require admin rights. For a prepared host the Playwright Chromium install alone is sufficient. Use normal Python assertions. The default runs suites sequentially. Optionally export `RG_QA_JOBS=3` to run three in parallel on a host with sufficient memory. Measure benchmarks separately.
+
+## How to interpret the gates
+
+- `npm run verify` checks dependencies, TypeScript, AST lint, unit and integration tests, schema, architecture, production build, Pages output and workflow, packaging tests and document evidence. It requires no browser or registry after installation.
+- `npm run test:browser` runs the workflow and integration smoke tests with axe after a build. `npm run test:release` runs all eleven suites on the built app. It requires the four QA bundles above, Python consumers and successful axe results in every suite. It also requires a virtual reader pass. `npm run ci` runs verify and the complete browser gate.
+- `npm run benchmark` enforces the previously recorded budgets. For additional workloads run `python -B tests/browser/NAME.py` with NAME set to benchmark, renderer, source_benchmark, export_benchmark, png_benchmark and incremental_benchmark. See [measurements](PERFORMANCE_BENCHMARKS.md).
+- Inspect the diff and license inventory, run the [interaction checklist](MANUAL_QA.md) and follow the [release process](../release/RELEASE_PROCESS.md) for real build upgrades, archive comparisons and a clean rebuild. Automated checks can miss confusing labels, visual defects and problems on particular devices.
+
+## Acceptance coverage
+
+The browser column gives the phase script suffix under `tests/browser/phase`. Numbered ranges link back to the [feature records and implementation tests](../features/PHASE_STATUS.md). The [Phase 10 report](../release/PHASE_10_REPORT.md) records this release's results.
+
+| Features | Behavior exercised | Browser |
+|---|---|---|
+| 001 to 008 | Clean subpath, separate demo, ZIP bounds and failures, cancel and retry, worker or fallback, partial analysis, storage damage | 01, 07, 09 |
+| 009 to 013 | Language scope, aliases, framework and symbol evidence, call and data-flow uncertainty, legacy restore | 02 |
+| 014 to 024 | Cycle membership, formulas, candidates, risk reasons, architecture rule configuration, invalid rules and saved findings | 03 |
+| 025 to 034 | Five layouts, graph and table selection, path directions, focus depth, clusters, contributors, search and filters, palette, history, bookmarks, legend, overview | 01, 04 |
+| 035 to 042 | Inert source, bounded project search, definitions, references, impact, comparisons and qualified routes, components and tests | 02, 05 |
+| 043 to 049 and 6.1 | Real downloads, XML and image decode, CSV cells, Mermaid render, Markdown, JSON schema, portable snapshot import, PDF reader, PNG pixel rows and metadata | 06, 061, 10 |
+| 050 to 054 | Persisted dashboard, notes and views, draft recovery, quota, save, reload, delete, clear, update parity and offline cache recovery | 01, 07, 10 |
+| 055 to 060 | Network inventory, strict mode, masks, reviewed diagnostics, keyboard, virtual reader, reduced motion, timing samples and dependency policy | 08, 10 and benchmark |
+| 061 to 069 | Onboarding, preferences, commands, bundled extensions, profiles, journal and JSX relationships, contribution templates and Pages automation | 09 and static gates |
+| 070 | Competing writes, source-free keys, contradictory evidence, offline migration and round trips, upgrade and ZIP checks | 10 and release checks |
+
+Hostile path, decompression and resource-limit fixtures run with the unit tests. They also cover nested snapshot validation, malformed messages, escaping, CSV formulas, sensitive strings and extension manifests. Network assertions distinguish loading the static app, optional installation or updates and explicitly requested public import. Tests use synthetic repositories, mocked GitHub responses and local servers. Never substitute a private upload for a fixture.

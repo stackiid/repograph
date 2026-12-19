@@ -16,8 +16,12 @@
     "check:pages": "node tests/pages.mjs",
     "check:docs": "python -B tests/verify_release.py",
     "test:browser": "python -B tests/browser/ci.py",
-    "verify": "npm run check:dependencies && npm run typecheck && npm run lint && npm test && npm run check:schema && npm run check:architecture && npm run build && npm run check:pages && npm run check:docs",
-    "ci": "npm run verify && npm run test:browser"
+    "verify": "npm run check:dependencies && npm run typecheck && npm run lint && npm test && npm run check:schema && npm run check:architecture && npm run build && npm run check:pages && npm run test:packaging && npm run check:docs",
+    "test:release": "python -B tests/browser/release_suite.py",
+    "test:packaging": "python -B -m unittest discover -s tests/release",
+    "benchmark": "python -B tests/browser/phase08_benchmark.py",
+    "package:source": "python -B tests/verify_release.py --create",
+    "ci": "npm run verify && npm run test:release"
   },
   "dependencies": {
     "@babel/parser": "7.29.9",

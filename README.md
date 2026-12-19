@@ -2,6 +2,8 @@
 
 Explore a repository as a dependency graph in your browser. Choose a local ZIP, import a RepoGraph snapshot, or open a labeled demo. Public GitHub import is optional. Local analysis works without a backend, accounts or an AI service.
 
+See the [Phase 10 release notes](docs/release/RELEASE_NOTES.md) and [supported scope and limitations](docs/release/KNOWN_LIMITATIONS.md).
+
 ## Run locally
 
 Use npm with a recent Node 22 or 24 release. The verification environment used Node 24.24.0 and npm 11.21.3.
@@ -24,6 +26,8 @@ Use the URL printed by Vite. For production, run `npm run build` and serve the e
 6. Reopen a saved workspace from the landing screen. Delete one project or clear saved data from settings after confirmation. Clearing saved data leaves the current in-memory session open.
 
 ## Work with saved projects
+
+If another tab saves or removes your project, export the work in the older tab before reloading. A conflict stops the save. When a snapshot shares a local ID, review the replacement prompt carefully. An analysis-only copy can replace a workspace that includes source.
 
 - **Saved projects** shows the last analysis, save time, file types, links and findings. Open the project or select a named view directly. Refresh to see saves from another tab.
 - **Saved views** captures the graph filters, layout and selected file or edge. Save the project locally first. Give the view a name and add notes or comma-separated tags. Editing preserves the original graph settings unless you check the replacement option. Export views downloads a separate JSON record with the named views and their notes. This file is for review and has no import action.
@@ -99,6 +103,7 @@ See the [local workflows guide](docs/architecture/WORKFLOWS.md), [contributor gu
 
 ## Project records
 
+- [Phase 10 verification](docs/release/PHASE_10_REPORT.md), [file inventory](docs/release/CHANGES_10.md) and [full QA setup](docs/testing/FINAL_ACCEPTANCE.md)
 - [Phase 9 verification](docs/release/PHASE_09_REPORT.md) and [file inventory](docs/release/CHANGES_09.md)
 
 - [Phase 8 verification](docs/release/PHASE_08_REPORT.md) and [file inventory](docs/release/CHANGES_08.md)
@@ -116,4 +121,4 @@ See the [local workflows guide](docs/architecture/WORKFLOWS.md), [contributor gu
 - [Architecture](docs/architecture/SYSTEM_OVERVIEW.md), [security and privacy](docs/architecture/SECURITY_AND_PRIVACY.md) and [performance](docs/architecture/PERFORMANCE.md)
 - [Testing](docs/testing/TEST_STRATEGY.md), [contributing](CONTRIBUTING.md) and [release process](docs/release/RELEASE_PROCESS.md)
 
-This delivery includes Phase 6.1 high-resolution PNG export and Features 001 through 069. Phase 10 remains pending.
+This release includes all 70 features and Phase 6.1 high-resolution PNG export. The owner has not selected a redistribution license.

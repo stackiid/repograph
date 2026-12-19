@@ -27,6 +27,12 @@ for (const [, command] of workflow.matchAll(/npm run ([\w:-]+)/g))
   assert(manifest.scripts[command], command);
 for (const required of [
   "npm run ci",
+  "npm run benchmark",
+  "npm run package:source",
+  "RG_READER:",
+  "MERMAID_JS:",
+  "MARKED_JS:",
+  "AXE_JS:",
   "npm run check:dependencies",
   "path: ./dist",
   "github.ref == 'refs/heads/main'",

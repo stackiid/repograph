@@ -157,3 +157,17 @@ Reviewed captured production layouts at 1400 by 900, 1440 by 940 and 375 by 812.
 | Open Design system, filter by alias, inspect props, switch to mobile and open the source line. | Pass. One definition had three sites in two files. The unresolved site stayed separate. Only static names appeared, with a warning for spread syntax. |
 
 Across ten browser suites, all 45 sampled axe violation lists were empty, eight from Phase 9. The checks do not certify accessibility compliance.
+
+## Phase 10 on 14 December 2026
+
+Reviewed rendered Chromium screenshots at 1400 by 900, 375 by 812 and 1440 by 940 with reduced motion. Repeated the width checks after responsive reflow. The keyboard, virtual reader, conflict and network results below use scripted interactions on the production build. No physical device, native screen reader or independent human session was used.
+
+| Repeatable review step | Observation |
+|---|---|
+| Load a new profile at desktop width, then switch to a phone viewport. | The local ZIP area, guide and demo remain distinct. On mobile the controls wrap and the page scrolls vertically. No body width overflow. |
+| Open Limits and privacy, change interface size to Larger, close with Escape. | The close action stays visible. The guide buttons wrap onto two lines. Focus returns to the settings control. |
+| Open the isolated demo, then Insights and Design system. Return to desktop width and select Profiles. | The graph fits at overview scale on mobile. Use zoom or Table View for detail. Numbered candidate totals and consumer rows remain readable. Desktop shows selected evidence and labeled profile fields. |
+| Use Tab, Enter, Space and Escape to enable strict mode, then Ctrl+K to import the legacy graph, select a file, view source, save and export offline. | The public field disables. JSON and portable downloads agree. Reimport disables preview for absent source. Declining replacement retains the original source. Only the initial page GET was observed. |
+| Open the table and drawer at tablet width, inspect a source-free name and close with Escape. | Source commands stay unavailable and focus returns to the drawer trigger. |
+| Review virtual reader output for settings, table, tabs and source. Check reduced motion, contrast and focus in the earlier journeys as well. | Required reader assertions passed. All 48 axe scans across eleven suites reported no violations. Manual checks on real screen readers are still useful before accessibility claims. |
+| Save from a second tab, try the older copy, then repeat after another tab deletes the project. | A readable conflict alert appears. Export stays enabled. The older tab cannot recreate the deleted record on that stale save. |

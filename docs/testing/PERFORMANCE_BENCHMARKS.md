@@ -275,3 +275,45 @@ On 2026-12-14 the Phase 9 production build ran the same Phase 8 script and thres
 | 800 | 1152.5 | 588.2 | 3.5 | 176.2 | 0.9 | 3.2 | 73.9 | 118.4 |
 
 Every median budget passed. Synthetic TypeScript chains exercise the core workflow. These timings cannot establish interactive performance on a large JSX map, a heavily annotated project or a particular device. They are separate from clean-extraction verification.
+
+## Phase 10 integrated release on 14 December 2026
+
+[Raw samples](phase10-measurements.json) and [setup](FINAL_ACCEPTANCE.md). Production build on Linux x86-64 with Chromium 158.0.8127.0. The shared environment exposed nine processors and about 9.7 GiB of memory. Node 24.24.0 and Vite 7.3.8 built the application. Each workload used three trials per size. The seven workloads include 69 trials. Results below are medians in milliseconds except counts and bytes.
+
+### Primary gate
+
+The `phase08_benchmark.py` TypeScript chain uses one node per file and one link between successive files. The 1440 by 960 browser measures opening from ZIP selection to graph attachment and two frames. Session timers record individual stages. They are independently sampled and need not sum to open time. Heap is a single usedJSHeapSize sample per page after opening, excluding some process and worker memory. It is not a peak.
+
+| Files and nodes | Edges | ZIP bytes | Heap bytes | Extraction | Parse | Resolve | Construct | Metrics | Analysis | Open |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 19 | 3274 | 15650120 | 11.1 | 24.8 | 2.4 | 0.1 | 1.5 | 42.9 | 279.4 |
+| 200 | 199 | 33453 | 21616997 | 104.2 | 59.1 | 17.6 | 0.4 | 3.2 | 193.7 | 488.3 |
+| 800 | 799 | 134853 | 18882989 | 389.6 | 159.2 | 103.7 | 1 | 7.3 | 657.4 | 1158.3 |
+
+| Files | Layout | Render | Filter | Search | Save | JSON |
+|---|---|---|---|---|---|---|
+| 20 | 0.5 | 54.2 | 0.1 | 0.8 | 23.4 | 21 |
+| 200 | 1 | 104.2 | 0.3 | 1.2 | 25.3 | 46.5 |
+| 800 | 4.1 | 137.1 | 1 | 2.9 | 60.2 | 83.3 |
+
+All medians passed. Open budgets at 20, 200 and 800 files were 1,800, 3,500 and 8,000 ms. Analysis budgets were 500, 1,500 and 4,000 ms. Shared ceilings were 1,500 for layout, 3,000 for rendering, 500 for filtering, 1,000 for search, 1,500 for saving and 2,000 for JSON export. These thresholds apply to the primary gate only.
+
+### Additional workloads
+
+The browser scripts use different actions and time boundaries. The incremental script changes one file and compares exports with a full import. The source search includes debounce. PNG download includes raster generation. The final column times the separate full dashboard workflow's risk view.
+
+| Files | Reused | Update | Full | Source search | Regex | Compare | SVG | Markdown | PNG download | Risk |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 20 | 19 | 14.2 | 48.4 | 194.3 | 193.4 | 74.4 | 51.9 | 75.0 | 1842.3 | 46.3 |
+| 200 | 199 | 97.1 | 216 | 202.1 | 195.5 | 96.7 | 52.2 | 101.9 | 2448.6 | 39.7 |
+| 800 | 799 | 469.2 | 655.5 | 200.4 | 300.4 | 184.1 | 36.5 | 130.5 | 2973.0 | 63.6 |
+
+The layered renderer workload links files across groups of 20. The display can aggregate nodes and edges. Counts of rendered elements differ from the underlying graph. Table View and filtering remain available.
+
+| Files | Edges | ZIP bytes | Open | Query | Display nodes | Display edges |
+|---|---|---|---|---|---|---|
+| 40 | 40 | 5757 | 306.9 | 48.1 | 40 | 40 |
+| 100 | 160 | 15192 | 354.2 | 81.6 | 100 | 160 |
+| 200 | 360 | 31298 | 650.7 | 133.8 | 200 | 360 |
+| 400 | 760 | 64131 | 963.6 | 40.2 | 20 | 19 |
+| 800 | 1560 | 129837 | 995.2 | 46.8 | 40 | 39 |

@@ -1,6 +1,6 @@
 # Feature index
 
-Features 001 through 069 are complete for their documented scope. Feature 070 remains pending. See [status and evidence](PHASE_STATUS.md).
+Features 001 through 070 are complete for their documented scope. See [integrated acceptance](../release/PHASE_10_REPORT.md). See [status and evidence](PHASE_STATUS.md).
 
 - 001 [Baseline audit and feature inventory](feature-001-baseline-audit-and-feature-inventory.md)
 - 002 [Feature-based architecture](feature-002-feature-based-architecture.md)

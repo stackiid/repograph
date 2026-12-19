@@ -6,6 +6,6 @@ When changing a parser, declare supported languages and limits in the registry a
 
 Run the [test strategy](../testing/TEST_STRATEGY.md) and record what was actually executed. Separate existing baseline gaps from regressions. The supplied project has no license file. This phase makes no licensing choice.
 
-## Phase 9 quality gates
+## Release quality gates
 
-Run npm run verify for offline checks after installation and npm run ci with the documented QA tools. The pinned project lock did not change. The syntax checks use the existing TypeScript compiler, and the Chromium workflow uses the existing Playwright and axe test tools outside the shipped app. See [review roles and proposal steps](../community/GOVERNANCE.md), [extension review](../architecture/EXTENSIONS.md) and [release steps](../release/RELEASE_PROCESS.md).
+Run npm run verify for offline checks after installation and `npm run ci` and `npm run benchmark` with the [documented QA tools](../testing/FINAL_ACCEPTANCE.md). The pinned project lock did not change. The syntax checks use the existing TypeScript compiler, and the Chromium workflow uses the existing Playwright and axe test tools outside the shipped app. See [review roles and proposal steps](../community/GOVERNANCE.md), [extension review](../architecture/EXTENSIONS.md) and [release steps](../release/RELEASE_PROCESS.md).

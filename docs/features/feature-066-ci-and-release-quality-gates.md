@@ -58,3 +58,7 @@ Dependency checks, 371-file lint, all 227 tests, build, static pair and four nes
 ## Limitations and recovery
 
 The lint rules target specific source patterns and can miss other style issues. Hosted Actions, repository permissions and public deployment were outside the local run. Restore the matching source, lockfile and static pair for rollback. See the [release procedure](../release/RELEASE_PROCESS.md) for build rollback.
+
+## Phase 10 verification
+
+The release workflow now runs all eleven browser suites, performance budgets and source packaging. Use the [current setup](../testing/FINAL_ACCEPTANCE.md). See [Feature 070](feature-070-integrated-acceptance-and-release-hardening.md).
