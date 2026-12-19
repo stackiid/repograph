@@ -85,3 +85,13 @@ Settings accept up to 64 case-sensitive project-relative file names or slash-ter
 The preview and source search also mask recognizable text. Source retained for explicit Save or source-inclusive export remains original. Excluded, unrecognized, split, encoded or suppressed values, names, notes and foreign metadata can still expose sensitive data. Review every export. A missing footer can hide the remainder of a file.
 
 Diagnostics export is a separate [allowlisted projection](../contracts/FORMATS.md). It ignores even the masked finding text. No stack, raw error, URL, path, source or graph object is forwarded. A reviewed file can still describe project scale and environment. The user must decide whether to share it.
+
+## Phase 9 additions
+
+The application adds no runtime destination. No uploaded script is evaluated. Only statically imported, reviewed code may register an adapter. Browser APIs cannot confine a malicious code contribution. Review all code before building. See [extension boundaries](EXTENSIONS.md).
+
+A profile may reveal names and relative folders. Its file is a limited JSON data document. Import checks size, UTF-8, version, unique keys and types before replacing a draft. No arbitrary expression or regular expression is accepted. The profile collection and guide preferences are local to the browser origin. A profile filters already recorded candidates. It cannot prove the absence of credentials.
+
+Authored decisions can contain confidential rationale. The app displays Markdown as text. Keep the local browser profile private. Export Markdown writes the chosen entry and its links. Treat downloaded files as private. Project snapshots, support diagnostics and view export exclude journal entries. Removing a saved workspace deletes its journal. Clear Local Data removes workspaces, view books, local profiles and the preference key. Current in-memory UI choices can be written again after later changes. Removal of the offline shell remains separate.
+
+Build and test setup can contact package registries and the Playwright browser distributor. The hosted workflow also uses GitHub Actions and Pages. These are maintainer tools outside the running app.

@@ -18,6 +18,13 @@ function SourceLine({
 }) {
   const [start, setStart] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  function changePart(next: number) {
+    // Keep Escape and Tab inside the dialog when the current button becomes disabled.
+    if (next === 0 || next + chunk >= text.length) {
+      ref.current?.closest<HTMLElement>(".source-scroll")?.focus({ preventScroll: true });
+    }
+    setStart(next);
+  }
   useEffect(() => {
     if (active) ref.current?.scrollIntoView({ block: "center", behavior: "instant" });
   }, [active]);
@@ -33,11 +40,11 @@ function SourceLine({
       <div>
         {text.length > chunk && (
           <div className="source-controls">
-            <button disabled={!start} onClick={() => setStart(start - chunk)}>
+            <button disabled={!start} onClick={() => changePart(start - chunk)}>
               Previous part
             </button>
             Characters {start + 1} to {Math.min(start + chunk, text.length)} of {text.length}
-            <button disabled={start + chunk >= text.length} onClick={() => setStart(start + chunk)}>
+            <button disabled={start + chunk >= text.length} onClick={() => changePart(start + chunk)}>
               Next part
             </button>
           </div>
@@ -58,6 +65,13 @@ export function SourceLines({
   line: number;
   jump: (n: number) => void;
 }) {
+  const region = useRef<HTMLDivElement>(null);
+  function changePage(next: number) {
+    if (next <= PAGE_LINES || next + PAGE_LINES > doc.count) {
+      region.current?.focus({ preventScroll: true });
+    }
+    jump(next);
+  }
   const [input, setInput] = useState(String(line));
   useEffect(() => setInput(String(line)), [line]);
   const rows = doc.page(line),
@@ -85,10 +99,10 @@ export function SourceLines({
         </label>
         of {doc.count}
         <button disabled={!valid}>Go to line</button>
-        <button type="button" disabled={first === 1} onClick={() => jump(first - PAGE_LINES)}>
+        <button type="button" disabled={first === 1} onClick={() => changePage(first - PAGE_LINES)}>
           Previous page
         </button>
-        <button type="button" disabled={last === doc.count} onClick={() => jump(last + 1)}>
+        <button type="button" disabled={last === doc.count} onClick={() => changePage(last + 1)}>
           Next page
         </button>
         <span role="status">
@@ -96,6 +110,7 @@ export function SourceLines({
         </span>
       </form>
       <div
+        ref={region}
         className="source-scroll"
         tabIndex={0}
         role="region"

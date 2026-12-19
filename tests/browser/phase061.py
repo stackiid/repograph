@@ -109,6 +109,7 @@ def check(browser, url):
     select("Resolution").select_option("16384")
     btn("Download PNG").click()
     expect(btn("Cancel export")).to_be_visible()
+    expect(btn("Back to exports")).to_be_focused()
     press("Escape")
     expect(btn("Export PNG")).to_be_focused()
     press("Escape")

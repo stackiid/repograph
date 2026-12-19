@@ -50,6 +50,8 @@ export function NavigationPanel({
             say("Enter a unique name. Up to 100 bookmarks.");
             return;
           }
+          // The submit button becomes disabled on success. Retain keyboard focus in the dialog.
+          e.currentTarget.querySelector("input")?.focus();
           setNav(next);
           say(editing ? "Bookmark renamed" : "Bookmark added");
           edit(undefined);

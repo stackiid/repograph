@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -28,22 +30,29 @@ jobs:
           cache: "npm"
 
       - name: Check dependency inventory
-        run: node tests/dependencies.mjs
+        run: npm run check:dependencies
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --ignore-scripts --no-audit
 
-      - name: Run TypeScript type check
-        run: npx --no-install tsc --noEmit
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Run Vitest unit and hygiene test suites
-        run: npx --no-install vitest run
+      - name: Prepare isolated Chromium checks
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-audit --no-fund --save-exact axe-core@4.10.3
 
-      - name: Build static production bundle
-        run: npm run build
+      - name: Verify code, Pages build, keyboard and accessibility
+        env:
+          AXE_JS: ${{ runner.temp }}/qa/node_modules/axe-core/axe.min.js
+        run: npm run ci
 
       - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
@@ -53,7 +62,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

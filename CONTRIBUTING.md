@@ -1,26 +1,25 @@
 # Contributing to RepoGraph
 
-Thank you for contributing to RepoGraph. Because RepoGraph analyzes user source repositories in browser memory, every contribution must uphold strict privacy, safety, accessibility, and static-analysis honesty standards.
+## Clean checkout
 
-## Engineering Rules
+Use Node 24, npm 11 and Python 3.12. From the extracted RepoGraph directory, run the following commands. The lockfile uses legacy peer resolution. Install scripts are disabled.
 
-1. **Frontend-Only Architecture:** Never introduce backend servers, proxy endpoints, telemetry trackers, or external AI APIs.
-2. **Untrusted Input Safety:** Treat all archive paths and file contents as untrusted input. Never evaluate uploaded code or render unescaped source strings as HTML.
-3. **Pure Core Logic:** Keep parsers, resolvers, graph metrics, and layouts in `src/core/` free of React imports so they can be verified directly with Vitest.
-4. **Visual & Copy Standards:**
-   - Do not use emojis anywhere in UI components, sample data, or documentation.
-   - Use standard hyphens (`-`) or colons rather than em dashes.
-   - Adhere strictly to semantic CSS design tokens in `src/index.css` (deep charcoal, teal, cool blue, green, amber, red - no purple/violet hues).
-   - Never rely on color alone to distinguish relationship types or node states.
-
-## Verification Checklist Before Opening a Pull Request
-
-```bash
-npx --no-install tsc --noEmit
-npx --no-install vitest run
-node tests/architecture.mjs
-python tests/verify_release.py
-npm run build
+```sh
+npm run check:dependencies
+npm ci --ignore-scripts --legacy-peer-deps --no-audit
+npm run verify
+npm run dev
 ```
 
-See the [contributor guide](docs/contributing/CONTRIBUTOR_GUIDE.md) for module boundaries and browser checks.
+Open the URL shown by Vite. Stop the server with Ctrl+C. For the full CI check, set up [browser QA](docs/testing/TEST_STRATEGY.md) and run `npm run ci`. Production hosting uses the entire dist directory. Keep index.html and repograph-sw.js together.
+
+## Preparing a change
+
+1. Read the [module map](docs/architecture/SYSTEM_OVERVIEW.md), [standards](docs/contributing/CONTRIBUTOR_GUIDE.md) and [governance](docs/community/GOVERNANCE.md). Use a proposal for changes affecting data formats, security, dependencies, accessibility or public interfaces.
+2. Work on a focused branch. Include a synthetic reproduction and tests covering valid input, missing information, errors and recovery. Keep parsing, domain logic, storage and React presentation separate.
+3. Review the [privacy boundaries](docs/architecture/SECURITY_AND_PRIVACY.md) and [extension contract](docs/architecture/EXTENSIONS.md). Never upload real repositories, credentials, private paths or user diagnostics to an issue.
+4. Run the checks above, update feature and architecture records and use the pull request template. List any skipped checks. Include rollback and compatibility information.
+
+## Ownership and licensing
+
+No project license has been selected by the owner. This repository supplies no grant of redistribution rights. Do not add license text or assume a license for contributions. Check permission with the owner before contributing or redistributing. Preserve third-party notices and review [dependency terms](docs/dependencies/REVIEW.md).

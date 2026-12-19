@@ -13,7 +13,9 @@ import type { AnalysisSettings as AnalysisOptions } from "@/core/security/exclus
 
 import type { MotionPreference } from "../../shared/hooks/useMotion";
 
+import { Personalization, type Controls } from "./Personalization";
 interface SettingsPrivacyModalProps {
+  controls: Controls;
   graph?: import("@/core/contracts/types").ProjectGraph;
   lastFailure?: import("@/core/diagnostics/operationError").OperationStage;
   open: boolean;
@@ -30,6 +32,7 @@ interface SettingsPrivacyModalProps {
 
 export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
   graph,
+  controls,
   lastFailure,
   open,
   onClose,
@@ -203,6 +206,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             </div>
           </section>
 
+          <Personalization {...controls} />
           {/* Keyboard Shortcuts Reference */}
           <section className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-raised)]/40 p-3 space-y-1.5">
             <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
@@ -213,7 +217,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
                 <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
                   Ctrl/Cmd + K
                 </kbd>{" "}
-                Command Palette
+                Command Palette {controls.display.shortcut ? "" : "(disabled)"}
               </div>
               <div>
                 <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
@@ -233,8 +237,8 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             <div>
               <div className="font-semibold text-[var(--text-primary)]">Remove workspace data</div>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Clears projects, views, drafts and preferences. The open project stays in memory.
-                Manage offline launch separately.
+                Clears projects, views, drafts, decisions, profiles and preferences. The open
+                project stays in memory. Manage offline launch separately.
               </p>
             </div>
             <button
@@ -242,7 +246,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
               onClick={async () => {
                 if (
                   !window.confirm(
-                    "Clear all saved RepoGraph workspaces, views, drafts and preferences from this browser?",
+                    "Clear all saved RepoGraph workspaces, views, drafts, decisions, profiles and preferences from this browser?",
                   )
                 )
                   return;

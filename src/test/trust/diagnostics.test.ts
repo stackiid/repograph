@@ -35,7 +35,7 @@ it("projects only aggregate counts, bounded timings and known issue categories",
   const report = diagnosticReport(graph);
   for (const value of sensitive) expect(report).not.toContain(value);
   const data = JSON.parse(report);
-  expect(data.appVersion).toBe("phase-8");
+  expect(data.appVersion).toBe("phase-9");
   expect(data.counts).toMatchObject({ files: 1, patternCandidates: 1 });
   expect(data.issues).toContainEqual(expect.objectContaining({ stage: "parser", warnings: 1 }));
   expect(data.issues).toContainEqual(

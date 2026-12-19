@@ -24,7 +24,7 @@ def verify_docs():
         assert f"({doc.name})" in row[1] and f"({doc.name})" in index, feature
         assert row[3].strip() in {"PLANNED","PARTIAL","BLOCKED","IN_PROGRESS","IMPLEMENTED-UNVERIFIED","EXISTING-VERIFIED","COMPLETE"}
         assert row[3].strip() in doc.read_text()
-        assert (row[3].strip()=="COMPLETE") == (n<=60), feature
+        assert (row[3].strip()=="COMPLETE") == (n<=69), feature
     for file in [*ROOT.glob("*.md"), *(ROOT/"docs").rglob("*.md")]:
         for link in re.findall(r'\[[^\]\n]+\]\(([^)\n]+)\)',file.read_text()):
             if not link.startswith(("http:", "https:", "#")):
@@ -32,10 +32,12 @@ def verify_docs():
     assert "(PNG_EXPORT.md)" in index and "(PNG_EXPORT.md)" in registry
     assert "COMPLETE" in (DOCS / "PNG_EXPORT.md").read_text()
     assert (ROOT / "tests/browser/phase061.py").is_file()
-    for name in ("browser/phase07.py", "browser/phase08.py", "browser/phase08_benchmark.py", "dependencies.mjs"):
+    for name in ("browser/phase07.py", "browser/phase08.py", "browser/phase08_benchmark.py", "browser/phase09.py", "browser/ci.py", "lint.mjs", "pages.mjs", "dependencies.mjs"):
         assert (ROOT / "tests" / name).is_file(), name
+    for name in ("ISSUE_TEMPLATE/bug.md", "ISSUE_TEMPLATE/proposal.md", "pull_request_template.md", "workflows/deploy.yml"):
+        assert (ROOT / ".github" / name).is_file(), name
     assert (ROOT / "src/features/offline/shell.js").is_file()
-    print("PASS 70 feature documents, index, status rows through Phase 8, Phase 6.1 PNG addendum and local documentation links")
+    print("PASS 70 feature documents, index, status rows through Phase 9, Phase 6.1 PNG addendum and local documentation links")
 
 
 def sources():

@@ -77,6 +77,7 @@ export function LandingHeader({
 
         {!localOnlyMode && (
           <a
+            aria-label="RepoGraph on GitHub"
             href={REPOGRAPH_GITHUB_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"

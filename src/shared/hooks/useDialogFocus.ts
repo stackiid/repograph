@@ -49,12 +49,24 @@ export function useDialogFocus(open: boolean, close: () => void) {
         first?.focus();
       }
     }
-    // Removing a focused result or changing the panel can send focus back to the page.
+    // A disabled control can still be active at mutation time, before the browser
+    // delivers blur. Keep keyboard handling inside the dialog through that transition.
     const recovery = new MutationObserver(() => {
-      if (document.activeElement === document.body && panel.isConnected)
-        (panel.querySelector<HTMLElement>("[data-initial-focus]") ?? controls()[0])?.focus();
+      const active = document.activeElement;
+      if (!panel.isConnected) return;
+      if (
+        active === document.body ||
+        (active && panel.contains(active) && (active.matches(":disabled") || active.closest("[hidden]")))
+      ) {
+        const items = controls();
+        (items.find((item) => item.hasAttribute("data-initial-focus")) ?? items[0])?.focus();
+      }
     });
-    recovery.observe(panel, { childList: true, subtree: true });
+    recovery.observe(panel, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["disabled", "hidden"],
+    });
     panel.addEventListener("keydown", handle);
     return () => {
       recovery.disconnect();

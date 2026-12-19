@@ -45,7 +45,7 @@ def diagnostics(page,url,traffic):
     for value in [key,"private-sample","src/local.ts","fixtures/copy.env","sourceContents","ghp_","client-internal","http://","Error:"]:
         assert value not in text,value
     assert report["counts"]["patternCandidates"]==2,report["counts"]
-    assert report["counts"]["files"]==2 and report["appVersion"]=="phase-8"
+    assert report["counts"]["files"]==2 and report["appVersion"]=="phase-9"
     assert report["timingsMs"]["constructionMs"]>=0
     assert any(r["operationFailures"]==1 for r in report["issues"])
     axe(page,"diagnostics preview")

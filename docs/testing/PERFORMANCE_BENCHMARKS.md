@@ -263,3 +263,15 @@ Each row gives the median of three fresh contexts per size, in ascending size or
 All median budgets passed. The external open clock begins at file selection and ends after the first attached graph node and two more frames. It includes browser automation and worker startup. Analysis excludes final validation and display. Construction is part of resolution. Rendering measures two frame callbacks after layout. Component times overlap. The benchmark retains first-view timings, then fills missing samples after filtering for f0.ts, searching Code for return 1, saving and downloading default JSON. Download request time excludes disk completion.
 
 The 800-file case can select a grouped overview. Results depend on scheduling, cache, machine, clustering and fixture shape. Heap is a single JavaScript sample after opening, excluding other processes and native or GPU memory. No peak-memory, interactive frame rate, worst-case or device guarantee follows. On a regression rerun the same build and environment, identify the changed stage and investigate before editing budgets.
+
+## Phase 9 regression measurements
+
+On 2026-12-14 the Phase 9 production build ran the same Phase 8 script and thresholds with Playwright 1.62.0 and headless Chromium 158.0.8127.0 on shared Linux, 1440 by 960, reduced motion. Dedicated hardware allocation was unknown. Run `CHROMIUM_BIN=/tmp/chromium python -B tests/browser/phase08_benchmark.py` after building, substituting the browser path on your system. The command exited 0. The [raw data](phase09-measurements.json) includes three runs per size and all twelve application fields. Median values are in milliseconds.
+
+| Files | Open | Analysis | Layout | Two frames | Filter | Code search | Save | Export |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 20 | 305.7 | 69.6 | 0.6 | 49.7 | 0.2 | 0.9 | 18.5 | 30.8 |
+| 200 | 661.1 | 196.1 | 0.9 | 151.7 | 0.4 | 1.2 | 18.4 | 44.4 |
+| 800 | 1152.5 | 588.2 | 3.5 | 176.2 | 0.9 | 3.2 | 73.9 | 118.4 |
+
+Every median budget passed. Synthetic TypeScript chains exercise the core workflow. These timings cannot establish interactive performance on a large JSX map, a heavily annotated project or a particular device. They are separate from clean-extraction verification.

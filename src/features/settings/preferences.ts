@@ -5,7 +5,11 @@ import { DEFAULT_ANALYSIS_OPTIONS, type LayoutMode } from "@/core/contracts/type
 import { PREFERENCES_STORAGE_KEY } from "@/core/persistence/indexedDbStore";
 import type { MotionPreference } from "@/shared/hooks/useMotion";
 
+import { readDisplay, readGuide, type Display } from "./display";
+import type { GuideStep } from "../onboarding/FirstUse";
 export interface PersistedPreferences {
+  display: Display;
+  guide: GuideStep;
   appearance: Appearance;
   theme: "dark" | "light";
   motionPref: MotionPreference;
@@ -29,6 +33,8 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
 
       return {
         appearance: readAppearance(parsed.appearance),
+        display: readDisplay(parsed.display, parsed.theme),
+        guide: readGuide(parsed.guide),
         theme: parsed.theme === "light" ? "light" : "dark",
         motionPref:
           parsed.motionPref === "reduced" || parsed.motionPref === "full"
@@ -57,6 +63,8 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
   }
   return {
     appearance: readAppearance(null),
+    display: readDisplay(null),
+    guide: 0,
     theme: "dark",
     motionPref: "system",
     defaultLayout: "hierarchical",

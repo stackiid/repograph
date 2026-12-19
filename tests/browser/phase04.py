@@ -102,6 +102,7 @@ def check(browser, url):
     dialog.get_by_label("Bookmark name").fill("Start")
     db("Save name").click()
     expect(dialog).to_contain_text("Start")
+    expect(dialog.get_by_label("Bookmark name")).to_be_focused()
     press("Escape")
     expect(btn("Explore")).to_be_focused()
     btn("Groups").click()

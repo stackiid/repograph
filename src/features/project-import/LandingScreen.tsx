@@ -12,7 +12,15 @@ import { type AnalysisProgressEvent, type SavedWorkspaceRecord } from "../../cor
 import type { GitHubFetchFailureInfo } from "../../core/archive/githubFetcher";
 import { useEntrance, type MotionPreference } from "../../shared/hooks/useMotion";
 
+import { FirstUse, type GuideStep } from "../onboarding/FirstUse";
+import { landingCommands } from "../commands/registry";
+import { CommandPaletteModal } from "../navigation/CommandPaletteModal";
 interface LandingScreenProps {
+  guide: GuideStep;
+  changeGuide: (s: GuideStep) => void;
+  palette: boolean;
+  showPalette: (open: boolean) => void;
+  shortcut: boolean;
   theme: "dark" | "light";
   onToggleTheme: () => void;
   motionPref: MotionPreference;
@@ -86,6 +94,11 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
   onOpenSavedWorkspace,
   onDeleteSavedWorkspace,
   onOpenSettings,
+  guide,
+  changeGuide,
+  palette,
+  showPalette,
+  shortcut,
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [repoUrl, setRepoUrl] = useState("");
@@ -95,6 +108,22 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
   const jsonInputRef = useRef<HTMLInputElement | null>(null);
   const containerRef = useEntrance<HTMLDivElement>("landing", motionPref);
 
+  const demo = () => onLoadDemo("pulse-commerce-web");
+  const commands = landingCommands({
+    theme: onToggleTheme,
+    settings: onOpenSettings,
+    zip: () => zipInputRef.current?.click(),
+    snapshot: () => jsonInputRef.current?.click(),
+    demo,
+    github: localOnlyMode
+      ? undefined
+      : () => requestAnimationFrame(() => document.getElementById("github-repo-url")?.focus()),
+    guide: () => {
+      changeGuide(0);
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(".rg-guide h2")?.focus());
+    },
+    cancel: isAnalyzing ? onCancelAnalysis : undefined,
+  });
   const activePreview =
     PREVIEW_EDGES.find((item) => item.id === selectedPreviewEdgeId) ?? PREVIEW_EDGES[0];
 
@@ -156,6 +185,21 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
             </p>
           </div>
 
+          <div className="ws-ui ws-actions">
+            <button
+              aria-label="Open command palette"
+              aria-keyshortcuts={shortcut ? "Control+k Meta+k" : undefined}
+              onClick={() => showPalette(true)}
+            >
+              Commands {shortcut && <kbd>Ctrl / Cmd + K</kbd>}
+            </button>
+          </div>
+          <FirstUse step={guide} change={changeGuide} demo={demo} busy={isAnalyzing} />
+          <CommandPaletteModal
+            open={palette}
+            onClose={() => showPalette(false)}
+            commands={commands}
+          />
           {/* Live Analysis Progress Banner */}
           {isAnalyzing && progress && (
             <ImportProgress progress={progress} onCancelAnalysis={onCancelAnalysis} />

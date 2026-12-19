@@ -10,7 +10,12 @@ import { useCatalog } from "@/features/workspaces/useCatalog";
 import { useExplorer } from "@/features/navigation/useExplorer";
 import { ExplorationBar } from "@/features/navigation/ExplorationBar";
 import { ExploreDialog } from "@/features/navigation/ExploreDialog";
-import { paletteShortcut, emptyNavigation } from "@/features/navigation/history";
+import { useShortcuts } from "@/features/commands/useShortcuts";
+import { projectCommands } from "@/features/commands/registry";
+import { useTheme, readDisplay } from "@/features/settings/display";
+import { defaultAppearance } from "@/features/settings/appearance";
+import "@/features/settings/display.css";
+import { emptyNavigation } from "@/features/navigation/history";
 import { ArchitectureDialog } from "@/features/architecture/ArchitectureDialog";
 import { useWideWorkspace } from "@/shared/hooks/useWideWorkspace";
 import { useProjectImport } from "@/features/project-import/useProjectImport";
@@ -47,6 +52,7 @@ import {
 
 import { InsightsDialog, type InsightTab } from "@/features/insights/InsightsDialog";
 export default function App() {
+  const [marks, mark] = useState(new Map<string, string>());
   const [insight, setInsight] = useState<InsightTab | null>(null);
   const wide = useWideWorkspace();
   const [architecture, setArchitecture] = useState(false);
@@ -56,7 +62,10 @@ export default function App() {
   };
   const initialPrefs = useMemo(() => loadPreferences(), []);
 
-  const [theme, setTheme] = useState<"dark" | "light">(initialPrefs.theme);
+  const [display, setDisplay] = useState(initialPrefs.display);
+  const theme = useTheme(display.color);
+  const [guide, changeGuide] = useState(initialPrefs.guide);
+  const [defaultLayout, setDefaultLayout] = useState(initialPrefs.defaultLayout);
   const [motionPref, setMotionPref] = useState<MotionPreference>(initialPrefs.motionPref);
   const [layoutMode, setLayoutMode] = useState<LayoutMode>(initialPrefs.defaultLayout);
   const [localOnlyMode, setLocalOnlyMode] = useState<boolean>(initialPrefs.localOnlyMode);
@@ -126,7 +135,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.dataset.motion = motionPref;
-  }, [theme, motionPref]);
+    document.documentElement.dataset.size = display.size;
+  }, [theme, motionPref, display.size]);
 
   // Persist user preferences locally
   useEffect(() => {
@@ -135,7 +145,9 @@ export default function App() {
         theme,
         motionPref,
         appearance,
-        defaultLayout: layoutMode,
+        defaultLayout,
+        display,
+        guide,
         localOnlyMode,
         options: analysisOptions,
       };
@@ -143,23 +155,18 @@ export default function App() {
     } catch {
       setStorageError("Preferences could not be saved in this browser.");
     }
-  }, [theme, motionPref, appearance, layoutMode, localOnlyMode, analysisOptions]);
+  }, [
+    theme,
+    motionPref,
+    appearance,
+    defaultLayout,
+    display,
+    guide,
+    localOnlyMode,
+    analysisOptions,
+  ]);
 
-  // Global keyboard shortcut: Ctrl/Cmd + K for Command Palette, Escape to clear mobile drawer
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (activeGraph && paletteShortcut(e)) {
-        e.preventDefault();
-        setCommandPaletteOpen(true);
-      } else if (e.key === "Escape") {
-        if (mobileDrawer !== "none") {
-          setMobileDrawer("none");
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeGraph, mobileDrawer]);
+  useShortcuts(setCommandPaletteOpen, display.shortcut);
 
   const activateLoadedGraph = useCallback(
     (
@@ -168,10 +175,13 @@ export default function App() {
       local = false,
       view?: SavedView,
     ) => {
+      setCommandPaletteOpen(false);
+      mark(new Map());
       setLinked(local ? graph.id : null);
       setActiveGraph(graph);
       setSaveToastState("idle");
       explorer.load(graph, saved);
+      setLayoutMode(defaultLayout);
       if (view) {
         explorer.applyView(graph, view);
         setLayoutMode(view.layout);
@@ -182,7 +192,7 @@ export default function App() {
       setLeftTab("explorer");
       setMobileDrawer("none");
     },
-    [],
+    [defaultLayout],
   );
 
   const {
@@ -242,13 +252,32 @@ export default function App() {
     return activeGraph.nodes.find((n) => n.id === sourcePreviewTarget.fileId) ?? null;
   }, [activeGraph, sourcePreviewTarget]);
 
-  const toggleTheme = useCallback(
-    () => setTheme((prev) => (prev === "dark" ? "light" : "dark")),
-    [],
-  );
-
+  const toggleTheme = () =>
+    setDisplay((v) => ({ ...v, color: theme === "dark" ? "light" : "dark" }));
+  const chooseLayout = (layout: LayoutMode) => {
+    setLayoutMode(layout);
+    setDefaultLayout(layout);
+  };
   const settingsDialog = (
     <SettingsPrivacyModal
+      controls={{
+        display,
+        change: setDisplay,
+        density: appearance.density,
+        setDensity: (density) => setAppearance({ ...appearance, density }),
+        layout: defaultLayout,
+        setLayout: chooseLayout,
+        reset: () => {
+          setDisplay(readDisplay(null));
+          setAppearance(defaultAppearance);
+          setMotionPref("system");
+          chooseLayout("hierarchical");
+        },
+        resetGuide: () => {
+          changeGuide(0);
+          setSettingsModalOpen(false);
+        },
+      }}
       graph={activeGraph ?? undefined}
       lastFailure={activeGraph ? undefined : lastFailure}
       open={settingsModalOpen}
@@ -281,6 +310,11 @@ export default function App() {
     return (
       <>
         <LandingScreen
+          guide={guide}
+          changeGuide={changeGuide}
+          palette={commandPaletteOpen}
+          showPalette={setCommandPaletteOpen}
+          shortcut={display.shortcut}
           theme={theme}
           onToggleTheme={toggleTheme}
           motionPref={motionPref}
@@ -310,7 +344,7 @@ export default function App() {
           onDeleteSavedWorkspace={async (id) => {
             if (
               !window.confirm(
-                "Delete this saved project, its views and recovery draft from this browser?",
+                "Delete this saved project, its views, decisions and recovery draft from this browser?",
               )
             )
               return;
@@ -329,6 +363,15 @@ export default function App() {
     );
   }
 
+  const restoreView = (view: SavedView) => {
+    setInsight(null);
+    setPathStartId("");
+    setPathEndId("");
+    setLayoutMode(view.layout);
+    explorer.applyView(activeGraph, view);
+  };
+  const isLinked =
+    linked === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id);
   const sidebar = (
     <LeftSidebar
       openArchitecture={openArchitecture}
@@ -438,13 +481,14 @@ export default function App() {
         />
       )}
       <WorkspaceToolbar
+        shortcut={display.shortcut}
         openArchitecture={openArchitecture}
         setMobileDrawer={setMobileDrawer}
         setLeftPanelOpen={setLeftPanelOpen}
         activeGraph={activeGraph}
         setActiveGraph={setActiveGraph}
         layoutMode={layoutMode}
-        setLayoutMode={setLayoutMode}
+        setLayoutMode={chooseLayout}
         setCommandPaletteOpen={setCommandPaletteOpen}
         handleSaveCurrentWorkspace={handleSaveCurrentWorkspace}
         saveToastState={saveToastState}
@@ -472,31 +516,28 @@ export default function App() {
         {/* Center Graph Canvas */}
         <main className="flex-1 min-w-0 h-full flex flex-col">
           <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")}>
+            {marks.size > 0 && (
+              <button onClick={() => mark(new Map())}>Clear graph overlay ({marks.size})</button>
+            )}
             <PerformanceDialog graph={activeGraph} />
             <WorkspaceViews
               storageError={storageError || catalog.problem}
               key={activeGraph.id}
               id={activeGraph.id}
               name={activeGraph.name}
-              saved={
-                linked === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id)
-              }
+              saved={isLinked}
               data={linked === activeGraph.id ? catalog.books.get(activeGraph.id) : undefined}
               update={catalog.updateBook}
               state={currentView}
               saveProject={handleSaveCurrentWorkspace}
               refresh={catalog.refresh}
-              apply={(view) => {
-                setPathStartId("");
-                setPathEndId("");
-                setLayoutMode(view.layout);
-                explorer.applyView(activeGraph, view);
-              }}
+              apply={restoreView}
             />
             <UpdateZip
               graph={activeGraph}
               options={analysisOptions}
               replace={(graph) => {
+                mark(new Map());
                 setActiveGraph(graph);
                 setSaveToastState("idle");
                 explorer.load(graph, explorer.nav);
@@ -509,6 +550,7 @@ export default function App() {
           </ExplorationBar>
           <div id="graph-controls" className="flex-1 min-h-0">
             <GraphCanvas
+              marks={marks}
               timeKey={activeGraph.summary.timings}
               strict={localOnlyMode}
               view={filteredView}
@@ -557,6 +599,17 @@ export default function App() {
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
       {insight && (
         <InsightsDialog
+          decisions={{
+            linked: isLinked,
+            data: isLinked ? catalog.books.get(activeGraph.id) : undefined,
+            update: catalog.updateBook,
+            apply: restoreView,
+            refresh: catalog.refresh,
+          }}
+          mark={(ids) => {
+            mark(ids);
+            setInsight(null);
+          }}
           initial={insight}
           graph={activeGraph}
           saved={savedWorkspaces}
@@ -589,49 +642,41 @@ export default function App() {
         appearance={appearance}
         change={setAppearance}
         layout={layoutMode}
-        setLayout={setLayoutMode}
+        setLayout={chooseLayout}
       />
       <CommandPaletteModal
         open={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
         nodes={activeGraph.nodes}
         onSelectFile={explorer.jump}
-        commands={[
-          {
-            id: "insights",
-            label: "Project insights and change impact",
-            run: () => setInsight("Impact"),
+        commands={projectCommands({
+          explorer,
+          layout: chooseLayout,
+          theme: toggleTheme,
+          settings: () => setSettingsModalOpen(true),
+          export: () => setExportModalOpen(true),
+          importProject: () => {
+            if (window.confirm("Return to import? Unsaved changes will be lost."))
+              setActiveGraph(null);
           },
-          {
-            id: "help",
-            label: "Show keyboard shortcut help",
-            run: () => explorer.show("Shortcuts"),
+          architecture: openArchitecture,
+          insight: setInsight,
+          save: () => void handleSaveCurrentWorkspace(),
+          search: () => {
+            setLeftTab("search");
+            if (wide) setLeftPanelOpen(true);
+            else setMobileDrawer("left");
+            requestAnimationFrame(() =>
+              document
+                .querySelector<HTMLElement>('[role="tabpanel"] input[type="search"]')
+                ?.focus(),
+            );
           },
-          {
-            id: "nav",
-            label: "Manage bookmarks, pinned files and history",
-            run: () => explorer.show("Navigation"),
-          },
-          {
-            id: "legend",
-            label: "Explain graph symbols in legend",
-            run: () => explorer.show("Legend"),
-          },
-          ...(selectedNodeId
-            ? [{ id: "fit", label: "Fit selection in viewport", run: explorer.fit }]
-            : []),
-          ...explorer.nav.bookmarks
-            .filter((b) => explorer.ids.has(b.id))
-            .map((b) => ({
-              id: "bookmark-" + b.name,
-              label: "Open bookmark " + b.name,
-              run: () => explorer.jump(b.id),
-            })),
-        ]}
-        onSetLayout={setLayoutMode}
-        onToggleTheme={toggleTheme}
-        onOpenExport={() => setExportModalOpen(true)}
-        onResetFilters={explorer.reset}
+          source:
+            selectedNodeId && activeGraph.sourceContents[selectedNodeId] !== undefined
+              ? () => setSourcePreviewTarget({ fileId: selectedNodeId, line: 1 })
+              : undefined,
+        })}
       />
 
       <ExportModal

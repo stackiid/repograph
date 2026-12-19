@@ -3,6 +3,7 @@ import type { FileNode, RelationshipEdge } from "@/core/contracts/types";
 import { CATEGORY_VISUAL_META } from "@/shared/ui/IconMeta";
 
 interface GraphTableProps {
+  marks: Map<string, string>;
   openLink: (id: string) => void;
   pinned: Set<string>;
   path: Map<string, number>;
@@ -13,6 +14,7 @@ interface GraphTableProps {
 }
 
 export function GraphTable({
+  marks,
   openLink,
   pinned,
   path,
@@ -102,7 +104,7 @@ export function GraphTable({
                       {n.path}
                     </button>{" "}
                     {n.id === selectedNodeId && " Selected"} {pinned.has(n.id) && " Pinned"}{" "}
-                    {path.has(n.id) && "#" + path.get(n.id)}
+                    {path.has(n.id) && "#" + path.get(n.id)} {marks.get(n.id)}
                   </td>
                   <td className="py-2 px-3 font-mono text-[var(--text-secondary)]">
                     {CATEGORY_VISUAL_META[n.category]?.label ?? n.category}

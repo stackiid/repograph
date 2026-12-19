@@ -85,7 +85,21 @@ Use Tab to skip to graph controls and choose Table View. Move through explorer t
 
 Open Diagnostics in the workspace to inspect timings. Reopen it after a search, save or file download to refresh. Select Review diagnostics, read the JSON and check the approval box before downloading. Cancel discards that review. A limited report is also available in settings after a failed import. No report is sent automatically.
 
+## Phase 9 workflows
+
+- Choose Commands on the landing screen or Jump in a project. Press Ctrl or Cmd + K outside editors and dialogs. Type / to see context shortcuts, use arrows to choose and Enter to run. Try /zip, /settings, /analysis, /search, /profiles, /decisions, /design, /extensions and /export. Disable the key binding in Settings if another tool needs it.
+- Follow the three-step guide or choose Skip guide. Restart guide returns to step one. Try isolated demo opens a separate sample with a DEMO badge. Only an explicit Save keeps that workspace. Import Another returns to your projects.
+- In Limits and privacy, choose a theme or Follow system, interface size, graph density, default layout and motion. Reset personalization keeps your analysis limits and local-only choice. Reset first-use guide is separate.
+- In Insights, open Profiles to choose a folder, thresholds and pattern families. Run profile checks existing evidence. Save profile retains a local preset. Imported JSON opens a draft for review.
+- Save your project, then open Insights and Decisions to attach a Markdown decision or note to a module, a named view or both. Search and edit entries, choose No module or No saved view to unlink, and export one entry when you want a file.
+- In Insights, choose Design system to find JSX components by definition, consumer, local alias or owner. Select a candidate to inspect uses, source locations and static prop names. Unassigned sites and framework declarations are listed separately.
+- Insights and Extensions lists the [reviewed, build-time adapters](docs/architecture/EXTENSIONS.md). Apply an overlay to see labels on the graph or in Table View. No runtime plugin installer is exposed.
+
+See the [local workflows guide](docs/architecture/WORKFLOWS.md), [contributor guide](CONTRIBUTING.md) and [governance policy](docs/community/GOVERNANCE.md).
+
 ## Project records
+
+- [Phase 9 verification](docs/release/PHASE_09_REPORT.md) and [file inventory](docs/release/CHANGES_09.md)
 
 - [Phase 8 verification](docs/release/PHASE_08_REPORT.md) and [file inventory](docs/release/CHANGES_08.md)
 - [Dependency review](docs/dependencies/REVIEW.md), [benchmark results](docs/testing/PERFORMANCE_BENCHMARKS.md) and [keyboard checks](docs/testing/MANUAL_QA.md)
@@ -102,4 +116,4 @@ Open Diagnostics in the workspace to inspect timings. Reopen it after a search, 
 - [Architecture](docs/architecture/SYSTEM_OVERVIEW.md), [security and privacy](docs/architecture/SECURITY_AND_PRIVACY.md) and [performance](docs/architecture/PERFORMANCE.md)
 - [Testing](docs/testing/TEST_STRATEGY.md), [contributing](CONTRIBUTING.md) and [release process](docs/release/RELEASE_PROCESS.md)
 
-This delivery includes Phase 6.1 high-resolution PNG export and Features 001 through 060. Later entries are assessments of the supplied code.
+This delivery includes Phase 6.1 high-resolution PNG export and Features 001 through 069. Phase 10 remains pending.

@@ -87,7 +87,9 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
                   <button
                     onClick={() =>
                       remove(
-                        "Delete " + item.name + ", its views and recovery draft from this browser?",
+                        "Delete " +
+                          item.name +
+                          ", its views, decisions and recovery draft from this browser?",
                         () => deleteSavedWorkspace(item.id),
                       )
                     }
@@ -108,8 +110,9 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
                 <span>{damagedLabel(key, i)}</span>
                 <button
                   onClick={() =>
-                    remove("Permanently remove this damaged record and any dependent views?", () =>
-                      removeDamaged(key),
+                    remove(
+                      "Permanently remove this damaged record and any dependent views and decisions?",
+                      () => removeDamaged(key),
                     )
                   }
                 >

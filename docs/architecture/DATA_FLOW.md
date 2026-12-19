@@ -53,3 +53,12 @@ Filtered files and links feed the shared diagram scene. Project counts, analysis
 2. The worker validates scanner exclusions, retains original source separately and masks eligible text before configuration, parsing and linking. Findings carry public previews. Excluded files still participate in analysis. Local-only options stay outside serialized graphs.
 3. Optional edge construction timing travels with a successful worker reply. The UI associates recent operation durations and failure categories with the timing record in memory. Save still uses the original workspace contract.
 4. Review diagnostics creates a fresh scalar-only JSON string. Approval releases that exact string through the download helper. Cancel discards the preview, each download resets consent and no server receives the result.
+
+## Phase 9 workflows
+
+1. A landing or project context produces a typed action list. The opening shortcut respects focus and user preferences. Palette commands invoke the same workflow callbacks as other controls. Project activation resets the open palette, previous overlay, navigation and selection.
+2. The guide can open a built-in sample in an isolated analysis. Display and guide state use local preferences. Samples enter saved storage only on explicit Save.
+3. Registered parsers produce the usual typed records. Other extension roles consume frozen projections. Overlays apply temporarily by file ID and exporters offer a user-triggered download.
+4. Profiles consume the selected graph and produce sorted review flags. A JSON import changes only the editor draft. Named profiles use separate, versioned browser storage.
+5. Decisions are private children of a saved view book. Writes check the project and revision before committing. Rename updates the target and deletion detaches it. The view export is a separate projection and omits the journal.
+6. The component index joins source references with the symbol catalog. Expand a site to inspect prop evidence on demand. Unknown bindings are kept separate from linked uses.

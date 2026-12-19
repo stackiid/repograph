@@ -66,10 +66,36 @@ repograph-diagnostics.json is a UTF-8 JSON support document, independent of grap
 | Field | Allowed content |
 |---|---|
 | format, version | RepoGraph diagnostics, integer 1 |
-| appVersion, graphSchema | Release identifier phase-8 and the supported schema version |
+| appVersion, graphSchema | Current release identifier phase-9 and the supported schema version |
 | capabilities | Boolean workers, indexedDB, streams, decompression, webCrypto and offlineAPIs. Presence does not prove permission or capacity. |
 | counts | Null without a project or numeric files, links, cycles, excluded, parseErrors, unresolved, patternCandidates and diagnostics |
 | timingsMs | Subset of the twelve predefined names in src/core/performance/session.ts, numeric finite milliseconds from zero through 86400000, rounded to tenths |
 | issues | Groups by known operation stage with fixed category text and integer errors, warnings, information and operationFailures. Unknown text is discarded. |
 
 No graph migration is required. The optional constructionMs value in a successful worker response belongs to the session. scanExclusions is a local setting absent from optionsUsed. The graph's source dictionary is unchanged for explicit full snapshots. The stricter validator rejects invalid finding previews. Legacy or untrusted exports should be reviewed before opening or sharing.
+
+## Phase 9 preferences and review profiles
+
+The existing repograph_preferences_v1 key adds display.color (dark, light or system), display.size (normal, large or larger), display.shortcut (boolean) and guide (0, 1, 2, skipped or done). Read the old theme when display is absent. Unsupported display values recover to known choices. Default graph layout and motion remain separate validated fields.
+
+repograph_profiles stores a version 1 collection with a revision and up to 24 profiles. A profile download contains one UTF-8 object up to 16 KiB. Duplicate keys, unexpected properties and out-of-range values fail. The supported version 1 input uses the four numeric limits and name. Migration fills missing folder, cycles and rules with the entire project, true and all known families. Current output uses version 2. Names are unique within the collection, case sensitive, trimmed and at most 64 characters. The optional folder is empty or an exact project-relative prefix ending in / of at most 256 characters. Limits are integers from 0 to 100000. Rules are unique names from the local scanner. Empty rules skips candidate reporting.
+
+```json
+{
+  "version": 2,
+  "name": "UI review",
+  "folder": "src/ui/",
+  "maxJsx": 12,
+  "maxFanOut": 10,
+  "maxLines": 400,
+  "maxBranches": 15,
+  "cycles": true,
+  "rules": ["GitHub Token", "Private Key Block"]
+}
+```
+
+## Decision journal
+
+Version 2 view books accept an optional journal of version 1. Existing books without the field remain valid and the prior version 1 view migration is preserved. A journal holds up to 100 entries, subject to the 2 MiB book limit. Each entry has a unique revision-derived ID, kind Decision or Note, title up to 120 characters, Markdown body up to 16384 characters, nullable module and view links, and update timestamp. The module is a canonical project-relative path. Missing modules are handled in the UI. View names must exist in the book.
+
+Old app versions can reject books containing a journal. Export entries before downgrading. The Markdown download is independent of project and view serialization. Graph version 1.2.0 and the IndexedDB database version are unchanged.

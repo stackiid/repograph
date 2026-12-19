@@ -53,8 +53,10 @@ export function ExploreDialog({
             <>
               <h3>Keyboard navigation</h3>
               <p>
-                <kbd>Ctrl + K</kbd> or <kbd>Cmd + K</kbd> opens commands outside editors and
-                dialogs. Use the Jump button if the shortcut is reserved.
+                <kbd>Ctrl + K</kbd> or <kbd>Cmd + K</kbd> opens commands outside editors and dialogs
+                when enabled. Use the Jump button if the shortcut is reserved. You can disable the
+                binding in Settings. Type / in the palette for shortcuts such as /export and
+                /search.
               </p>
               <p>
                 Type a file, symbol or command. Use Up and Down to move through matches, Enter to

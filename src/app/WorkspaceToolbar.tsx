@@ -16,13 +16,14 @@ import {
 import { type LayoutMode, type ProjectGraph } from "@/core/contracts/types";
 
 interface WorkspaceToolbarProps {
+  shortcut: boolean;
   openArchitecture: () => void;
   setMobileDrawer: React.Dispatch<React.SetStateAction<"none" | "left" | "right">>;
   setLeftPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
   activeGraph: ProjectGraph;
   setActiveGraph: React.Dispatch<React.SetStateAction<ProjectGraph | null>>;
   layoutMode: LayoutMode;
-  setLayoutMode: React.Dispatch<React.SetStateAction<LayoutMode>>;
+  setLayoutMode: (mode: LayoutMode) => void;
   setCommandPaletteOpen: React.Dispatch<React.SetStateAction<boolean>>;
   handleSaveCurrentWorkspace: () => Promise<void>;
   saveToastState: "idle" | "saved";
@@ -49,6 +50,7 @@ export function WorkspaceToolbar({
   theme,
   setSettingsModalOpen,
   setRightPanelOpen,
+  shortcut,
 }: WorkspaceToolbarProps) {
   return (
     <header className="h-12 shrink-0 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 flex items-center justify-between gap-2 z-30">
@@ -132,13 +134,15 @@ export function WorkspaceToolbar({
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
           aria-label="Open command palette"
-          aria-keyshortcuts="Control+k Meta+k"
-          title="Open Command Palette (Ctrl/Cmd + K)"
+          aria-keyshortcuts={shortcut ? "Control+k Meta+k" : undefined}
+          title={shortcut ? "Open Command Palette (Ctrl/Cmd + K)" : "Open Command Palette"}
           className="px-2.5 py-1 rounded text-xs font-mono bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
         >
           <FontAwesomeIcon icon={faSearch} className="text-[10px]" />
           <span className="hidden xl:inline">Jump</span>
-          <kbd className="hidden xl:inline text-[10px] text-[var(--text-muted)]">^K</kbd>
+          {shortcut && (
+            <kbd className="hidden xl:inline text-[10px] text-[var(--text-muted)]">^K</kbd>
+          )}
         </button>
 
         <button

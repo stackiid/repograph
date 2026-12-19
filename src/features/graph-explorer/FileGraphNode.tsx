@@ -13,6 +13,7 @@ export interface FileGraphNodeData extends Record<string, unknown> {
   compact: boolean;
   outline: boolean;
   pinned: boolean;
+  badge?: string;
   internal?: number;
 }
 export function describeNode({
@@ -21,6 +22,7 @@ export function describeNode({
   isSelected,
   pathStepIndex,
   pinned,
+  badge,
   internal,
 }: FileGraphNodeData) {
   const title = internal != null ? "GROUP" : CATEGORY_VISUAL_META[file.category].shortTag;
@@ -46,6 +48,7 @@ export function describeNode({
     description: [
       file.path,
       tags,
+      badge ?? "",
       file.metrics.fanIn + " incoming",
       file.metrics.fanOut + " outgoing",
     ].join(", "),
@@ -80,6 +83,7 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
         boxShadow: isSelected ? "0 0 0 3px var(--accent-primary-soft)" : undefined,
       }}
     >
+      {d.badge && <span className="rg-badge">{d.badge}</span>}
       <Handle type="target" position={Position.Left} className="!bg-[var(--text-secondary)]" />
       <div className="text-[10px] flex items-center gap-1 leading-4 text-[var(--text-secondary)]">
         {!compact && d.internal == null && (

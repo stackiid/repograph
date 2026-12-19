@@ -44,6 +44,7 @@ const NODE_TYPES = {
 };
 
 interface GraphCanvasProps {
+  marks: Map<string, string>;
   timeKey: import("@/core/contracts/analysis").AnalysisTimings;
   strict: boolean;
   view: GraphView;
@@ -67,6 +68,7 @@ interface GraphCanvasProps {
 const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   timeKey,
   strict,
+  marks,
   visibleNodes,
   view,
   appearance,
@@ -211,6 +213,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         compact: policy.compact,
         outline: appearance.style === "outline",
         pinned: pinned.has(file.id),
+        badge: marks.get(file.id),
         internal: view.groups.get(file.id)?.internal.length,
       };
       return {
@@ -218,6 +221,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         type: "fileNode",
         position: pos,
         draggable: nodesDraggable,
+        className: marks.has(file.id) ? "rg-overlay-mark" : undefined,
         ariaLabel: describeNode(data).description,
         data,
         initialWidth: 236,
@@ -231,6 +235,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     view,
     policy.compact,
     appearance.style,
+    marks,
     pinned,
     visibleNodes,
     manualOffsets,
@@ -409,6 +414,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
 
       {viewRepresentation === "table" ? (
         <GraphTable
+          marks={marks}
           visibleNodes={view.files}
           visibleEdges={view.links}
           openLink={openLink}

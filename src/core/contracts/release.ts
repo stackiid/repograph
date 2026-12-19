@@ -1,2 +1,2 @@
 // Product release channel. This identifier is independent of portable graph format versions.
-export const appVersion = "phase-8";
+export const appVersion = "phase-9";

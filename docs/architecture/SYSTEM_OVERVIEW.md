@@ -56,3 +56,11 @@ UpdateZip owns the file picker, cancellation and status. The inline analysis wor
 The privacy feature presents optional requests and local settings. The import hook owns cancellation, and the core network module owns the permitted GitHub fetch options. The security folder separates fixed patterns, exclusion validation, line masking and inventory traversal. Local settings extend the worker input without entering graph options.
 
 Accessibility components provide live status, responsive dialog shells and tab movement. The session timing module records numeric samples. The performance view reads those samples, and the diagnostics view owns review and approval. Only the core report constructor chooses the downloadable fields. See [ADR 008](ADR/008-phase-eight.md) and [the build dependency review](../dependencies/REVIEW.md).
+
+## Phase 9 ownership
+
+The commands feature owns registration, aliases and global keyboard policy. App supplies typed callbacks. Project import owns the landing palette, guide and archive controls. Settings validates display and guide state. The existing toolbar, navigation and focus helpers continue to own their respective UI behavior.
+
+The core extensions folder defines API 1, reviewed registrations and the validated execution boundary. The parser registry selects registered languages. Core profiles owns format, storage and evaluation. Core decisions validates local records and creates a Markdown file. View actions own atomic linking and revision checks. The design folder groups existing references and reads optional JSX evidence. Separate feature panels expose these tools under Insights.
+
+See the [workflow guide](WORKFLOWS.md), [build-time API](EXTENSIONS.md) and [decision record](ADR/009-phase-nine.md). The workflow and package scripts share a local verification command documented in the [test strategy](../testing/TEST_STRATEGY.md).

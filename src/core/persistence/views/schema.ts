@@ -1,3 +1,5 @@
+import { optional } from "../../contracts/guards";
+import { validJournal, type Journal } from "../../decisions/records";
 import type { GraphFilterState, LayoutMode } from "../../contracts/types";
 import { relationshipKinds } from "../../contracts/relationships";
 import {
@@ -26,6 +28,7 @@ export interface SavedView extends ViewState {
   updatedAt: string;
 }
 export interface ViewBook {
+  journal?: Journal;
   version: 2;
   revision: number;
   views: SavedView[];
@@ -73,6 +76,7 @@ const shape = fields<SavedView>({
 export const validView = (v: unknown): v is SavedView =>
   shape(v) && !(v.selected && v.edge) && new Set(v.tags).size === v.tags.length;
 const validBook = fields<ViewBook>({
+  journal: optional(validJournal),
   version: (v): v is 2 => v === 2,
   revision: count,
   views: list(validView, 100),
@@ -93,7 +97,10 @@ export function readBook(raw: unknown): ViewBook {
     };
   if (!validBook(raw) || new Set(raw.views.map((view) => view.name)).size !== raw.views.length)
     throw new Error("Invalid or unsupported saved views. Check names, tags and limits.");
+  const names = new Set(raw.views.map((v) => v.name));
+  if (raw.journal?.items.some((e) => e.view !== null && !names.has(e.view)))
+    throw Error("Linked view no longer exists. Refresh views and retry.");
   if (new Blob([JSON.stringify(raw)]).size > 2 * 1024 * 1024)
-    throw new Error("Views exceed 2 MiB. Remove unused views or shorten notes.");
+    throw new Error("Views and decisions exceed 2 MiB. Remove unused entries or shorten notes.");
   return raw;
 }

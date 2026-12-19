@@ -79,7 +79,12 @@ export function DemoPreview({
             </span>
             <span className="text-[var(--accent-secondary)]">{activePreview.kind}</span>
           </div>
-          <pre className="font-mono text-[11px] text-[var(--text-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 rounded border border-[var(--border-subtle)] overflow-x-auto">
+          <pre
+            tabIndex={0}
+            role="region"
+            aria-label="Sample code"
+            className="font-mono text-[11px] text-[var(--text-primary)] bg-[var(--bg-surface)] px-2.5 py-1.5 rounded border border-[var(--border-subtle)] overflow-x-auto"
+          >
             {activePreview.code}
           </pre>
           <p className="text-[11px] text-[var(--text-muted)]">Evidence: {activePreview.method}</p>

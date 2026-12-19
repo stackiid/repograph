@@ -1,17 +1,11 @@
-import { babelJsTsAdapter } from "./babelJsTsAdapter";
-import { goAdapter } from "./goAdapter";
-import { javaAdapter } from "./javaAdapter";
-import { pythonAdapter } from "./pythonAdapter";
+import { extensions } from "../extensions/builtins";
 import type { ParserAdapter, ParsedFileResult } from "./adapterContract";
 import type { LanguageId } from "../contracts/types";
 export type { ParserAdapter, ParsedFileResult } from "./adapterContract";
 
-export const adapters: readonly ParserAdapter[] = [
-  babelJsTsAdapter,
-  pythonAdapter,
-  javaAdapter,
-  goAdapter,
-];
+export const adapters: readonly ParserAdapter[] = extensions.installed.flatMap((e) =>
+  e.kind === "parser" ? [e.adapter] : [],
+);
 export function adapterFor(language: LanguageId) {
   return adapters.find((adapter) => adapter.supportedLanguages.includes(language));
 }
@@ -22,7 +16,19 @@ export function parseWithRecovery(
   language: LanguageId,
 ): ParsedFileResult {
   try {
-    return adapter.parseFile(path, source, language);
+    const result = adapter.parseFile(path, source, language);
+    if (
+      typeof result.hadFatalSyntaxError !== "boolean" ||
+      ![
+        result.imports,
+        result.symbols,
+        result.usages,
+        result.routesDetected,
+        result.diagnostics,
+      ].every(Array.isArray)
+    )
+      throw new Error("Invalid parser result");
+    return result;
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") throw error;
     return {

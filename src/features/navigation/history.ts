@@ -44,25 +44,3 @@ export const removeBookmark = (nav: Exploration, name: string) => ({
   ...nav,
   bookmarks: nav.bookmarks.filter((b) => b.name !== name),
 });
-export function paletteShortcut(event: KeyboardEvent) {
-  if (
-    event.defaultPrevented ||
-    event.isComposing ||
-    event.altKey ||
-    event.shiftKey ||
-    event.repeat ||
-    event.metaKey === event.ctrlKey ||
-    event.key.toLowerCase() !== "k"
-  )
-    return false;
-  const el = event.target;
-  return (
-    !(
-      el instanceof HTMLElement &&
-      (el.isContentEditable ||
-        el.closest(
-          'input,textarea,select,[contenteditable],[role="textbox"],[role="searchbox"],[role="combobox"]',
-        ))
-    ) && !document.querySelector('[role="dialog"]')
-  );
-}

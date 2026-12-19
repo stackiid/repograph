@@ -158,7 +158,13 @@ export function WorkspaceViews({
                     say("Editing " + v.name);
                   }}
                   remove={(v) => {
-                    if (window.confirm('Delete view "' + v.name + '" and its annotations?'))
+                    if (
+                      window.confirm(
+                        'Delete view "' +
+                          v.name +
+                          '" and its annotations? Linked decisions will remain without the view link.',
+                      )
+                    )
                       void commit({ kind: "delete", name: v.name }, "View deleted.").then((ok) => {
                         if (ok && form.original?.name === v.name) edit(blank());
                       });

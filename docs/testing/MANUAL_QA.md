@@ -137,3 +137,23 @@ I stepped through the production UI using keyboard events in an interactive Play
 | Native speech, braille, NVDA, JAWS, VoiceOver and TalkBack | NOT RUN. Repeat the dialog, table headings, selected states, status announcements and drawer sequence on target systems. Virtual output cannot validate platform speech or braille. |
 
 The complete Chromium run reported 37 axe scans with empty violation lists. Six were Phase 8 screens. The scripted privacy, scanner and report checks also passed for public cancellation, local imports, excluded text, error categories, preview cancellation and the downloaded file. [Test setup](TEST_STRATEGY.md) covers the optional reader bundle.
+
+## Phase 9 walkthrough
+
+Reviewed captured production layouts at 1400 by 900, 1440 by 940 and 375 by 812. The guide, larger text, narrow workspace, design evidence and profile controls were inspected visually. Keyboard and application results below come from browser interactions and assertions. The wider regression run included the earlier virtual reader. Native screen readers and physical devices were not run.
+
+| Action | Observed result |
+|---|---|
+| Open the guide, advance, reload, skip, restart, finish and reset | Pass. Progress persisted and reset returned to the first step. At mobile size the GitHub icon had an accessible name and the code sample was keyboard focusable. |
+| Use Ctrl+K in GitHub input, then from the palette button. Search /settings and disable the shortcut. | Pass. Typing did not open the palette. The trigger worked while disabled. Reset restored the controls. |
+| Change system theme, motion, size, density and layout. Reload. | Pass. The app followed dark and light changes, persisted the selected controls and restored defaults on reset. |
+| Open the isolated demo, leave it without saving and import the three-file fixture. | Pass. The initial demo created zero IndexedDB workspace records. The next export contained three real fixture files and no demo identity. |
+| Use /search, /export and Extensions. Download the aggregate JSON and highlight files. | Pass. The overlay label appeared on the canvas and in Table View. Clear removed it. |
+| Rename a bookmark and press Escape. | Pass after correction. The name input received focus before the submit button disabled. Escape returned focus to Explore. |
+| Step to the end and beginning of a long line, then go back to the first source page. | Pass after correction. Focus transferred to the source region at the boundaries. Escape closed the preview. |
+| Start a 16K PNG and press Escape while rendering. | Pass after correction. Focus recovered to Back to exports, then Escape returned to Export PNG with no additional download. |
+| Save, rename, run, export, delete and import a profile, then submit a malformed version. | Pass. A threshold flag appeared, the exported profile omitted project files, valid drafts survived rejected imports and Clear Local Data removed profile storage. |
+| Save a view, attach Markdown, rename the view, reopen the project, search by body, export, change kind, unlink and delete. | Pass. The view link followed the rename. Script text remained inert. No entry body appeared in view or project JSON. |
+| Open Design system, filter by alias, inspect props, switch to mobile and open the source line. | Pass. One definition had three sites in two files. The unresolved site stayed separate. Only static names appeared, with a warning for spread syntax. |
+
+Across ten browser suites, all 45 sampled axe violation lists were empty, eight from Phase 9. The checks do not certify accessibility compliance.

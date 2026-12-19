@@ -1,0 +1,74 @@
+.rg-guide {
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--accent-primary);
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  display: grid;
+  gap: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.rg-guide h2,
+.rg-settings label {
+  font-weight: 600;
+}
+.rg-guide h2 span {
+  color: var(--accent-primary);
+  margin-right: 8px;
+  font-family: monospace;
+}
+.rg-guide p {
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.rg-settings {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+.rg-settings select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+html[data-size="large"] {
+  font-size: 112.5%;
+}
+html[data-size="larger"] {
+  font-size: 125%;
+}
+html:is([data-size="large"], [data-size="larger"])
+  :is(.ws-ui, .ins-dialog, .explore-dialog, .exploration, .rg-timings, .rg-review) {
+  font-size: 0.8125rem;
+}
+html:is([data-size="large"], [data-size="larger"])
+  :is(.ws-ui, .ins-dialog, .explore-dialog, .exploration)
+  :is(button, select, textarea, input) {
+  font-size: 0.75rem;
+}
+html:is([data-size="large"], [data-size="larger"]) #root > div > header {
+  height: auto;
+  min-height: 3rem;
+  flex-wrap: wrap;
+  padding-block: 0.4rem;
+}
+
+.react-flow__node.rg-overlay-mark {
+  outline: 3px dashed var(--accent-primary);
+  outline-offset: 4px;
+}
+.react-flow__node.rg-overlay-mark .rg-badge {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: absolute;
+  right: 0;
+  top: -20px;
+  font: 11px monospace;
+  padding: 2px 6px;
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  border-radius: 4px;
+}

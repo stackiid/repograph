@@ -7,9 +7,25 @@ import type { ProjectGraph, SavedWorkspaceRecord } from "@/core/contracts/types"
 import { ImpactPanel } from "./ImpactPanel";
 import "./insights.css";
 import { ComparePanel } from "./ComparePanel";
-const tabs = ["Impact", "Compare", "Routes", "Components", "Tests"] as const;
+import { ExtensionsPanel } from "../extensions/ExtensionsPanel";
+import { ProfilesPanel } from "../profiles/ProfilesPanel";
+import { DecisionsPanel, type DecisionContext } from "../decisions/DecisionsPanel";
+import { DesignPanel } from "../design/DesignPanel";
+const tabs = [
+  "Impact",
+  "Compare",
+  "Routes",
+  "Components",
+  "Design system",
+  "Tests",
+  "Profiles",
+  "Decisions",
+  "Extensions",
+] as const;
 export type InsightTab = (typeof tabs)[number];
 interface Props {
+  decisions: DecisionContext;
+  mark: (ids: Map<string, string>) => void;
   graph: ProjectGraph;
   saved: SavedWorkspaceRecord[];
   selected: string | null;
@@ -18,7 +34,17 @@ interface Props {
   select: (id: string) => void;
   source: (id: string, line: number) => void;
 }
-export function InsightsDialog({ graph, saved, selected, initial, close, select, source }: Props) {
+export function InsightsDialog({
+  decisions,
+  mark,
+  graph,
+  saved,
+  selected,
+  initial,
+  close,
+  select,
+  source,
+}: Props) {
   const ref = useDialogFocus(true, close);
   const [tab, setTab] = useState(initial),
     [fileId, choose] = useState(selected ?? graph.nodes[0]?.id ?? "");
@@ -65,6 +91,10 @@ export function InsightsDialog({ graph, saved, selected, initial, close, select,
           )}
           {tab === "Compare" && <ComparePanel graph={graph} saved={saved} />}
           {!nav && tab !== "Compare" && <p>No files in this project.</p>}
+          {nav && tab === "Design system" && <DesignPanel {...nav} />}
+          {nav && tab === "Decisions" && <DecisionsPanel context={decisions} {...nav} />}
+          {nav && tab === "Profiles" && <ProfilesPanel {...nav} />}
+          {nav && tab === "Extensions" && <ExtensionsPanel {...nav} mark={mark} />}
           {nav && tab === "Tests" && <TestsPanel key={fileId} {...nav} />}
           {nav && tab === "Components" && <ComponentsPanel key={fileId} {...nav} />}
           {nav && tab === "Routes" && <RoutesPanel {...nav} />}

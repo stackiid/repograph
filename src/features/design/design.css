@@ -1,0 +1,73 @@
+.rg-summary {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rg-summary span {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.rg-reuse {
+  display: grid;
+  grid-template-columns: minmax(160px, 34%) minmax(0, 1fr);
+  gap: 18px;
+  margin-block: 15px;
+}
+.rg-components {
+  max-height: 44dvh;
+  overflow: auto;
+  padding: 1px 4px;
+}
+.rg-components .ins-record {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.rg-components .ins-record button {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rg-components small,
+.rg-components span {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+.rg-consumers > .ins-record {
+  position: relative;
+  border-left: 2px solid var(--accent-primary);
+  margin-left: 8px;
+}
+.rg-consumers > .ins-record::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  left: -6px;
+  top: 15px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  border: 2px solid var(--bg-surface);
+}
+.rg-usage {
+  overflow-wrap: anywhere;
+}
+.rg-reuse .ins-actions button,
+.rg-usage .ins-actions button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .rg-reuse {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .rg-components {
+    max-height: 20dvh;
+  }
+}

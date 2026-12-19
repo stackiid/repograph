@@ -2,6 +2,15 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-14 - Phase 9, product workflows
+
+- Unified import and workspace commands. Added discoverable palette shortcuts and an opt-out for the global binding. Fixed focus after saving a bookmark name.
+- Added a skippable, restartable first-use guide and isolated demo entry. Added system theme tracking, two larger interface sizes and a display reset.
+- Introduced version 1 build-time extension contracts, a local analyzer, file overlays and an aggregate JSON exporter.
+- Added contribution templates, governance and support guidance, AST lint rules, lock checks, browser checks and static release validation.
+- Added portable review profiles, private decisions and notes, saved-view link maintenance and a project-wide JSX consumer map with on-demand prop evidence.
+- Preserved graph format 1.2.0. The product release identifier is phase-9.
+
 ## 2026-12-13 - Phase 8, privacy and diagnostics
 
 - Added a request inventory to settings. Strict mode also cancels active GitHub imports and disables external navigation and manual offline downloads.

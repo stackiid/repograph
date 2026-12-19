@@ -7,7 +7,17 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check:dependencies": "node tests/dependencies.mjs"
+    "check:dependencies": "node tests/dependencies.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "node tests/lint.mjs",
+    "test": "vitest run",
+    "check:architecture": "node tests/architecture.mjs",
+    "check:schema": "node tests/graph_schema.mjs",
+    "check:pages": "node tests/pages.mjs",
+    "check:docs": "python -B tests/verify_release.py",
+    "test:browser": "python -B tests/browser/ci.py",
+    "verify": "npm run check:dependencies && npm run typecheck && npm run lint && npm test && npm run check:schema && npm run check:architecture && npm run build && npm run check:pages && npm run check:docs",
+    "ci": "npm run verify && npm run test:browser"
   },
   "dependencies": {
     "@babel/parser": "7.29.9",

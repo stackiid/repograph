@@ -1,3 +1,4 @@
+import { profileKey } from "../profiles/storage";
 import { sample } from "../performance/session";
 import {
   REPOGRAPH_SCHEMA_VERSION,
@@ -64,6 +65,7 @@ export async function clearAllLocalRepoGraphData(): Promise<void> {
     done();
   });
   try {
+    localStorage.removeItem(profileKey);
     localStorage.removeItem(PREFERENCES_STORAGE_KEY);
   } catch {
     throw failure("Workspaces cleared. Browser preferences could not be removed.");

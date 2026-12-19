@@ -14,7 +14,7 @@ python tests/verify_release.py
 npm run build
 ```
 
-The package has no lint script or lint configuration. The original engine and hygiene suites remain in place. archiveLimits exercises directory and inflation limits. snapshotContracts imports the original v1 fixture and mutates nested records. analysisFoundation covers adapters, evidence, resolution, worker protocol and filtering. recovery covers both demos, mocked public requests, malformed inventory, settings and escaped output. performance checks chain sizes. The separate architecture check checks both emitted runtime imports and static TypeScript declarations, resolving aliases and type-only dependencies.
+Phase 9 adds an AST lint script. Earlier test records describe their original tooling. The original engine and hygiene suites remain in place. archiveLimits exercises directory and inflation limits. snapshotContracts imports the original v1 fixture and mutates nested records. analysisFoundation covers adapters, evidence, resolution, worker protocol and filtering. recovery covers both demos, mocked public requests, malformed inventory, settings and escaped output. performance checks chain sizes. The separate architecture check checks both emitted runtime imports and static TypeScript declarations, resolving aliases and type-only dependencies.
 
 ## Browser environment
 
@@ -106,3 +106,21 @@ python -B tests/verify_release.py ../RepoGraph_Phase_8_Verified.zip
 ```
 
 Set AXE_JS and RG_READER to run both checks. Without RG_READER the virtual pass is explicitly skipped. Run phase01 through phase08 including phase061 separately on the built app. The privacy suite intercepts public responses and records host, method, headers and body. Other cases require only local document requests. See [manual results](MANUAL_QA.md), [benchmark method](PERFORMANCE_BENCHMARKS.md) and [registry-based dependency review](../dependencies/REVIEW.md).
+
+## Phase 9 contributor and CI checks
+
+Use a clean Node 24, npm 11 and Python 3.12 environment. The [contribution steps](../../CONTRIBUTING.md) install the exact project lock with scripts disabled. The deterministic checks run with npm run verify. For the CI browser gate, install test-only dependencies outside the project.
+
+```sh
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+npm install --prefix ../qa --ignore-scripts --no-audit --save-exact axe-core@4.10.3
+export AXE_JS=../qa/node_modules/axe-core/axe.min.js
+npm run ci
+```
+
+Set CHROMIUM_BIN to a local executable if needed. The CI wrapper exits with an error if AXE_JS is missing. It copies the production files under a /RepoGraph/ path and launches isolated browser contexts. It checks commands, onboarding, preferences, local-only requests, extensions, profile validation and persistence, decisions, component evidence, keyboard behavior and axe results. Use the earlier QA setup for the complete regression run, including Mermaid, Marked, PDF, PNG and virtual-reader checks.
+
+The lint script parses application, test and Vite sources with TypeScript and checks debugger statements, explicit any, dynamic execution, product console use, raw JSX HTML and loose equality except null checks. A synthetic negative fixture exercises all six rules. The deployment check verifies exactly two regular files, the HTML digest in the generated worker, scope-relative resolution and referenced workflow scripts. A pull request cannot trigger the deployment job. The separate host-side workflow requires a repository with Pages enabled and the relevant permissions. No public publish is needed to run the local gates.
+
+To run the new checks directly after building, use `npx --no-install vitest run src/test/workflows`, `python -B tests/browser/phase09.py` and `python -B tests/verify_release.py ../RepoGraph_Phase_9_Verified.zip`. Set the environment variables above before browser runs. The release procedure also compares rebuilt output bytes and all source entries.
