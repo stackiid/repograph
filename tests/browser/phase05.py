@@ -48,6 +48,7 @@ def check(browser,url):
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("dialog",lambda d:(dialogs.append(d.message),d.dismiss()))
     page.on("worker",lambda w:workers.append(w.url))
+    page.emulate_media(color_scheme="dark")
     page.goto(url)
     upload(page,fixture(True))
     btn=lambda n:page.get_by_role("button",name=n,exact=True)

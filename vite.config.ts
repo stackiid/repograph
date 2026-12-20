@@ -18,6 +18,28 @@ export default defineConfig({
     tailwindcss(),
     viteSingleFile(),
     {
+      name: "repograph-local-font-notices",
+      transformIndexHtml: {
+        order: "post",
+        handler(html) {
+          const notices = ["inter", "jetbrains-mono"].map((name) =>
+            readFileSync(path.join(__dirname, "src/shared/theme/fonts", name + "-OFL.txt"), "utf8"),
+          );
+          // Non-executable text keeps the font grants with every standalone HTML copy.
+          const tab = readFileSync(path.join(__dirname, "src/shared/brand/assets/favicon.svg"));
+          return html
+            .replace("__RG_TAB__", tab.toString("base64"))
+            .replace(
+              "</body>",
+              () =>
+                '<template id="font-licenses">' +
+                notices.join("\n").replace(/&/g, "&amp;").replace(/</g, "&lt;") +
+                "</template></body>",
+            );
+        },
+      },
+    },
+    {
       name: "repograph-offline-shell",
       apply: "build",
       writeBundle({ dir }) {

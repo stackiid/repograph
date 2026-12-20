@@ -1,0 +1,48 @@
+:root {
+  --press: 90ms;
+  --hover-time: 120ms;
+  --panel-time: 200ms;
+  --ease: cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+:root[data-motion="reduced"] {
+  --press: 0ms;
+  --hover-time: 0ms;
+  --panel-time: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --press: 0ms;
+    --hover-time: 0ms;
+    --panel-time: 0ms;
+  }
+}
+@layer base {
+  :where(button, a, summary) {
+    transition:
+      background-color var(--hover-time) var(--ease),
+      color var(--hover-time) var(--ease),
+      border-color var(--hover-time) var(--ease),
+      scale var(--press) var(--ease);
+  }
+  button:enabled:active {
+    scale: 0.985;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+    scale: none !important;
+  }
+}
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+  scale: none !important;
+}

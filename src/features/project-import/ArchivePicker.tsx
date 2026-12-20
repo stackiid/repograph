@@ -1,6 +1,7 @@
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFileArchive, faFileImport, faFolderOpen } from "@fortawesome/free-solid-svg-icons";
+import { actions } from "@/shared/brand/actions";
+import { faFileImport } from "@fortawesome/free-solid-svg-icons";
 
 interface ArchivePickerProps {
   zipInputRef: React.RefObject<HTMLInputElement | null>;
@@ -62,7 +63,7 @@ export function ArchivePicker({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)]">
-            <FontAwesomeIcon icon={faFileArchive} />
+            <FontAwesomeIcon icon={actions.zip} />
             PRIMARY DEPENDABLE IMPORT PATH
           </div>
           <h2 className="text-lg font-semibold text-[var(--text-primary)]">
@@ -82,7 +83,7 @@ export function ArchivePicker({
             onClick={() => zipInputRef.current?.click()}
             className="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--on-accent)] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
           >
-            <FontAwesomeIcon icon={faFolderOpen} />
+            <FontAwesomeIcon icon={actions.browse} />
             Select .ZIP Archive
           </button>
           <button

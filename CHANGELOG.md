@@ -2,6 +2,12 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-16 - UI Phase 1
+
+- Introduced the seven-node mark, local typefaces, warm color roles, graph label and edge adjustments, a device-aware first run and a focusable saved-project bookmark.
+- Added a separately built journey preview and a same-origin upgrade rehearsal with a verified root worker. Production still opens the working app.
+- Mapped commands, features and recovery paths. Added browser, asset and release checks. See [the foundation report](docs/release/UI_01_REPORT.md).
+
 ## 2026-12-14 - Phase 10, integrated acceptance
 
 - Protected local saves against stale writes from another tab, including after deletion. Clarified the source replacement prompt.

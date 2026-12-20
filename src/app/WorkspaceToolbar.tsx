@@ -1,3 +1,4 @@
+import { Wordmark } from "@/shared/brand/Wordmark";
 import { layouts } from "@/core/graph/layoutEngine";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -78,10 +79,10 @@ export function WorkspaceToolbar({
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-semibold text-sm tracking-tight text-[var(--accent-primary)] hidden sm:inline">
-            RepoGraph
+          <span className="hidden lg:inline-flex">
+            <Wordmark compact />
           </span>
-          <span className="text-[var(--border-strong)] hidden sm:inline">/</span>
+          <span className="text-[var(--border-strong)] hidden lg:inline">/</span>
           <h1 className="font-mono text-xs sm:text-sm font-semibold text-[var(--text-primary)] truncate max-w-[180px] sm:max-w-[260px]">
             {activeGraph.name}
           </h1>

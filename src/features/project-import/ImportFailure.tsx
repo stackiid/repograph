@@ -57,7 +57,7 @@ export function ImportFailure({
             href={githubFailure.directZipDownloadUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--accent-primary)] text-[#071210] hover:bg-[var(--accent-primary-hover)] transition-colors"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--accent-primary)] text-[var(--on-accent)] hover:bg-[var(--accent-primary-hover)] transition-colors"
           >
             <FontAwesomeIcon icon={faDownload} />
             1. Download GitHub .ZIP Directly

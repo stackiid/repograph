@@ -5,6 +5,20 @@ const files = readdirSync("dist").sort();
 assert.deepEqual(files, ["index.html", "repograph-sw.js"]);
 for (const name of files) assert(lstatSync("dist/" + name).isFile());
 const html = readFileSync("dist/index.html", "utf8");
+assert(
+  html.includes(
+    'href="data:image/svg+xml;base64,' +
+      readFileSync("src/shared/brand/assets/favicon.svg").toString("base64") +
+      '"',
+  ),
+);
+assert.equal((html.match(/data:font\/woff2;base64,/g) ?? []).length, 2);
+for (const phrase of [
+  "Inter Project Authors",
+  "JetBrains Mono Project Authors",
+  "SIL OPEN FONT LICENSE",
+])
+  assert(html.includes(phrase), phrase);
 const digest = createHash("sha256").update(html).digest("hex");
 const worker = readFileSync("dist/repograph-sw.js", "utf8");
 assert.equal(

@@ -15,7 +15,7 @@ import type {
 
 export const REPOGRAPH_SCHEMA_VERSION = "1.2.0" as const;
 
-export const REPOGRAPH_GITHUB_REPO_URL = "https://github.com/repograph-dev/repograph";
+export const REPOGRAPH_GITHUB_REPO_URL = "https://github.com/stackiid/repograph";
 
 export interface ProjectGraph {
   rules: import("./rules").RuleSet;

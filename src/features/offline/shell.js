@@ -3,9 +3,13 @@ const digest = "__REPOGRAPH_SHA256__";
 const scope = self.registration.scope;
 const index = new URL("index.html", scope).href;
 const prefix = "repograph-shell-v1:" + encodeURIComponent(scope) + ":";
-const cacheName = prefix + digest;
+// The standalone release has one document. The split-entry rehearsal adds a second digest.
+const appDigest = "";
+const cacheName = prefix + digest + (appDigest ? ":" + appDigest : "");
+const documents = [{ url: index, hash: digest }];
+if (appDigest) documents.push({ url: new URL("import/index.html", scope).href, hash: appDigest });
 
-async function verified(response) {
+async function verified(response, hash) {
   if (
     !response ||
     response.status !== 200 ||
@@ -13,24 +17,27 @@ async function verified(response) {
     !/^text\/html\b/i.test(response.headers.get("Content-Type") || "")
   )
     return false;
-  const hash = await crypto.subtle.digest("SHA-256", await response.clone().arrayBuffer());
+  const bytes = await crypto.subtle.digest("SHA-256", await response.clone().arrayBuffer());
   return (
-    Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("") === digest
+    Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("") === hash
   );
 }
 async function installShell() {
-  const response = await fetch(index, {
-    cache: "no-store",
-    credentials: "omit",
-    redirect: "error",
-  });
-  if (!(await verified(response))) throw new Error("Unexpected app build.");
+  // Validate every response before touching the cache or activating a replacement.
+  const responses = await Promise.all(documents.map(async ({ url, hash }) => {
+    const response = await fetch(url, { cache: "no-store", credentials: "omit", redirect: "error" });
+    if (!(await verified(response, hash))) throw new Error("Unexpected app build.");
+    return response;
+  }));
   const cache = await caches.open(cacheName);
-  await cache.put(index, response);
+  await Promise.all(documents.map(({ url }, i) => cache.put(url, responses[i])));
 }
-async function cachedShell() {
-  const response = await caches.match(index, { cacheName });
-  return (await verified(response)) ? response : null;
+async function cachedShell({ url, hash }) {
+  const response = await caches.match(url, { cacheName });
+  return (await verified(response, hash)) ? response : null;
+}
+async function complete() {
+  return (await Promise.all(documents.map(cachedShell))).every(Boolean);
 }
 self.addEventListener("install", (event) => {
   event.waitUntil(installShell().then(() => self.skipWaiting()));
@@ -38,7 +45,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      if (!(await cachedShell())) throw new Error("Incomplete app shell.");
+      if (!(await complete())) throw new Error("Incomplete app shell.");
       for (const key of await caches.keys()) {
         if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
       }
@@ -50,7 +57,7 @@ self.addEventListener("message", (event) => {
   const channel = event.ports[0];
   if (!channel || !["repograph:check", "repograph:repair"].includes(event.data)) return;
   const result =
-    event.data === "repograph:repair" ? installShell().then(cachedShell) : cachedShell();
+    event.data === "repograph:repair" ? installShell().then(complete) : complete();
   event.waitUntil(
     result.then(
       (response) => channel.postMessage(response ? digest : ""),
@@ -60,21 +67,20 @@ self.addEventListener("message", (event) => {
 });
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (
-    request.method !== "GET" ||
-    request.mode !== "navigate" ||
-    (request.url !== scope && request.url !== index)
-  )
-    return;
+  if (request.method !== "GET" || request.mode !== "navigate") return;
+  const entry = documents.find(({ url }) =>
+    request.url === url || request.url === new URL("./", url).href
+  );
+  if (!entry) return;
   event.respondWith(
     (async () => {
       try {
         const response = await fetch(request);
         if (response.ok || response.status < 500) return response;
-        return (await cachedShell()) || response;
+        return (await cachedShell(entry)) || response;
       } catch {
         return (
-          (await cachedShell()) ||
+          (await cachedShell(entry)) ||
           new Response(
             "RepoGraph offline copy is missing or damaged. Reconnect and enable offline launch again.",
             {

@@ -1,0 +1,138 @@
+.home {
+  width: calc(100% - var(--gutter) * 2);
+  max-width: 1260px;
+  margin: auto;
+  min-height: calc(100svh - 168px);
+  padding: 72px 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1.04fr;
+  gap: clamp(36px, 6vw, 100px);
+}
+.lead p {
+  margin: 24px 0 32px;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.65;
+  max-width: 42ch;
+}
+.lead small {
+  margin-top: 14px;
+  display: block;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.lead .primary {
+  min-height: 54px;
+  padding-inline: 24px;
+  gap: 24px;
+  font-size: 16px;
+}
+.example {
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: 0 20px 50px -28px rgb(15 58 45 / 26%);
+}
+.example figcaption {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 550 14px/1.5 var(--code);
+  border-bottom: 1px solid var(--rule);
+}
+.example figcaption svg {
+  font-size: 22px;
+  color: var(--action);
+}
+.example .chip {
+  margin-left: auto;
+}
+.mini {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(65px, 1fr) auto;
+  padding: 0 clamp(16px, 2.5vw, 36px);
+  min-height: clamp(170px, 18vw, 260px);
+}
+.mini .file {
+  padding: 18px clamp(12px, 1.6vw, 24px);
+}
+.importLine {
+  height: 3px;
+  background: var(--action);
+  position: relative;
+  text-align: center;
+  transform-origin: left center;
+  animation: trace 510ms var(--ease);
+}
+.importLine:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  border: 6px solid transparent;
+  border-left: 10px solid var(--action);
+  border-right: 0;
+}
+.importLine span {
+  position: relative;
+  bottom: 32px;
+  color: var(--action);
+  background: var(--paper);
+  font: 600 12px/1 var(--code);
+  padding: 4px;
+}
+@keyframes trace {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 920px) {
+  .home {
+    grid-template-columns: 1fr;
+    padding: 48px 0;
+    max-width: 620px;
+  }
+  .lead h1 {
+    font-size: clamp(2.25rem, 8.6vw, 3.6rem);
+  }
+  .lead p {
+    margin: 16px 0 22px;
+  }
+  .lead small {
+    max-width: 48ch;
+  }
+}
+@media (max-width: 600px) {
+  .home {
+    padding: 36px 0;
+    gap: 32px;
+  }
+  .example figcaption {
+    padding: 12px 14px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .mini {
+    padding: 0 10px;
+    min-height: 132px;
+    grid-template-columns: auto minmax(54px, 1fr) auto;
+  }
+  .mini .file {
+    padding: 12px 8px;
+  }
+  .lead small {
+    font-size: 12px;
+  }
+  .importLine span {
+    padding: 2px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .mini .filetype {
+    display: none;
+  }
+}

@@ -13,15 +13,17 @@
     "test": "vitest run",
     "check:architecture": "node tests/architecture.mjs",
     "check:schema": "node tests/graph_schema.mjs",
-    "check:pages": "node tests/pages.mjs",
-    "check:docs": "python -B tests/verify_release.py",
+    "check:pages": "node --check src/features/offline/shell.js && node tests/pages.mjs && node tests/ui/check-assets.mjs && node tests/ui/contrast.mjs",
+    "check:docs": "python -B tests/ui/coverage.py && python -B tests/verify_release.py",
     "test:browser": "python -B tests/browser/ci.py",
     "verify": "npm run check:dependencies && npm run typecheck && npm run lint && npm test && npm run check:schema && npm run check:architecture && npm run build && npm run check:pages && npm run test:packaging && npm run check:docs",
     "test:release": "python -B tests/browser/release_suite.py",
     "test:packaging": "python -B -m unittest discover -s tests/release",
     "benchmark": "python -B tests/browser/phase08_benchmark.py",
     "package:source": "python -B tests/verify_release.py --create",
-    "ci": "npm run verify && npm run test:release"
+    "build:review": "npm run build && node tests/ui/stage.mjs",
+    "test:ui": "node tests/ui/stage.mjs && python -B tests/browser/phaseui01.py",
+    "ci": "npm run verify && node tests/ui/stage.mjs && npm run test:release"
   },
   "dependencies": {
     "@babel/parser": "7.29.9",

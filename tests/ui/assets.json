@@ -1,0 +1,18 @@
+{
+  "src/shared/brand/assets/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "src/shared/brand/assets/account_tree.svg": "2098f44cdbe4f2c00af0d70af71baa54e8f59aa629d0ccf8e179f885209567da",
+  "src/shared/brand/assets/apple-touch-icon.png": "1e9ae2bcf1415b252cf97205ebe457036a9bcbb8c71a7c61c04dec2726f4af84",
+  "src/shared/brand/assets/favicon.ico": "5715f7a876db8bddc456547ef2d934ccab2a83a863292379d2729a553d492c0a",
+  "src/shared/brand/assets/favicon.svg": "46324e6a266b99f40bb0fe518b9e2fc534dc624f8937be84d978d90f723741c5",
+  "src/shared/brand/assets/icon-16.png": "090a237d08cb4ca6bc77754dfd6beabe995441e8bd365d91c8a032a1ec25235d",
+  "src/shared/brand/assets/icon-192.png": "f1f422aeb8f48089c0fcc5be326b833d6991aa8442e29df11141b8a47fe920ef",
+  "src/shared/brand/assets/icon-32.png": "30d7a3aba55697a293b2fae8c41aca58ee973feda0718fa14cff549fdee1facc",
+  "src/shared/brand/assets/icon-48.png": "b2347fbae3091116eaa10bcdd55d31f39ae5b37fbb9153c6ea105b8a7ed67d38",
+  "src/shared/brand/assets/icon-512.png": "1ba12cfe9dc8a2656e821287927aef937f1ff8c8551dea67efebc35a5f194ab5",
+  "src/shared/brand/assets/icon-96.png": "3919dffdcb78997b1eef04822249f7bf77657329e3100b528d3114b7e4d2e14b",
+  "src/shared/brand/assets/master.svg": "53daf39ffda92b5dbbb2c6bbff7238e0226d8a4f47f53b0a1487f0aa60d58e6f",
+  "src/shared/theme/fonts/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+  "src/shared/theme/fonts/inter.woff2": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+  "src/shared/theme/fonts/jetbrains-mono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+  "src/shared/theme/fonts/jetbrains-mono.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e"
+}

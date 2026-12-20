@@ -1,0 +1,23 @@
+.rg-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 720 1.125rem/1.25 var(--reading);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.rg-wordmark.rg-small {
+  gap: 6px;
+  font-size: 0.875rem;
+}
+@media (max-width: 359px) {
+  .rg-wordmark:not(.rg-small) {
+    font-size: 1rem;
+    gap: 6px;
+  }
+  .rg-wordmark:not(.rg-small) svg {
+    width: 26px;
+    height: 26px;
+  }
+}

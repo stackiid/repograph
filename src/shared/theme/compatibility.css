@@ -1,0 +1,31 @@
+/* Existing Phase 10 components migrate by responsibility. */
+:root,
+[data-theme] {
+  --bg-canvas: var(--paper);
+  --bg-surface: var(--surface);
+  --bg-raised: var(--quiet);
+  --bg-hover: var(--hover);
+  --bg-active: var(--active);
+  --border-subtle: color-mix(in srgb, var(--rule) 70%, var(--surface));
+  --border-default: var(--rule);
+  --border-strong: var(--connector);
+  --text-primary: var(--ink);
+  --text-secondary: var(--subtext);
+  --text-muted: var(--subtext);
+  --on-accent: var(--on-action);
+  --accent-primary: var(--action);
+  --accent-primary-hover: var(--strong-action);
+  --accent-primary-soft: color-mix(in srgb, var(--action) 10%, var(--surface));
+  --accent-secondary: var(--focus);
+  --accent-secondary-soft: color-mix(in srgb, var(--focus) 9%, var(--surface));
+  --status-success: var(--action);
+  --status-success-soft: var(--accent-primary-soft);
+  --status-warning: var(--warning);
+  --status-warning-soft: color-mix(in srgb, var(--warning) 9%, var(--surface));
+  --status-error: var(--danger);
+  --status-error-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --grid-dot: var(--grid);
+  --edge-default: var(--connector);
+  --edge-muted: var(--connector);
+  --shadow-elevated: var(--float-shadow);
+}

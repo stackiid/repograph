@@ -20,6 +20,14 @@ export function SavedProjects({
   onOpenSavedWorkspace: (record: SavedWorkspaceRecord, view?: SavedView) => void;
   onDeleteSavedWorkspace: (id: string) => void;
 }) {
+  useEffect(() => {
+    const focusSaved = () => {
+      if (location.hash === "#saved") document.getElementById("saved")?.focus();
+    };
+    focusSaved();
+    window.addEventListener("hashchange", focusSaved);
+    return () => window.removeEventListener("hashchange", focusSaved);
+  }, []);
   const [offline, setOffline] = useState(!navigator.onLine);
   useEffect(() => {
     const online = () => setOffline(false),
@@ -32,7 +40,7 @@ export function SavedProjects({
     };
   }, []);
   return (
-    <section className="ws-box ws-ui" aria-label="Project dashboard">
+    <section id="saved" tabIndex={-1} className="ws-box ws-ui" aria-label="Project dashboard">
       <div className="ws-row">
         <h3>Saved projects · {savedWorkspaces.length}</h3>
         <button onClick={reload} disabled={status === "loading"}>

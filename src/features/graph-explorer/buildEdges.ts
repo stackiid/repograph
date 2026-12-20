@@ -33,7 +33,7 @@ export function buildEdges(
               ? "--edge-muted"
               : "--edge-default";
     const stroke = "var(" + color + ")",
-      strokeWidth = picked ? 3 : trace ? 2.7 : neighbor ? 2.2 : e.inCycle ? 1.9 : 1.4;
+      strokeWidth = picked || trace ? 3 : neighbor ? 2.4 : e.inCycle ? 2 : 1.85;
     const prefix = picked
       ? "SEL "
       : trace
@@ -68,14 +68,18 @@ export function buildEdges(
       label: labels || picked || trace || neighbor || !!members ? label : undefined,
       labelStyle: {
         fill: "var(--text-primary)",
-        fontFamily: "monospace",
-        fontSize: 10,
+        fontFamily: "var(--code)",
+        fontSize: 12,
         fontWeight: 600,
       },
       labelBgStyle: { fill: "var(--bg-raised)", stroke: "var(--border-default)" },
       labelBgPadding: [4, 3],
       labelBgBorderRadius: 4,
-      style: { stroke, strokeWidth, strokeDasharray: meta.strokeDasharray },
+      style: {
+        stroke,
+        strokeWidth,
+        strokeDasharray: e.confidence === "inferred" ? "6 4" : meta.strokeDasharray,
+      },
       markerEnd: { type: MarkerType.ArrowClosed, width: 15, height: 15, color: stroke },
     };
   });

@@ -1,0 +1,25 @@
+:root {
+  --unit: 4px;
+  --gap: calc(3 * var(--unit));
+  --inset: calc(4 * var(--unit));
+  --gutter: clamp(1rem, 5vw, 4rem);
+  --control-radius: 8px;
+  --panel-radius: 16px;
+  --row: 2.5rem;
+  --float-shadow: 0 10px 30px rgb(11 42 31 / 14%);
+}
+[data-theme="dark"] {
+  --float-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+[data-density="compact"] {
+  --gap: calc(2 * var(--unit));
+  --inset: calc(3 * var(--unit));
+  --row: 2rem;
+  --file-label: 0.875rem;
+}
+@media (pointer: coarse) {
+  :root,
+  [data-density="compact"] {
+    --row: 2.75rem;
+  }
+}

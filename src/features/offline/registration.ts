@@ -1,4 +1,9 @@
-const scope = () => new URL("./", window.location.href).href;
+// The separate import document in staging shares the existing project worker.
+// Only a build-time marker can choose the parent. Never read a scope from project data.
+const scope = () => {
+  const nested = document.head.querySelector('meta[name="repograph-entry"][content="import"]');
+  return new URL(nested ? "../" : "./", window.location.href).href;
+};
 const script = () => new URL("repograph-sw.js", scope()).href;
 const prefix = () => "repograph-shell-v1:" + encodeURIComponent(scope()) + ":";
 export function supported() {

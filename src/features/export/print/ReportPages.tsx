@@ -1,3 +1,4 @@
+import { BrandMark } from "@/shared/brand/BrandMark";
 import { paginate } from "@/core/export/report/paginate";
 import { ReportSection } from "./ReportSection";
 import { useMemo } from "react";
@@ -19,7 +20,10 @@ export function ReportPages({ graph, image, title, scope, dark, notes }: Props) 
   const sheets = paginate(report.pages);
   const footer = (i: number) => (
     <footer>
-      <span>RepoGraph · Static architecture review</span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <BrandMark size={16} />
+        RepoGraph · Static architecture review
+      </span>
       <span>
         {i} / {sheets.length + 1}
       </span>

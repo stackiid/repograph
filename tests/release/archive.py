@@ -13,6 +13,18 @@ EXCLUDED = {"node_modules", ".git", "dist", "coverage", "__pycache__", ".cache",
 TYPES = {".ts", ".tsx", ".css", ".js", ".json", ".mjs", ".md", ".py", ".yml", ".html"}
 
 
+ASSETS = {
+    *("src/shared/brand/assets/" + name for name in (
+        "master.svg", "favicon.svg", "favicon.ico", "apple-touch-icon.png",
+        "account_tree.svg", "Apache-2.0.txt", "icon-16.png", "icon-32.png",
+        "icon-48.png", "icon-96.png", "icon-192.png", "icon-512.png",
+    )),
+    *("src/shared/theme/fonts/" + name for name in (
+        "inter.woff2", "inter-OFL.txt", "jetbrains-mono.woff2", "jetbrains-mono-OFL.txt",
+    )),
+}
+
+
 def paths(root=ROOT):
     for name in sorted(TOP):
         path = root / name
@@ -30,7 +42,8 @@ def paths(root=ROOT):
                 raise ValueError(f"Refusing symbolic link {path}")
             if path.is_dir() or path.suffix in {".log", ".tmp", ".pyc", ".zip"}:
                 continue
-            if (not path.is_file() or path.suffix not in TYPES or
+            if (not path.is_file() or
+                    (path.suffix not in TYPES and path.relative_to(root).as_posix() not in ASSETS) or
                     path.name.startswith(".env") or "\\" in path.name):
                 raise ValueError(f"Review unexpected release file {path}")
             yield path
@@ -73,7 +86,7 @@ def package(file):
     expected = manifest()
     with ZipFile(file, "x") as z:
         for name, path in sorted(expected.items()):
-            info = ZipInfo(name, date_time=(2026, 12, 14, 0, 0, 0))
+            info = ZipInfo(name, date_time=(2026, 12, 16, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             z.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)

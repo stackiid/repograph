@@ -1,0 +1,25 @@
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/inter.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono.woff2") format("woff2");
+}
+:root {
+  --reading: Inter, "Segoe UI", system-ui, sans-serif;
+  --code: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --title: clamp(2.25rem, 4.6vw, 4rem);
+  --file-label: 0.9375rem;
+  --caption: 0.75rem;
+}
+::selection {
+  color: var(--on-action);
+  background: var(--action);
+}

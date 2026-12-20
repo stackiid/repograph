@@ -34,6 +34,7 @@ def check(browser, url):
     errors, requests = [], []
     page.on("pageerror",lambda error: errors.append(str(error)))
     page.on("request",lambda request: requests.append(request.url))
+    page.emulate_media(color_scheme="dark")
     page.goto(url)
     upload(page, fixture())
     dialog = page.get_by_role("dialog")

@@ -1,0 +1,185 @@
+.upload {
+  width: calc(100% - var(--gutter) * 2);
+  max-width: 1020px;
+  margin: auto;
+  min-height: calc(100svh - 168px);
+  padding: clamp(40px, 7vh, 96px) 0;
+}
+.upload h1 {
+  font-size: clamp(2rem, 4.1vw, 3rem);
+  margin-bottom: 36px;
+}
+.upload .eyebrow {
+  margin-bottom: 12px;
+}
+.upload > .primary {
+  margin-top: 24px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: clamp(32px, 5vw, 74px);
+}
+.columns section {
+  min-width: 0;
+}
+.drop {
+  background: var(--surface);
+  padding: 40px 20px;
+  border: 1.5px dashed var(--connector);
+  text-align: center;
+  border-radius: var(--panel-radius);
+  min-height: 305px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.drop p {
+  font-size: 15px;
+  margin: 8px 0 22px;
+  max-width: 40ch;
+}
+.symbol {
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  font-size: 26px;
+  background: var(--accent-primary-soft);
+  color: var(--action);
+  width: 58px;
+  height: 58px;
+}
+.failed {
+  border: 1px solid var(--danger);
+}
+.failed .symbol {
+  color: var(--danger);
+  background: var(--status-error-soft);
+}
+.exampleLinks {
+  margin-top: 12px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+}
+.exampleLinks a,
+.bare {
+  color: var(--action);
+}
+.guide {
+  border-left: 1px solid var(--rule);
+  padding: 16px 0 20px clamp(32px, 4vw, 60px);
+}
+.guide ol {
+  padding: 0;
+  list-style: none;
+  counter-reset: guide;
+}
+.guide li {
+  counter-increment: guide;
+  display: flex;
+  gap: 16px;
+  margin-top: 32px;
+}
+.guide li:before {
+  content: counter(guide);
+  line-height: 32px;
+  text-align: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--action);
+  background: var(--active);
+  font: 600 14px/32px var(--code);
+}
+.guide li[aria-current]:before {
+  background: var(--action);
+  color: var(--on-action);
+}
+.guide strong {
+  display: block;
+  margin: 4px 0;
+}
+.guide p {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.repo {
+  margin: 0 0 16px;
+  background: var(--quiet);
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.drop > .ico {
+  width: 36px;
+  height: 36px;
+  color: var(--action);
+  margin-bottom: 12px;
+}
+.progress {
+  height: 8px;
+  width: min(100%, 320px);
+  border-radius: 10px;
+  background: var(--active);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  width: 63.16%;
+  background: var(--action);
+  transform-origin: left;
+  animation: trace 600ms var(--ease);
+}
+.bare {
+  margin-top: 10px;
+}
+.cancel {
+  color: var(--subtext);
+}
+@media (max-width: 800px) {
+  .upload {
+    padding: 32px 0;
+    max-width: 550px;
+  }
+  .upload h1 {
+    margin-bottom: 20px;
+  }
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .drop {
+    padding: 24px 14px;
+    min-height: 230px;
+  }
+  .drop p,
+  .guide p {
+    font-size: 14px;
+  }
+  .drop h2 {
+    font-size: 18px;
+  }
+  .guide {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding-top: 24px;
+    padding-left: 0;
+  }
+  .guide li {
+    margin-top: 16px;
+  }
+  .exampleLinks {
+    gap: 6px;
+  }
+  .exampleLinks a {
+    font-size: 13px;
+    gap: 6px;
+  }
+}

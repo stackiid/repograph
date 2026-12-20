@@ -484,11 +484,11 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               nodeColor={(n) => {
                 if (n.type === "clusterBox") return "transparent";
                 const d = n.data as unknown as FileGraphNodeData | undefined;
-                if (d?.isSelected) return "#35C6B0";
-                if (d?.file?.metrics.inCycle) return "#E6B45C";
-                return "#41525B";
+                if (d?.isSelected) return "var(--action)";
+                if (d?.file?.metrics.inCycle) return "var(--warning)";
+                return "var(--connector)";
               }}
-              maskColor="rgba(11, 15, 18, 0.65)"
+              maskColor="color-mix(in srgb, var(--paper) 62%, transparent)"
             />
           )}
         </ReactFlow>

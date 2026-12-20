@@ -4,6 +4,21 @@ Explore a repository as a dependency graph in your browser. Choose a local ZIP, 
 
 See the [Phase 10 release notes](docs/release/RELEASE_NOTES.md) and [supported scope and limitations](docs/release/KNOWN_LIMITATIONS.md).
 
+## UI Phase 1
+
+The working application keeps its Phase 10 entry. Its new foundation includes the identity, device-aware theme and shared type and graph styles. See the [phase report](docs/release/UI_01_REPORT.md), [brand and permissions](docs/ui/BRAND.md), [route rehearsal](docs/ui/ROUTES.md), [feature and command ledger](docs/ui/COVERAGE.md) and [source inventory](docs/release/CHANGES_UI_01.md).
+
+After installing dependencies, use Node 24 for the release checks and the isolated review.
+
+```sh
+npm run build:review
+python -m http.server 4173 --bind 127.0.0.1 --directory review-dist
+```
+
+- Open `http://127.0.0.1:4173/repograph/review/` for the screen designs. Choose ZIP advances through a fixed sample. The preview reads no actual files. Explore demo jumps to the focused graph. Review a failed ZIP opens the error study.
+- Open `http://127.0.0.1:4173/repograph/` for the route rehearsal. The main action opens the **real** local app at `import/`. Use sample data in a disposable browser profile.
+- Only `dist/` is the production build. The review directory is separate, local and excluded from the release archive.
+
 ## Run locally
 
 Use npm with a recent Node 22 or 24 release. The verification environment used Node 24.24.0 and npm 11.21.3.

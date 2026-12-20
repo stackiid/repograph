@@ -57,7 +57,7 @@ jobs:
           npm ls --all
           npm run ci
           npm run benchmark
-          npm run package:source -- "$RUNNER_TEMP/RepoGraph_Phase_10_Verified.zip"
+          npm run package:source -- "$RUNNER_TEMP/RepoGraph_UI_Phase_1_Verified.zip"
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

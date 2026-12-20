@@ -40,7 +40,7 @@ export function useEntrance<T extends HTMLElement>(
         { opacity: 0, transform: "translateY(6px)" },
         { opacity: 1, transform: "none" },
       ],
-      { duration: 220, easing: "ease-out" },
+      { duration: 200, easing: "ease-out" },
     );
     return () => entrance.cancel();
   }, [dependencyKey, reduced]);

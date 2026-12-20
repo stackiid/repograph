@@ -36,6 +36,7 @@ def check(browser, url):
     page.on("request", lambda r: requests.append(r.url))
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("worker", lambda w: workers.append(w.url))
+    page.emulate_media(color_scheme="dark")
     page.goto(url)
     upload(page, fixture())
     btn = lambda name: page.get_by_role("button", name=name, exact=True)

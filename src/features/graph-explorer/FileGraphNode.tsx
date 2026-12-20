@@ -75,8 +75,8 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
         background: outline
           ? "var(--bg-canvas)"
           : isDimmed
-            ? "var(--bg-surface)"
-            : "var(--bg-raised)",
+            ? "var(--bg-raised)"
+            : "var(--bg-surface)",
         borderWidth: isSelected || pathStepIndex || outline ? 2 : 1,
         borderStyle: file.metrics.isOrphanCandidate ? "dashed" : "solid",
         borderColor: "var(" + accent + ")",
@@ -91,13 +91,13 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
         )}
         {tags}
       </div>
-      <div className="truncate text-xs font-semibold">{file.name}</div>
+      <div className="truncate text-[length:var(--file-label)] leading-5 font-semibold">{file.name}</div>
       {!compact && (
         <>
-          <div className="truncate text-[11px] text-[var(--text-secondary)]">
+          <div className="truncate text-xs text-[var(--text-secondary)]">
             {file.directory === "." ? "Repository root" : file.directory}
           </div>
-          <div className="mt-1 border-t border-[var(--border-default)] pt-1 text-[10px] flex justify-between">
+          <div className="mt-1 border-t border-[var(--border-default)] pt-1 text-xs flex justify-between">
             <span>In {file.metrics.fanIn}</span>
             <span>Out {file.metrics.fanOut}</span>
           </div>

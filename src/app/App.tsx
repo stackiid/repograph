@@ -25,7 +25,7 @@ import { describeFailure } from "@/core/diagnostics/operationError";
 import { loadPreferences, type PersistedPreferences } from "@/features/settings/preferences";
 import { WorkspaceToolbar } from "@/app/WorkspaceToolbar";
 import { WorkspaceStatusBar } from "@/app/WorkspaceStatusBar";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   type LayoutMode,
   type ProjectGraph,
@@ -132,12 +132,13 @@ export default function App() {
 
   const [storageError, setStorageError] = useState<string | null>(initialPrefs.warning ?? null);
 
-  // Sync theme attribute on <html>
-  useEffect(() => {
+  // Apply persisted preferences before the first visible frame.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.density = appearance.density;
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.dataset.motion = motionPref;
     document.documentElement.dataset.size = display.size;
-  }, [theme, motionPref, display.size]);
+  }, [theme, motionPref, display.size, appearance.density]);
 
   // Persist user preferences locally
   useEffect(() => {

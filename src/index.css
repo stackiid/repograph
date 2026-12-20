@@ -3,86 +3,14 @@
 @source "../index.html";
 @import "@xyflow/react/dist/style.css";
 
-:root,
-[data-theme="dark"] {
-  --bg-canvas: #0b0f12;
-  --bg-surface: #11171b;
-  --bg-raised: #182126;
-  --bg-hover: #1f2b31;
-  --bg-active: #24333a;
-
-  --border-subtle: #222c32;
-  --border-default: #2a353b;
-  --border-strong: #3a4a52;
-
-  --text-primary: #f1f5f6;
-  --text-secondary: #a6b3b9;
-  --text-muted: #92a2aa;
-
-  --on-accent: #061310;
-  --accent-primary: #35c6b0;
-  --accent-primary-hover: #2ab09b;
-  --accent-primary-soft: rgba(53, 198, 176, 0.14);
-  --accent-secondary: #69aee8;
-  --accent-secondary-soft: rgba(105, 174, 232, 0.14);
-
-  --status-success: #67c587;
-  --status-success-soft: rgba(103, 197, 135, 0.14);
-  --status-warning: #e6b45c;
-  --status-warning-soft: rgba(230, 180, 92, 0.14);
-  --status-error: #e47777;
-  --status-error-soft: rgba(228, 119, 119, 0.14);
-
-  --grid-dot: #1f292e;
-  --edge-default: #758994;
-  --edge-muted: #586d79;
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.42);
+@import "./shared/theme/theme.css";
+@theme inline {
+  --font-mono: var(--code);
+  --font-sans: var(--reading);
 }
-
-[data-theme="light"] {
-  --bg-canvas: #f2f5f7;
-  --bg-surface: #ffffff;
-  --bg-raised: #e9eef1;
-  --bg-hover: #dfe7eb;
-  --bg-active: #d3dfe5;
-
-  --border-subtle: #dce4e8;
-  --border-default: #cbd6dc;
-  --border-strong: #acbcca;
-
-  --text-primary: #0f171c;
-  --text-secondary: #3f505a;
-  --text-muted: #50616b;
-
-  --on-accent: #ffffff;
-  --accent-primary: #076357;
-  --accent-primary-hover: #075247;
-  --accent-primary-soft: rgba(13, 133, 115, 0.12);
-  --accent-secondary: #125589;
-  --accent-secondary-soft: rgba(27, 108, 176, 0.12);
-
-  --status-success: #126139;
-  --status-success-soft: rgba(27, 126, 67, 0.12);
-  --status-warning: #795006;
-  --status-warning-soft: rgba(158, 103, 8, 0.12);
-  --status-error: #9e2525;
-  --status-error-soft: rgba(193, 53, 53, 0.12);
-
-  --grid-dot: #d0dbe1;
-  --edge-default: #526470;
-  --edge-muted: #788892;
-  --shadow-elevated: 0 12px 32px rgba(15, 23, 28, 0.1);
-}
-
 @layer base {
   html {
-    font-family:
-      "Inter",
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      sans-serif;
+    font-family: var(--reading);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
   }
@@ -97,7 +25,7 @@
   code,
   pre,
   .font-mono {
-    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--code);
   }
 }
 
@@ -109,7 +37,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -178,28 +106,10 @@ textarea:focus-visible,
   color: var(--text-primary) !important;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
 .react-flow__node:focus-visible > div,
 .react-flow__edge:focus-visible .react-flow__edge-path {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
-}
-[data-motion="reduced"] *,
-[data-motion="reduced"] *::before,
-[data-motion="reduced"] *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
 }
 .rg-skip {
   position: fixed;

@@ -6,6 +6,7 @@ from phase01 import expect, axe, repository, upload
 def accessibility(page,url,traffic):
     button=lambda label:page.get_by_role("button",name=label,exact=True)
     key=page.keyboard.press
+    page.emulate_media(color_scheme="dark")
     page.goto(url)
     if os.getenv("RG_READER"):
         page.add_script_tag(path=os.environ["RG_READER"])

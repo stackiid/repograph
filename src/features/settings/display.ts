@@ -13,7 +13,7 @@ export function readDisplay(raw: unknown, legacy?: unknown): Display {
   const v = record(raw) ? raw : {};
   return {
     color:
-      v.color === "system"
+      v.color === "system" || (v.color == null && legacy !== "dark" && legacy !== "light")
         ? "system"
         : v.color === "light" || (!v.color && legacy === "light")
           ? "light"

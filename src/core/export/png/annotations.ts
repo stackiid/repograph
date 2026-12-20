@@ -14,12 +14,12 @@ export function stamp(value: string) {
   );
 }
 export function wordmark(c: Palette) {
-  const { points, radius, stroke, links } = brandMark;
+  const { points, ink, paper, stroke, links } = brandMark;
   return `<g transform="translate(40 23)">
-  <rect width="38" height="38" rx="10" fill="${c.entry}"/>
-  <g transform="translate(6 6) scale(1.08333)" fill="none" stroke="${c.card}" stroke-width="${stroke}">
-  ${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join("")}
-  <path d="${links}"/></g>
+  <g transform="scale(1.58333)" fill="${ink}">
+  <rect width="24" height="24" rx="6" fill="${paper}"/>
+  <path d="${links}" stroke="${ink}" stroke-width="${stroke}" stroke-linecap="round" fill="none"/>
+  ${points.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>
   <text x="50" y="27" font-size="24" font-weight="700" letter-spacing="-0.8" fill="${c.ink}">RepoGraph</text>
   <path d="M204 7v24" stroke="${c.border}"/>
   <text x="225" y="24" font-size="13" font-weight="700" letter-spacing="2" fill="${c.entry}">DEPENDENCY MAP</text></g>`;

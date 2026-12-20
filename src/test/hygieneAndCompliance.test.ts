@@ -17,8 +17,9 @@ function collectFilesRecursively(dir: string, out: string[] = []): string[] {
 
 describe("RepoGraph Brand, Security & Copy Hygiene Gate", () => {
   const projectRoot = process.cwd();
+  // Binary payloads have a separate exact-path digest and format gate in tests/ui/check-assets.mjs.
   const srcFiles = collectFilesRecursively(path.join(projectRoot, "src")).filter(
-    (f) => !f.endsWith("hygieneAndCompliance.test.ts")
+    (f) => !f.endsWith("hygieneAndCompliance.test.ts") && !/\.(?:png|ico|woff2)$/.test(f)
   );
   const docFiles = [
     ...collectFilesRecursively(path.join(projectRoot, "docs")),
