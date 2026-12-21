@@ -21,7 +21,13 @@ export function LandingHeader({
 }: LandingHeaderProps) {
   return (
     <header className="h-14 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 sm:px-8 flex items-center justify-between gap-2">
-      <Wordmark />
+      <Link
+        className="rg-home-link"
+        aria-label="RepoGraph home"
+        href={location.protocol === "file:" ? "../index.html" : "../"}
+      >
+        <Wordmark />
+      </Link>
       <nav aria-label="Primary actions" className="flex items-center gap-2">
         <span
           className="hidden md:inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-[var(--status-success)]/35 bg-[var(--status-success-soft)] text-[var(--status-success)]"

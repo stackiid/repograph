@@ -27,6 +27,8 @@ def accessibility(page,url,traffic):
             assert phrase in text,(phrase,text[:400])
 
     key("Tab")
+    expect(page.get_by_role("link", name="RepoGraph home")).to_be_focused()
+    key("Tab")
     expect(button("Limits and privacy")).to_be_focused()
     key("Enter")
     read("[role=dialog]",["Settings, safety limits","checkbox, Strict Local-Only Mode"],15)

@@ -1,0 +1,42 @@
+import { article, cta } from "../shared/article.mjs";
+export default (link) =>
+  article(
+    "Guide",
+    "Make your first code map",
+    "Start with a ZIP for local analysis. If you just want to explore the controls, choose Try isolated demo on the import screen.",
+    [
+      [
+        "zip",
+        "Open a local ZIP",
+        `<ol><li>Compress the project folder. Leave out generated builds, dependencies and anything you do not want to inspect.</li>
+ <li>Open Import and choose <strong>Select .ZIP Archive</strong>, or drop the ZIP on the import area.</li>
+ <li>Let RepoGraph read the files. When the graph opens, check Diagnostics for skipped or unresolved items.</li></ol>
+ <p>The default limits are 60 MiB compressed, 150 MiB expanded, 2,500 analyzed files and 1.5 MiB per text file. Check Limits and Privacy before importing if you need different settings.</p>`,
+      ],
+      [
+        "github",
+        "Use a public GitHub project",
+        `<ol><li>Paste the public repository address or <code>owner/repository</code>. Never include a token or password.</li><li>Choose <strong>Analyze Public Repo</strong>. GitHub receives the repository, branch and requested paths.</li><li>If a rate limit or a private repository blocks the request, use a local ZIP. The public import supports up to 260 files.</li></ol><p>Strict Local-Only Mode disables public imports.</p>`,
+      ],
+      [
+        "snapshot",
+        "Reopen a map",
+        `<p>Choose <strong>Import .repograph or JSON</strong> and select a compatible export. If a snapshot omits source, its map can still open. Import the original project ZIP to inspect code.</p><p>For a project you saved in this browser, go to <a href="${link("import")}#saved">Saved projects</a> and choose Open. Device storage can be cleared. Keep a separate export for backup.</p>`,
+      ],
+      [
+        "trace",
+        "Follow a dependency",
+        `<ol><li>In the Pulse Commerce demo, select <code>src/App.tsx</code> in Files or Table View.</li><li>Use Center Node to bring it into view. Inspect incoming and outgoing links, then open Source Preview.</li><li>Go to line 3. Compare the import of <code>TopNav</code> with the connection in the graph.</li></ol><p>JavaScript, TypeScript, JSX, TSX, Python, Java and Go have language-specific analysis. HTML, CSS, JSON and Markdown can also be read with syntax colors. Analysis coverage varies by language.</p>`,
+      ],
+      [
+        "keyboard",
+        "Keyboard shortcuts",
+        `<dl class="shortcuts"><dt>Ctrl or Cmd + K</dt><dd>Open commands outside text fields when enabled.</dd><dt>Tab and Shift + Tab</dt><dd>Move between controls.</dd><dt>Up and Down</dt><dd>Select a line in the focused source region.</dd><dt>Page Up and Page Down</dt><dd>Move by 80 lines in source.</dd><dt>Escape</dt><dd>Close the current hint, choice list or dialog.</dd></dl>`,
+      ],
+      [
+        "recovery",
+        "If something goes wrong",
+        `<p>For a damaged ZIP, make a fresh archive from the project folder. For a partial map, inspect Diagnostics and compare excluded paths with the import settings. For an incompatible snapshot, return to the original source.</p><p>When another tab has changed a saved project, export your open work before reopening the latest copy. For more help, <a href="${link("contact")}#support">describe the problem</a> without sharing private code.</p>${cta("Open Import", link("import"))}`,
+      ],
+    ],
+  );

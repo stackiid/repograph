@@ -27,7 +27,7 @@ def run(browser, url, check):
 
 
 def main():
-    with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT/"dist")) as server:
+    with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT/"dist/import")) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))

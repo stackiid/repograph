@@ -164,7 +164,7 @@ def main():
     with tempfile.TemporaryDirectory() as staging:
         subdir=Path(staging,"repograph")
         subdir.mkdir()
-        (subdir/"index.html").write_bytes((ROOT/"dist/index.html").read_bytes())
+        (subdir/"index.html").write_bytes((ROOT/"dist/import/index.html").read_bytes())
         with ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Handler,directory=staging)) as server:
             threading.Thread(target=server.serve_forever,daemon=True).start()
             with sync_playwright() as pw:

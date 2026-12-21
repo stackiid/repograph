@@ -1,5 +1,11 @@
 # RepoGraph
 
+
+## UI Phase 3
+
+Run `npm run dev` after the locked install below. Open Home and choose **Reveal my code map**, or go straight to `/import/`. Try the isolated demo. Select a file and open Source Preview for compact, syntax-colored code. Use `/import/#saved` for projects saved on this origin.
+
+See the [phase report](docs/release/UI_03_REPORT.md), [public site and source guide](docs/ui/PUBLIC_SITE.md) and [acceptance procedure](docs/testing/FINAL_ACCEPTANCE.md). The contact form runs locally with sample responses. The policy pages are drafts. This package is for private review.
 Explore a repository as a dependency graph in your browser. Choose a local ZIP, import a RepoGraph snapshot, or open a labeled demo. Public GitHub import is optional. Local analysis works without a backend, accounts or an AI service.
 
 See the [Phase 10 release notes](docs/release/RELEASE_NOTES.md) and [supported scope and limitations](docs/release/KNOWN_LIMITATIONS.md).
@@ -10,9 +16,9 @@ The working app now uses warm charcoal and ivory themes, orange-red actions and 
 
 Build and serve the review as shown below. Open `http://127.0.0.1:4173/repograph/controls/` for the isolated gallery. The production analyzer remains under `dist/`.
 
-## UI Phase 1
+## UI Phase 1 history
 
-The working application keeps its Phase 10 entry. Its new foundation includes the identity, device-aware theme and shared type and graph styles. See the [phase report](docs/release/UI_01_REPORT.md), [brand and permissions](docs/ui/BRAND.md), [route rehearsal](docs/ui/ROUTES.md), [feature and command ledger](docs/ui/COVERAGE.md) and [source inventory](docs/release/CHANGES_UI_01.md).
+UI 1 kept its Phase 10 entry. Its new foundation includes the identity, device-aware theme and shared type and graph styles. See the [phase report](docs/release/UI_01_REPORT.md), [brand and permissions](docs/ui/BRAND.md), [route rehearsal](docs/ui/ROUTES.md), [feature and command ledger](docs/ui/COVERAGE.md) and [source inventory](docs/release/CHANGES_UI_01.md).
 
 After installing dependencies, use Node 24 for the release checks and the isolated review.
 
@@ -35,7 +41,7 @@ npm ci --legacy-peer-deps --ignore-scripts --no-audit
 npm run dev
 ```
 
-Use the URL printed by Vite. For production, run `npm run build` and serve the entire `dist/` directory from a static host. Keep `index.html` and `repograph-sw.js` together, with their original bytes. The Pages workflow publishes this directory. The browser suites use a local static server.
+Use the URL printed by Vite. For production, run `npm run build` and serve the entire `dist/` directory from a static host. Keep the whole tree intact, including `import/index.html`, `repograph-sw.js` and `build-manifest.json`. Publication requires separate approval. The browser suites use a local static server.
 
 ## Explore a project
 
@@ -55,7 +61,7 @@ If another tab saves or removes your project, export the work in the older tab b
 - **Autosave view recovery for this session** keeps one local draft after 750 ms of inactivity. Wait for the saved message before leaving. Reopen the saved project and choose Saved views, then Recover view or Discard draft. Save graph changes separately, including revisions and rule changes.
 - **Update ZIP** analyzes a complete replacement ZIP in the open project. Use another revision of the same repository. The current project name, ID and rules carry forward. Unchanged parser results can be reused in the current tab. Reopening a project starts with a full analysis. Review the result and choose Save to replace the local copy.
 - **Limits and privacy** shows estimated storage, analysis and view downloads, project removal and damaged entries. Browser storage can be cleared or evicted. Keep the original ZIP and separate backups. Treat notes and file paths as private.
-- **Offline launch** is optional. On HTTPS or localhost open Limits and privacy and enable it once while online. Bookmark the deployed directory ending in a slash or its index.html page without a query string. Use Update offline copy to check for a new build. Repair a damaged copy while online. Clearing the offline app keeps saved projects. Clearing project data keeps the offline app. Public GitHub import still needs internet access.
+- **Offline launch** is optional. On HTTPS or localhost open Limits and privacy and enable it once while online. Bookmark Home or `import/` without query strings. Only these two documents are in the offline bundle. Use Update offline copy to check for a new build. Repair a damaged copy while online. Clearing the offline app keeps saved projects. Clearing project data keeps the offline app. Public GitHub import still needs internet access.
 
 ## Review source and plan a change
 

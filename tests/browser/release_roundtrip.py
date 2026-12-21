@@ -31,6 +31,8 @@ def legacy_roundtrip(page, url):
     page.context.on("request", lambda r: traffic.append((r.method, r.url)) if r.url.startswith("http") else None)
     page.goto(url)
     key("Tab")
+    expect(page.get_by_role("link", name="RepoGraph home")).to_be_focused()
+    key("Tab")
     expect(button(page, "Limits and privacy")).to_be_focused()
     key("Enter")
     strict = page.get_by_role("checkbox", name="Strict Local-Only Mode", exact=True)

@@ -22,7 +22,7 @@ def main():
             try:
                 with sync_playwright() as pw:
                     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))
-                    url = f"http://127.0.0.1:{server.server_port}/RepoGraph/"
+                    url = f"http://127.0.0.1:{server.server_port}/RepoGraph/import/"
                     print("Chromium", browser.version, flush=True)
                     for check in (concurrent_saves, legacy_roundtrip, source_free_names):
                         run(browser, url, check)

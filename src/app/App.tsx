@@ -1,3 +1,4 @@
+import { useWorkspaceRoute } from "./useWorkspaceRoute";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Button } from "@/shared/ui/controls/Button";
 import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
@@ -96,6 +97,7 @@ export default function App() {
   const [pathEndId, setPathEndId] = useState("");
   const [pathMode, setPathMode] = useState<PathDirectionMode>("directed");
 
+  const { open: openWorkspace, inWorkspace } = useWorkspaceRoute(!!activeGraph);
   const explorer = useExplorer(activeGraph, appearance, !!pathStartId && !!pathEndId, () => {
     if (!wide) setMobileDrawer("right");
     else setRightPanelOpen(true);
@@ -182,9 +184,14 @@ export default function App() {
       view?: SavedView,
     ) => {
       setCommandPaletteOpen(false);
+      setSourcePreviewTarget(null);
+      setInsight(null);
+      setArchitecture(false);
+      setExportModalOpen(false);
       mark(new Map());
       setLinked(savedAt ? { id: graph.id, savedAt } : null);
       setActiveGraph(graph);
+      openWorkspace();
       setSaveToastState("idle");
       explorer.load(graph, saved);
       setLayoutMode(defaultLayout);
@@ -198,7 +205,7 @@ export default function App() {
       setLeftTab("explorer");
       setMobileDrawer("none");
     },
-    [defaultLayout],
+    [defaultLayout, openWorkspace],
   );
 
   const {
@@ -319,10 +326,12 @@ export default function App() {
   /* ==========================================================================
    * VIEW A: LANDING & REPOSITORY IMPORT SCREEN
    * ======================================================================== */
-  if (!activeGraph) {
+  if (!activeGraph || !inWorkspace) {
     return (
       <>
         <LandingScreen
+          resume={activeGraph ? openWorkspace : undefined}
+          cold={!activeGraph && inWorkspace}
           guide={guide}
           changeGuide={changeGuide}
           palette={commandPaletteOpen}

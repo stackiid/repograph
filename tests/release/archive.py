@@ -7,13 +7,14 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 TOP = {"index.html", "package.json", "package-lock.json", "tsconfig.json",
        "vite.config.ts", "CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md"}
-FOLDERS = {"src", "tests", "docs", ".github"}
+FOLDERS = {"src", "tests", "docs", ".github", "site"}
 EXCLUDED = {"node_modules", ".git", "dist", "coverage", "__pycache__", ".cache", ".vite",
             ".pytest_cache", ".DS_Store", "Thumbs.db"}
 TYPES = {".ts", ".tsx", ".css", ".js", ".json", ".mjs", ".md", ".py", ".yml", ".html"}
 
 
 ASSETS = {
+    "site/assets/social.png",
     *("src/shared/brand/assets/" + name for name in (
         "master.svg", "favicon.svg", "favicon.ico", "apple-touch-icon.png",
         "account_tree.svg", "Apache-2.0.txt", "icon-16.png", "icon-32.png",

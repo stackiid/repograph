@@ -49,8 +49,8 @@ def main():
                 browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))
                 print("Chromium",browser.version,flush=True)
                 url=f"http://127.0.0.1:{server.server_port}/repograph/"
-                run(browser,url,check_workspaces)
-                run(browser,url,check_incremental)
+                run(browser,url+"import/",check_workspaces)
+                run(browser,url+"import/",check_incremental)
                 run(browser,url,lambda page,base:check_offline(page,base,target))
                 browser.close()
             server.shutdown()

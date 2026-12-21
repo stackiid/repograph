@@ -51,7 +51,7 @@ def analyze(browser, url, payload, count, initial=None):
 
 
 def main():
-    handler = functools.partial(Handler, directory=ROOT / "dist")
+    handler = functools.partial(Handler, directory=ROOT / "dist/import")
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/"

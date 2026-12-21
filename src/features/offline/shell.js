@@ -3,9 +3,9 @@ const digest = "__REPOGRAPH_SHA256__";
 const scope = self.registration.scope;
 const index = new URL("index.html", scope).href;
 const prefix = "repograph-shell-v1:" + encodeURIComponent(scope) + ":";
-// The standalone release has one document. The split-entry rehearsal adds a second digest.
-const appDigest = "";
-const cacheName = prefix + digest + (appDigest ? ":" + appDigest : "");
+// Verified Home and import are self-contained. The old one-document format is used in upgrade tests.
+const appDigest = "__REPOGRAPH_APP_SHA256__";
+const cacheName = prefix + "ui3:" + digest + (appDigest ? ":" + appDigest : "");
 const documents = [{ url: index, hash: digest }];
 if (appDigest) documents.push({ url: new URL("import/index.html", scope).href, hash: appDigest });
 
@@ -30,7 +30,13 @@ async function installShell() {
     return response;
   }));
   const cache = await caches.open(cacheName);
-  await Promise.all(documents.map(({ url }, i) => cache.put(url, responses[i])));
+  try {
+    await Promise.all(documents.map(({ url }, i) => cache.put(url, responses[i])));
+  } catch (error) {
+    // Never evict the previous release while writing a replacement.
+    if (!(await complete())) await caches.delete(cacheName);
+    throw error;
+  }
 }
 async function cachedShell({ url, hash }) {
   const response = await caches.match(url, { cacheName });
@@ -67,9 +73,12 @@ self.addEventListener("message", (event) => {
 });
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET" || request.mode !== "navigate") return;
+  const address = new URL(request.url);
+  // A restored workspace or saved-list fragment still opens the same verified document.
+  address.hash = "";
+  if (address.search || request.method !== "GET" || request.mode !== "navigate") return;
   const entry = documents.find(({ url }) =>
-    request.url === url || request.url === new URL("./", url).href
+    address.href === url || address.href === new URL("./", url).href
   );
   if (!entry) return;
   event.respondWith(

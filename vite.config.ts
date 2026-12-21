@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { publicSite } from "./site/server";
 import path from "path";
 import { fileURLToPath } from "url";
 import tailwindcss from "@tailwindcss/vite";
@@ -13,6 +13,7 @@ const __dirname = path.dirname(__filename);
 // https://vite.dev/config/
 export default defineConfig({
   base: "./",
+  appType: "mpa",
   plugins: [
     react(),
     tailwindcss(),
@@ -33,6 +34,26 @@ export default defineConfig({
                 readFileSync(path.join(__dirname, "node_modules", name, "LICENSE.md"), "utf8"),
             );
           }
+          for (const name of [
+            "javascript",
+            "html",
+            "css",
+            "json",
+            "markdown",
+            "common",
+            "highlight",
+            "lr",
+            "go",
+            "java",
+            "python",
+          ]) {
+            notices.push(
+              "@lezer/" +
+                name +
+                "\n" +
+                readFileSync(path.join(__dirname, "node_modules/@lezer", name, "LICENSE"), "utf8"),
+            );
+          }
           const tab = readFileSync(path.join(__dirname, "src/shared/brand/assets/favicon.svg"));
           return html
             .replace("__RG_TAB__", tab.toString("base64"))
@@ -46,23 +67,7 @@ export default defineConfig({
         },
       },
     },
-    {
-      name: "repograph-offline-shell",
-      apply: "build",
-      writeBundle({ dir }) {
-        if (!dir) throw new Error("Expected a static build directory.");
-        const html = readFileSync(path.join(dir, "index.html"));
-        const hash = createHash("sha256").update(html).digest("hex");
-        const template = readFileSync(
-          path.join(__dirname, "src/features/offline/shell.js"),
-          "utf8",
-        );
-        writeFileSync(
-          path.join(dir, "repograph-sw.js"),
-          template.replace("__REPOGRAPH_SHA256__", hash),
-        );
-      },
-    },
+    publicSite(),
   ],
   resolve: {
     alias: {

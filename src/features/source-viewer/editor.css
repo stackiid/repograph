@@ -1,0 +1,152 @@
+/* Gutters act like rows of text, including when the rest of the interface uses large buttons. */
+.source-scroll {
+  --pitch: 1.375rem;
+  --syntax-comment: #766351;
+  --syntax-keyword: #9c3b07;
+  --syntax-name: #144b80;
+  --syntax-literal: #006652;
+  --syntax-type: #006570;
+  --syntax-call: #754400;
+  --syntax-number: #9a2b16;
+  --syntax-tag: #005774;
+  --syntax-property: #7c4400;
+  --syntax-operator: #49433c;
+  --cursor-line: #ffedce;
+  --cursor-rule: #e0bc7e;
+  min-height: 9rem;
+  flex: 1;
+  overflow: auto;
+  tab-size: 4;
+  padding: 5px 0 18px;
+  background: var(--paper);
+  isolation: isolate;
+  overscroll-behavior: contain;
+  font: 400 0.875rem/var (--pitch) var(--code);
+  font-variant-ligatures: none;
+}
+[data-theme="dark"] .source-scroll {
+  --syntax-comment: #bea990;
+  --syntax-keyword: #ffab66;
+  --syntax-name: #a8dbff;
+  --syntax-literal: #69dcd2;
+  --syntax-type: #6adbea;
+  --syntax-call: #ffd574;
+  --syntax-number: #ffae99;
+  --syntax-tag: #72d9ff;
+  --syntax-property: #ffdb8b;
+  --syntax-operator: #f6e3cb;
+  --cursor-line: #332c20;
+  --cursor-rule: #584720;
+}
+.source-sheet {
+  min-width: 100%;
+  width: max-content;
+}
+.source-line {
+  display: grid;
+  grid-template-columns: calc(var(--digits) * 1ch + 2.3rem) minmax(0, 1fr);
+  align-items: start;
+  min-height: var(--pitch);
+  color: var(--ink);
+}
+.source-line pre {
+  margin: 0;
+  padding: 0 1.6rem 0 0.85rem;
+  font: inherit;
+  line-height: var(--pitch);
+  min-height: var(--pitch);
+  white-space: pre;
+  tab-size: inherit;
+  unicode-bidi: isolate;
+}
+.source-line[aria-current] {
+  background: var(--cursor-line);
+  box-shadow:
+    inset 0 -1px var(--cursor-rule),
+    inset 0 1px var(--cursor-rule);
+}
+.source-dialog .source-line > .line-number[data-button] {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: block;
+  min-height: 0;
+  min-block-size: 0;
+  height: var(--pitch);
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--grid);
+  border-radius: 0;
+  padding: 0 0.9rem 0 0.35rem;
+  box-shadow: none;
+  background: var(--paper);
+  color: var(--subtext);
+  text-align: right;
+  user-select: none;
+  font: inherit;
+  line-height: var(--pitch);
+  font-variant-numeric: tabular-nums;
+  scale: none;
+  outline-offset: -2px;
+}
+.source-dialog .source-line[aria-current] > .line-number[data-button] {
+  color: var(--ink);
+  background: var(--cursor-line);
+  font-weight: 650;
+  box-shadow:
+    inset 2px 0 var(--focus),
+    inset 0 -1px var(--cursor-rule),
+    inset 0 1px var(--cursor-rule);
+}
+.source-dialog .source-line > .line-number[data-button]:hover {
+  background: var(--hover);
+  color: var(--action);
+}
+:root .source-scroll:focus-visible {
+  outline-offset: -2px;
+}
+.syntax-keyword {
+  color: var(--syntax-keyword);
+}
+.syntax-type {
+  color: var(--syntax-type);
+}
+.syntax-literal {
+  color: var(--syntax-literal);
+}
+.syntax-name {
+  color: var(--syntax-name);
+}
+.syntax-operator {
+  color: var(--syntax-operator);
+}
+.syntax-comment {
+  color: var(--syntax-comment);
+}
+.syntax-tag {
+  color: var(--syntax-tag);
+}
+.syntax-property {
+  color: var(--syntax-property);
+}
+.syntax-call {
+  color: var(--syntax-call);
+}
+.syntax-number {
+  color: var(--syntax-number);
+}
+@media (pointer: coarse) {
+  .source-scroll {
+    --pitch: max(24px, 1.375rem);
+  }
+}
+@media (forced-colors: active) {
+  .source-line[aria-current] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .source-line[aria-current] > .line-number {
+    text-decoration: underline;
+  }
+}

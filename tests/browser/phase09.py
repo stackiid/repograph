@@ -19,7 +19,7 @@ def main():
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))
                 print("Chromium",browser.version,flush=True)
-                url=f"http://127.0.0.1:{server.server_port}/RepoGraph/"
+                url=f"http://127.0.0.1:{server.server_port}/RepoGraph/import/"
                 for check in [welcome,profiles,decisions,design]:
                     page=browser.new_page(viewport={"width":1440,"height":960},reduced_motion="reduce")
                     errors,requests=[],[]

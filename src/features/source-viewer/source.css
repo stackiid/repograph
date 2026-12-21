@@ -1,3 +1,4 @@
+@import "./editor.css";
 .source-shade {
   position: fixed;
   inset: 0;
@@ -11,8 +12,8 @@
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
   border-radius: 12px;
-  width: min(1024px, 96vw);
-  height: min(820px, 92dvh);
+  width: min(1180px, 96vw);
+  height: min(920px, 94dvh);
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -23,7 +24,7 @@
 .source-dialog summary,
 .source-controls,
 .source-list {
-  padding: 9px 14px;
+  padding: 6px 14px;
 }
 .source-dialog summary {
   cursor: pointer;
@@ -42,7 +43,7 @@
   color: var(--text-secondary);
 }
 .source-controls strong {
-  font: 600 13px monospace;
+  font: 600 13px var(--code);
   color: var(--text-primary);
   flex: 1;
   word-break: break-all;
@@ -73,54 +74,59 @@
   max-height: 18dvh;
   overflow: auto;
 }
-.source-scroll {
-  min-height: 120px;
-  flex: 1;
-  overflow: auto;
-  background: var(--bg-canvas);
-  tab-size: 4;
-  padding: 8px 0;
-  outline-offset: -2px;
+
+.source-dialog .source-controls [data-button],
+.source-dialog .source-controls input[data-input][type="number"] {
+  min-block-size: 32px;
+  padding-block: 4px;
+  font: 550 12px/1.4 var(--reading);
 }
-.source-line {
-  display: flex;
-  align-items: flex-start;
-  line-height: 22px;
-  font: 12px/22px monospace;
-  width: max-content;
-  min-width: 100%;
+.source-dialog .source-controls input[data-input][type="number"] {
+  width: 6.5em;
 }
-.source-line > button {
-  width: 6.4em;
-  flex: none;
-  text-align: right;
-  padding-right: 14px;
-  color: var(--text-muted);
-  user-select: none;
-  position: sticky;
-  left: 0;
-  background: var(--bg-canvas);
+.source-dialog .source-controls [data-initial-focus] {
+  margin-inline-start: auto;
 }
-.source-line[aria-current] {
-  background: var(--accent-primary-soft);
-  box-shadow: inset 3px 0 var(--accent-primary);
+.source-dialog > .source-controls:first-child strong {
+  font-weight: 570;
+  color: var(--ink);
 }
-.source-line[aria-current] > button {
-  color: var(--accent-primary);
-  font-weight: bold;
-  text-decoration: underline;
+.source-dialog .source-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
-.syntax-comment {
-  color: var(--text-secondary);
-  font-style: italic;
+.source-dialog form [role="status"] {
+  margin-inline-start: auto;
+  font: 450 0.75rem/1.5 var(--code);
 }
-.syntax-literal {
-  color: var(--status-success);
+@media (max-width: 660px) {
+  .source-dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    padding-top: env(safe-area-inset-top);
+  }
+  .source-dialog .source-controls,
+  .source-dialog summary {
+    padding-inline: 10px;
+  }
+  .source-dialog > .source-controls:first-child span {
+    width: 100%;
+    order: 3;
+    font-size: 11px;
+  }
+  .source-dialog form [role="status"] {
+    margin-inline-start: 0;
+  }
 }
-.syntax-number {
-  color: var(--status-warning);
-}
-.syntax-keyword {
-  color: var(--accent-secondary);
-  font-weight: 700;
+@media (pointer: coarse) {
+  .source-dialog .source-controls [data-button],
+  .source-dialog .source-controls input[data-input][type="number"] {
+    min-block-size: 40px;
+  }
+  .source-dialog .source-controls input[data-input][type="number"] {
+    font-size: 16px;
+  }
 }

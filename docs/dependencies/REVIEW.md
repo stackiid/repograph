@@ -1,5 +1,9 @@
 # Dependency review
 
+## UI Phase 3 update
+
+18 December 2026. The [lock inventory](INVENTORY.md) covers 247 records. The new MIT-licensed Lezer JavaScript, HTML, CSS, JSON and Markdown grammar packages support local syntax colors. The previously transitive Lezer highlight and esbuild packages are now exact direct dependencies for the viewer and build respectively. The public bundle contains neither the grammars nor the analyzer. The private HTML includes grammar license notices. The analyzer contracts and user data formats have not changed.
+
 ## UI Phase 2 update
 
 16 December 2026. The locked total is now 242 entries. `motion@15.0.3` is an exact direct production dependency. The lock adds `framer-motion@15.0.3`, `motion-dom@15.0.3` and `motion-utils@15.0.0` transitively. Each declares MIT and no installation script. The production and review builds carry the licenses. See the [inventory](INVENTORY.md).

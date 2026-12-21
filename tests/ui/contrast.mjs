@@ -1,3 +1,4 @@
+import { rows } from "../../site/pages/example.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync("src/shared/theme/palette.css", "utf8");
@@ -24,6 +25,16 @@ for (const theme of ["light", "dark"]) {
     for (const text of ["ink", "subtext", "action", "focus", "warning", "danger"]) check(text, bg);
     check("connector", bg, 3);
   }
+  const editor = readFileSync("src/features/source-viewer/editor.css", "utf8");
+  const syntax = editor.split(".source-scroll {")[theme === "light" ? 1 : 2].split("}")[0];
+  const palette = [...syntax.matchAll(/--(syntax-[a-z]+|cursor-line):\s*#([0-9a-f]{6});/g)];
+  assert.equal(palette.length, 11);
+  for (const [, key, value] of palette) colors[key] = luminance(value);
+  for (const [_, key] of palette) {
+    if (key === "cursor-line") continue;
+    check(key, "paper");
+    check(key, "cursor-line");
+  }
   check("strong-action", "on-action");
   console.log(
     theme,
@@ -38,8 +49,12 @@ for (const theme of ["light", "dark"]) {
   );
 }
 const demo = readFileSync("src/core/demo/sampleProjects.ts", "utf8");
-const lines = demo.split('"src/main.tsx": `')[1].split("`")[0].split("\n");
-assert.equal(lines[2], 'import { App } from "./App";');
-for (const target of ["TopNav", "CatalogPage", "CheckoutPage"])
-  assert(demo.includes("import { " + target + " }"));
-console.log("PASS theme contrasts and source for example");
+for (const [from, to, symbol, path, line] of rows) {
+  const source = demo
+    .split('"src/' + from + '": `')[1]
+    .split("`")[0]
+    .split("\n");
+  assert.equal(source[line - 1], "import { " + symbol + ' } from "' + path + '";');
+  assert(demo.includes(to));
+}
+console.log("PASS theme and syntax contrasts and all four source examples");

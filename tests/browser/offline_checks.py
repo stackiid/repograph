@@ -12,11 +12,11 @@ def check_offline(page,url,target):
     manifest=lambda:page.evaluate("""async()=>Promise.all((await caches.keys()).map(async name=>
       [name,(await (await caches.open(name)).keys()).map(r=>r.url)]))""")
     installed=lambda:page.evaluate("async()=> (await navigator.serviceWorker.getRegistrations()).map(r=>r.scope)")
-    html=target/"index.html"
+    html=target/"import/index.html"
     script=target/"repograph-sw.js"
     digest=hashlib.sha256(html.read_bytes()).hexdigest()
     assert digest in script.read_text()
-    page.goto(url)
+    page.goto(url+"import/")
     settings()
     expect(panel).to_contain_text("Offline launch is off")
     assert not manifest() and not installed()
@@ -25,7 +25,7 @@ def check_offline(page,url,target):
     expect(panel).to_contain_text("Offline launch is ready",timeout=30000)
     assert installed()==[url]
     rows=manifest()
-    assert len(rows)==2 and rows[1][1]==[url+"index.html"] and rows[1][0].endswith(digest), rows
+    assert len(rows)==2 and sorted(rows[1][1])==[url+"import/index.html",url+"index.html"] and rows[1][0].endswith(digest), rows
     axe(page,"offline controls")
     esc()
     upload(page,repository())
@@ -34,7 +34,7 @@ def check_offline(page,url,target):
     assert manifest()==rows
     page.context.set_offline(True)
     second=page.context.new_page()
-    response=second.goto(url+"index.html")
+    response=second.goto(url+"import/index.html")
     assert response.from_service_worker
     second.get_by_role("button",name="Open",exact=True).click()
     expect(second.get_by_role("button",name="Export",exact=True)).to_be_visible()
@@ -65,13 +65,13 @@ def check_offline(page,url,target):
     expect(page.locator('meta[name=revision]')).to_have_attribute("content","two")
     page.evaluate("""async ([name,urls])=>{
       const cache=await caches.open(name);
-      await cache.put(urls[0],new Response('<h1>Damaged</h1>',{headers:{'Content-Type':'text/html'}}))
+      await cache.put(urls.find(u=>u.endsWith("/import/index.html")),new Response('<h1>Damaged</h1>',{headers:{'Content-Type':'text/html'}}))
     }""",updated[1])
     response=page.reload()
     assert response.status==503
     expect(page.locator("body")).to_contain_text("missing or damaged")
     page.context.set_offline(False)
-    page.goto(url)
+    page.goto(url+"import/")
     settings()
     button("Repair offline copy").click()
     expect(panel).to_contain_text("Offline launch is ready",timeout=30000)

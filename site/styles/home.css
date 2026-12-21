@@ -1,0 +1,340 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 5vw, 84px);
+  min-height: clamp(590px, 76vh, 840px);
+  padding-block: clamp(64px, 8.5vw, 120px);
+}
+.pitch,
+.sample {
+  min-width: 0;
+}
+.pitch h1 {
+  font-size: clamp(3rem, 5.22vw, 4.9rem);
+  line-height: 1.055;
+  letter-spacing: -0.066em;
+  margin: 24px 0;
+}
+.pitch h1 em {
+  display: block;
+  color: var(--action);
+  font-style: normal;
+}
+.pitch p {
+  font-size: clamp(1rem, 1.48vw, 1.21rem);
+  line-height: 1.66;
+  max-width: 44ch;
+  letter-spacing: -0.014em;
+  margin-bottom: 32px;
+}
+.pitch small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--subtext);
+  margin-top: 16px;
+  font-size: 0.82rem;
+}
+.sample {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  box-shadow:
+    0 26px 58px -22px rgb(75 40 15/0.22),
+    0 7px 16px -9px rgb(48 25 8/0.16);
+  overflow: hidden;
+  font: 500 0.84rem/1.5 var(--code);
+  container-type: inline-size;
+}
+[data-theme="dark"] .sample {
+  box-shadow: 0 24px 65px -22px #0009;
+}
+.sample figcaption,
+.path,
+.steps,
+.node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sample figcaption {
+  padding: 17px 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.sample figcaption svg {
+  font-size: 1.25rem;
+  color: var(--action);
+}
+.sample figcaption b {
+  margin-left: auto;
+  background: var(--highlight);
+  color: var(--on-highlight);
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 0.71rem;
+  font-weight: 600;
+}
+.diagram {
+  position: relative;
+  height: clamp(215px, 47cqw, 302px);
+  background:
+    radial-gradient(circle, var(--grid) 1px, transparent 1px) center / 18px 18px,
+    linear-gradient(125deg, var(--paper), var(--quiet));
+  overflow: hidden;
+  isolation: isolate;
+}
+.branches {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  color: var(--connector);
+  opacity: 0.45;
+}
+.node {
+  position: absolute;
+  min-height: 48px;
+  border: 1.5px solid var(--connector);
+  border-radius: 11px;
+  font-size: clamp(0.77rem, 2.7cqw, 1rem);
+  font-weight: 630;
+  padding: 9px clamp(9px, 3cqw, 19px);
+  background: var(--surface);
+  box-shadow: 0 5px 10px -4px rgb(41 20 8/0.19);
+  z-index: 2;
+  white-space: nowrap;
+}
+.node .icon {
+  color: var(--warning);
+}
+.node.start {
+  top: 33%;
+  right: 62%;
+  translate: 0 -50%;
+}
+.node.end {
+  top: 67%;
+  left: 62%;
+  translate: 0 -50%;
+  border-color: var(--action);
+  color: var(--action);
+  background: var(--selection);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--action) 9%, transparent);
+}
+.node.end .icon {
+  color: inherit;
+}
+.connection {
+  position: absolute;
+  left: 38%;
+  right: 38%;
+  top: 32%;
+  bottom: 32%;
+  display: grid;
+  place-items: center;
+}
+.connection svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--action);
+  stroke-width: 2.2;
+  overflow: visible;
+}
+.connection path {
+  animation: trace 0.65s var(--ease) both;
+  stroke-dasharray: 1;
+}
+.connection:after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: 2%;
+  translate: 0 50%;
+  border-left: 9px solid var(--action);
+  border-block: 5px solid transparent;
+}
+.connection b {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  color: var(--subtext);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 550;
+  padding: 3px 9px;
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.proof {
+  padding: 18px 22px 20px;
+  border-block: 1px solid var(--rule);
+}
+.path {
+  font-size: 0.77rem;
+  color: var(--subtext);
+  gap: 7px;
+}
+.path span {
+  margin-left: auto;
+}
+.path svg {
+  color: var(--action);
+}
+.proof code {
+  display: block;
+  font-size: clamp(0.75rem, 2.5cqw, 0.9rem);
+  padding-top: 12px;
+  font-weight: 480;
+  min-height: 4.1em;
+}
+.proof code span,
+.fragment b {
+  color: var(--action);
+  font-weight: 650;
+}
+.proof code em {
+  color: var(--warning);
+  font-style: normal;
+}
+.steps {
+  font: 500 0.8rem/1.4 var(--reading);
+  color: var(--subtext);
+  padding: 9px 18px 9px 22px;
+  gap: 8px;
+}
+.steps span {
+  margin-right: auto;
+}
+.steps button {
+  border-radius: 50%;
+  min-height: 38px;
+  min-width: 38px;
+}
+.trail {
+  border-top: 1px solid var(--rule);
+  padding: clamp(45px, 5vw, 76px) 0;
+}
+.trail > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 42px;
+  margin: 36px 0 28px;
+}
+.trail article svg {
+  color: var(--action);
+  font-size: 1.45rem;
+}
+.trail h3 {
+  margin-block: 16px 10px;
+}
+.trail p {
+  font-size: 0.97rem;
+  max-width: 35ch;
+}
+@container (max-width:540px) {
+  .node.start {
+    right: unset;
+    left: 9%;
+    top: 22%;
+  }
+  .node.end {
+    left: unset;
+    right: 9%;
+    top: 78%;
+  }
+  .connection {
+    left: 29%;
+    right: 29%;
+    top: 22%;
+    bottom: 22%;
+  }
+  .connection:after {
+    display: none;
+  }
+  .sample figcaption,
+  .proof,
+  .steps {
+    padding-inline: 16px;
+  }
+  .node {
+    min-height: 40px;
+  }
+  .proof code {
+    min-height: 4.2em;
+  }
+}
+@media (max-width: 920px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 630px;
+    gap: 48px;
+    min-height: 0;
+    padding-block: 60px;
+  }
+  .pitch h1 {
+    font-size: clamp(2.8rem, 8.6vw, 4rem);
+  }
+  .trail > div {
+    gap: 22px;
+  }
+}
+@media (max-width: 680px) {
+  .hero {
+    padding-block: 44px;
+    gap: 37px;
+  }
+  .pitch h1 {
+    margin-block: 16px;
+    font-size: clamp(2.25rem, 10vw, 3.7rem);
+  }
+  .pitch p {
+    margin-bottom: 24px;
+  }
+  .pitch small {
+    font-size: 0.76rem;
+  }
+  .trail > div {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .trail article {
+    padding-left: 42px;
+    position: relative;
+  }
+  .trail article svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .trail h3 {
+    margin-top: 0;
+  }
+  .steps button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 370px) {
+  .sample figcaption {
+    font-size: 0.71rem;
+    gap: 6px;
+  }
+  .sample figcaption .icon {
+    display: none;
+  }
+  .steps {
+    padding-inline: 12px;
+  }
+  .pitch h1 {
+    font-size: 2.22rem;
+  }
+}

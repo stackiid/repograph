@@ -2,7 +2,7 @@
 
 Generated from package-lock.json by tests/dependencies.mjs. Includes optional platform variants and bundled entries. License expressions are package declarations. See [review policy](REVIEW.md).
 
-Normalized lock SHA-256 is d5465b28f8d4a01971b0afeb2cbba69f60791c2637915d02a6a75e87907058bd.
+Normalized lock SHA-256 is 93560ff16ab50219246673b26b1eb4785f650523dac947247c20a9013f7d517b.
 
 | Lock entry | Version | License | Scope | Integrity | Install script |
 |---|---|---|---|---|---|
@@ -61,10 +61,15 @@ Normalized lock SHA-256 is d5465b28f8d4a01971b0afeb2cbba69f60791c2637915d02a6a75
 | node_modules/@jridgewell/sourcemap-codec | 1.6.0 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/@jridgewell/trace-mapping | 0.3.31 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/@lezer/common | 1.5.7 | MIT | Production direct | SHA-512 | None declared |
+| node_modules/@lezer/css | 1.3.9 | MIT | Production direct | SHA-512 | None declared |
 | node_modules/@lezer/go | 1.0.3 | MIT | Production direct | SHA-512 | None declared |
-| node_modules/@lezer/highlight | 1.2.5 | MIT | Production transitive | SHA-512 | None declared |
+| node_modules/@lezer/highlight | 1.2.5 | MIT | Production direct | SHA-512 | None declared |
+| node_modules/@lezer/html | 1.3.14 | MIT | Production direct | SHA-512 | None declared |
 | node_modules/@lezer/java | 1.2.4 | MIT | Production direct | SHA-512 | None declared |
+| node_modules/@lezer/javascript | 1.5.8 | MIT | Production direct | SHA-512 | None declared |
+| node_modules/@lezer/json | 1.0.3 | MIT | Production direct | SHA-512 | None declared |
 | node_modules/@lezer/lr | 1.4.13 | MIT | Production transitive | SHA-512 | None declared |
+| node_modules/@lezer/markdown | 1.8.3 | MIT | Production direct | SHA-512 | None declared |
 | node_modules/@lezer/python | 1.1.22 | MIT | Production direct | SHA-512 | None declared |
 | node_modules/@napi-rs/lzma-linux-x64-gnu | 1.5.1 | MIT | Development transitive, optional | SHA-512 | None declared |
 | node_modules/@rolldown/pluginutils | 1.0.0-beta.47 | MIT | Development transitive | SHA-512 | None declared |
@@ -166,7 +171,7 @@ Normalized lock SHA-256 is d5465b28f8d4a01971b0afeb2cbba69f60791c2637915d02a6a75
 | node_modules/electron-to-chromium | 1.5.461 | ISC | Development transitive | SHA-512 | None declared |
 | node_modules/enhanced-resolve | 5.26.0 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/es-module-lexer | 2.3.2 | MIT | Development transitive | SHA-512 | None declared |
-| node_modules/esbuild | 0.28.2 | MIT | Development transitive | SHA-512 | Declared |
+| node_modules/esbuild | 0.28.2 | MIT | Development direct | SHA-512 | Declared |
 | node_modules/escalade | 3.2.0 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/estree-walker | 3.0.3 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/expect-type | 1.4.0 | Apache-2.0 | Development transitive | SHA-512 | None declared |

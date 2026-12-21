@@ -252,7 +252,7 @@ if __name__=="__main__":
     handler=functools.partial(Silent,directory=ROOT/"dist")
     with ThreadingHTTPServer(("127.0.0.1",0),handler) as server,sync_playwright() as pw:
         threading.Thread(target=server.serve_forever,daemon=True).start()
-        APP=f"http://127.0.0.1:{server.server_port}/index.html"
+        APP=f"http://127.0.0.1:{server.server_port}/import/index.html"
         engines=os.environ.get("RG_CONTROL_ENGINES","chromium").split(",")
         for name in engines:
             browser=getattr(pw,name).launch(executable_path=os.getenv("CHROMIUM_BIN") if name=="chromium" else None)

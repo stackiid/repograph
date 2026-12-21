@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-18 - UI Phase 3
+
+- Added the public site, sample code map and navigation into the existing analyzer. Contact is simulated and policies await review.
+- Added workspace history and preserved the root offline scope with two verified documents.
+- Aligned line numbers with compact source text and added language-aware colors in both themes.
+- Added public isolation, route, accessibility, performance and archive checks. See the [release report](docs/release/UI_03_REPORT.md).
+
 ## 2026-12-16 - UI Phase 2
 
 - Applied golden highlights, orange-red actions and paths, warm charcoal panels and light ivory to the interface, icon family, diagrams and printable reports.

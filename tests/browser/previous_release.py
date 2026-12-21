@@ -60,8 +60,8 @@ def exercise(page, url, target):
     before = download(page, "Download JSON")
     close()
 
-    install(ROOT / "dist", target)
-    page.reload()
+    shutil.copytree(ROOT / "dist", target, dirs_exist_ok=True)
+    page.goto(url+"import/")
     click("Compatibility")
     assert version() == "phase-10"
     click("Insights")

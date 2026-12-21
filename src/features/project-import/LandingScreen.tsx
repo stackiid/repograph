@@ -1,3 +1,4 @@
+import { ReturnNotice } from "./ReturnNotice";
 import { Button } from "@/shared/ui/controls/Button";
 import type { SavedView } from "@/core/persistence/views/schema";
 import { LandingHeader } from "@/features/project-import/LandingHeader";
@@ -17,6 +18,8 @@ import { FirstUse, type GuideStep } from "../onboarding/FirstUse";
 import { landingCommands } from "../commands/registry";
 import { CommandPaletteModal } from "../navigation/CommandPaletteModal";
 interface LandingScreenProps {
+  resume?: () => void;
+  cold: boolean;
   guide: GuideStep;
   changeGuide: (s: GuideStep) => void;
   palette: boolean;
@@ -96,6 +99,8 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
   onDeleteSavedWorkspace,
   onOpenSettings,
   guide,
+  resume,
+  cold,
   changeGuide,
   palette,
   showPalette,
@@ -167,6 +172,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
         theme={theme}
       />
 
+      <ReturnNotice resume={resume} cold={cold} />
       {/* Main Two-Column Technical Workspace */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Primary Ingestion & Saved Local Workspaces */}

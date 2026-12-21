@@ -1,0 +1,120 @@
+import { readFileSync, writeFileSync, mkdirSync, renameSync, copyFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { buildSync, transformSync } from "esbuild";
+import { layout } from "./shared/layout.mjs";
+import { assets, entries, fileFor, identity, pathFor, drafts } from "./settings.mjs";
+import home from "./pages/home.mjs";
+import guide from "./pages/guide.mjs";
+import about from "./pages/about.mjs";
+import story from "./pages/story.mjs";
+import how from "./pages/how-it-works.mjs";
+import contact from "./contact/view.mjs";
+import privacy from "./pages/privacy.mjs";
+import terms from "./pages/terms.mjs";
+import permissions from "./pages/permissions.mjs";
+import missing from "./pages/missing.mjs";
+const pages = {
+  home,
+  guide,
+  about,
+  story,
+  "how-it-works": how,
+  contact,
+  privacy,
+  terms,
+  permissions,
+  missing,
+};
+const read = (file) => readFileSync(file, "utf8");
+const data = (file) => readFileSync(file).toString("base64");
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+function script(file) {
+  return buildSync({
+    entryPoints: ["site/" + file + ".ts"],
+    bundle: true,
+    write: false,
+    format: "iife",
+    target: "es2020",
+    minify: true,
+    legalComments: "none",
+  }).outputFiles[0].text;
+}
+export function common() {
+  const css = ["palette", "typography", "spacing", "motion"]
+    .map((n) => read("src/shared/theme/" + n + ".css"))
+    .join("\n")
+    .replace(
+      /\.\/fonts\/([\w.-]+)/g,
+      (_, n) => "data:font/woff2;base64," + data("src/shared/theme/fonts/" + n),
+    );
+  return {
+    theme: script("shared/theme"),
+    behavior: script("shared/boot"),
+    contact: script("contact/form"),
+    icon: "data:image/svg+xml;base64," + data(assets["favicon.svg"]),
+    css: css + read("site/styles/base.css"),
+    notices: Object.entries(assets)
+      .filter(([k]) => k.startsWith("notices/"))
+      .map(([, file]) => read(file))
+      .join("\n")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;"),
+  };
+}
+export function render(key, bundle) {
+  const styles =
+    key === "home" ? ["home"] : key === "contact" ? ["article", "contact"] : ["article"];
+  const css = transformSync(
+    bundle.css + styles.map((n) => read("site/styles/" + n + ".css")).join("\n"),
+    { loader: "css", minify: true, target: "es2020" },
+  ).code;
+  return layout(key, pages[key], { ...bundle, css });
+}
+export function generate(dir) {
+  const app = join(dir, "import/index.html");
+  mkdirSync(dirname(app), { recursive: true });
+  renameSync(join(dir, "index.html"), app);
+  const out = (file, content) => writeFileSync(join(dir, file), content);
+  const bundle = common();
+  for (const key of Object.keys(entries)) {
+    mkdirSync(dirname(join(dir, fileFor(key))), { recursive: true });
+    out(fileFor(key), render(key, bundle));
+  }
+  for (const [name, path] of Object.entries(assets)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    copyFileSync(path, join(dir, name));
+  }
+  const urls = Object.keys(entries)
+    .filter((key) => key !== "missing" && !drafts.has(key))
+    .map((key) => identity.base + pathFor(key));
+  out(
+    "sitemap.xml",
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls.map((url) => "<url><loc>" + url + "</loc></url>").join("\n") +
+      "\n</urlset>\n",
+  );
+  out("robots.txt", "User-agent: *\nAllow: /\nSitemap: " + identity.base + "sitemap.xml\n");
+  const files = [
+    ...Object.keys(entries).map(fileFor),
+    ...Object.keys(assets),
+    "robots.txt",
+    "sitemap.xml",
+    "import/index.html",
+  ];
+  const hashes = Object.fromEntries(
+    files.sort().map((name) => [name, sha(readFileSync(join(dir, name)))]),
+  );
+  const worker = read("src/features/offline/shell.js")
+    .replace("__REPOGRAPH_SHA256__", hashes["index.html"])
+    .replace("__REPOGRAPH_APP_SHA256__", hashes["import/index.html"]);
+  out("repograph-sw.js", worker);
+  out(
+    "build-manifest.json",
+    JSON.stringify(
+      { version: 3, base: identity.base, files: { ...hashes, "repograph-sw.js": sha(worker) } },
+      null,
+      2,
+    ) + "\n",
+  );
+}

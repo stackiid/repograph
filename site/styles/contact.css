@@ -1,0 +1,122 @@
+.contact {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.24fr);
+  gap: clamp(38px, 6.5vw, 96px);
+  align-items: start;
+}
+.contact-text .quiet {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.contact-text .fine,
+.review-note p,
+.review-note summary {
+  margin-top: 18px;
+  font-size: 0.86rem;
+}
+.contact-form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  padding: clamp(18px, 3.1vw, 38px);
+}
+.contact-form label,
+.contact-form legend {
+  font-weight: 570;
+  font-size: 0.9rem;
+}
+.topics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.topics label {
+  border: 1px solid var(--rule);
+  font-size: 0.83rem;
+}
+.topics label:has(:checked) {
+  border-color: var(--action);
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.field {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 10px 12px;
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 8px;
+  border: 1px solid var(--connector);
+  resize: vertical;
+}
+.field [aria-invalid="true"] {
+  border: 2px solid var(--danger);
+}
+.field small,
+.result[role="alert"] {
+  color: var(--danger);
+}
+.field small:empty,
+.result:empty {
+  display: none;
+}
+.review-note {
+  background: var(--quiet);
+  padding: 16px;
+  border-radius: 10px;
+}
+.review-note p {
+  margin-top: 5px;
+}
+.review-note summary {
+  color: var(--action);
+  font-weight: 590;
+  list-style: none;
+  margin-top: 12px;
+}
+.review-note summary::-webkit-details-marker {
+  display: none;
+}
+.review-note summary:before {
+  content: "+";
+  margin-right: 10px;
+}
+.review-note [open] summary:before {
+  content: "-";
+}
+.result {
+  font-size: 0.92rem;
+  font-weight: 530;
+}
+@media (max-width: 980px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 680px;
+  }
+  .contact-text .quiet {
+    font-size: 0.88rem;
+  }
+}
+@media (max-width: 540px) {
+  .topics,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contact-form {
+    gap: 18px;
+  }
+}

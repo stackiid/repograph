@@ -1,10 +1,62 @@
 import { readFileSync, readdirSync, lstatSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
-const files = readdirSync("dist").sort();
-assert.deepEqual(files, ["index.html", "repograph-sw.js"]);
+import { gzipSync } from "node:zlib";
+import { assets } from "../site/settings.mjs";
+const pages = [
+  "index.html",
+  "404.html",
+  ...["about", "contact", "guide", "how-it-works", "permissions", "privacy", "story", "terms"].map(
+    (k) => k + "/index.html",
+  ),
+];
+const expected = [
+  ...pages,
+  ...Object.keys(assets),
+  "import/index.html",
+  "robots.txt",
+  "sitemap.xml",
+  "repograph-sw.js",
+].sort();
+const at = (name) => readFileSync("dist/" + name, "utf8");
+const hash = (name) =>
+  createHash("sha256")
+    .update(readFileSync("dist/" + name))
+    .digest("hex");
+const files = readdirSync("dist", { recursive: true })
+  .map((f) => f.replaceAll("\\", "/"))
+  .filter((name) => !lstatSync("dist/" + name).isDirectory())
+  .sort();
+assert.deepEqual(files, [...expected, "build-manifest.json"].sort());
 for (const name of files) assert(lstatSync("dist/" + name).isFile());
-const html = readFileSync("dist/index.html", "utf8");
+const inventory = JSON.parse(at("build-manifest.json"));
+assert.equal(inventory.base, "https://stackiid.github.io/repograph/");
+assert.deepEqual(inventory.files, Object.fromEntries(expected.map((name) => [name, hash(name)])));
+for (const [name, path] of Object.entries(assets))
+  assert(readFileSync("dist/" + name).equals(readFileSync(path)));
+for (const page of pages) {
+  const source = at(page);
+  for (const phrase of [
+    "<title>",
+    'name="description"',
+    'property="og:title"',
+    'property="og:image"',
+    'rel="icon"',
+  ])
+    assert(source.includes(phrase), page + " " + phrase);
+  assert(
+    !/indexedDB\.\w|react-flow|<script[^>]+\ssrc=|formspree|api.github.com/i.test(source),
+    page,
+  );
+  assert(Buffer.byteLength(source) < 250000);
+  const scripts = [...source.matchAll(/<script>(.*?)<\/script>/gs)].map(([, s]) => s).join("\n");
+  assert(scripts.length > 0 && gzipSync(scripts).length <= 100000);
+  assert(gzipSync(source).length <= 500000);
+}
+assert(at("robots.txt").includes(inventory.base + "sitemap.xml"));
+assert(!/import|review|contact|terms|privacy|permissions|404/.test(at("sitemap.xml")));
+const html = at("import/index.html");
+assert(/name="repograph-entry" content="import"/.test(html));
 assert(
   html.includes(
     'href="data:image/svg+xml;base64,' +
@@ -23,7 +75,9 @@ const digest = createHash("sha256").update(html).digest("hex");
 const worker = readFileSync("dist/repograph-sw.js", "utf8");
 assert.equal(
   worker,
-  readFileSync("src/features/offline/shell.js", "utf8").replace("__REPOGRAPH_SHA256__", digest),
+  readFileSync("src/features/offline/shell.js", "utf8")
+    .replace("__REPOGRAPH_SHA256__", hash("index.html"))
+    .replace("__REPOGRAPH_APP_SHA256__", digest),
 );
 assert(
   html.includes('id="root"') && html.includes("RepoGraph") && html.includes("repograph-sw.js"),
@@ -49,7 +103,8 @@ for (const required of [
   "AXE_JS:",
   "npm run check:dependencies",
   "path: ./dist",
+  "REPOGRAPH_PUBLIC_RELEASE",
   "github.ref == 'refs/heads/main'",
 ])
   assert(workflow.includes(required), required);
-console.log("PASS Pages static pair, scoped worker digest and workflow scripts", digest);
+console.log("PASS Pages inventory, application, scoped worker digest and workflow scripts", digest);

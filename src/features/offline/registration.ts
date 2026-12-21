@@ -1,4 +1,4 @@
-// The separate import document in staging shares the existing project worker.
+// Home and /import/ share the original root worker across deploys.
 // Only a build-time marker can choose the parent. Never read a scope from project data.
 const scope = () => {
   const nested = document.head.querySelector('meta[name="repograph-entry"][content="import"]');

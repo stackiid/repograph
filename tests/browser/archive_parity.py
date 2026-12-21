@@ -44,7 +44,18 @@ def analyze(browser, url, initial, update=None):
 def check(browser, url, previous, current):
     fresh = analyze(browser, url, current)
     with ZipFile(current) as z:
-        assert {n["path"] for n in fresh["nodes"]} == {p.split("/", 1)[1] for p in z.namelist()}
+        members = {p.split("/", 1)[1] for p in z.namelist()}
+        assert len(members) == len(z.namelist())
+    # Approved fonts and raster brand assets belong in the ZIP, but are binary exclusions.
+    reviewed = json.loads((ROOT / "tests/ui/assets.json").read_text(encoding="utf-8"))
+    binary = {name for name in reviewed if name.endswith((".woff2", ".png", ".ico"))}
+    excluded = fresh["excludedEntries"]
+    assert len(excluded) == len(binary)
+    assert {e["path"] for e in excluded if e["reason"] == "binary-file"} == binary, excluded
+    nodes = {n["path"] for n in fresh["nodes"]}
+    assert len(nodes) == len(fresh["nodes"]) and not (nodes & binary)
+    assert nodes | binary == members
+    print("PASS all", len(members), "paths including", len(binary), "reviewed binary exclusions")
     for source in (previous, current):
         result = analyze(browser, url, source, current)
         assert result == fresh, [k for k in fresh if result.get(k) != fresh[k]]
@@ -57,7 +68,7 @@ if __name__ == "__main__":
     parser.add_argument("previous", type=Path)
     parser.add_argument("current", type=Path)
     args = parser.parse_args()
-    handler = functools.partial(Handler, directory=ROOT / "dist")
+    handler = functools.partial(Handler, directory=ROOT / "dist/import")
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:

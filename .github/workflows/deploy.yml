@@ -57,10 +57,10 @@ jobs:
           npm ls --all
           npm run ci
           npm run benchmark
-          npm run package:source -- "$RUNNER_TEMP/RepoGraph_UI_Phase_2_Verified.zip"
+          npm run package:source -- "$RUNNER_TEMP/RepoGraph_UI_Phase_3_Verified.zip"
 
       - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.REPOGRAPH_PUBLIC_RELEASE == 'approved'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
@@ -70,7 +70,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.REPOGRAPH_PUBLIC_RELEASE == 'approved'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

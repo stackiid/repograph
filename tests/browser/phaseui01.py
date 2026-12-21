@@ -181,9 +181,11 @@ def stress(browser,url):
 def main():
     with tempfile.TemporaryDirectory() as temp:
         target=Path(temp,"repograph")
-        previous=Path(os.getenv("RG_UI_PREVIOUS",ROOT/"dist"))
+        previous=Path(os.getenv("RG_UI_PREVIOUS",ROOT/"review-dist/legacy"))
         if os.getenv("RG_UI_PREVIOUS"):
             pairs = {
+                ("7eefd554afc08773fe76132cf39e01aad861fe4ccae1064cc48ccb68e303996f",
+                 "39be382510f301b15e283ebbab1e44cd3a85444c4511fd5c7ce30c647eb806d4"): "UI Phase 2",
                 ("dce2d3f62b2651205c563e8320cb7841f4375cec952c61673a556cdfc30b956d",
                  "517be0bbbd502af1671771ba1f103000c3dda70a51d73095653697f6124594ae"): "Phase 10",
                 ("b4466071d12b3a0accf7797542db7171852d855caf2d1490e26eb5be72d503fd",

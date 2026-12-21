@@ -71,7 +71,7 @@ def measure(browser, url, count):
 
 
 def main():
-    handler=functools.partial(Handler,directory=ROOT/"dist")
+    handler=functools.partial(Handler,directory=ROOT/"dist/import")
     with ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         with sync_playwright() as p:

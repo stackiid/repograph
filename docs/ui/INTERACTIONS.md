@@ -1,5 +1,9 @@
 # Interaction guide
 
+UI Phase 3 adds the Import wordmark link and one saved-list link in the cold recovery notice. Resume workspace adds a Button. The application now has 238 Button sites, 14 IconButton sites and four Link sites. The source number uses the shared row variant with an editor-specific box. Static public documents use styled HTML controls and share the theme, motion, font and graphic assets. See [public controls](PUBLIC_SITE.md) and `tests/browser/phaseui03.py`.
+
+## Historical UI 2 inventory
+
 UI Phase 2 | 16 December 2026
 
 ## Try the controls

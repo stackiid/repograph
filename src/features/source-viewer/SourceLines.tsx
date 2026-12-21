@@ -2,7 +2,8 @@ import { Button } from "@/shared/ui/controls/Button";
 import { Form } from "@/shared/ui/controls/Form";
 import { NumberField } from "@/shared/ui/controls/NumberField";
 import { Notification } from "@/shared/ui/feedback/Notification";
-import { useEffect, useRef, useState } from "react";
+import { colorRows, type Part } from "./syntax";
+import { useEffect, useRef, useState, useMemo, type CSSProperties } from "react";
 import type { FileNode } from "@/core/contracts/types";
 import { HighlightedLine } from "./HighlightedLine";
 import { PAGE_LINES, type indexDocument } from "@/core/source/document";
@@ -10,12 +11,14 @@ const chunk = 8192;
 function SourceLine({
   file,
   text,
+  parts,
   number,
   active,
   jump,
 }: {
   file: FileNode;
   text: string;
+  parts: Part[];
   number: number;
   active: boolean;
   jump: (n: number) => void;
@@ -35,6 +38,8 @@ function SourceLine({
   return (
     <div className="source-line" ref={ref} aria-current={active ? "location" : undefined}>
       <Button
+        variant="row"
+        className="line-number"
         aria-label={"Select line " + number}
         tabIndex={active ? 0 : -1}
         onClick={() => jump(number)}
@@ -56,7 +61,11 @@ function SourceLine({
             </Button>
           </div>
         )}
-        <HighlightedLine language={file.language} line={text.slice(start, start + chunk)} />
+        <HighlightedLine
+          parts={text.length <= chunk ? parts : undefined}
+          language={file.language}
+          line={text.slice(start, start + chunk)}
+        />
       </div>
     </div>
   );
@@ -81,8 +90,18 @@ export function SourceLines({
   }
   const [input, setInput] = useState(String(line));
   useEffect(() => setInput(String(line)), [line]);
-  const rows = doc.page(line),
-    first = rows[0].number,
+  const pageStart = Math.floor((line - 1) / PAGE_LINES) * PAGE_LINES + 1;
+  const rows = useMemo(() => {
+    const visible = doc.page(pageStart);
+    const previous = pageStart > 1 ? doc.page(pageStart - 1) : [];
+    const colored = colorRows(
+      [...previous, ...visible].map((row) => row.text),
+      file.language,
+      previous.length,
+    );
+    return visible.map((row, i) => ({ ...row, parts: colored[i] }));
+  }, [pageStart, file.language, doc]);
+  const first = rows[0].number,
     last = rows[rows.length - 1].number;
   const valid = Number.isInteger(Number(input)) && Number(input) >= 1 && Number(input) <= doc.count;
   return (
@@ -143,15 +162,20 @@ export function SourceLines({
           }
         }}
       >
-        {rows.map((row) => (
-          <SourceLine
-            key={row.number}
-            {...row}
-            file={file}
-            active={line === row.number}
-            jump={jump}
-          />
-        ))}
+        <div
+          className="source-sheet"
+          style={{ "--digits": Math.max(2, String(doc.count).length) } as CSSProperties}
+        >
+          {rows.map((row) => (
+            <SourceLine
+              key={row.number}
+              {...row}
+              file={file}
+              active={line === row.number}
+              jump={jump}
+            />
+          ))}
+        </div>
       </div>
     </>
   );

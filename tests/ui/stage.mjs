@@ -1,17 +1,14 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { read, image } from "./parts.mjs";
 import { home } from "./home.mjs";
 import { open, saved } from "./import.mjs";
 import { workspace } from "./workspace.mjs";
 
 const dest = "review-dist/repograph";
-for (const path of [dest + "/review", dest + "/import"]) mkdirSync(path, { recursive: true });
-const nested = read("dist/index.html").replace(
-  "<head>",
-  '<head><meta name="repograph-entry" content="import">',
-);
-writeFileSync(dest + "/import/index.html", nested);
+rmSync("review-dist", { force: true, recursive: true });
+cpSync("dist", dest, { recursive: true });
+mkdirSync(dest + "/review", { recursive: true });
 const fonts = "src/shared/theme/fonts/";
 const shared = ["palette", "typography", "spacing", "motion", "compatibility"]
   .map((name) => read("src/shared/theme/" + name + ".css"))
@@ -51,7 +48,6 @@ function page(file, frames, sheets) {
     <template>${notices}</template><script>${read("tests/ui/navigation.js")}</script></body></html>`,
   );
 }
-page("/index.html", [["home", "Home", home(true)]], ["base", "home"]);
 page(
   "/review/index.html",
   [
@@ -63,8 +59,14 @@ page(
   ["base", "home", "import", "workspace"],
 );
 const hash = (html) => createHash("sha256").update(html).digest("hex");
+// Default single-document installation for isolated CI. Release runs also use trusted builds.
+const old = "review-dist/legacy";
+mkdirSync(old, { recursive: true });
+const legacy = read("dist/import/index.html").replace(/<meta name="repograph-entry"[^>]*>/, "");
+writeFileSync(old + "/index.html", legacy);
 const worker = read("src/features/offline/shell.js")
-  .replace("__REPOGRAPH_SHA256__", hash(read(dest + "/index.html")))
-  .replace('const appDigest = "";', 'const appDigest = "' + hash(nested) + '";');
-writeFileSync(dest + "/repograph-sw.js", worker);
+  .replace("__REPOGRAPH_SHA256__", hash(legacy))
+  .replace("__REPOGRAPH_APP_SHA256__", "")
+  .replace('"ui3:" + ', "");
+writeFileSync(old + "/repograph-sw.js", worker);
 console.log("Local staging only. Serve review-dist and open /repograph/ or /repograph/review/");
