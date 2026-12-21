@@ -1,3 +1,4 @@
+from ui_controls import pick_choice
 """Production PNG downloads, portability, privacy and interaction tests."""
 import functools
 import io
@@ -29,7 +30,7 @@ def check(browser, url):
     artwork = lambda:image.evaluate("async img=> (await fetch(img.src)).text()")
 
     def download(edge):
-        select("Resolution").select_option(str(edge))
+        pick_choice(select("Resolution"), str(edge))
         with page.expect_download(timeout=90000) as obs:
             btn("Download PNG").click()
         item = obs.value
@@ -46,10 +47,10 @@ def check(browser, url):
     press("Enter")
     expect(btn("Back to exports")).to_be_focused()
     expect(btn("Download PNG")).to_be_enabled()
-    expect(select("Resolution")).to_have_value("8192")
+    expect(select("Resolution")).to_have_attribute("data-selected", "8192")
     axe(page,"PNG desktop")
     for level in ["0.25","0.5","1","0"]:
-        select("PNG zoom").select_option(level)
+        pick_choice(select("PNG zoom"), level)
         if level != "0":
             expect(image).to_have_css("width",f"{int(8192*float(level))}px")
             assert image.evaluate("e=>e.parentElement.scrollWidth>=e.clientWidth")
@@ -62,10 +63,10 @@ def check(browser, url):
     btn("Back to exports").click()
     dialog.get_by_label("Title",exact=True).fill("Storefront architecture")
     dialog.get_by_label("Notes",exact=True).fill("Application entry points, shared components and service dependencies")
-    select("Theme").select_option("dark")
+    pick_choice(select("Theme"), "dark")
     btn("Export PNG").click()
     raw, dark, _ = download(16384)
-    assert all(s in dark for s in ["Storefront architecture", "pulse-commerce-web", "shared components", "#eff6fa"])
+    assert all(s in dark for s in ["Storefront architecture", "pulse-commerce-web", "shared components", "#fff3de"])
     if os.environ.get("RG_PNG_EXAMPLE"):
         Path(os.environ["RG_PNG_EXAMPLE"]).write_bytes(raw)
     btn("Download PNG").click()
@@ -91,9 +92,9 @@ def check(browser, url):
     dialog.get_by_label("Title",exact=True).fill('Design <script> & review')
     dialog.get_by_label("Notes",exact=True).fill("Local only <image> & notes")
     for field,value in [("Theme","dark"),("Background","transparent"),("Legend","hide")]:
-        select(field).select_option(value)
+        pick_choice(select(field), value)
     btn("Export PNG").click()
-    select("Graph area").select_option("ratio")
+    pick_choice(select("Graph area"), "ratio")
     data, preview, size = download(4096)
     assert all(text in preview for text in ["&lt;script&gt;","&lt;image&gt;","1 / 14","0 / ","workshop", "main.ts"])
     assert "LEGEND" not in preview and "one/index.ts" not in preview
@@ -106,7 +107,7 @@ def check(browser, url):
         page.set_viewport_size({"width":width,"height":740})
         assert dialog.evaluate("d=>[d,d.querySelector('.rg-png-panel')].every(e=>e.scrollWidth<=e.clientWidth+1)")
         axe(page,"PNG "+str(width))
-    select("Resolution").select_option("16384")
+    pick_choice(select("Resolution"), "16384")
     btn("Download PNG").click()
     expect(btn("Cancel export")).to_be_visible()
     expect(btn("Back to exports")).to_be_focused()

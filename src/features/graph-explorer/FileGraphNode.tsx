@@ -69,7 +69,7 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
           : "--border-strong";
   return (
     <div
-      title={description}
+      data-hint={description}
       className="w-[236px] rounded-lg px-2.5 py-2 font-mono text-[var(--text-primary)] select-none"
       style={{
         background: outline
@@ -91,7 +91,9 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
         )}
         {tags}
       </div>
-      <div className="truncate text-[length:var(--file-label)] leading-5 font-semibold">{file.name}</div>
+      <div className="truncate text-[length:var(--file-label)] leading-5 font-semibold">
+        {file.name}
+      </div>
       {!compact && (
         <>
           <div className="truncate text-xs text-[var(--text-secondary)]">

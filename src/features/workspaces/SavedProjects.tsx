@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import type { SavedView, ViewBook } from "@/core/persistence/views/schema";
 import { useEffect, useState } from "react";
 import type { SavedWorkspaceRecord } from "@/core/contracts/types";
@@ -43,17 +45,19 @@ export function SavedProjects({
     <section id="saved" tabIndex={-1} className="ws-box ws-ui" aria-label="Project dashboard">
       <div className="ws-row">
         <h3>Saved projects · {savedWorkspaces.length}</h3>
-        <button onClick={reload} disabled={status === "loading"}>
+        <Button onClick={reload} disabled={status === "loading"}>
           {status === "error" ? "Retry storage" : "Refresh"}
-        </button>
+        </Button>
       </div>
       {offline && (
-        <p role="status">
+        <Notification as="p" role="status">
           Offline. Local projects and ZIP import work without a network connection.
-        </p>
+        </Notification>
       )}
       {status === "loading" ? (
-        <p role="status">Reading saved projects...</p>
+        <Notification as="p" role="status">
+          Reading saved projects...
+        </Notification>
       ) : status === "error" ? (
         <p>Saved projects unavailable. Check browser storage permissions and retry.</p>
       ) : savedWorkspaces.length === 0 ? (
@@ -71,9 +75,9 @@ export function SavedProjects({
             <div className="ws-actions">
               <small>Saved views · {books.get(item.id)?.views.length ?? 0}</small>
               {books.get(item.id)?.views.map((v) => (
-                <button key={v.name} onClick={() => onOpenSavedWorkspace(item, v)}>
+                <Button key={v.name} onClick={() => onOpenSavedWorkspace(item, v)}>
                   {v.name}
-                </button>
+                </Button>
               ))}
               {books.get(item.id)?.draft && <small>Recovery draft available in Saved views</small>}
             </div>

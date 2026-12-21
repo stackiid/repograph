@@ -1,3 +1,4 @@
+from ui_controls import decide
 """Use two real tabs on the same origin with a common saved workspace."""
 from phase01 import expect, repository, upload, axe
 
@@ -30,8 +31,8 @@ def concurrent_saves(page, url):
         button(page, "Open").click()
         expect(button(page, "Save")).to_be_visible()
         other.reload()
-        other.once("dialog", lambda d: d.accept())
         button(other, "Delete saved workspace engineering").click()
+        decide(other, True, "Delete saved project")
         expect(button(other, "Open")).to_have_count(0)
         button(page, "Save").click()
         expect(page.get_by_role("alert")).to_contain_text("another tab")

@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import type { RelationshipEdge } from "@/core/contracts/types";
 export function EdgeLink({
   edge,
@@ -8,7 +9,7 @@ export function EdgeLink({
 }) {
   const e = edge.evidence[0];
   return (
-    <button className="ar-edge" onClick={() => inspect(edge.id)}>
+    <Button className="ar-edge" onClick={() => inspect(edge.id)}>
       <span>
         {edge.source} · L{e.line}:{e.column} → {edge.target}
       </span>
@@ -16,6 +17,6 @@ export function EdgeLink({
         {e.kind} · {e.confidence} · {edge.evidence.length} statement
         {edge.evidence.length !== 1 ? "s" : ""}
       </small>
-    </button>
+    </Button>
   );
 }

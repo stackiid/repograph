@@ -1,3 +1,6 @@
+import { Input } from "@/shared/ui/controls/Input";
+import { NumberField } from "@/shared/ui/controls/NumberField";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
 import { families, type Profile } from "@/core/profiles/schema";
 const thresholds = [
   ["maxJsx", "JSX uses per file"],
@@ -11,7 +14,7 @@ export function ProfileFields({ value: p, edit }: { value: Profile; edit: (p: Pr
       <div className="ins-grid">
         <label>
           Profile name
-          <input
+          <Input
             maxLength={64}
             value={p.name}
             onChange={(e) => edit({ ...p, name: e.target.value })}
@@ -19,7 +22,7 @@ export function ProfileFields({ value: p, edit }: { value: Profile; edit: (p: Pr
         </label>
         <label>
           Folder scope (optional)
-          <input
+          <Input
             placeholder="src/"
             value={p.folder}
             maxLength={256}
@@ -36,7 +39,7 @@ export function ProfileFields({ value: p, edit }: { value: Profile; edit: (p: Pr
         {thresholds.map(([key, label]) => (
           <label key={key}>
             {label}
-            <input
+            <NumberField
               type="number"
               min={0}
               max={100000}
@@ -47,7 +50,7 @@ export function ProfileFields({ value: p, edit }: { value: Profile; edit: (p: Pr
         ))}
       </div>
       <label className="rg-check">
-        <input
+        <Checkbox
           type="checkbox"
           checked={p.cycles}
           onChange={(e) => edit({ ...p, cycles: e.target.checked })}
@@ -59,7 +62,7 @@ export function ProfileFields({ value: p, edit }: { value: Profile; edit: (p: Pr
         <div className="ins-grid">
           {families.map((name) => (
             <label className="rg-check" key={name}>
-              <input
+              <Checkbox
                 type="checkbox"
                 checked={p.rules.includes(name)}
                 onChange={(e) =>

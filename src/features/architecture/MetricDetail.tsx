@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { cohesion } from "@/core/architecture/coupling";
 import { functionSizes } from "@/core/architecture/complexity";
 import type { FileNode } from "@/core/contracts/types";
@@ -26,9 +28,9 @@ export function MetricDetail({ nav, node }: { nav: Navigation; node: FileNode })
         {node.analysisStatus === "analyzed" ? node.lineCount + " lines" : node.analysisStatus}
       </p>
       {available ? (
-        <button className="ar-link" onClick={() => source(id, 1)}>
+        <Button className="ar-link" onClick={() => source(id, 1)}>
           Open source →
-        </button>
+        </Button>
       ) : (
         <p className="ar-note">Source unavailable</p>
       )}
@@ -66,13 +68,13 @@ export function MetricDetail({ nav, node }: { nav: Navigation; node: FileNode })
         Share of distinct non-self dependencies touching this exact directory that stay inside it.
         Subfolders count separately. This is structural cohesion only.
       </p>
-      <details>
+      <Disclosure>
         <summary>Folder contributors</summary>
         <h4>Internal edges</h4>
         <PagedList items={folder.internal} render={folderEdge} size={8} />
         <h4>Crossing edges</h4>
         <PagedList items={folder.crossing} render={folderEdge} size={8} />
-      </details>
+      </Disclosure>
       <h4>Syntax indicators</h4>
       <p>
         {b
@@ -85,24 +87,24 @@ export function MetricDetail({ nav, node }: { nav: Navigation; node: FileNode })
         resetting inside functions. Declaration sizes include both endpoint lines.
       </p>
       {b && b.lines.length > 0 && (
-        <details>
+        <Disclosure>
           <summary>Decision locations</summary>
           <div className="ar-tools">
             <PagedList
               items={b.lines}
               render={(l, i) => (
-                <button
+                <Button
                   className="ar-button"
                   key={i}
                   disabled={!available}
                   onClick={() => source(id, l)}
                 >
                   L{l}
-                </button>
+                </Button>
               )}
             />
           </div>
-        </details>
+        </Disclosure>
       )}
       <h4>Indexed function sizes</h4>
       <PagedList
@@ -110,7 +112,7 @@ export function MetricDetail({ nav, node }: { nav: Navigation; node: FileNode })
         size={6}
         empty="No indexed function spans available."
         render={(s, i) => (
-          <button
+          <Button
             key={i}
             disabled={!available}
             className="ar-row"
@@ -120,7 +122,7 @@ export function MetricDetail({ nav, node }: { nav: Navigation; node: FileNode })
               {s.name} · L{s.line}
             </span>
             <b>{s.length} lines</b>
-          </button>
+          </Button>
         )}
       />
     </section>

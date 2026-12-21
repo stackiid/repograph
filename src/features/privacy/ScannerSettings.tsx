@@ -1,3 +1,6 @@
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { TextArea } from "@/shared/ui/controls/TextArea";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useState } from "react";
 import { validExclusions, type AnalysisSettings } from "@/core/security/exclusions";
 export function ScannerSettings({
@@ -20,7 +23,7 @@ export function ScannerSettings({
   return (
     <section className="ws-ui ws-stack" aria-label="Local pattern scanner">
       <label className="ws-inline">
-        <input
+        <Checkbox
           type="checkbox"
           checked={options.scanSecretPatterns}
           onChange={(e) => change({ ...options, scanSecretPatterns: e.target.checked })}
@@ -34,7 +37,7 @@ export function ScannerSettings({
       </p>
       <label>
         Scanner exclusions
-        <textarea
+        <TextArea
           rows={2}
           spellCheck={false}
           className="w-full"
@@ -56,10 +59,10 @@ export function ScannerSettings({
         each. These local preferences apply across projects. Excluded files stay in the graph.
       </p>
       {invalid && (
-        <p role="alert">
+        <Notification as="p" role="alert">
           Invalid exclusions. The previous valid list remains active. Use relative paths without
           wildcards or parent segments.
-        </p>
+        </Notification>
       )}
     </section>
   );

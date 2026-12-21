@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import type { Navigation, Screen } from "./navigation";
 export function Overview({ data: d, page, metric }: Navigation) {
   const { graph: g, policy: p } = d;
@@ -14,10 +15,10 @@ export function Overview({ data: d, page, metric }: Navigation) {
     <>
       <div className="ar-tiles">
         {tiles.map(([title, count, target]) => (
-          <button key={title} onClick={() => page(target)}>
+          <Button key={title} onClick={() => page(target)}>
             <span>{title}</span>
             <strong>{count}</strong>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="ar-grid">
@@ -38,10 +39,10 @@ export function Overview({ data: d, page, metric }: Navigation) {
           <h3>Most connected files</h3>
           <p className="ar-note">Directed degree · incoming plus outgoing neighbors</p>
           {d.ranked.slice(0, 6).map((n) => (
-            <button className="ar-row" key={n.id} onClick={() => metric(n.id)}>
+            <Button className="ar-row" key={n.id} onClick={() => metric(n.id)}>
               <span>{n.id}</span>
               <b>{n.metrics.fanIn + n.metrics.fanOut}</b>
-            </button>
+            </Button>
           ))}
         </section>
         <section>
@@ -60,9 +61,9 @@ export function Overview({ data: d, page, metric }: Navigation) {
               : "Branch measurements unavailable"}{" "}
             · {d.measured} measured files
           </p>
-          <button className="ar-link" onClick={() => page("Risk map")}>
+          <Button className="ar-link" onClick={() => page("Risk map")}>
             Review structural signals →
-          </button>
+          </Button>
         </section>
         <section>
           <h3>Entry points and policy</h3>
@@ -80,9 +81,9 @@ export function Overview({ data: d, page, metric }: Navigation) {
           {p.warnings.length > 0 && (
             <p className="ar-warn">{p.warnings.length} coverage warnings. See Findings.</p>
           )}
-          <button className="ar-link" onClick={() => page("Rules")}>
+          <Button className="ar-link" onClick={() => page("Rules")}>
             Edit entries and rules →
-          </button>
+          </Button>
         </section>
       </div>
       <p className="ar-note">

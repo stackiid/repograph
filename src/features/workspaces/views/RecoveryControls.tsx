@@ -1,3 +1,6 @@
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { Button } from "@/shared/ui/controls/Button";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import type { SavedView } from "@/core/persistence/views/schema";
 export function RecoveryControls({
   draft,
@@ -12,20 +15,28 @@ export function RecoveryControls({
   recover: (view: SavedView) => void;
   discard: () => void;
 }) {
+  const ask = useConfirmation();
   return (
     <div className="ws-stack">
       <label className="ws-inline">
-        <input
+        <Checkbox
           type="checkbox"
           checked={active}
-          onChange={(e) => {
+          onChange={async (e) => {
+            const checked = e.currentTarget.checked;
             if (
-              e.target.checked &&
+              checked &&
               draft &&
-              !window.confirm("Replace the previous recovery draft with the current view?")
+              !(await ask({
+                title: "Replace recovery draft?",
+                subject: draft.name || "Previous draft",
+                detail:
+                  "Autosave will overwrite the previous draft with the current view and form text.",
+                action: "Replace draft",
+              }))
             )
               return;
-            toggle(e.target.checked);
+            toggle(checked);
           }}
         />
         Autosave view recovery for this session
@@ -37,24 +48,31 @@ export function RecoveryControls({
       {draft && (
         <div className="ws-actions">
           <small>{new Date(draft.updatedAt).toLocaleString()}</small>
-          <button
+          <Button
             onClick={() => {
               toggle(false);
               recover(draft);
             }}
           >
             Recover view
-          </button>
-          <button
-            onClick={() => {
-              if (window.confirm("Delete the recovery draft and stop autosave?")) {
+          </Button>
+          <Button
+            onClick={async () => {
+              if (
+                await ask({
+                  title: "Discard recovery draft?",
+                  subject: draft.name || "Current draft",
+                  detail: "Autosave stops and the draft is deleted. Named views stay available.",
+                  action: "Discard draft",
+                })
+              ) {
                 toggle(false);
                 discard();
               }
             }}
           >
             Discard draft
-          </button>
+          </Button>
         </div>
       )}
     </div>

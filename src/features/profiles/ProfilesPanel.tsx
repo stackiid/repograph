@@ -1,3 +1,8 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Input } from "@/shared/ui/controls/Input";
+import { Button } from "@/shared/ui/controls/Button";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { useRef, useState } from "react";
 import {
   freshProfile,
@@ -21,6 +26,7 @@ function initial() {
   }
 }
 export function ProfilesPanel(nav: InsightProps) {
+  const ask = useConfirmation();
   const [shelf, setShelf] = useState(initial),
     [name, select] = useState(""),
     [profile, set] = useState(freshProfile);
@@ -74,26 +80,28 @@ export function ProfilesPanel(nav: InsightProps) {
         replace the draft only. Saving does not store project data.
       </p>
       {!shelf && (
-        <p role="alert">
+        <Notification as="p" role="alert">
           Local profiles unavailable. Run or export a draft, then check browser storage.
-        </p>
+        </Notification>
       )}
       <fieldset disabled={busy}>
         <legend>Choose a local profile or create a draft</legend>
         <div className="ins-grid">
           <label>
             Saved profile
-            <select
+            <Select
               value={name}
-              onChange={(e) => choose(shelf?.profiles.find((x) => x.name === e.target.value))}
+              onValueChange={(choiceValue) =>
+                choose(shelf?.profiles.find((x) => x.name === choiceValue))
+              }
             >
-              <option value="">New profile</option>
-              {shelf?.profiles.map((x) => <option key={x.name}>{x.name}</option>)}
-            </select>
+              <Choice value="">New profile</Choice>
+              {shelf?.profiles.map((x) => <Choice key={x.name}>{x.name}</Choice>)}
+            </Select>
           </label>
           <label>
             Import profile JSON
-            <input
+            <Input
               type="file"
               accept=".json"
               onChange={(e) => {
@@ -106,7 +114,8 @@ export function ProfilesPanel(nav: InsightProps) {
         </div>
         <ProfileFields value={profile} edit={edit} />
         <div className="ins-actions">
-          <button
+          <Button
+            variant="primary"
             className="rg-primary"
             onClick={() =>
               attempt(() => {
@@ -116,8 +125,8 @@ export function ProfilesPanel(nav: InsightProps) {
             }
           >
             Run profile
-          </button>
-          <button
+          </Button>
+          <Button
             disabled={!shelf}
             onClick={() =>
               attempt(() => {
@@ -130,9 +139,9 @@ export function ProfilesPanel(nav: InsightProps) {
             }
           >
             Save profile
-          </button>
-          <button onClick={() => choose()}>New profile</button>
-          <button
+          </Button>
+          <Button onClick={() => choose()}>New profile</Button>
+          <Button
             onClick={() =>
               attempt(() => {
                 triggerBrowserDownload(
@@ -145,26 +154,41 @@ export function ProfilesPanel(nav: InsightProps) {
             }
           >
             Export profile
-          </button>
+          </Button>
           {name && (
-            <button
-              onClick={() =>
+            <Button
+              onClick={async () => {
+                if (
+                  !shelf ||
+                  !(await ask({
+                    title: "Delete local profile?",
+                    subject: name,
+                    detail:
+                      "This removes the profile from this browser. Existing analysis results stay unchanged.",
+                    action: "Delete profile",
+                  }))
+                )
+                  return;
                 attempt(() => {
-                  if (shelf && window.confirm("Delete this local profile?")) {
-                    setShelf(saveProfiles(shelf, name));
-                    choose();
-                    say("Profile deleted.");
-                  }
-                })
-              }
+                  setShelf(saveProfiles(shelf, name));
+                  choose();
+                  say("Profile deleted.");
+                });
+              }}
             >
               Delete profile
-            </button>
+            </Button>
           )}
         </div>
       </fieldset>
-      <p role="status">{busy ? "Reading local profile…" : notice}</p>
-      {error && <p role="alert">{error}</p>}
+      <Notification as="p" role="status">
+        {busy ? "Reading local profile…" : notice}
+      </Notification>
+      {error && (
+        <Notification as="p" role="alert">
+          {error}
+        </Notification>
+      )}
       {result && (
         <>
           <h3 ref={heading} tabIndex={-1}>

@@ -25,7 +25,14 @@ export default defineConfig({
           const notices = ["inter", "jetbrains-mono"].map((name) =>
             readFileSync(path.join(__dirname, "src/shared/theme/fonts", name + "-OFL.txt"), "utf8"),
           );
-          // Non-executable text keeps the font grants with every standalone HTML copy.
+          // Keep Motion and typeface grants with standalone and offline copies.
+          for (const name of ["motion", "motion-dom", "motion-utils", "framer-motion"]) {
+            notices.push(
+              name +
+                "\n" +
+                readFileSync(path.join(__dirname, "node_modules", name, "LICENSE.md"), "utf8"),
+            );
+          }
           const tab = readFileSync(path.join(__dirname, "src/shared/brand/assets/favicon.svg"));
           return html
             .replace("__RG_TAB__", tab.toString("base64"))

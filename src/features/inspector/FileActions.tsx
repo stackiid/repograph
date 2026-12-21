@@ -1,3 +1,6 @@
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { Button } from "@/shared/ui/controls/Button";
+import { Select, Choice } from "@/shared/ui/controls/Select";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCode,
@@ -63,14 +66,14 @@ export function FileActions({
           </p>
         </div>
 
-        <button
+        <IconButton
           type="button"
           onClick={() => onSelectNode(null)}
           aria-label="Clear selected node"
           className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
         >
           <FontAwesomeIcon icon={faTimes} />
-        </button>
+        </IconButton>
       </div>
 
       <div className="flex flex-wrap gap-2 font-mono text-[11px] text-[var(--text-secondary)]">
@@ -83,7 +86,8 @@ export function FileActions({
 
       {/* Interactive Action Bar */}
       <div className="grid grid-cols-2 gap-1.5 pt-1">
-        <button
+        <Button
+          variant="primary"
           type="button"
           disabled={!hasSource}
           onClick={() => onOpenSourceAtLine(selectedNode.id, 1)}
@@ -91,18 +95,18 @@ export function FileActions({
         >
           <FontAwesomeIcon icon={faCode} />
           <span>Source Preview</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
           onClick={onCenterSelectedNode}
           className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <FontAwesomeIcon icon={faCrosshairs} />
           <span>Center Node</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
           onClick={() =>
             onUpdateFilter((prev) => ({
@@ -120,25 +124,25 @@ export function FileActions({
         >
           <FontAwesomeIcon icon={faFilter} />
           <span>{isFocusedHere ? "Exit Focus" : "Focus Neighbors"}</span>
-        </button>
+        </Button>
 
         <div className="flex gap-1">
-          <button
+          <Button
             type="button"
             onClick={() => onSetPathEndpoint("start", selectedNode.id)}
             title="Use as Path Finder start file (A)"
             className="flex-1 px-2 py-1.5 rounded-md text-[11px] font-mono bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] cursor-pointer"
           >
             <FontAwesomeIcon icon={faRoute} className="mr-1 text-[10px]" />A
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => onSetPathEndpoint("end", selectedNode.id)}
             title="Use as Path Finder target file (B)"
             className="flex-1 px-2 py-1.5 rounded-md text-[11px] font-mono bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] cursor-pointer"
           >
             <FontAwesomeIcon icon={faRoute} className="mr-1 text-[10px]" />B
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -146,23 +150,23 @@ export function FileActions({
         <div className="flex items-center justify-between pt-1 text-[11px] font-mono text-[var(--text-secondary)]">
           <label>
             Direction
-            <select
+            <Select
               className="block bg-[var(--bg-raised)] p-1"
               value={filter.focusDirection}
-              onChange={(e) => {
-                const focusDirection = e.target.value as GraphFilterState["focusDirection"];
+              onValueChange={(choiceValue) => {
+                const focusDirection = choiceValue as GraphFilterState["focusDirection"];
                 onUpdateFilter((prev) => ({ ...prev, focusDirection }));
               }}
             >
-              <option value="both">Both</option>
-              <option value="incoming">Incoming</option>
-              <option value="outgoing">Outgoing</option>
-            </select>
+              <Choice value="both">Both</Choice>
+              <Choice value="incoming">Incoming</Choice>
+              <Choice value="outgoing">Outgoing</Choice>
+            </Select>
           </label>
           <span>Hops</span>
           <div className="flex gap-1">
             {[1, 2, 3].map((d) => (
-              <button
+              <Button
                 key={d}
                 aria-pressed={filter.focusDepth === d}
                 aria-label={d + " hops"}
@@ -175,7 +179,7 @@ export function FileActions({
                 }`}
               >
                 {d}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

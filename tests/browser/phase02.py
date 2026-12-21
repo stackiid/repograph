@@ -1,3 +1,4 @@
+from ui_controls import pick_choice, open_choices
 """Phase 2 browser checks on the production build under a static subpath."""
 import functools
 import io
@@ -89,10 +90,11 @@ def inspect(browser,url):
     calls.get_by_text("Trace a call path",exact=True).click()
     for label, prefix in [("Caller","Page ·"),("Destination","twice ·")]:
         picker=calls.get_by_role("combobox",name=label,exact=True)
-        choice=next(t for t in picker.locator("option").all_text_contents() if t.startswith(prefix))
-        picker.select_option(label=choice)
+        choice=next(t for t in open_choices(picker).all_text_contents() if t.startswith(prefix))
+        picker.press("Escape")
+        pick_choice(picker, label=choice)
     expect(calls).to_contain_text("2 calls in shortest static path")
-    calls.get_by_role("combobox",name="Call confidence").select_option("unresolved")
+    pick_choice(calls.get_by_role("combobox",name="Call confidence"), "unresolved")
     calls.get_by_role("searchbox").fill("")
     expect(calls).to_contain_text("callback")
     axe(page,"call trace")

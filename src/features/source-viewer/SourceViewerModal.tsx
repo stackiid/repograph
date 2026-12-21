@@ -1,3 +1,6 @@
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { maskText } from "@/core/security/secretScanner";
 import { LineSymbols } from "./LineSymbols";
 import type { ProjectGraph } from "@/core/contracts/types";
@@ -37,7 +40,7 @@ export function SourceViewerModal({
   const valid = doc && requested >= 1 && requested <= doc.count && Number.isInteger(requested);
   return (
     <div className="source-shade" onClick={onClose}>
-      <div
+      <Dialog
         ref={ref}
         role="dialog"
         aria-modal="true"
@@ -48,20 +51,22 @@ export function SourceViewerModal({
         <div className="source-controls">
           <strong>{file.path}</strong>
           <span>{file.language} · Read only · Pattern matches masked</span>
-          <button data-initial-focus aria-label="Close source preview" onClick={onClose}>
+          <Button data-initial-focus aria-label="Close source preview" onClick={onClose}>
             Close
-          </button>
+          </Button>
         </div>
         {error ? (
-          <p role="alert">{error}</p>
+          <Notification as="p" role="alert">
+            {error}
+          </Notification>
         ) : (
           doc && (
             <>
               {!valid && (
-                <p role="alert">
+                <Notification as="p" role="alert">
                   The requested location is outside the available text. Showing the start of this
                   file.
-                </p>
+                </Notification>
               )}
               {sourceText === "" && <p>Empty source file.</p>}
               <SourceOutline key={file.id} file={file} jump={onJumpToLine} count={doc.count} />
@@ -76,7 +81,7 @@ export function SourceViewerModal({
             </>
           )
         )}
-      </div>
+      </Dialog>
     </div>
   );
 }

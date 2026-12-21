@@ -1,3 +1,5 @@
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { Button } from "@/shared/ui/controls/Button";
 import type { FileNode } from "@/core/contracts/types";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import { GroupsPanel } from "../graph-explorer/GroupsPanel";
@@ -16,7 +18,7 @@ export function ExploreDialog({
   const details = !!(x.detail.edges || x.detail.group);
   return (
     <div className="explore-shade" onClick={close}>
-      <div
+      <Dialog
         ref={ref}
         role="dialog"
         aria-modal="true"
@@ -26,18 +28,18 @@ export function ExploreDialog({
       >
         <div className="explore-row">
           {sections.map((section) => (
-            <button
+            <Button
               key={section}
               data-initial-focus={!details && x.panel === section ? true : undefined}
               aria-pressed={section === x.panel}
               onClick={() => x.show(section)}
             >
               {section}
-            </button>
+            </Button>
           ))}
-          <button onClick={close} className="ml-auto">
+          <Button onClick={close} className="ml-auto">
             Close
-          </button>
+          </Button>
         </div>
         <section
           data-initial-focus={details ? true : undefined}
@@ -74,7 +76,7 @@ export function ExploreDialog({
             </>
           )}
         </section>
-      </div>
+      </Dialog>
     </div>
   );
 }

@@ -43,7 +43,7 @@ def check_svg(raw):
         assert element.tag in {ns+s for s in ("svg", "title", "desc", "defs", "marker", "rect", "text", "g", "path")}
         assert not any("href" in a or a.startswith("on") for a in element.attrib)
     assert b"PRIVATE_LINE" not in raw and b"Arrow =" not in raw
-    assert b"marker-end" in raw and b"#17252d" in raw
+    assert b"marker-end" in raw and b"#1b1918" in raw
 
 
 def check_csv(raw):

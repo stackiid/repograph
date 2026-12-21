@@ -1,3 +1,6 @@
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { PngPreview } from "./png/PngPreview";
 import { createPortal } from "react-dom";
 import { useRef, useState } from "react";
@@ -51,7 +54,7 @@ function Studio({
   const scope = files.length + " files · " + edges.length + " links · " + layoutMode;
   return (
     <div className="rg-export-layer" onClick={onClose}>
-      <div
+      <Dialog
         role="dialog"
         ref={ref}
         aria-label={
@@ -92,9 +95,9 @@ function Studio({
               <h2>Export project</h2>
               <p>{graph.name}</p>
             </div>
-            <button data-initial-focus aria-label="Close export modal" onClick={onClose}>
+            <Button data-initial-focus aria-label="Close export modal" onClick={onClose}>
               Close
-            </button>
+            </Button>
           </div>
           <div className="rg-export-scroll" tabIndex={0} role="region" aria-label="Export settings">
             <fieldset className="rg-grid" disabled={job.busy}>
@@ -118,14 +121,18 @@ function Studio({
           </div>
           <div className="rg-export-status">
             {job.error ? (
-              <p role="alert">{job.error}</p>
+              <Notification as="p" role="alert">
+                {job.error}
+              </Notification>
             ) : (
-              <span role="status">{job.status || "Generated locally in this browser."}</span>
+              <Notification as="span" role="status">
+                {job.status || "Generated locally in this browser."}
+              </Notification>
             )}
-            {job.busy && <button onClick={job.cancel}>Cancel export</button>}
+            {job.busy && <Button onClick={job.cancel}>Cancel export</Button>}
           </div>
         </div>
-      </div>
+      </Dialog>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { useState, type ReactNode } from "react";
 export function PagedList<T>({
   items,
@@ -15,9 +16,9 @@ export function PagedList<T>({
     <>
       {items.slice(0, limit).map(render)}
       {items.length > limit && (
-        <button className="ar-button" onClick={() => more(limit + size)}>
+        <Button className="ar-button" onClick={() => more(limit + size)}>
           Show more ({items.length - limit} remaining)
-        </button>
+        </Button>
       )}
     </>
   ) : (

@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { useState, type ReactNode } from "react";
 import type { Navigation } from "@/features/symbols/LocationActions";
 import { CallsPanel } from "@/features/calls/CallsPanel";
@@ -13,7 +14,7 @@ export function CodePanel({ children, ...nav }: Navigation & { children: ReactNo
         className="flex p-2 gap-1 border-b border-[var(--border-default)]"
       >
         {modes.map((m) => (
-          <button
+          <Button
             key={m}
             type="button"
             aria-pressed={mode === m}
@@ -21,7 +22,7 @@ export function CodePanel({ children, ...nav }: Navigation & { children: ReactNo
             className="flex-1 text-xs rounded px-2 py-1.5 text-[var(--text-secondary)] aria-pressed:bg-[var(--bg-hover)] aria-pressed:font-bold aria-pressed:text-[var(--accent-primary)]"
           >
             {m}
-          </button>
+          </Button>
         ))}
       </div>
       {mode === "Symbols" ? (

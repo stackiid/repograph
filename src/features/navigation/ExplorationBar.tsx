@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import type { Explorer } from "./useExplorer";
 import { relationshipKinds } from "@/core/contracts/types";
 import { createInitialFilterState } from "../graph-explorer/defaultFilters";
@@ -29,37 +31,37 @@ export function ExplorationBar({
   return (
     <div className="exploration">
       <div className="explore-row">
-        <button onClick={() => show("Navigation")}>Explore</button>
-        <button onClick={insights}>Insights</button>
+        <Button onClick={() => show("Navigation")}>Explore</Button>
+        <Button onClick={insights}>Insights</Button>
         {children}
-        <button
+        <Button
           aria-label="Back in history"
           disabled={nav.cursor === 0}
           onClick={() => travel(nav.cursor - 1)}
         >
           Back
-        </button>
-        <button
+        </Button>
+        <Button
           aria-label="Forward in history"
           disabled={nav.cursor >= nav.history.length - 1}
           onClick={() => travel(nav.cursor + 1)}
         >
           Next
-        </button>
-        <button onClick={() => show("Groups")}>
+        </Button>
+        <Button onClick={() => show("Groups")}>
           Groups{view.groups.size ? " (" + view.groups.size + ")" : ""}
-        </button>
-        <button onClick={() => show("Appearance")}>View</button>
-        <button onClick={() => show("Legend")}>Legend</button>
-        <button aria-label="Shortcut help" onClick={() => show("Shortcuts")}>
+        </Button>
+        <Button onClick={() => show("Appearance")}>View</Button>
+        <Button onClick={() => show("Legend")}>Legend</Button>
+        <Button aria-label="Shortcut help" onClick={() => show("Shortcuts")}>
           ?
-        </button>
+        </Button>
       </div>
       {(selected || active || x.notice || view.groups.size > 0) && (
         <nav aria-label="File breadcrumbs">
-          <button onClick={x.reset}>All files</button>
+          <Button onClick={x.reset}>All files</Button>
           {parts.map((part, i) => (
-            <button
+            <Button
               key={i}
               onClick={() => {
                 if (i === parts.length - 1) x.fit();
@@ -71,15 +73,17 @@ export function ExplorationBar({
               }}
             >
               / {part}
-            </button>
+            </Button>
           ))}
           {x.automatic && <span>Auto overview</span>}
           {active && (
-            <button title="Clear filters" onClick={x.reset}>
+            <Button title="Clear filters" onClick={x.reset}>
               {active} · Reset
-            </button>
+            </Button>
           )}
-          <span role="status">{x.notice}</span>
+          <Notification as="span" role="status">
+            {x.notice}
+          </Notification>
         </nav>
       )}
     </div>

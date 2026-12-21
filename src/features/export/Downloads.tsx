@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
 import { useState } from "react";
 import type { ProjectGraph, RelationshipEdge } from "@/core/contracts/types";
 import type { useExport } from "./useExport";
@@ -21,11 +23,11 @@ export function Downloads({ graph, job }: Omit<Props, "edges">) {
     <section className="rg-box">
       <h3>Project data</h3>
       <div className="rg-actions">
-        <button onClick={() => snapshot("bundle")}>Download .repograph</button>
-        <button onClick={() => snapshot("json")}>Download JSON</button>
+        <Button onClick={() => snapshot("bundle")}>Download .repograph</Button>
+        <Button onClick={() => snapshot("json")}>Download JSON</Button>
       </div>
       <label className="rg-consent">
-        <input
+        <Checkbox
           checked={source}
           disabled={!count}
           type="checkbox"
@@ -52,7 +54,7 @@ export function Inventories({ graph, edges, job }: Props) {
     <section className="rg-inventories">
       <h3>Documentation</h3>
       <div className="rg-actions">
-        <button
+        <Button
           onClick={() =>
             job.run(
               { kind: "markdown", graph: { ...graph, sourceContents: {} } },
@@ -61,10 +63,10 @@ export function Inventories({ graph, edges, job }: Props) {
           }
         >
           Architecture Doc (.md)
-        </button>
-        <button onClick={() => job.run({ kind: "csv", edges }, "-edges.csv")}>
+        </Button>
+        <Button onClick={() => job.run({ kind: "csv", edges }, "-edges.csv")}>
           Edge Inventory (.csv)
-        </button>
+        </Button>
       </div>
       <p>
         Markdown covers the whole project. PNG, SVG, Mermaid and CSV use the filtered files and

@@ -1,3 +1,6 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { useRecovery } from "./useRecovery";
 import { RecoveryControls } from "./RecoveryControls";
 import { useMemo, useState } from "react";
@@ -36,6 +39,7 @@ export function WorkspaceViews({
   refresh,
 }: Props) {
   const book = useMemo(() => data ?? emptyBook(), [data]);
+  const ask = useConfirmation();
   const [open, setOpen] = useState(false),
     [form, edit] = useState(blank);
   const write = useViewBook(id, book, update);
@@ -90,10 +94,14 @@ export function WorkspaceViews({
   }
   return (
     <>
-      <button aria-label="Saved views" onClick={() => setOpen(true)}>
+      <Button aria-label="Saved views" onClick={() => setOpen(true)}>
         Saved views{recovery.active ? " · Auto" : ""}
-      </button>
-      {!open && error && <span role="alert">{error}</span>}
+      </Button>
+      {!open && error && (
+        <Notification as="span" role="alert">
+          {error}
+        </Notification>
+      )}
       {open && (
         <ViewDialog close={close}>
           {!saved ? (
@@ -102,14 +110,18 @@ export function WorkspaceViews({
                 Save the project first to attach views to it. Save includes available source text in
                 this browser.
               </p>
-              {storageError && <p role="alert">{storageError}</p>}
-              <button
+              {storageError && (
+                <Notification as="p" role="alert">
+                  {storageError}
+                </Notification>
+              )}
+              <Button
                 onClick={async () => {
                   await saveProject();
                 }}
               >
                 Save project locally
-              </button>
+              </Button>
             </>
           ) : (
             <>
@@ -118,21 +130,21 @@ export function WorkspaceViews({
                 browser until you export views.
               </p>
               {error ? (
-                <div role="alert">
+                <Notification as="div" role="alert">
                   {error}{" "}
-                  <button
+                  <Button
                     onClick={() => {
                       refresh();
                       warn("");
                     }}
                   >
                     Refresh views
-                  </button>
-                </div>
+                  </Button>
+                </Notification>
               ) : (
-                <span role="status">
+                <Notification as="span" role="status">
                   {busy ? "Saving..." : recovery.pending ? "Recovery draft pending..." : status}
-                </span>
+                </Notification>
               )}
               <ViewEditor form={form} edit={edit} submit={submit} busy={busy} />
               <fieldset disabled={busy} className="ws-stack min-w-0">
@@ -148,7 +160,7 @@ export function WorkspaceViews({
                 />
                 <div className="ws-row">
                   <h3>Named views · {book.views.length}</h3>
-                  {book.views.length > 0 && <button onClick={download}>Export views</button>}
+                  {book.views.length > 0 && <Button onClick={download}>Export views</Button>}
                 </div>
                 <ViewList
                   views={book.views}
@@ -157,13 +169,15 @@ export function WorkspaceViews({
                     edit(editForm(v));
                     say("Editing " + v.name);
                   }}
-                  remove={(v) => {
+                  remove={async (v) => {
                     if (
-                      window.confirm(
-                        'Delete view "' +
-                          v.name +
-                          '" and its annotations? Linked decisions will remain without the view link.',
-                      )
+                      await ask({
+                        title: "Delete saved view?",
+                        subject: v.name,
+                        detail:
+                          "Its annotations will be removed. Linked decisions remain without the view link.",
+                        action: "Delete view",
+                      })
                     )
                       void commit({ kind: "delete", name: v.name }, "View deleted.").then((ok) => {
                         if (ok && form.original?.name === v.name) edit(blank());

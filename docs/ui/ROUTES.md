@@ -35,3 +35,7 @@ All paths below are relative to [the existing project base](https://stackiid.git
 ## Rehearsal
 
 `npm run build:review` builds both outputs. Serve `review-dist` on loopback only. `npm run test:ui` runs the browser rehearsal with the QA environment in [acceptance](../testing/FINAL_ACCEPTANCE.md). Set `RG_UI_PREVIOUS` to the absolute directory of the unmodified Phase 10 production pair to verify its hashes and run the upgrade from that exact release. Without this variable CI exercises the current standalone build to split-entry transition. The test creates its own temporary browser profile and static server. Live Pages settings, redirects, service worker rollout, custom 404 and analytics remain outside this rehearsal.
+
+## UI 2 controls
+
+`/repograph/controls/` is a local review path only. The isolated gallery is excluded from the production output and offline worker manifest. It uses no routing or workspace persistence. See the [interaction guide](INTERACTIONS.md).

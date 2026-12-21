@@ -49,9 +49,9 @@ export function mermaidDocument(
     taken = new Set<string>();
   const lines = [
     "flowchart " + direction,
-    "  classDef normal fill:#fff,stroke:#516980,color:#112936",
-    "  classDef cycle fill:#fff5ef,stroke:#9d410f,color:#742e0b,stroke-width:2px",
-    "  classDef entry fill:#edfaf8,stroke:#09675d,color:#094941,stroke-width:2px",
+    "  classDef normal fill:#fff,stroke:#856959,color:#291e19",
+    "  classDef cycle fill:#fff5ef,stroke:#8a5000,color:#742e0b,stroke-width:2px",
+    "  classDef entry fill:#ffe7d2,stroke:#b4360c,color:#86300c,stroke-width:2px",
   ];
   let short = 0,
     encoded = 0,

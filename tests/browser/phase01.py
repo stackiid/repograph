@@ -1,3 +1,4 @@
+from ui_controls import pick_choice, decide
 """Serve the single-file build on a subpath and test it in an isolated Chromium profile."""
 import functools
 import io
@@ -84,9 +85,9 @@ def workflows(browser, url):
     page.locator("aside input").first.fill("greet")
     expect(page.get_by_role("button").filter(has_text='export function greet')).to_be_visible()
     page.get_by_role("tab",name="Path").click()
-    selects = page.locator("aside select")
-    selects.nth(0).select_option("src/main.ts")
-    selects.nth(1).select_option("src/lib.ts")
+    selects = page.locator('aside [role="combobox"]')
+    pick_choice(selects.nth(0), "src/main.ts")
+    pick_choice(selects.nth(1), "src/lib.ts")
     expect(page.get_by_text(re.compile("Shortest Path Found"))).to_be_visible()
     page.get_by_role("button",name="Save",exact=True).click()
     expect(page.get_by_text("Saved",exact=True)).to_be_visible()
@@ -110,11 +111,11 @@ def workflows(browser, url):
     page.get_by_role("button",name="Import Another").click()
     upload(page,{"name":"invalid.json","mimeType":"application/json","buffer":b'{"schemaVersion":"1.0.0","nodes":[{}]}' },".json")
     expect(page.get_by_role("alert")).to_contain_text("snapshot")
-    page.once("dialog",lambda dialog:dialog.dismiss())
     page.get_by_role("button",name="Delete saved workspace engineering").click()
+    decide(page, False, "Delete saved project")
     expect(page.get_by_role("button",name="Open",exact=True)).to_be_visible()
-    page.once("dialog",lambda dialog:dialog.accept())
     page.get_by_role("button",name="Delete saved workspace engineering").click()
+    decide(page, True, "Delete saved project")
     expect(page.get_by_role("button",name="Open",exact=True)).to_have_count(0)
     assert not errors, errors
     external = [u for u in requests if urlparse(u).scheme in ("http","https") and not u.startswith(url)]
@@ -156,8 +157,8 @@ def recovery(browser, url):
     expect(page.get_by_role("alert")).to_contain_text("could not be validated")
     expect(page.get_by_role("button",name="Open",exact=True)).to_be_visible()
     page.get_by_role("button", name="Limits and privacy").click()
-    page.once("dialog",lambda d:d.accept())
     page.get_by_role("button",name="Clear Local Data").click()
+    decide(page, True, "Clear local data")
     expect(page.get_by_text("Cleared!",exact=True)).to_be_visible()
     page.reload()
     expect(page.get_by_role("button",name="Open",exact=True)).to_have_count(0)

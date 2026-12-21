@@ -1,9 +1,13 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { useState, useEffect } from "react";
 import { checkOffline, clearOffline, enableOffline, supported } from "./registration";
 import { describeFailure } from "@/core/diagnostics/operationError";
 
 type Mode = "disabled" | "ready" | "damaged" | "unknown";
 export function OfflineSettings({ strict }: { strict: boolean }) {
+  const ask = useConfirmation();
   const [mode, setMode] = useState<Mode>("unknown");
   const [busy, lock] = useState(false),
     [error, warn] = useState("");
@@ -56,19 +60,23 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
         <p>Offline launch requires HTTPS or localhost with service workers and cache access.</p>
       ) : (
         <>
-          {error && <p role="alert">{error}</p>}
-          <p role="status">
+          {error && (
+            <Notification as="p" role="alert">
+              {error}
+            </Notification>
+          )}
+          <Notification as="p" role="status">
             {busy
               ? "Updating offline storage..."
               : mode === "unknown" && error
                 ? "Unable to check the offline copy."
                 : titles[mode]}
-          </p>
+          </Notification>
           {strict && (
             <p>Disable Strict Local-Only Mode to install, update or repair the offline copy.</p>
           )}
           <div className="ws-actions">
-            <button
+            <Button
               disabled={strict || busy || (!error && mode === "unknown")}
               onClick={() => !strict && run(enableOffline)}
             >
@@ -77,17 +85,25 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
                 : mode === "damaged"
                   ? "Repair offline copy"
                   : "Enable offline launch"}
-            </button>
+            </Button>
             {mode !== "disabled" && mode !== "unknown" && (
-              <button
+              <Button
                 disabled={busy}
-                onClick={() => {
-                  if (window.confirm("Remove the offline app? Saved projects will remain."))
+                onClick={async () => {
+                  if (
+                    await ask({
+                      title: "Clear offline cache?",
+                      subject: "RepoGraph offline app",
+                      detail:
+                        "Opening the app again will require a connection. Saved projects stay on this device.",
+                      action: "Clear cache",
+                    })
+                  )
                     void run(clearOffline);
                 }}
               >
                 Clear offline cache
-              </button>
+              </Button>
             )}
           </div>
         </>

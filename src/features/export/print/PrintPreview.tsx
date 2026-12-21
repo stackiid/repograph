@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useRef, useState, useEffect } from "react";
 import type { ComponentProps } from "react";
 import { ReportPages } from "./ReportPages";
@@ -26,11 +28,12 @@ export function PrintPreview({
   return (
     <>
       <div className="rg-bar rg-noprint">
-        <button autoFocus onClick={back}>
+        <Button autoFocus onClick={back}>
           Back to exports
-        </button>
+        </Button>
         <h2>Print preview</h2>
-        <button
+        <Button
+          variant="primary"
           className="rg-primary"
           disabled={!ready}
           onClick={() => {
@@ -42,16 +45,16 @@ export function PrintPreview({
           }}
         >
           Print / Save PDF
-        </button>
+        </Button>
       </div>
       <p className="rg-instructions rg-noprint">
         Use A4 portrait at 100% with browser headers and footers off. Enable background graphics for
         dark diagrams. Select Save as PDF in the print dialog.
       </p>
       {error && (
-        <p className="rg-noprint" role="alert">
+        <Notification as="p" className="rg-noprint" role="alert">
           {error}
-        </p>
+        </Notification>
       )}
       <div
         ref={ref}

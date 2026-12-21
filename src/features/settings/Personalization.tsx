@@ -1,3 +1,6 @@
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { Button } from "@/shared/ui/controls/Button";
 import { layouts } from "@/core/graph/layoutEngine";
 import type { LayoutMode } from "@/core/contracts/types";
 import type { Appearance } from "./appearance";
@@ -28,75 +31,73 @@ export function Personalization({
       <div className="rg-settings">
         <label>
           Color theme
-          <select
+          <Select
             value={d.color}
-            onChange={(e) =>
+            onValueChange={(choiceValue) =>
               change({
                 ...d,
                 color:
-                  e.target.value === "system"
-                    ? "system"
-                    : e.target.value === "light"
-                      ? "light"
-                      : "dark",
+                  choiceValue === "system" ? "system" : choiceValue === "light" ? "light" : "dark",
               })
             }
           >
-            <option value="system">Follow system</option>
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
+            <Choice value="system">Follow system</Choice>
+            <Choice value="dark">Dark</Choice>
+            <Choice value="light">Light</Choice>
+          </Select>
         </label>
         <label>
           Interface size
-          <select
+          <Select
             value={d.size}
-            onChange={(e) =>
+            onValueChange={(choiceValue) =>
               change({
                 ...d,
                 size:
-                  e.target.value === "large"
+                  choiceValue === "large"
                     ? "large"
-                    : e.target.value === "larger"
+                    : choiceValue === "larger"
                       ? "larger"
                       : "normal",
               })
             }
           >
-            <option value="normal">Standard</option>
-            <option value="large">Large</option>
-            <option value="larger">Extra large</option>
-          </select>
+            <Choice value="normal">Standard</Choice>
+            <Choice value="large">Large</Choice>
+            <Choice value="larger">Extra large</Choice>
+          </Select>
         </label>
         <label>
           Graph density
-          <select
+          <Select
             value={density}
-            onChange={(e) => setDensity(e.target.value === "compact" ? "compact" : "comfortable")}
+            onValueChange={(choiceValue) =>
+              setDensity(choiceValue === "compact" ? "compact" : "comfortable")
+            }
           >
-            <option value="comfortable">Comfortable</option>
-            <option value="compact">Compact</option>
-          </select>
+            <Choice value="comfortable">Comfortable</Choice>
+            <Choice value="compact">Compact</Choice>
+          </Select>
         </label>
         <label>
           Default graph layout
-          <select
+          <Select
             value={layout}
-            onChange={(e) => {
-              const mode = (Object.keys(layouts) as LayoutMode[]).find((k) => k === e.target.value);
+            onValueChange={(choiceValue) => {
+              const mode = (Object.keys(layouts) as LayoutMode[]).find((k) => k === choiceValue);
               if (mode) setLayout(mode);
             }}
           >
             {Object.entries(layouts).map(([v, k]) => (
-              <option key={v} value={v}>
+              <Choice key={v} value={v}>
                 {k}
-              </option>
+              </Choice>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <label className="ws-inline">
-        <input
+        <Checkbox
           type="checkbox"
           checked={d.shortcut}
           onChange={(e) => change({ ...d, shortcut: e.target.checked })}
@@ -108,8 +109,8 @@ export function Personalization({
         stay unchanged.
       </p>
       <div className="ws-actions">
-        <button onClick={reset}>Reset personalization</button>
-        <button onClick={resetGuide}>Reset first-use guide</button>
+        <Button onClick={reset}>Reset personalization</Button>
+        <Button onClick={resetGuide}>Reset first-use guide</Button>
       </div>
     </section>
   );

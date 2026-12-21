@@ -1,3 +1,5 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Button } from "@/shared/ui/controls/Button";
 import { useState } from "react";
 import type { Definition } from "@/core/symbols/catalog";
 import type { SymbolReference } from "@/core/contracts/types";
@@ -10,7 +12,7 @@ export function SymbolRow({
   const [limit, setLimit] = useState(80);
   const { symbol: s, file } = entry;
   return (
-    <details className="p-3 break-words text-xs">
+    <Disclosure className="p-3 break-words text-xs">
       <summary className="cursor-pointer">
         <strong className="font-mono">
           {s.scope ? s.scope + "." : ""}
@@ -58,11 +60,11 @@ export function SymbolRow({
           </div>
         ))}
         {refs.length > limit && (
-          <button className="underline" onClick={() => setLimit(limit + 80)}>
+          <Button className="underline" onClick={() => setLimit(limit + 80)}>
             More references
-          </button>
+          </Button>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }

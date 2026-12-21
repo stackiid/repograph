@@ -1,3 +1,4 @@
+from ui_controls import pick_choice
 """Measure a full miss in each mode, including UI, scheduling and debounce."""
 import functools
 import json
@@ -22,7 +23,7 @@ def measure(browser, url, count):
     row = {"files": count}
     for mode in ("source", "identifier", "filename", "regex"):
         field.fill("")
-        search.get_by_role("combobox").select_option(mode)
+        pick_choice(search.get_by_role("combobox"), mode)
         expect(status).to_contain_text("Enter a query")
         page.evaluate("""() => new Promise(resolve => {
             const s = window.sample = {max:0};
@@ -48,7 +49,7 @@ def measure(browser, url, count):
     page.get_by_role("button", name="Insights", exact=True).click()
     dialog = page.get_by_role("dialog", name="Project insights")
     dialog.get_by_role("button", name="Compare", exact=True).click()
-    dialog.get_by_role("combobox", name="After", exact=True).select_option("active")
+    pick_choice(dialog.get_by_role("combobox", name="After", exact=True), "active")
     start = time.perf_counter()
     dialog.get_by_role("button", name="Compare snapshots").click()
     expect(dialog).to_contain_text("Comparison complete", timeout=60000)

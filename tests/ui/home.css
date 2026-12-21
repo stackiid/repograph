@@ -32,7 +32,7 @@
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--rule);
-  box-shadow: 0 20px 50px -28px rgb(15 58 45 / 26%);
+  box-shadow: 0 20px 50px -28px rgb(72 36 6 / 26%);
 }
 .example figcaption {
   padding: 18px 22px;

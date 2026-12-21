@@ -1,3 +1,7 @@
+import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Button } from "@/shared/ui/controls/Button";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faExchangeAlt } from "@fortawesome/free-solid-svg-icons";
 import { ALL_RELATIONSHIP_KINDS, RELATIONSHIP_VISUAL_META } from "@/shared/ui/IconMeta";
@@ -36,7 +40,7 @@ export function PathFinderPanel({
   onSelectNode,
 }: PathFinderPanelProps) {
   return (
-    <div className="flex-1 overflow-y-auto p-3 space-y-3">
+    <ScrollArea className="flex-1 overflow-y-auto p-3 space-y-3">
       <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
         Trace Dependency Path
       </div>
@@ -49,23 +53,23 @@ export function PathFinderPanel({
           >
             Start File (A)
           </label>
-          <select
+          <Select
             id="path-from-select"
             value={pathStartId}
-            onChange={(e) => onChangePathStart(e.target.value)}
+            onValueChange={(choiceValue) => onChangePathStart(choiceValue)}
             className="w-full px-2.5 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
           >
-            <option value="">-- Select source file --</option>
+            <Choice value="">-- Select source file --</Choice>
             {graph.nodes.map((n) => (
-              <option key={n.id} value={n.id}>
+              <Choice key={n.id} value={n.id}>
                 {n.path}
-              </option>
+              </Choice>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="flex items-center justify-between">
-          <button
+          <Button
             type="button"
             onClick={() => {
               onChangePathStart(pathEndId);
@@ -75,16 +79,16 @@ export function PathFinderPanel({
           >
             <FontAwesomeIcon icon={faExchangeAlt} />
             Swap A / B
-          </button>
+          </Button>
 
           {(pathStartId || pathEndId) && (
-            <button
+            <Button
               type="button"
               onClick={onClearPath}
               className="text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               Clear trace
-            </button>
+            </Button>
           )}
         </div>
 
@@ -95,19 +99,19 @@ export function PathFinderPanel({
           >
             Target File (B)
           </label>
-          <select
+          <Select
             id="path-to-select"
             value={pathEndId}
-            onChange={(e) => onChangePathEnd(e.target.value)}
+            onValueChange={(choiceValue) => onChangePathEnd(choiceValue)}
             className="w-full px-2.5 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
           >
-            <option value="">-- Select target file --</option>
+            <Choice value="">-- Select target file --</Choice>
             {graph.nodes.map((n) => (
-              <option key={n.id} value={n.id}>
+              <Choice key={n.id} value={n.id}>
                 {n.path}
-              </option>
+              </Choice>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div>
@@ -117,16 +121,16 @@ export function PathFinderPanel({
           >
             Traversal Direction
           </label>
-          <select
+          <Select
             id="path-direction-mode"
             value={pathMode}
-            onChange={(e) => onChangePathMode(e.target.value as PathDirectionMode)}
+            onValueChange={(choiceValue) => onChangePathMode(choiceValue as PathDirectionMode)}
             className="w-full px-2.5 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
           >
-            <option value="directed">Directed (follow arrows from A to B)</option>
-            <option value="reverse">Reverse (follow arrows backwards from A)</option>
-            <option value="undirected">Undirected Connection (Any link)</option>
-          </select>
+            <Choice value="directed">Directed (follow arrows from A to B)</Choice>
+            <Choice value="reverse">Reverse (follow arrows backwards from A)</Choice>
+            <Choice value="undirected">Undirected Connection (Any link)</Choice>
+          </Select>
         </div>
       </div>
 
@@ -134,7 +138,7 @@ export function PathFinderPanel({
         <legend className="mb-1">Links on graph and trace</legend>
         {ALL_RELATIONSHIP_KINDS.map((k) => (
           <label key={k}>
-            <input type="checkbox" checked={enabled.includes(k)} onChange={() => toggle(k)} />{" "}
+            <Checkbox type="checkbox" checked={enabled.includes(k)} onChange={() => toggle(k)} />{" "}
             {RELATIONSHIP_VISUAL_META[k].label}
           </label>
         ))}
@@ -156,11 +160,11 @@ export function PathFinderPanel({
                 Shortest Path Found ({pathResult.steps.length}{" "}
                 {pathResult.steps.length === 1 ? "hop" : "hops"})
               </div>
-              <button className="underline text-xs" onClick={reveal}>
+              <Button className="underline text-xs" onClick={reveal}>
                 Show entire trace and clear file filters
-              </button>
+              </Button>
               {pathResult.nodeIds.map((id, idx) => (
-                <button
+                <Button
                   key={`${id}-${idx}`}
                   type="button"
                   onClick={() => onSelectNode(id)}
@@ -172,12 +176,12 @@ export function PathFinderPanel({
                   <span className="font-mono text-[11px] text-[var(--text-primary)] truncate">
                     {id} {idx > 0 && "(" + pathResult.steps[idx - 1].direction + ")"}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           )}
         </div>
       )}
-    </div>
+    </ScrollArea>
   );
 }

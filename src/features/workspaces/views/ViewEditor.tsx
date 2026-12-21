@@ -1,3 +1,8 @@
+import { Form } from "@/shared/ui/controls/Form";
+import { Input } from "@/shared/ui/controls/Input";
+import { TextArea } from "@/shared/ui/controls/TextArea";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { Button } from "@/shared/ui/controls/Button";
 import type { SavedView } from "@/core/persistence/views/schema";
 export type Editor = {
   name: string;
@@ -26,7 +31,7 @@ export function ViewEditor({
   submit: () => void;
 }) {
   return (
-    <form
+    <Form
       className="ws-stack"
       onSubmit={(event) => {
         event.preventDefault();
@@ -35,7 +40,7 @@ export function ViewEditor({
     >
       <label>
         View name
-        <input
+        <Input
           required
           maxLength={80}
           value={form.name}
@@ -44,7 +49,7 @@ export function ViewEditor({
       </label>
       <label>
         Notes
-        <textarea
+        <TextArea
           rows={3}
           maxLength={4096}
           value={form.notes}
@@ -53,7 +58,7 @@ export function ViewEditor({
       </label>
       <label>
         Tags (comma separated)
-        <input
+        <Input
           maxLength={510}
           value={form.tags}
           onChange={(e) => edit({ ...form, tags: e.target.value })}
@@ -61,7 +66,7 @@ export function ViewEditor({
       </label>
       {form.original && (
         <label className="ws-inline">
-          <input
+          <Checkbox
             type="checkbox"
             checked={form.capture}
             onChange={(e) => edit({ ...form, capture: e.target.checked })}
@@ -70,13 +75,13 @@ export function ViewEditor({
         </label>
       )}
       <div className="ws-actions">
-        <button disabled={busy} type="submit" className="ws-accent">
+        <Button variant="primary" disabled={busy} type="submit" className="ws-accent">
           {form.original ? "Save changes" : "Save view"}
-        </button>
-        <button type="button" onClick={() => edit(blank())}>
+        </Button>
+        <Button type="button" onClick={() => edit(blank())}>
           {form.original ? "Cancel edit" : "Reset form"}
-        </button>
+        </Button>
       </div>
-    </form>
+    </Form>
   );
 }

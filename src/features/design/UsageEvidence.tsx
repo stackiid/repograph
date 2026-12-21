@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useState } from "react";
 import type { Usage } from "@/core/design/reuseMap";
 import type { propReader } from "@/core/design/propEvidence";
@@ -25,10 +27,14 @@ export function UsageEvidence({
       <p>
         {site.reason} {ref.explanation}
       </p>
-      <button aria-expanded={!!details} onClick={() => show(details ? "" : read(ref))}>
+      <Button aria-expanded={!!details} onClick={() => show(details ? "" : read(ref))}>
         {details ? "Hide prop evidence" : "Inspect prop evidence"}
-      </button>
-      {details && <p role="status">{details}</p>}
+      </Button>
+      {details && (
+        <Notification as="p" role="status">
+          {details}
+        </Notification>
+      )}
     </div>
   );
 }

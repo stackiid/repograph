@@ -1,3 +1,7 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { Link } from "@/shared/ui/controls/Link";
+import { Button } from "@/shared/ui/controls/Button";
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -22,7 +26,8 @@ export function ImportFailure({
   zipInputRef,
 }: ImportFailureProps) {
   return (
-    <div
+    <Notification
+      as="div"
       role="alert"
       className="rounded-lg border border-[var(--status-error)]/45 bg-[var(--status-error-soft)] p-4 space-y-3"
     >
@@ -41,19 +46,19 @@ export function ImportFailure({
             </p>
           </div>
         </div>
-        <button
+        <IconButton
           type="button"
           onClick={onClearError}
           aria-label="Dismiss error alert"
           className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
         >
           <FontAwesomeIcon icon={faTimes} />
-        </button>
+        </IconButton>
       </div>
 
       {githubFailure && (
         <div className="pt-1 flex flex-wrap items-center gap-2.5">
-          <a
+          <Link
             href={githubFailure.directZipDownloadUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -61,17 +66,17 @@ export function ImportFailure({
           >
             <FontAwesomeIcon icon={faDownload} />
             1. Download GitHub .ZIP Directly
-          </a>
-          <button
+          </Link>
+          <Button
             type="button"
             onClick={() => zipInputRef.current?.click()}
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-surface)] hover:bg-[var(--bg-raised)] border border-[var(--border-strong)] text-[var(--text-primary)] cursor-pointer"
           >
             <FontAwesomeIcon icon={faFileArchive} />
             2. Select Downloaded .ZIP
-          </button>
+          </Button>
         </div>
       )}
-    </div>
+    </Notification>
   );
 }

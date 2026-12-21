@@ -1,3 +1,6 @@
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
 import { useState, useRef, useEffect } from "react";
 import type { Presentation } from "@/core/export/presentation";
 import type { useDiagram } from "./useDiagram";
@@ -22,16 +25,16 @@ export function DiagramPreview({ diagram: d, style, scope, preview, png, downloa
       <div className="rg-line">
         <h3>Diagram preview</h3>
         <span>{scope}</span>
-        <select
+        <Select
           aria-label="Preview zoom"
           value={zoom}
-          onChange={(e) => setZoom(Number(e.target.value))}
+          onValueChange={(choiceValue) => setZoom(Number(choiceValue))}
         >
-          <option value="0">Fit</option>
-          <option value="1">100%</option>
-          <option value="2">200%</option>
-          <option value="4">400%</option>
-        </select>
+          <Choice value="0">Fit</Choice>
+          <Choice value="1">100%</Choice>
+          <Choice value="2">200%</Choice>
+          <Choice value="4">400%</Choice>
+        </Select>
       </div>
       <div
         ref={viewport}
@@ -61,9 +64,15 @@ export function DiagramPreview({ diagram: d, style, scope, preview, png, downloa
           />
         )}
         {d.error ? (
-          <p role="alert">{d.error}</p>
+          <Notification as="p" role="alert">
+            {d.error}
+          </Notification>
         ) : (
-          !d.ready && <p role="status">Preparing diagram...</p>
+          !d.ready && (
+            <Notification as="p" role="status">
+              Preparing diagram...
+            </Notification>
+          )
         )}
       </div>
       <p>
@@ -72,15 +81,15 @@ export function DiagramPreview({ diagram: d, style, scope, preview, png, downloa
         Preview zoom leaves the export size unchanged.
       </p>
       <div className="rg-actions">
-        <button disabled={!d.ready} className="rg-primary" onClick={png}>
+        <Button variant="primary" disabled={!d.ready} className="rg-primary" onClick={png}>
           Export PNG
-        </button>
-        <button disabled={!d.ready} onClick={download}>
+        </Button>
+        <Button disabled={!d.ready} onClick={download}>
           Export SVG
-        </button>
-        <button disabled={!d.ready} onClick={preview}>
+        </Button>
+        <Button disabled={!d.ready} onClick={preview}>
           Preview print / PDF
-        </button>
+        </Button>
       </div>
     </section>
   );

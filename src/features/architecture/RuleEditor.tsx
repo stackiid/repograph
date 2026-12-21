@@ -1,3 +1,7 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { TextArea } from "@/shared/ui/controls/TextArea";
+import { Input } from "@/shared/ui/controls/Input";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useMemo, useState } from "react";
 import type { ProjectGraph } from "@/core/contracts/types";
 import type { RuleSet } from "@/core/contracts/rules";
@@ -105,22 +109,22 @@ export function RuleEditor({ nav, apply }: { nav: Navigation; apply: (g: Project
         <section>
           <h3>Rule editor</h3>
           <div className="ar-tools">
-            <button className="ar-button" onClick={() => update(preset("Layers"))}>
+            <Button className="ar-button" onClick={() => update(preset("Layers"))}>
               Layer preset
-            </button>
-            <button className="ar-button" onClick={() => update(preset("Packages"))}>
+            </Button>
+            <Button className="ar-button" onClick={() => update(preset("Packages"))}>
               Package preset
-            </button>
-            <button className="ar-button" onClick={() => update(preset("Reset"))}>
+            </Button>
+            <Button className="ar-button" onClick={() => update(preset("Reset"))}>
               Empty draft
-            </button>
-            <button className="ar-button" onClick={() => update(graph.rules)}>
+            </Button>
+            <Button className="ar-button" onClick={() => update(graph.rules)}>
               Revert draft
-            </button>
+            </Button>
           </div>
           <label>
             Rules JSON
-            <textarea
+            <TextArea
               value={text}
               onChange={(e) => edit(e.target.value)}
               spellCheck={false}
@@ -129,19 +133,19 @@ export function RuleEditor({ nav, apply }: { nav: Navigation; apply: (g: Project
             />
           </label>
           <div className="ar-tools">
-            <button className="ar-button" onClick={test}>
+            <Button className="ar-button" onClick={test}>
               Preview rules
-            </button>
-            <button className="ar-button primary" disabled={!preview || !!error} onClick={commit}>
+            </Button>
+            <Button className="ar-button primary" disabled={!preview || !!error} onClick={commit}>
               Apply rules
-            </button>
-            <button className="ar-button" onClick={download}>
+            </Button>
+            <Button className="ar-button" onClick={download}>
               Export rules
-            </button>
+            </Button>
           </div>
           <label>
             Import rules
-            <input
+            <Input
               type="file"
               accept=".json,application/json"
               onChange={(e) => {
@@ -152,11 +156,13 @@ export function RuleEditor({ nav, apply }: { nav: Navigation; apply: (g: Project
             />
           </label>
           {(error || parsed.error) && (
-            <p role="alert" className="ar-warn">
+            <Notification as="p" role="alert" className="ar-warn">
               {error || parsed.error}
-            </p>
+            </Notification>
           )}
-          <p role="status">{busy ? "Reading rule file…" : notice}</p>
+          <Notification as="p" role="status">
+            {busy ? "Reading rule file…" : notice}
+          </Notification>
         </section>
         <section>
           {preview ? (
@@ -166,7 +172,7 @@ export function RuleEditor({ nav, apply }: { nav: Navigation; apply: (g: Project
               </h3>
               <PolicyResults result={preview} inspect={showEvidence} />
               {edge && (
-                <div role="status">
+                <Notification as="div" role="status">
                   <h4>
                     {edge.source} → {edge.target}
                   </h4>
@@ -178,7 +184,7 @@ export function RuleEditor({ nav, apply }: { nav: Navigation; apply: (g: Project
                   {edge.evidence.length > 12 && (
                     <p>First 12 statements. See the graph for all evidence.</p>
                   )}
-                </div>
+                </Notification>
               )}
             </>
           ) : (

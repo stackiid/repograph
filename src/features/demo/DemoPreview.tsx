@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload, faPlay } from "@fortawesome/free-solid-svg-icons";
@@ -51,7 +52,7 @@ export function DemoPreview({
         {PREVIEW_EDGES.map((pe) => {
           const selected = pe.id === activePreview.id;
           return (
-            <button
+            <Button
               key={pe.id}
               type="button"
               onClick={() => setSelectedPreviewEdgeId(pe.id)}
@@ -68,7 +69,7 @@ export function DemoPreview({
               <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-secondary)] shrink-0">
                 L{pe.line}
               </span>
-            </button>
+            </Button>
           );
         })}
 
@@ -128,7 +129,8 @@ export function DemoPreview({
                 ))}
               </div>
               <div className="pt-1 flex items-center gap-2">
-                <button
+                <Button
+                  variant="primary"
                   type="button"
                   disabled={isAnalyzing}
                   onClick={() => onLoadDemo(demo.id)}
@@ -136,8 +138,8 @@ export function DemoPreview({
                 >
                   <FontAwesomeIcon icon={faPlay} className="text-[10px]" />
                   Load Demo Graph
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
                   onClick={() => onDownloadDemoZip(demo.id)}
                   title="Download this sample project as a real .zip file to test file upload"
@@ -145,7 +147,7 @@ export function DemoPreview({
                 >
                   <FontAwesomeIcon icon={faDownload} className="text-[10px]" />
                   .ZIP
-                </button>
+                </Button>
               </div>
             </div>
           ))}

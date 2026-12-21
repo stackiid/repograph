@@ -1,3 +1,4 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import type { DataFlow, SymbolReference } from "@/core/contracts/types";
 import type { Catalog } from "@/core/symbols/catalog";
 import { LocationActions, type Navigation } from "@/features/symbols/LocationActions";
@@ -43,7 +44,7 @@ export function CallRow({
       )}
       <p className="text-[var(--text-secondary)]">{call.explanation}</p>
       {flows.length > 0 && (
-        <details className="rounded bg-[var(--bg-raised)] p-2">
+        <Disclosure className="rounded bg-[var(--bg-raised)] p-2">
           <summary className="cursor-pointer">Data flow ({flows.length})</summary>
           {flows.map((flow, i) => (
             <div key={i} className="pt-2">
@@ -56,7 +57,7 @@ export function CallRow({
               <p className="text-[var(--text-secondary)]">{flow.explanation}</p>
             </div>
           ))}
-        </details>
+        </Disclosure>
       )}
     </article>
   );

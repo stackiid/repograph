@@ -22,7 +22,6 @@
   flex-wrap: nowrap;
   white-space: nowrap;
   overflow: auto;
-  scrollbar-width: thin;
 }
 .exploration nav {
   font: 11px monospace;

@@ -1,3 +1,6 @@
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { githubHosts } from "@/core/privacy/network";
 export function NetworkSettings({
   strict,
@@ -14,15 +17,15 @@ export function NetworkSettings({
         results or usage analytics.
       </p>
       <label className="ws-inline">
-        <input type="checkbox" checked={strict} onChange={(e) => change(e.target.checked)} />
+        <Checkbox type="checkbox" checked={strict} onChange={(e) => change(e.target.checked)} />
         Strict Local-Only Mode
       </label>
-      <p role="status">
+      <Notification as="p" role="status">
         {strict
           ? "GitHub requests, external links and manual offline downloads are blocked."
           : "Public import and offline installation are available on request."}
-      </p>
-      <details>
+      </Notification>
+      <Disclosure>
         <summary>Requests and storage</summary>
         <div className="ws-stack" style={{ marginTop: 10 }}>
           <p>
@@ -45,7 +48,7 @@ export function NetworkSettings({
             resources.
           </p>
         </div>
-      </details>
+      </Disclosure>
     </section>
   );
 }

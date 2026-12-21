@@ -8,12 +8,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "check:dependencies": "node tests/dependencies.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tests/ui/gallery --noEmit",
     "lint": "node tests/lint.mjs",
     "test": "vitest run",
     "check:architecture": "node tests/architecture.mjs",
     "check:schema": "node tests/graph_schema.mjs",
-    "check:pages": "node --check src/features/offline/shell.js && node tests/pages.mjs && node tests/ui/check-assets.mjs && node tests/ui/contrast.mjs",
+    "check:pages": "node --check src/features/offline/shell.js && node tests/pages.mjs && node tests/ui/check-assets.mjs && node tests/ui/contrast.mjs && node tests/ui/controls.mjs",
     "check:docs": "python -B tests/ui/coverage.py && python -B tests/verify_release.py",
     "test:browser": "python -B tests/browser/ci.py",
     "verify": "npm run check:dependencies && npm run typecheck && npm run lint && npm test && npm run check:schema && npm run check:architecture && npm run build && npm run check:pages && npm run test:packaging && npm run check:docs",
@@ -21,9 +21,9 @@
     "test:packaging": "python -B -m unittest discover -s tests/release",
     "benchmark": "python -B tests/browser/phase08_benchmark.py",
     "package:source": "python -B tests/verify_release.py --create",
-    "build:review": "npm run build && node tests/ui/stage.mjs",
-    "test:ui": "node tests/ui/stage.mjs && python -B tests/browser/phaseui01.py",
-    "ci": "npm run verify && node tests/ui/stage.mjs && npm run test:release"
+    "build:review": "npm run build && node tests/ui/stage.mjs && node tests/ui/gallery.mjs",
+    "test:ui": "node tests/ui/stage.mjs && node tests/ui/gallery.mjs && python -B tests/browser/phaseui01.py && python -B tests/browser/phaseui02.py",
+    "ci": "npm run verify && node tests/ui/stage.mjs && node tests/ui/gallery.mjs && npm run test:release"
   },
   "dependencies": {
     "@babel/parser": "7.29.9",
@@ -37,6 +37,7 @@
     "@xyflow/react": "12.12.0",
     "clsx": "2.1.1",
     "jszip": "3.10.2",
+    "motion": "15.0.3",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "tailwind-merge": "3.4.0"

@@ -1,3 +1,5 @@
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Button } from "@/shared/ui/controls/Button";
 import { layouts } from "@/core/graph/layoutEngine";
 import type { LayoutMode } from "@/core/contracts/types";
 import { appearanceOptions, defaultAppearance, type Appearance } from "./appearance";
@@ -25,27 +27,30 @@ export function AppearancePanel({ appearance, change, layout, setLayout }: Appea
       <div className="explore-grid">
         <label>
           Layout
-          <select value={layout} onChange={(e) => setLayout(e.target.value as LayoutMode)}>
+          <Select
+            value={layout}
+            onValueChange={(choiceValue) => setLayout(choiceValue as LayoutMode)}
+          >
             {Object.entries(layouts).map(([k, v]) => (
-              <option key={k} value={k}>
+              <Choice key={k} value={k}>
                 {v}
-              </option>
+              </Choice>
             ))}
-          </select>
+          </Select>
         </label>
         {(Object.keys(appearanceOptions) as (keyof Appearance)[]).map((key) => (
           <label key={key}>
             {labels[key]}
-            <select
+            <Select
               value={appearance[key]}
-              onChange={(e) => change({ ...appearance, [key]: e.target.value })}
+              onValueChange={(choiceValue) => change({ ...appearance, [key]: choiceValue })}
             >
               {Object.entries(appearanceOptions[key]).map(([k, v]) => (
-                <option key={k} value={k}>
+                <Choice key={k} value={k}>
                   {v}
-                </option>
+                </Choice>
               ))}
-            </select>
+            </Select>
           </label>
         ))}
       </div>
@@ -55,14 +60,14 @@ export function AppearancePanel({ appearance, change, layout, setLayout }: Appea
         directory and count rows. Large views render the visible area. All labels can slow dense
         graphs.
       </p>
-      <button
+      <Button
         onClick={() => {
           change(defaultAppearance);
           setLayout("hierarchical");
         }}
       >
         Reset appearance
-      </button>
+      </Button>
     </>
   );
 }

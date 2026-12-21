@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { describeFailure } from "@/core/diagnostics/operationError";
 import { planPoster, type PosterInput } from "@/core/export/png/poster";
@@ -59,18 +61,19 @@ export function PngPreview({
   return (
     <>
       <div className="rg-bar rg-png-bar">
-        <button type="button" autoFocus data-initial-focus onClick={back}>
+        <Button type="button" autoFocus data-initial-focus onClick={back}>
           Back to exports
-        </button>
+        </Button>
         <h2>PNG preview</h2>
-        <button
+        <Button
+          variant="primary"
           className="rg-primary"
           type="button"
           onClick={download}
           disabled={!preview.ready || job.busy}
         >
           Download PNG
-        </button>
+        </Button>
       </div>
       <div className="rg-png-panel">
         <PngSettings
@@ -120,9 +123,16 @@ export function PngPreview({
             />
           )}
           {preview.error ? (
-            <p role="alert">{preview.error}</p>
+            <Notification as="p" role="alert">
+              {preview.error}
+            </Notification>
           ) : (
-            !preview.ready && !job.busy && <p role="status">Preparing preview...</p>
+            !preview.ready &&
+            !job.busy && (
+              <Notification as="p" role="status">
+                Preparing preview...
+              </Notification>
+            )
           )}
         </div>
         <div className="rg-png-help">
@@ -146,11 +156,15 @@ export function PngPreview({
       </div>
       <div className="rg-export-status">
         {job.error ? (
-          <p role="alert">{job.error}</p>
+          <Notification as="p" role="alert">
+            {job.error}
+          </Notification>
         ) : (
-          <span role="status">{job.status || "Generated locally in your browser."}</span>
+          <Notification as="span" role="status">
+            {job.status || "Generated locally in your browser."}
+          </Notification>
         )}
-        {job.busy && <button onClick={job.cancel}>Cancel export</button>}
+        {job.busy && <Button onClick={job.cancel}>Cancel export</Button>}
       </div>
     </>
   );

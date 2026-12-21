@@ -1,3 +1,5 @@
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Button } from "@/shared/ui/controls/Button";
 import { useState, useMemo } from "react";
 import { directions, mermaidDocument, type Direction } from "@/core/export/mermaid";
 import type { FileNode, RelationshipEdge } from "@/core/contracts/types";
@@ -16,22 +18,22 @@ export function MermaidPanel({ files, edges, job }: Props) {
     <section className="rg-box">
       <h3>Mermaid flowchart</h3>
       <div className="rg-actions">
-        <select
+        <Select
           aria-label="Mermaid direction"
           value={dir}
-          onChange={(e) => {
-            const next = directions.find((d) => d === e.target.value);
+          onValueChange={(choiceValue) => {
+            const next = directions.find((d) => d === choiceValue);
             if (next) pick(next);
           }}
         >
           {directions.map((d) => (
-            <option value={d} key={d}>
+            <Choice value={d} key={d}>
               {labels[d]}
-            </option>
+            </Choice>
           ))}
-        </select>
-        <button onClick={() => job.copy(doc.text)}>Copy</button>
-        <button onClick={() => job.download(".mmd", doc.text, "text/plain")}>Download .mmd</button>
+        </Select>
+        <Button onClick={() => job.copy(doc.text)}>Copy</Button>
+        <Button onClick={() => job.download(".mmd", doc.text, "text/plain")}>Download .mmd</Button>
       </div>
       <p>{doc.notice}</p>
     </section>

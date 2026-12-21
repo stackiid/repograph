@@ -1,3 +1,7 @@
+import { Input } from "@/shared/ui/controls/Input";
+import { NumberField } from "@/shared/ui/controls/NumberField";
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Button } from "@/shared/ui/controls/Button";
 import { standard, type Presentation } from "@/core/export/presentation";
 interface Props {
   value: Presentation;
@@ -12,7 +16,7 @@ export function PresentationControls({ value: p, change }: Props) {
       <legend>Diagram settings</legend>
       <label className="rg-wide">
         Title
-        <input
+        <Input
           placeholder="Project name"
           maxLength={80}
           value={p.title}
@@ -21,7 +25,7 @@ export function PresentationControls({ value: p, change }: Props) {
       </label>
       <label className="rg-wide">
         Notes
-        <input
+        <Input
           placeholder="Optional context for readers"
           maxLength={160}
           value={p.notes}
@@ -30,7 +34,7 @@ export function PresentationControls({ value: p, change }: Props) {
       </label>
       <label>
         Width (px)
-        <input
+        <NumberField
           type="number"
           min={640}
           max={4096}
@@ -40,7 +44,7 @@ export function PresentationControls({ value: p, change }: Props) {
       </label>
       <label>
         Height (px)
-        <input
+        <NumberField
           type="number"
           min={420}
           max={3072}
@@ -50,67 +54,68 @@ export function PresentationControls({ value: p, change }: Props) {
       </label>
       <label>
         Theme
-        <select
+        <Select
           value={p.theme}
-          onChange={(e) => field("theme", e.target.value === "light" ? "light" : "dark")}
+          onValueChange={(choiceValue) =>
+            field("theme", choiceValue === "light" ? "light" : "dark")
+          }
         >
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
+          <Choice value="light">Light</Choice>
+          <Choice value="dark">Dark</Choice>
+        </Select>
       </label>
       <label>
         Background
-        <select
+        <Select
           value={p.background}
-          onChange={(e) =>
-            field("background", e.target.value === "solid" ? "solid" : "transparent")
+          onValueChange={(choiceValue) =>
+            field("background", choiceValue === "solid" ? "solid" : "transparent")
           }
         >
-          <option value="solid">Solid</option>
-          <option value="transparent">Transparent</option>
-        </select>
+          <Choice value="solid">Solid</Choice>
+          <Choice value="transparent">Transparent</Choice>
+        </Select>
       </label>
       <label>
         File labels
-        <select
+        <Select
           value={p.labels}
-          onChange={(e) =>
+          onValueChange={(choiceValue) =>
             field(
               "labels",
-              e.target.value === "names"
-                ? "names"
-                : e.target.value === "paths"
-                  ? "paths"
-                  : "details",
+              choiceValue === "names" ? "names" : choiceValue === "paths" ? "paths" : "details",
             )
           }
         >
-          <option value="details">Details</option>
-          <option value="names">Names</option>
-          <option value="paths">Paths</option>
-        </select>
+          <Choice value="details">Details</Choice>
+          <Choice value="names">Names</Choice>
+          <Choice value="paths">Paths</Choice>
+        </Select>
       </label>
       <label>
         Legend
-        <select
+        <Select
           value={p.legend ? "show" : "hide"}
-          onChange={(e) => field("legend", e.target.value === "show")}
+          onValueChange={(choiceValue) => field("legend", choiceValue === "show")}
         >
-          <option value="show">Show</option>
-          <option value="hide">Hide</option>
-        </select>
+          <Choice value="show">Show</Choice>
+          <Choice value="hide">Hide</Choice>
+        </Select>
       </label>
       <label>
         Spacing
-        <select value={p.spacing} onChange={(e) => field("spacing", Number(e.target.value))}>
-          <option value={1}>Compact</option>
-          <option value={1.2}>Standard</option>
-          <option value={1.6}>Spacious</option>
-        </select>
+        <Select
+          value={p.spacing}
+          onValueChange={(choiceValue) => field("spacing", Number(choiceValue))}
+        >
+          <Choice value={1}>Compact</Choice>
+          <Choice value={1.2}>Standard</Choice>
+          <Choice value={1.6}>Spacious</Choice>
+        </Select>
       </label>
-      <button type="button" onClick={() => change(standard)}>
+      <Button type="button" onClick={() => change(standard)}>
         Reset style
-      </button>
+      </Button>
     </fieldset>
   );
 }

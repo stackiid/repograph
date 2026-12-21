@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgb(3 8 12 / 0.74);
+  background: rgb(21 13 9 / 0.74);
   display: grid;
   place-items: center;
   padding: 3vh 3vw;
@@ -24,7 +24,7 @@
   color: var(--text-primary);
 }
 [data-theme="light"] .ar-panel {
-  --ink: #09675b;
+  --ink: var(--action);
 }
 .ar-panel header,
 .ar-panel nav {
@@ -329,20 +329,20 @@
   color: var(--text-secondary);
 }
 .ar-cells .ar-lit {
-  color: #10171a;
+  color: #241610;
   background: #e7b561;
 }
 .ar-cells .lit-1 {
   background: #eb9289;
 }
 .ar-cells .lit-2 {
-  background: #7abde9;
+  background: #ffa872;
 }
 .ar-cells .lit-3 {
   background: #f2cf7c;
 }
 .ar-cells .lit-4 {
-  background: #56cfbc;
+  background: #ffc858;
 }
 @media (max-width: 900px) {
   .ar-risk,

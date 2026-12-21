@@ -1,3 +1,5 @@
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { Button } from "@/shared/ui/controls/Button";
 import { useState } from "react";
 import { EdgeLink } from "./EdgeLink";
 import type { Navigation } from "./navigation";
@@ -58,7 +60,7 @@ export function Findings({ data: d, inspect, source, metric }: Navigation) {
       </section>
       <label>
         Filter candidates and unresolved imports
-        <input
+        <SearchField
           type="search"
           value={query}
           placeholder="File, symbol or import"
@@ -80,12 +82,12 @@ export function Findings({ data: d, inspect, source, metric }: Navigation) {
           <PagedList
             items={d.candidates.filter((c) => match(c.file, c.name))}
             render={(c, i) => (
-              <button className="ar-edge" key={i} onClick={() => go(c.file, c.line)}>
+              <Button className="ar-edge" key={i} onClick={() => go(c.file, c.line)}>
                 <span>
                   {c.file} · L{c.line} · {c.name}
                 </span>
                 <small>{c.reason}</small>
-              </button>
+              </Button>
             )}
           />
         </section>
@@ -98,12 +100,12 @@ export function Findings({ data: d, inspect, source, metric }: Navigation) {
           <PagedList
             items={d.local.filter((u) => match(u.sourceFileId, u.specifier))}
             render={(u) => (
-              <button className="ar-edge" key={u.id} onClick={() => go(u.sourceFileId, u.line)}>
+              <Button className="ar-edge" key={u.id} onClick={() => go(u.sourceFileId, u.line)}>
                 <span>
                   {u.sourceFileId} · L{u.line} · {u.specifier}
                 </span>
                 <small>{u.explanation}</small>
-              </button>
+              </Button>
             )}
           />
         </section>

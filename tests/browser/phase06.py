@@ -1,3 +1,4 @@
+from ui_controls import pick_choice
 """Phase 6 desktop and mobile release tests. See docs/testing/TEST_STRATEGY.md."""
 import functools
 import io
@@ -73,17 +74,17 @@ def check(browser, url):
     field("Notes").fill("Notes & details")
     for label, value in [("Theme", "dark"), ("Background", "transparent"), ("File labels", "paths"),
                          ("Spacing", "1.6"), ("Legend", "hide"), ("Mermaid direction", "BT")]:
-        dialog.get_by_role("combobox", name=label, exact=True).select_option(value)
+        pick_choice(dialog.get_by_role("combobox", name=label, exact=True), value)
     expect(btn("Export SVG")).to_be_enabled()
     image = dialog.get_by_role("img")
     preview = image.evaluate("async img => (await fetch(img.src)).text()")
     svg = download("Export SVG")
     assert preview.encode() == svg
     check_svg(svg)
-    field("Preview zoom").select_option("2")
+    pick_choice(field("Preview zoom"), "2")
     expect(image).to_have_css("width","2048px")
     assert image.evaluate("e=>e.clientWidth===2048 && e.parentElement.scrollWidth>=2048")
-    field("Preview zoom").select_option("0")
+    pick_choice(field("Preview zoom"), "0")
     print("PASS settings and exact SVG preview bytes, safe XML and image load", flush=True)
     mmd = download("Download .mmd").decode()
     csv = download("Edge Inventory (.csv)")

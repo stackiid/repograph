@@ -1,3 +1,7 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { useMemo, useState } from "react";
 import { emptyBook, type ViewBook, type SavedView } from "@/core/persistence/views/schema";
 import { findEntries, type Decision } from "@/core/decisions/records";
@@ -18,6 +22,7 @@ export function DecisionsPanel({
   select,
   context: c,
 }: InsightProps & { context: DecisionContext }) {
+  const ask = useConfirmation();
   const [d, set] = useState<Draft>(blank),
     [term, search] = useState("");
   const book = useMemo(() => c.data ?? emptyBook(), [c.data]);
@@ -42,7 +47,12 @@ export function DecisionsPanel({
   }
   async function remove(e: Decision) {
     if (
-      window.confirm("Delete this entry and its links?") &&
+      (await ask({
+        title: "Delete entry?",
+        subject: e.title,
+        detail: "This removes the entry and its module and view links. The linked items are kept.",
+        action: "Delete entry",
+      })) &&
       (await commit({ kind: "remove-record", id: e.id }, "Entry deleted."))
     )
       if (d.id === e.id) set(blank());
@@ -84,23 +94,25 @@ export function DecisionsPanel({
           views={book.views}
           save={() => void save()}
         />
-        <p role="status">{busy ? "Saving…" : status}</p>
+        <Notification as="p" role="status">
+          {busy ? "Saving…" : status}
+        </Notification>
         {error && (
-          <p role="alert">
+          <Notification as="p" role="alert">
             {error}{" "}
-            <button
+            <Button
               onClick={() => {
                 c.refresh();
                 warn("");
               }}
             >
               Refresh local data
-            </button>
-          </p>
+            </Button>
+          </Notification>
         )}
         <label>
           Search entries
-          <input
+          <SearchField
             type="search"
             value={term}
             maxLength={256}
@@ -119,23 +131,23 @@ export function DecisionsPanel({
                 <div className="ins-actions">
                   {e.module &&
                     (graph.nodes.some((n) => n.id === e.module) ? (
-                      <button onClick={() => e.module && select(e.module)}>
+                      <Button onClick={() => e.module && select(e.module)}>
                         Module · {e.module}
-                      </button>
+                      </Button>
                     ) : (
                       <span>Missing module · {e.module}</span>
                     ))}
-                  {linked && <button onClick={() => c.apply(linked)}>View · {linked.name}</button>}
-                  <button
+                  {linked && <Button onClick={() => c.apply(linked)}>View · {linked.name}</Button>}
+                  <Button
                     onClick={() => {
                       change(e);
                       document.getElementById("rg-entry-title")?.focus();
                     }}
                   >
                     Edit entry
-                  </button>
-                  <button onClick={() => download(e)}>Export Markdown</button>
-                  <button onClick={() => void remove(e)}>Delete entry</button>
+                  </Button>
+                  <Button onClick={() => download(e)}>Export Markdown</Button>
+                  <Button onClick={() => void remove(e)}>Delete entry</Button>
                 </div>
               </>
             );

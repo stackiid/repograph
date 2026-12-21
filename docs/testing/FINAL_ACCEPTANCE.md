@@ -25,9 +25,13 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 ## How to interpret the gates
 
 - `npm run verify` checks dependencies, TypeScript, AST lint, unit and integration tests, schema, architecture, production build, Pages output and workflow, packaging tests and document evidence. It requires no browser or registry after installation.
-- `npm run test:browser` runs the workflow and integration smoke tests with axe after a build. `npm run test:release` runs all eleven suites on the built app. It requires the four QA bundles above, Python consumers and successful axe results in every suite. It also requires a virtual reader pass. `npm run ci` runs verify and the complete browser gate.
+- `npm run test:browser` runs the workflow and integration smoke tests with axe after a build. `npm run test:release` runs all 13 suites after `npm run build:review`. It requires the four QA bundles above, Python consumers and successful axe results in every suite. It also requires a virtual reader pass. `npm run ci` runs verify and the complete browser gate.
 - `npm run benchmark` enforces the previously recorded budgets. For additional workloads run `python -B tests/browser/NAME.py` with NAME set to benchmark, renderer, source_benchmark, export_benchmark, png_benchmark and incremental_benchmark. See [measurements](PERFORMANCE_BENCHMARKS.md).
 - Inspect the diff and license inventory, run the [interaction checklist](MANUAL_QA.md) and follow the [release process](../release/RELEASE_PROCESS.md) for real build upgrades, archive comparisons and a clean rebuild. Automated checks can miss confusing labels, visual defects and problems on particular devices.
+
+## Controls comparison
+
+UI 1 adds the journey, contrast and route rehearsal. UI 2 adds a standalone gallery plus production controls. Use `python -m playwright install --with-deps firefox webkit` on a prepared host, then `RG_CONTROL_ENGINES=chromium,firefox,webkit python -B tests/browser/phaseui02.py`. These focused comparison checks supplement the full Chromium gate. Native desktop and phone screen readers still require manual checks.
 
 ## Acceptance coverage
 

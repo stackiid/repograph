@@ -1,0 +1,271 @@
+:root {
+  accent-color: var(--action);
+}
+:root * {
+  scrollbar-width: auto;
+  scrollbar-color: var(--connector) var(--quiet);
+}
+:root *::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+:root *::-webkit-scrollbar-track {
+  background: var(--quiet);
+}
+:root *::-webkit-scrollbar-thumb {
+  border: 2px solid var(--quiet);
+  border-radius: 12px;
+  background: var(--connector);
+}
+:root *::-webkit-scrollbar-thumb:hover {
+  background: var(--action);
+}
+[data-scroll] {
+  overscroll-behavior: contain;
+  min-width: 0;
+}
+[data-table] th {
+  font-weight: 600;
+}
+[data-table] tbody tr:focus-within {
+  background: var(--highlight);
+}
+[data-disclosure] > summary {
+  list-style: none;
+  min-height: 24px;
+  cursor: pointer;
+}
+[data-disclosure] > summary::-webkit-details-marker {
+  display: none;
+}
+[data-disclosure] > summary:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 10px 2px 3px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(-45deg);
+  transition: transform var(--hover-time);
+}
+[data-disclosure][open] > summary:before {
+  transform: rotate(45deg);
+}
+[data-progress] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 0;
+  background: var(--rule);
+  color: var(--action);
+}
+[data-progress]::-webkit-progress-bar {
+  background: var(--rule);
+}
+[data-progress]::-webkit-progress-value {
+  border-radius: 12px;
+  background: var(--action);
+  transition: width var(--hover-time);
+}
+[data-progress]::-moz-progress-bar {
+  border-radius: 12px;
+  background: var(--action);
+}
+[data-notice="error"] {
+  color: var(--danger);
+}
+[data-notice="success"] {
+  color: var(--action);
+}
+[data-notice]:empty {
+  min-height: 0;
+}
+.ui-tree,
+.ui-tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ui-tree [role="group"] {
+  padding-left: 1rem;
+}
+.ui-tree [role="treeitem"] > span {
+  display: block;
+  padding: 8px 10px;
+  cursor: pointer;
+  min-height: var(--row);
+  border-radius: 6px;
+  font: 500 0.82rem/1.5 var(--code);
+}
+.ui-tree [aria-expanded] > span:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(-45deg);
+  margin-right: 10px;
+}
+.ui-tree [aria-expanded="true"] > span:before {
+  transform: rotate(45deg);
+}
+.ui-tree [role="treeitem"] > span:hover {
+  background: var(--hover);
+}
+.ui-tree [aria-selected="true"] > span {
+  background: var(--selection);
+  color: var(--action);
+}
+.ui-tree [role="treeitem"]:focus-visible {
+  outline: none;
+}
+.ui-tree [role="treeitem"]:focus-visible > span {
+  outline: 2px solid var(--focus);
+}
+:root :is(button, a, summary, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+:root [data-button="tab"]:focus-visible,
+:root [role="menuitem"]:focus-visible {
+  outline-offset: -3px;
+}
+:root .ui-settings-body {
+  font-size: 0.84375rem;
+  line-height: 1.55;
+  overscroll-behavior: contain;
+}
+:root .ui-settings-body > section {
+  min-width: 0;
+}
+.ui-settings-body .ws-box {
+  padding: var(--inset);
+  background: var(--paper);
+  gap: var(--gap);
+}
+.ui-settings-body .rg-settings {
+  gap: var(--inset);
+}
+.ui-settings-body label {
+  font-size: 0.81rem;
+  font-weight: 540;
+}
+.ui-settings-body h3 {
+  font-size: 0.96rem;
+  font-weight: 660;
+  letter-spacing: -0.015em;
+}
+:root .ui-settings-body section:last-child {
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  :root [data-dialog][aria-label^="Settings"] {
+    padding: 8px;
+  }
+  :root [data-dialog][aria-label^="Settings"] > div {
+    max-height: 96dvh;
+  }
+  :root .ui-settings-body {
+    padding: 14px;
+  }
+  .ui-settings-body .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  :root :is(button, a, summary, input, textarea, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+  }
+  :root input[data-choice][type],
+  :root input[data-slider] {
+    appearance: auto;
+    forced-color-adjust: auto;
+  }
+  input[data-choice]::before {
+    display: none !important;
+  }
+  :root [data-button],
+  .ui-combo,
+  .ui-popup,
+  .ui-ask {
+    border: 1px solid ButtonText;
+  }
+  .ui-popup [role="option"][data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .ui-popup [aria-selected="true"] {
+    border-left: 4px solid Highlight;
+  }
+  * {
+    scrollbar-color: auto !important;
+  }
+}
+
+/* Preserve the project name, explorer trigger and comfortable targets on narrow screens. */
+.ui-workbar > .ui-combo {
+  flex-shrink: 0;
+}
+.ui-workbar > div:first-child {
+  flex: 0 1 auto;
+}
+.ui-workbar > div:last-child [data-button] {
+  justify-content: center;
+}
+:root [data-tabs][aria-label="Sidebar sections"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1.25fr);
+  gap: 2px;
+}
+[data-tabs][aria-label="Sidebar sections"] [role="tab"] {
+  white-space: nowrap;
+  gap: 4px;
+  padding-inline: 4px;
+  min-height: var(--row);
+  font-family: var(--reading);
+  font-size: 12px;
+}
+@media (max-width: 639px) {
+  :root .ui-workbar {
+    display: grid;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .ui-workbar > div:first-child > div {
+    flex: 1;
+  }
+  .ui-workbar > div:first-child > button {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .ui-workbar > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :root .ui-workbar > div:last-child > button {
+    width: 100%;
+    min-height: 40px;
+    padding: 6px;
+  }
+  :root .ui-workbar button svg {
+    font-size: 14px;
+  }
+}
+@media (max-width: 350px) {
+  [data-tabs][aria-label="Sidebar sections"] svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  :root .ui-workbar > div:last-child > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

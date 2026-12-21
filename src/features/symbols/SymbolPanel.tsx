@@ -1,3 +1,6 @@
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
 import { useMemo, useState } from "react";
 import { navigationIndex } from "@/core/symbols/navigation";
 import { UnlinkedReferences } from "./UnlinkedReferences";
@@ -27,7 +30,7 @@ export function SymbolPanel(nav: Navigation) {
         <label className="block font-medium" htmlFor="symbol-query">
           Find a symbol
         </label>
-        <input
+        <SearchField
           id="symbol-query"
           type="search"
           className="w-full p-2 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-default)]"
@@ -38,7 +41,9 @@ export function SymbolPanel(nav: Navigation) {
             setLimit(60);
           }}
         />
-        <p role="status">{matches.length} definitions</p>
+        <Notification as="p" role="status">
+          {matches.length} definitions
+        </Notification>
         {!graph.references && <p>Legacy snapshot. Reimport the project to index references.</p>}
         {!graph.optionsUsed.includeSymbolEdges && (
           <p>Reference indexing was disabled for this analysis.</p>
@@ -56,9 +61,9 @@ export function SymbolPanel(nav: Navigation) {
         />
       ))}
       {matches.length > limit && (
-        <button type="button" className="underline p-3" onClick={() => setLimit(limit + 60)}>
+        <Button type="button" className="underline p-3" onClick={() => setLimit(limit + 60)}>
           Show more definitions
-        </button>
+        </Button>
       )}
       <UnlinkedReferences {...nav} refs={unlinked} term={term} />
     </section>

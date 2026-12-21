@@ -1,3 +1,4 @@
+import { Progress } from "@/shared/ui/feedback/Progress";
 import { useEffect, useState } from "react";
 import { estimateStorage } from "@/core/persistence/repair";
 import { formatBytes } from "@/shared/ui/IconMeta";
@@ -17,7 +18,7 @@ export function StorageMeter({ bytes }: { bytes: number }) {
       <p>Saved project and view estimates · {formatBytes(bytes)}</p>
       {usage ? (
         <>
-          <progress
+          <Progress
             value={usage.used}
             max={usage.limit}
             aria-label="Site storage usage"

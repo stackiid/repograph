@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { maskText } from "@/core/security/secretScanner";
 import { FrameworkFindings } from "@/features/frameworks/FrameworkFindings";
 import { ParserCoverage } from "./ParserCoverage";
@@ -133,16 +134,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   key={edge.id}
                   className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-raised)]/55 p-2 space-y-1"
                 >
-                  <button
+                  <Button
                     type="button"
                     onClick={() => onSelectNode(edge.target)}
                     className="w-full text-left font-mono text-[11px] font-medium text-[var(--accent-primary)] hover:underline truncate cursor-pointer"
                   >
                     {edge.target}
-                  </button>
+                  </Button>
                   <div className="flex flex-wrap gap-1">
                     {edge.evidence.map((ev) => (
-                      <button
+                      <Button
                         key={ev.statementId}
                         type="button"
                         onClick={() => onOpenSourceAtLine(selectedNode.id, ev.line)}
@@ -150,7 +151,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] cursor-pointer"
                       >
                         {RELATIONSHIP_VISUAL_META[ev.kind]?.shortCode ?? ev.kind} :L{ev.line}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -175,16 +176,16 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   key={edge.id}
                   className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-raised)]/55 p-2 space-y-1"
                 >
-                  <button
+                  <Button
                     type="button"
                     onClick={() => onSelectNode(edge.source)}
                     className="w-full text-left font-mono text-[11px] font-medium text-[var(--accent-secondary)] hover:underline truncate cursor-pointer"
                   >
                     {edge.source}
-                  </button>
+                  </Button>
                   <div className="flex flex-wrap gap-1">
                     {edge.evidence.map((ev) => (
-                      <button
+                      <Button
                         key={ev.statementId}
                         type="button"
                         onClick={() => onOpenSourceAtLine(edge.source, ev.line)}
@@ -192,7 +193,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-secondary)] cursor-pointer"
                       >
                         {RELATIONSHIP_VISUAL_META[ev.kind]?.shortCode ?? ev.kind} :L{ev.line}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -209,7 +210,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             </div>
             <div className="space-y-1">
               {nodeConnections.fileUnresolved.map((u) => (
-                <button
+                <Button
                   key={u.id}
                   type="button"
                   onClick={() => onOpenSourceAtLine(selectedNode.id, u.line)}
@@ -222,7 +223,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     {u.kind} · {u.confidence} · {u.resolutionMethod ?? u.reason}
                   </span>
                   <span className="block text-xs text-[var(--text-muted)]">{u.explanation}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -248,7 +249,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             )}
             <div className="space-y-1">
               {selectedNode.symbols.map((sym) => (
-                <button
+                <Button
                   key={sym.id}
                   type="button"
                   onClick={() => onOpenSourceAtLine(selectedNode.id, sym.line)}
@@ -263,7 +264,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0">
                     {sym.kind} :L{sym.line}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           </div>

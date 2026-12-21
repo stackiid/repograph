@@ -1,3 +1,6 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { readSource } from "@/core/source/document";
 import { recordFailure } from "@/core/diagnostics/issues";
 import { UpdateZip } from "@/features/project-import/UpdateZip";
@@ -53,6 +56,7 @@ import {
 
 import { InsightsDialog, type InsightTab } from "@/features/insights/InsightsDialog";
 export default function App() {
+  const ask = useConfirmation();
   const [marks, mark] = useState(new Map<string, string>());
   const [insight, setInsight] = useState<InsightTab | null>(null);
   const wide = useWideWorkspace();
@@ -219,9 +223,13 @@ export default function App() {
     if (
       linked?.id !== activeGraph.id &&
       existing &&
-      !window.confirm(
-        "Replace this local project, including any retained source, and keep its views and decisions?",
-      )
+      !(await ask({
+        title: "Replace this local project?",
+        subject: existing.name,
+        detail:
+          "Saving replaces the local graph and any retained source. Your saved views and decisions stay linked.",
+        action: "Replace project",
+      }))
     )
       return;
     try {
@@ -348,9 +356,13 @@ export default function App() {
           }}
           onDeleteSavedWorkspace={async (id) => {
             if (
-              !window.confirm(
-                "Delete this saved project, its views, decisions and recovery draft from this browser?",
-              )
+              !(await ask({
+                title: "Delete saved project?",
+                subject: savedWorkspaces.find((item) => item.id === id)?.name ?? id,
+                detail:
+                  "This removes the project, saved source, views, decisions and recovery draft from this browser. This cannot be undone.",
+                action: "Delete project",
+              }))
             )
               return;
             try {
@@ -434,19 +446,19 @@ export default function App() {
   return (
     <div className="h-screen w-screen flex flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {(storageError || catalog.problem) && (
-        <div role="alert" className="bg-[var(--bg-surface)] px-3 py-2">
+        <Notification as="div" role="alert" className="bg-[var(--bg-surface)] px-3 py-2">
           {storageError || catalog.problem}{" "}
-          <button
+          <Button
             onClick={() => {
               setStorageError(null);
               catalog.warn("");
             }}
           >
             Dismiss
-          </button>
-        </div>
+          </Button>
+        </Notification>
       )}
-      <button
+      <Button
         className="rg-skip"
         onClick={() =>
           document
@@ -457,7 +469,7 @@ export default function App() {
         }
       >
         Skip to graph controls
-      </button>
+      </Button>
       <GraphStatus
         graph={activeGraph}
         files={filteredView.files.length}
@@ -522,7 +534,7 @@ export default function App() {
         <main className="flex-1 min-w-0 h-full flex flex-col">
           <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")}>
             {marks.size > 0 && (
-              <button onClick={() => mark(new Map())}>Clear graph overlay ({marks.size})</button>
+              <Button onClick={() => mark(new Map())}>Clear graph overlay ({marks.size})</Button>
             )}
             <PerformanceDialog graph={activeGraph} />
             <WorkspaceViews
@@ -660,8 +672,16 @@ export default function App() {
           theme: toggleTheme,
           settings: () => setSettingsModalOpen(true),
           export: () => setExportModalOpen(true),
-          importProject: () => {
-            if (window.confirm("Return to import? Unsaved changes will be lost."))
+          importProject: async () => {
+            if (
+              await ask({
+                title: "Return to import?",
+                subject: activeGraph.name,
+                detail:
+                  "Unsaved changes in this workspace will be lost. Export or save before leaving if you want to keep them.",
+                action: "Leave workspace",
+              })
+            )
               setActiveGraph(null);
           },
           architecture: openArchitecture,

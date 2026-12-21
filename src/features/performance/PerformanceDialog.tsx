@@ -1,3 +1,6 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
@@ -11,11 +14,11 @@ export function PerformanceDialog({ graph }: { graph: ProjectGraph }) {
   const ref = useDialogFocus(!!data, close);
   return (
     <>
-      <button onClick={() => show(timings(graph.summary.timings))}>Diagnostics</button>
+      <Button onClick={() => show(timings(graph.summary.timings))}>Diagnostics</Button>
       {data &&
         createPortal(
           <div className="explore-shade" onClick={close}>
-            <div
+            <Dialog
               className="ws-ui explore-dialog"
               role="dialog"
               aria-modal="true"
@@ -25,15 +28,15 @@ export function PerformanceDialog({ graph }: { graph: ProjectGraph }) {
             >
               <div className="ws-row px-4 py-3 border-b border-[var(--border-default)]">
                 <h2 className="font-semibold">Project diagnostics</h2>
-                <button data-initial-focus onClick={close}>
+                <Button data-initial-focus onClick={close}>
                   Close
-                </button>
+                </Button>
               </div>
-              <div className="overflow-auto min-h-0 p-4 ws-stack">
+              <ScrollArea className="overflow-auto min-h-0 p-4 ws-stack">
                 <TimingPanel data={data} />
                 <ReportReview graph={graph} />
-              </div>
-            </div>
+              </ScrollArea>
+            </Dialog>
           </div>,
           document.body,
         )}

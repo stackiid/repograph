@@ -1,3 +1,6 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { Link } from "@/shared/ui/controls/Link";
 import { Wordmark } from "@/shared/brand/Wordmark";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { actions } from "@/shared/brand/actions";
@@ -22,13 +25,13 @@ export function LandingHeader({
       <nav aria-label="Primary actions" className="flex items-center gap-2">
         <span
           className="hidden md:inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-[var(--status-success)]/35 bg-[var(--status-success-soft)] text-[var(--status-success)]"
-          title="Zero source code is sent to any external server"
+          data-hint="Local ZIP analysis stays on this device"
         >
           <FontAwesomeIcon icon={actions.privacy} className="text-[10px]" />
           {localOnlyMode ? "Strict Local-Only" : "Browser-Local Analysis"}
         </span>
 
-        <button
+        <Button
           type="button"
           onClick={onOpenSettings}
           aria-label="Limits and privacy"
@@ -36,9 +39,9 @@ export function LandingHeader({
         >
           <FontAwesomeIcon icon={actions.settings} />
           <span className="hidden sm:inline">Limits & Privacy</span>
-        </button>
+        </Button>
 
-        <button
+        <IconButton
           type="button"
           onClick={onToggleTheme}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
@@ -46,10 +49,10 @@ export function LandingHeader({
           className="w-8 h-8 rounded-md bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center justify-center cursor-pointer"
         >
           <FontAwesomeIcon icon={theme === "dark" ? actions.light : actions.dark} />
-        </button>
+        </IconButton>
 
         {!localOnlyMode && (
-          <a
+          <Link
             aria-label="RepoGraph on GitHub"
             href={REPOGRAPH_GITHUB_REPO_URL}
             target="_blank"
@@ -58,7 +61,7 @@ export function LandingHeader({
           >
             <FontAwesomeIcon icon={actions.repository} />
             <span className="hidden sm:inline">GitHub</span>
-          </a>
+          </Link>
         )}
       </nav>
     </header>

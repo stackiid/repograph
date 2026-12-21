@@ -1,3 +1,5 @@
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { Button } from "@/shared/ui/controls/Button";
 import { maskText } from "@/core/security/secretScanner";
 import { evidenceStates } from "@/core/analysis/evidence";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -38,35 +40,35 @@ export function EdgeInspector({
           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
             Relationship Evidence
           </span>
-          <button
+          <IconButton
             type="button"
             onClick={() => onSelectEdge(null)}
             aria-label="Clear edge selection"
             className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
           >
             <FontAwesomeIcon icon={faTimes} />
-          </button>
+          </IconButton>
         </div>
 
         <div className="space-y-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3">
-          <button
+          <Button
             type="button"
             onClick={() => onSelectNode(selectedEdge.source)}
             className="block w-full text-left font-mono text-xs text-[var(--text-primary)] hover:text-[var(--accent-primary)] truncate cursor-pointer"
           >
             {srcNode?.path ?? selectedEdge.source}
-          </button>
+          </Button>
           <div className="flex items-center gap-2 font-mono text-[10px] text-[var(--accent-primary)]">
             <FontAwesomeIcon icon={faArrowRight} />
             <span>depends on ({selectedEdge.confidence})</span>
           </div>
-          <button
+          <Button
             type="button"
             onClick={() => onSelectNode(selectedEdge.target)}
             className="block w-full text-left font-mono text-xs text-[var(--text-primary)] hover:text-[var(--accent-secondary)] truncate cursor-pointer"
           >
             {tgtNode?.path ?? selectedEdge.target}
-          </button>
+          </Button>
         </div>
 
         {selectedEdge.inCycle && (
@@ -93,7 +95,7 @@ export function EdgeInspector({
                 <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
                   {meta?.label ?? ev.kind}
                 </span>
-                <button
+                <Button
                   type="button"
                   onClick={() => onOpenSourceAtLine(selectedEdge.source, ev.line)}
                   className="font-mono text-[11px] text-[var(--accent-secondary)] hover:underline flex items-center gap-1 cursor-pointer"
@@ -102,7 +104,7 @@ export function EdgeInspector({
                     Line {ev.line}, column {ev.column}
                   </span>
                   <FontAwesomeIcon icon={faExternalLinkAlt} className="text-[9px]" />
-                </button>
+                </Button>
               </div>
 
               {ev.codeSnippet && (

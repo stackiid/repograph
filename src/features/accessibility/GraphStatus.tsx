@@ -1,3 +1,4 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
 import type { ProjectGraph } from "@/core/contracts/types";
 export function GraphStatus({
   files,
@@ -14,7 +15,7 @@ export function GraphStatus({
 }) {
   const relation = edge ? graph.edges.find((item) => item.id === edge) : null;
   return (
-    <div className="sr-only" role="status" aria-atomic="true">
+    <Notification as="div" className="sr-only" role="status" aria-atomic="true">
       {files} visible {files === 1 ? "file" : "files"} and {links}{" "}
       {links === 1 ? "relationship" : "relationships"}.{" "}
       {file
@@ -22,6 +23,6 @@ export function GraphStatus({
         : relation
           ? "Selected relationship from " + relation.source + " to " + relation.target
           : "No selection."}
-    </div>
+    </Notification>
   );
 }

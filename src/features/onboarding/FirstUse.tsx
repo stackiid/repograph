@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { useRef } from "react";
 const steps = [
   [
@@ -41,14 +42,15 @@ export function FirstUse({
             <p>{steps[step][1]}</p>
           </div>
           <div className="ws-actions">
-            {step !== 0 && <button onClick={() => move(step === 1 ? 0 : 1)}>Back</button>}
-            <button
+            {step !== 0 && <Button onClick={() => move(step === 1 ? 0 : 1)}>Back</Button>}
+            <Button
+              variant="primary"
               className="ws-accent"
               onClick={() => move(step === 0 ? 1 : step === 1 ? 2 : "done")}
             >
               {step === 2 ? "Finish guide" : "Next step"}
-            </button>
-            <button
+            </Button>
+            <Button
               disabled={busy}
               onClick={() => {
                 change("done");
@@ -56,8 +58,8 @@ export function FirstUse({
               }}
             >
               Try isolated demo
-            </button>
-            <button onClick={() => move("skipped")}>Skip guide</button>
+            </Button>
+            <Button onClick={() => move("skipped")}>Skip guide</Button>
           </div>
         </>
       ) : (
@@ -65,7 +67,7 @@ export function FirstUse({
           <h2 ref={heading} tabIndex={-1}>
             Guide {step === "done" ? "complete" : "skipped"}
           </h2>
-          <button onClick={() => move(0)}>Restart guide</button>
+          <Button onClick={() => move(0)}>Restart guide</Button>
         </div>
       )}
     </section>

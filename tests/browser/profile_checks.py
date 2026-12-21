@@ -1,3 +1,4 @@
+from ui_controls import pick_choice, decide
 from phase01 import expect,axe,upload,repository
 from pathlib import Path
 import json
@@ -25,15 +26,15 @@ def profiles(p):
     upload(p,repository())
     b("Insights").click()
     b("Profiles").click()
-    p.get_by_role("combobox",name="Saved profile",exact=True).select_option(label="Architecture")
+    pick_choice(p.get_by_role("combobox",name="Saved profile",exact=True), label="Architecture")
     expect(field("Outgoing file links")).to_have_value("0")
-    p.once("dialog",lambda d:d.accept())
     b("Delete profile").click()
+    decide(p, True, "Delete local profile")
     def load(data):
         field("Import profile JSON").set_input_files({"name":"profile.json","mimeType":"application/json","buffer":data})
     load(raw)
     expect(field("Profile name")).to_have_value("Architecture")
-    expect(p.get_by_role("combobox",name="Saved profile",exact=True)).to_have_value("")
+    expect(p.get_by_role("combobox",name="Saved profile",exact=True)).to_have_attribute("data-selected", "")
     load(b'{"version":3}')
     expect(p.get_by_role("alert")).to_contain_text("Invalid profile")
     expect(field("Profile name")).to_have_value("Architecture")
@@ -42,7 +43,7 @@ def profiles(p):
     p.keyboard.press("Escape")
     b("Import Another").click()
     b("Limits and privacy").click()
-    p.once("dialog",lambda d:d.accept())
     b("Clear Local Data").click()
+    decide(p, True, "Clear local data")
     expect(b("Cleared!")).to_be_visible()
     assert p.evaluate("localStorage.getItem('repograph_profiles')") is None

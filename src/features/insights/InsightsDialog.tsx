@@ -1,3 +1,6 @@
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { Button } from "@/shared/ui/controls/Button";
+import { Select, Choice } from "@/shared/ui/controls/Select";
 import { TestsPanel } from "./TestsPanel";
 import { ComponentsPanel } from "./ComponentsPanel";
 import { RoutesPanel } from "./RoutesPanel";
@@ -52,7 +55,7 @@ export function InsightsDialog({
   const nav = file ? { graph, file, source, select } : null;
   return (
     <div className="ins-shade" onClick={close}>
-      <div
+      <Dialog
         ref={ref}
         role="dialog"
         aria-modal="true"
@@ -62,31 +65,31 @@ export function InsightsDialog({
       >
         <header>
           <h2>Project insights</h2>
-          <button onClick={close}>Close</button>
+          <Button onClick={close}>Close</Button>
         </header>
         <div role="group" aria-label="Insight views" className="ins-actions">
           {tabs.map((t) => (
-            <button
+            <Button
               data-initial-focus={t === tab ? true : undefined}
               key={t}
               aria-pressed={t === tab}
               onClick={() => setTab(t)}
             >
               {t}
-            </button>
+            </Button>
           ))}
         </div>
         <section key={tab} tabIndex={0} aria-label={tab}>
           {file && (tab === "Impact" || tab === "Components" || tab === "Tests") && (
             <label>
               Focus file
-              <select value={fileId} onChange={(e) => choose(e.target.value)}>
+              <Select value={fileId} onValueChange={(choiceValue) => choose(choiceValue)}>
                 {graph.nodes.map((n) => (
-                  <option key={n.id} value={n.id}>
+                  <Choice key={n.id} value={n.id}>
                     {n.path}
-                  </option>
+                  </Choice>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           {tab === "Compare" && <ComparePanel graph={graph} saved={saved} />}
@@ -100,7 +103,7 @@ export function InsightsDialog({
           {nav && tab === "Routes" && <RoutesPanel {...nav} />}
           {nav && tab === "Impact" && <ImpactPanel key={fileId} {...nav} />}
         </section>
-      </div>
+      </Dialog>
     </div>
   );
 }

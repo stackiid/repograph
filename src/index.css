@@ -4,6 +4,7 @@
 @import "@xyflow/react/dist/style.css";
 
 @import "./shared/theme/theme.css";
+@import "./shared/ui/ui.css";
 @theme inline {
   --font-mono: var(--code);
   --font-sans: var(--reading);
@@ -29,40 +30,10 @@
   }
 }
 
-/* Accessible focus ring across all interactive elements */
-summary:focus-visible,
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* Subtle technical scrollbars */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-*::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  background-color: var(--border-default);
-  border-radius: 3px;
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background-color: var(--border-strong);
+/* Virtualized nodes keep an estimate for offscreen layout. Once mounted, measure the
+   content from the first frame so WebKit never alternates two heights in one resize. */
+.react-flow__node-fileNode {
+  height: auto !important;
 }
 
 /* React Flow surface harmonization */

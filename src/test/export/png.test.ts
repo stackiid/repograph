@@ -77,7 +77,7 @@ it("reflects theme, transparency, legend, diagram ratio and all layout modes", a
       svg = plan.svg(date);
     expect(svg).toContain(layouts[layout]);
     expect(svg).toContain('stroke-dasharray="7 4"');
-    expect(svg).toContain("#eff6fa");
+    expect(svg).toContain("#fff3de");
     expect(svg).not.toMatch(/LEGEND|fill="url\(#grid\)"|NaN|Infinity/);
     expect(svg).toContain('height="750"');
   }

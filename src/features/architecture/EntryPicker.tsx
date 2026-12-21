@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { SearchField } from "@/shared/ui/controls/SearchField";
 import { useState } from "react";
 import type { ProjectGraph } from "@/core/contracts/types";
 import type { RuleSet } from "@/core/contracts/rules";
@@ -27,7 +29,7 @@ export function EntryPicker({
       {draft.entries ? (
         <div className="ar-tools">
           {draft.entries.map((id) => (
-            <button
+            <Button
               key={id}
               className="ar-button"
               onClick={() => {
@@ -36,18 +38,18 @@ export function EntryPicker({
               }}
             >
               Remove {id}
-            </button>
+            </Button>
           ))}
-          <button className="ar-button" onClick={() => update({ ...draft, entries: null })}>
+          <Button className="ar-button" onClick={() => update({ ...draft, entries: null })}>
             Use automatic entries
-          </button>
+          </Button>
         </div>
       ) : (
         <p>Automatic entries</p>
       )}
       <label>
         Find an entry file
-        <input
+        <SearchField
           type="search"
           value={query}
           onChange={(e) => search(e.target.value)}
@@ -56,13 +58,13 @@ export function EntryPicker({
       </label>
       <div className="ar-tools">
         {choices.slice(0, 5).map((n) => (
-          <button
+          <Button
             className="ar-button"
             key={n.id}
             onClick={() => update({ ...draft, entries: [...(draft.entries ?? []), n.id] })}
           >
             Add {n.id}
-          </button>
+          </Button>
         ))}
       </div>
       {choices.length > 5 && (

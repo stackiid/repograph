@@ -1,3 +1,6 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { useState } from "react";
 import type { useCatalog } from "../useCatalog";
 import { deleteSavedWorkspace } from "@/core/persistence/indexedDbStore";
@@ -9,14 +12,34 @@ import { useExport } from "@/features/export/useExport";
 import { StorageMeter } from "./StorageMeter";
 
 export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCatalog> }) {
+  const ask = useConfirmation();
   const [busy, lock] = useState(false),
     [error, warn] = useState("");
   const { items, books, damaged, refresh, status } = catalog;
   const total =
     items.reduce((n, item) => n + item.estimatedBytes, 0) +
     new Blob([...books.values()].map((b) => JSON.stringify(b))).size;
-  async function remove(title: string, action: () => Promise<void>) {
-    if (!window.confirm(title)) return;
+  async function remove(subject: string, damaged: boolean, action: () => Promise<void>) {
+    if (
+      !(await ask(
+        damaged
+          ? {
+              title: "Remove damaged record?",
+              subject,
+              detail:
+                "This permanently removes the record and dependent views and decisions. Reimport a valid ZIP or snapshot to recover a project.",
+              action: "Remove record",
+            }
+          : {
+              title: "Delete saved project?",
+              subject,
+              detail:
+                "This permanently removes the project, retained source, views, decisions and recovery draft from this browser.",
+              action: "Delete project",
+            },
+      ))
+    )
+      return;
     lock(true);
     warn("");
     try {
@@ -33,16 +56,16 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
     <section className="ws-ui ws-stack" aria-label="Storage manager">
       <div className="ws-row">
         <h3>Storage manager</h3>
-        <button disabled={busy || status === "loading"} onClick={refresh}>
+        <Button disabled={busy || status === "loading"} onClick={refresh}>
           Refresh storage
-        </button>
+        </Button>
       </div>
       {status === "loading" ? (
         <p>Reading saved projects...</p>
       ) : status === "error" ? (
-        <p role="alert">
+        <Notification as="p" role="alert">
           {catalog.problem || "Browser storage unavailable. Retry when permissions allow."}
-        </p>
+        </Notification>
       ) : (
         <>
           <StorageMeter bytes={total} />
@@ -57,7 +80,7 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
                   {item.name} · {formatBytes(item.estimatedBytes)}
                 </div>
                 <div className="ws-actions">
-                  <button
+                  <Button
                     onClick={() =>
                       job.run(
                         {
@@ -70,9 +93,9 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
                     }
                   >
                     Export analysis
-                  </button>
+                  </Button>
                   {books.get(item.id)?.views.length ? (
-                    <button
+                    <Button
                       onClick={() =>
                         job.download(
                           "-" + safe(item.name) + "-views.json",
@@ -82,20 +105,13 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
                       }
                     >
                       Export views
-                    </button>
+                    </Button>
                   ) : null}
-                  <button
-                    onClick={() =>
-                      remove(
-                        "Delete " +
-                          item.name +
-                          ", its views, decisions and recovery draft from this browser?",
-                        () => deleteSavedWorkspace(item.id),
-                      )
-                    }
+                  <Button
+                    onClick={() => remove(item.name, false, () => deleteSavedWorkspace(item.id))}
                   >
                     Delete project
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -108,27 +124,26 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
             {damaged.map((key, i) => (
               <div className="ws-row" key={i}>
                 <span>{damagedLabel(key, i)}</span>
-                <button
-                  onClick={() =>
-                    remove(
-                      "Permanently remove this damaged record and any dependent views and decisions?",
-                      () => removeDamaged(key),
-                    )
-                  }
+                <Button
+                  onClick={() => remove(damagedLabel(key, i), true, () => removeDamaged(key))}
                 >
                   Remove damaged record
-                </button>
+                </Button>
               </div>
             ))}
           </fieldset>
         </>
       )}
       {error || job.error ? (
-        <p role="alert">{error || job.error}</p>
+        <Notification as="p" role="alert">
+          {error || job.error}
+        </Notification>
       ) : (
-        <p role="status">{job.status}</p>
+        <Notification as="p" role="status">
+          {job.status}
+        </Notification>
       )}
-      {job.busy && <button onClick={job.cancel}>Cancel export</button>}
+      {job.busy && <Button onClick={job.cancel}>Cancel export</Button>}
     </section>
   );
 }

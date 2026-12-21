@@ -1,3 +1,7 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { Input } from "@/shared/ui/controls/Input";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { recordFailure } from "@/core/diagnostics/issues";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -74,7 +78,7 @@ export function UpdateZip({ graph, options, replace }: Props) {
   if (graph.isDemo) return null;
   return (
     <>
-      <button
+      <Button
         onClick={() => {
           show(true);
           warn("");
@@ -82,11 +86,11 @@ export function UpdateZip({ graph, options, replace }: Props) {
         }}
       >
         Update ZIP
-      </button>
+      </Button>
       {open &&
         createPortal(
           <div className="explore-shade">
-            <div
+            <Dialog
               className="ws-ui ws-box"
               style={{ width: "min(480px,94vw)", maxHeight: "90dvh", overflow: "auto" }}
               role="dialog"
@@ -105,7 +109,7 @@ export function UpdateZip({ graph, options, replace }: Props) {
               </p>
               <label>
                 Revision ZIP
-                <input
+                <Input
                   type="file"
                   accept=".zip"
                   disabled={!!progress}
@@ -116,21 +120,29 @@ export function UpdateZip({ graph, options, replace }: Props) {
                   }}
                 />
               </label>
-              {error ? <p role="alert">{error}</p> : <p role="status">{progress || summary}</p>}
+              {error ? (
+                <Notification as="p" role="alert">
+                  {error}
+                </Notification>
+              ) : (
+                <Notification as="p" role="status">
+                  {progress || summary}
+                </Notification>
+              )}
               {progress && (
-                <button
+                <Button
                   onClick={() => {
                     job.current?.abort();
                     say("Update cancelled. The previous analysis is still open.");
                   }}
                 >
                   Cancel update
-                </button>
+                </Button>
               )}
-              <button data-initial-focus onClick={close}>
+              <Button data-initial-focus onClick={close}>
                 Close
-              </button>
-            </div>
+              </Button>
+            </Dialog>
           </div>,
           document.body,
         )}

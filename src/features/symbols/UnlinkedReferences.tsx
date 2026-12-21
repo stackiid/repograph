@@ -1,3 +1,5 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Button } from "@/shared/ui/controls/Button";
 import { useState } from "react";
 import type { SymbolReference } from "@/core/contracts/types";
 import { LocationActions, type Navigation } from "./LocationActions";
@@ -14,7 +16,7 @@ export function UnlinkedReferences({
   );
   if (!matches.length) return null;
   return (
-    <details className="p-3 text-xs">
+    <Disclosure className="p-3 text-xs">
       <summary className="cursor-pointer">Unresolved and unsupported ({matches.length})</summary>
       <p className="py-2">Only the use site is known. No unique declaration was established.</p>
       {matches.slice(0, limit).map((r) => (
@@ -33,10 +35,10 @@ export function UnlinkedReferences({
         </div>
       ))}
       {matches.length > limit && (
-        <button className="underline" onClick={() => more(limit + 40)}>
+        <Button className="underline" onClick={() => more(limit + 40)}>
           More unresolved sites
-        </button>
+        </Button>
       )}
-    </details>
+    </Disclosure>
   );
 }

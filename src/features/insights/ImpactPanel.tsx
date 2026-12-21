@@ -1,3 +1,4 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { useMemo, useState } from "react";
 import { changeImpact } from "@/core/impact/changeImpact";
 import { type InsightProps, Location, Records } from "./common";
@@ -8,7 +9,7 @@ function Dependent({ nav, data, id }: { nav: InsightProps; data: Impact; id: str
   return (
     <>
       <Location nav={nav} id={id} />
-      <details onToggle={(e) => show(e.currentTarget.open)}>
+      <Disclosure onToggle={(e) => show(e.currentTarget.open)}>
         <summary>
           {data.distance.get(id)} hop{data.distance.get(id) !== 1 && "s"} · {uses.length} indexed
           use{uses.length !== 1 && "s"} · Inspect dependency path
@@ -60,7 +61,7 @@ function Dependent({ nav, data, id }: { nav: InsightProps; data: Impact; id: str
             />
           </>
         )}
-      </details>
+      </Disclosure>
     </>
   );
 }

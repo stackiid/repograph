@@ -1,3 +1,5 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { IconButton } from "@/shared/ui/controls/IconButton";
 import { useGraphViewport } from "./useGraphViewport";
 import { ReturnEdge } from "./ReturnEdge";
 import { renderPolicy } from "./renderPolicy";
@@ -290,13 +292,14 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             Current search query or active filters hid all files in this workspace. Canonical
             analysis data is unchanged.
           </p>
-          <button
+          <Button
+            variant="primary"
             type="button"
             onClick={onResetFilters}
             className="px-4 py-2 rounded-md text-xs font-semibold bg-[var(--accent-primary)] text-[var(--on-accent)] hover:bg-[var(--accent-primary-hover)] cursor-pointer"
           >
             Reset Active Filters
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -321,7 +324,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         aria-label="Graph canvas controls"
         className="absolute top-2 right-2 max-w-[calc(100%-16px)] z-20 flex flex-wrap items-center gap-1.5 bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-default)] rounded-lg p-1 shadow-md"
       >
-        <button
+        <Button
           type="button"
           onClick={() => setViewRepresentation((prev) => (prev === "canvas" ? "table" : "canvas"))}
           title={
@@ -337,11 +340,11 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         >
           <FontAwesomeIcon icon={viewRepresentation === "canvas" ? faTable : faProjectDiagram} />
           <span>{viewRepresentation === "canvas" ? "Table View" : "Graph Canvas"}</span>
-        </button>
+        </Button>
 
         {viewRepresentation === "canvas" && (
           <>
-            <button
+            <Button
               type="button"
               onClick={() => reactFlow.fitView({ padding: 0.16, duration: reduced ? 0 : 240 })}
               title="Fit visible graph to viewport"
@@ -350,10 +353,10 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             >
               <FontAwesomeIcon icon={faCompressArrowsAlt} />
               <span className="hidden xl:inline">Fit</span>
-            </button>
+            </Button>
 
             {selectedNodeId && (
-              <button
+              <Button
                 type="button"
                 onClick={fitSelection}
                 title="Center viewport on selected node"
@@ -362,10 +365,10 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               >
                 <FontAwesomeIcon icon={faCrosshairs} />
                 <span className="hidden xl:inline">Center</span>
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               type="button"
               onClick={() => setNodesDraggable((d) => !d)}
               title={
@@ -373,6 +376,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
                   ? "Nodes are unlocked for manual dragging"
                   : "Node positions locked to prevent accidental drag while clicking"
               }
+              aria-label="Allow dragging graph nodes"
               aria-pressed={nodesDraggable}
               className={`px-2 py-1 rounded text-xs font-mono flex items-center gap-1.5 cursor-pointer ${
                 nodesDraggable
@@ -382,9 +386,9 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             >
               <FontAwesomeIcon icon={nodesDraggable ? faHandPaper : faLock} />
               <span className="hidden xl:inline">{nodesDraggable ? "Drag On" : "Locked"}</span>
-            </button>
+            </Button>
 
-            <button
+            <IconButton
               type="button"
               onClick={() => setLayoutResetKey((k) => k + 1)}
               title="Reset layout positions"
@@ -392,9 +396,9 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               className="px-2 py-1 rounded text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
             >
               <FontAwesomeIcon icon={faRedo} />
-            </button>
+            </IconButton>
 
-            <button
+            <IconButton
               type="button"
               onClick={() => setMapOverride(!showMinimap)}
               aria-pressed={showMinimap}
@@ -407,7 +411,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               }`}
             >
               <FontAwesomeIcon icon={faMap} />
-            </button>
+            </IconButton>
           </>
         )}
       </div>

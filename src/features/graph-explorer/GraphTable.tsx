@@ -1,3 +1,7 @@
+import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Button } from "@/shared/ui/controls/Button";
+import { Table } from "@/shared/ui/layout/Table";
 import { useState } from "react";
 import type { FileNode, RelationshipEdge } from "@/core/contracts/types";
 import { CATEGORY_VISUAL_META } from "@/shared/ui/IconMeta";
@@ -25,30 +29,30 @@ export function GraphTable({
 }: GraphTableProps) {
   const [count, more] = useState(0);
   return (
-    <div className="h-full w-full overflow-auto pt-14 px-4 pb-6">
+    <ScrollArea className="h-full w-full overflow-auto pt-14 px-4 pb-6">
       <div className="max-w-5xl mx-auto space-y-4">
         <h2 className="font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)]">
           Accessible File & Relationship Matrix ({visibleNodes.length} files, {visibleEdges.length}{" "}
           edges)
         </h2>
-        <details onToggle={(e) => more(e.currentTarget.open ? 100 : 0)} className="text-xs">
+        <Disclosure onToggle={(e) => more(e.currentTarget.open ? 100 : 0)} className="text-xs">
           <summary className="cursor-pointer">
             Individual relationships ({visibleEdges.length})
           </summary>
           {visibleEdges.slice(0, count).map((e) => (
             <div key={e.id}>
-              <button onClick={() => openLink(e.id)} className="p-1 text-left underline break-all">
+              <Button onClick={() => openLink(e.id)} className="p-1 text-left underline break-all">
                 {e.source} to {e.target} · {e.kinds.join(", ")} · {e.confidence}{" "}
                 {e.inCycle && "CYCLE"}
-              </button>
+              </Button>
             </div>
           ))}
           {count > 0 && count < visibleEdges.length && (
-            <button onClick={() => more(count + 100)}>Show more links</button>
+            <Button onClick={() => more(count + 100)}>Show more links</Button>
           )}
-        </details>
-        <div className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        </Disclosure>
+        <ScrollArea className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-x-auto">
+          <Table className="w-full text-left border-collapse text-xs">
             <caption className="sr-only">
               Project files and dependency counts. Activate a file name to inspect it.
             </caption>
@@ -92,7 +96,7 @@ export function GraphTable({
                   }`}
                 >
                   <td className="py-2 px-3 font-mono text-[var(--text-primary)]">
-                    <button
+                    <Button
                       className="text-left underline underline-offset-2 break-all"
                       aria-pressed={n.id === selectedNodeId}
                       aria-label={"Inspect " + n.path}
@@ -102,7 +106,7 @@ export function GraphTable({
                       }}
                     >
                       {n.path}
-                    </button>{" "}
+                    </Button>{" "}
                     {n.id === selectedNodeId && " Selected"} {pinned.has(n.id) && " Pinned"}{" "}
                     {path.has(n.id) && "#" + path.get(n.id)} {marks.get(n.id)}
                   </td>
@@ -127,9 +131,9 @@ export function GraphTable({
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
+        </ScrollArea>
       </div>
-    </div>
+    </ScrollArea>
   );
 }

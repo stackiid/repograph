@@ -1,3 +1,7 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Form } from "@/shared/ui/controls/Form";
+import { NumberField } from "@/shared/ui/controls/NumberField";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useEffect, useRef, useState } from "react";
 import type { FileNode } from "@/core/contracts/types";
 import { HighlightedLine } from "./HighlightedLine";
@@ -30,23 +34,26 @@ function SourceLine({
   }, [active]);
   return (
     <div className="source-line" ref={ref} aria-current={active ? "location" : undefined}>
-      <button
+      <Button
         aria-label={"Select line " + number}
         tabIndex={active ? 0 : -1}
         onClick={() => jump(number)}
       >
         {number}
-      </button>
+      </Button>
       <div>
         {text.length > chunk && (
           <div className="source-controls">
-            <button disabled={!start} onClick={() => changePart(start - chunk)}>
+            <Button disabled={!start} onClick={() => changePart(start - chunk)}>
               Previous part
-            </button>
+            </Button>
             Characters {start + 1} to {Math.min(start + chunk, text.length)} of {text.length}
-            <button disabled={start + chunk >= text.length} onClick={() => changePart(start + chunk)}>
+            <Button
+              disabled={start + chunk >= text.length}
+              onClick={() => changePart(start + chunk)}
+            >
               Next part
-            </button>
+            </Button>
           </div>
         )}
         <HighlightedLine language={file.language} line={text.slice(start, start + chunk)} />
@@ -80,7 +87,7 @@ export function SourceLines({
   const valid = Number.isInteger(Number(input)) && Number(input) >= 1 && Number(input) <= doc.count;
   return (
     <>
-      <form
+      <Form
         className="source-controls"
         onSubmit={(e) => {
           e.preventDefault();
@@ -89,7 +96,7 @@ export function SourceLines({
       >
         <label>
           Line{" "}
-          <input
+          <NumberField
             type="number"
             min={1}
             max={doc.count}
@@ -98,17 +105,19 @@ export function SourceLines({
           />
         </label>
         of {doc.count}
-        <button disabled={!valid}>Go to line</button>
-        <button type="button" disabled={first === 1} onClick={() => changePage(first - PAGE_LINES)}>
+        <Button type="submit" disabled={!valid}>
+          Go to line
+        </Button>
+        <Button type="button" disabled={first === 1} onClick={() => changePage(first - PAGE_LINES)}>
           Previous page
-        </button>
-        <button type="button" disabled={last === doc.count} onClick={() => changePage(last + 1)}>
+        </Button>
+        <Button type="button" disabled={last === doc.count} onClick={() => changePage(last + 1)}>
           Next page
-        </button>
-        <span role="status">
+        </Button>
+        <Notification as="span" role="status">
           Lines {first} to {last} · selected {line}
-        </span>
-      </form>
+        </Notification>
+      </Form>
       <div
         ref={region}
         className="source-scroll"

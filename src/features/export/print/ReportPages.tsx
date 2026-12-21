@@ -58,7 +58,7 @@ export function ReportPages({ graph, image, title, scope, dark, notes }: Props) 
           <img
             src={image}
             alt={"Dependency graph. " + scope}
-            style={{ backgroundColor: dark ? "#0b1116" : "#f5f8fa" }}
+            style={{ backgroundColor: dark ? "#231e1d" : "#fff8ed" }}
           />
           <figcaption>{scope} · Totals and following pages cover the entire project.</figcaption>
         </figure>

@@ -22,7 +22,7 @@ export function buildEdges(
     const color = picked
       ? "--accent-primary"
       : trace
-        ? "--accent-secondary"
+        ? "--accent-primary"
         : neighbor
           ? selected === e.source
             ? "--accent-primary"

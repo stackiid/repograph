@@ -1,3 +1,9 @@
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
 import { useState } from "react";
 import type { ProjectGraph } from "@/core/contracts/types";
 import type { SearchMode } from "@/core/search/projectSearch";
@@ -38,7 +44,7 @@ export function SourceSearchPanel({
       <label className="block" htmlFor="full-source-search">
         Search project
       </label>
-      <input
+      <SearchField
         type="search"
         id="full-source-search"
         maxLength={256}
@@ -48,19 +54,19 @@ export function SourceSearchPanel({
         className="w-full px-3 py-2 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
       />
       <div className="flex items-center gap-2 flex-wrap">
-        <select
+        <Select
           aria-label="Search mode"
           value={mode}
-          onChange={(e) => choose(e.target.value as SearchMode)}
+          onValueChange={(choiceValue) => choose(choiceValue as SearchMode)}
           className="p-1 rounded bg-[var(--bg-raised)]"
         >
-          <option value="source">Source text</option>
-          <option value="identifier">Identifiers</option>
-          <option value="filename">Filenames</option>
-          <option value="regex">Safe regex</option>
-        </select>
+          <Choice value="source">Source text</Choice>
+          <Choice value="identifier">Identifiers</Choice>
+          <Choice value="filename">Filenames</Choice>
+          <Choice value="regex">Safe regex</Choice>
+        </Select>
         <label>
-          <input
+          <Checkbox
             type="checkbox"
             checked={caseSensitive}
             onChange={() => setCaseSensitive(!caseSensitive)}
@@ -82,31 +88,35 @@ export function SourceSearchPanel({
             : "References unavailable for this analysis."}
         </p>
       )}
-      <details>
+      <Disclosure>
         <summary>Search limits</summary>
         <p>
           Up to 200 results, 500,000 records or 32 Mi characters. Regex work is capped at 32 Mi
           character and pattern pairs. Files over 4 Mi characters, binary files and lines over
           16,384 characters are skipped.
         </p>
-      </details>
-      {state.error && <p role="alert">{state.error}</p>}
-      <div role="status">
+      </Disclosure>
+      {state.error && (
+        <Notification as="p" role="alert">
+          {state.error}
+        </Notification>
+      )}
+      <Notification as="div" role="status">
         {state.status === "idle" && "Enter a query to search this project."}
         {state.status === "searching" && (
           <>
             Searching · {state.scanned} files{" "}
-            <button className="underline" onClick={cancel}>
+            <Button className="underline" onClick={cancel}>
               Cancel search
-            </button>
+            </Button>
           </>
         )}
         {state.status === "cancelled" && (
           <>
             Search cancelled.{" "}
-            <button className="underline" onClick={runAgain}>
+            <Button className="underline" onClick={runAgain}>
               Search again
-            </button>
+            </Button>
           </>
         )}
         {result && (
@@ -128,11 +138,11 @@ export function SourceSearchPanel({
             )}
           </>
         )}
-      </div>
+      </Notification>
       {result?.hits.map((h, i) => {
         const source = h.line !== undefined && readSource(graph, h.fileId) !== undefined;
         return (
-          <button
+          <Button
             key={i}
             className="block w-full text-left rounded-md p-2 bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] break-all"
             onClick={() => {
@@ -146,7 +156,7 @@ export function SourceSearchPanel({
               {source ? "" : " · Select file"}
             </span>
             <span className="block font-mono">{h.preview}</span>
-          </button>
+          </Button>
         );
       })}
     </section>

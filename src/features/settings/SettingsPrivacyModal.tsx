@@ -1,3 +1,13 @@
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
+import { TextArea } from "@/shared/ui/controls/TextArea";
+import { NumberField } from "@/shared/ui/controls/NumberField";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { NetworkSettings } from "../privacy/NetworkSettings";
 import { ReportReview } from "../diagnostics/ReportReview";
 import { OfflineSettings } from "../offline/OfflineSettings";
@@ -46,6 +56,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
   onClearAllLocalData,
 }) => {
   const dialogRef = useDialogFocus(open, onClose);
+  const ask = useConfirmation();
   const [ignoreInput, setIgnoreInput] = useState(options.ignoredDirectories.join(", "));
   const [clearError, setClearError] = useState("");
   const [clearedNotice, setClearedNotice] = useState(false);
@@ -57,7 +68,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
   if (!open) return null;
 
   return (
-    <div
+    <Dialog
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
@@ -73,20 +84,20 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
           <div className="flex items-center gap-2">
             <FontAwesomeIcon icon={faSliders} className="text-[var(--accent-primary)] text-xs" />
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Analysis Limits, Motion & Privacy Transparency
+              Settings and privacy
             </h2>
           </div>
-          <button
+          <IconButton
             type="button"
             onClick={onClose}
             aria-label="Close settings modal"
             className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
           >
             <FontAwesomeIcon icon={faTimes} />
-          </button>
+          </IconButton>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+        <ScrollArea className="ui-settings-body flex-1 overflow-y-auto p-5 space-y-5 text-xs">
           <NetworkSettings strict={localOnlyMode} change={onChangeLocalOnlyMode} />
           {/* Exclusion Rules */}
           <section className="space-y-2">
@@ -96,7 +107,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             >
               Excluded Directories (comma-separated)
             </label>
-            <textarea
+            <TextArea
               id="ignored-dirs-input"
               rows={2}
               value={ignoreInput}
@@ -121,7 +132,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
               >
                 Max Archive Size (MiB)
               </label>
-              <input
+              <NumberField
                 id="max-archive-mb"
                 type="number"
                 min={5}
@@ -146,7 +157,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
               >
                 Max Analyzed Files
               </label>
-              <input
+              <NumberField
                 id="max-files-limit"
                 type="number"
                 min={100}
@@ -175,7 +186,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
           {/* Toggles & Motion */}
           <section className="space-y-2.5 pt-1">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input
+              <Checkbox
                 type="checkbox"
                 checked={options.includeSymbolEdges}
                 onChange={(e) =>
@@ -189,20 +200,20 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
 
             <ScannerSettings options={options} change={onChangeOptions} />
 
-            <div className="flex items-center justify-between pt-2">
+            <div className="ui-motion-field">
               <span className="font-mono text-[11px] text-[var(--text-secondary)]">
-                Interface Motion Preference
+                Motion preference
               </span>
-              <select
+              <Select
                 aria-label="Motion preference"
                 value={motionPref}
-                onChange={(e) => onChangeMotionPref(e.target.value as MotionPreference)}
+                onValueChange={(choiceValue) => onChangeMotionPref(choiceValue as MotionPreference)}
                 className="px-2.5 py-1 rounded font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
               >
-                <option value="system">Respect OS Reduced Motion</option>
-                <option value="full">Standard UI Motion</option>
-                <option value="reduced">Minimal / No Animation</option>
-              </select>
+                <Choice value="system">Follow system</Choice>
+                <Choice value="full">Standard motion</Choice>
+                <Choice value="reduced">Reduced motion</Choice>
+              </Select>
             </div>
           </section>
 
@@ -231,7 +242,11 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
           <ReportReview graph={graph} lastFailure={lastFailure} />
           <StorageManager catalog={catalog} />
           <OfflineSettings strict={localOnlyMode} />
-          {clearError && <p role="alert">{clearError}</p>}
+          {clearError && (
+            <Notification as="p" role="alert">
+              {clearError}
+            </Notification>
+          )}
           {/* Local Storage & Clear All Data */}
           <section className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
             <div>
@@ -241,13 +256,17 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
                 project stays in memory. Manage offline launch separately.
               </p>
             </div>
-            <button
+            <Button
               type="button"
               onClick={async () => {
                 if (
-                  !window.confirm(
-                    "Clear all saved RepoGraph workspaces, views, drafts, decisions, profiles and preferences from this browser?",
-                  )
+                  !(await ask({
+                    title: "Clear local data?",
+                    subject: "All RepoGraph projects on this browser",
+                    detail:
+                      "Saved source, views, drafts, decisions, profiles and preferences will be permanently removed. Your open project and the offline app stay available.",
+                    action: "Clear data",
+                  }))
                 )
                   return;
                 setClearError("");
@@ -264,10 +283,10 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             >
               <FontAwesomeIcon icon={faTrashAlt} />
               <span>{clearedNotice ? "Cleared!" : "Clear Local Data"}</span>
-            </button>
+            </Button>
           </section>
-        </div>
+        </ScrollArea>
       </div>
-    </div>
+    </Dialog>
   );
 };

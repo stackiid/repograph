@@ -1,0 +1,129 @@
+[data-button],
+[data-link] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition:
+    color var(--hover-time),
+    background-color var(--hover-time),
+    border-color var(--hover-time),
+    box-shadow var(--hover-time),
+    scale var(--press);
+}
+[data-button] {
+  border-radius: var(--control-radius);
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+[data-button]:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+[data-button]:enabled:active {
+  scale: 0.98;
+  transition-duration: var(--press);
+}
+:root [data-button="primary"]:enabled:active {
+  background: var(--strong-action);
+}
+@media (pointer: coarse) {
+  :root .react-flow__controls-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+[data-button="default"]:not([class]),
+[data-button="quiet"],
+[data-button="danger"],
+[data-button="primary"],
+[data-button="icon"]:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--row);
+  padding: 6px 14px;
+  font: 600 0.85rem/1.35 var(--reading);
+  border: 1px solid var(--connector);
+  background: var(--surface);
+  color: var(--ink);
+}
+[data-button="icon"] {
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+[data-button="icon"]:not([class]) {
+  padding: 8px;
+  min-width: var(--row);
+}
+[data-button="quiet"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--action);
+}
+:root [data-button="primary"]:not(:disabled),
+:root [data-button="primary"]:disabled {
+  background: var(--action);
+  color: var(--on-action);
+  border-color: transparent;
+}
+:root [data-button="danger"] {
+  background: var(--danger);
+  color: var(--on-danger);
+  border-color: transparent;
+}
+[data-button="tab"] {
+  border-radius: 7px 7px 0 0;
+}
+[data-button="tab"][aria-selected="true"] {
+  box-shadow: inset 0 -2px var(--action);
+}
+[data-link] {
+  color: var(--action);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+[data-link]:hover {
+  text-decoration: underline;
+}
+@media (hover: hover) {
+  [data-button="default"]:not([class]):enabled:hover,
+  [data-button="quiet"]:hover,
+  [data-button="icon"]:enabled:hover {
+    background: var(--hover);
+    color: var(--ink);
+    border-color: var(--focus);
+  }
+  :root [data-button="primary"]:enabled:hover {
+    background: var(--strong-action);
+  }
+  :root [data-button="danger"]:enabled:hover {
+    background: color-mix(in srgb, var(--danger) 88%, var(--ink));
+  }
+}
+@media (pointer: coarse) {
+  [data-button]:not([role="tab"]):not([data-button="row"]),
+  [data-link] {
+    min-block-size: 44px;
+  }
+  [data-button="icon"],
+  .ui-ask [data-button] {
+    min-inline-size: 44px;
+  }
+}
+.ui-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  animation: ui-spin 0.75s linear infinite;
+}
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

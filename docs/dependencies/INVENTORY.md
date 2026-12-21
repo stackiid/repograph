@@ -2,7 +2,7 @@
 
 Generated from package-lock.json by tests/dependencies.mjs. Includes optional platform variants and bundled entries. License expressions are package declarations. See [review policy](REVIEW.md).
 
-Normalized lock SHA-256 is 0c077679de8a99e75c9a31d2edcb245453a8747cc7ec1ba39d3f5b90548379a2.
+Normalized lock SHA-256 is d5465b28f8d4a01971b0afeb2cbba69f60791c2637915d02a6a75e87907058bd.
 
 | Lock entry | Version | License | Scope | Integrity | Install script |
 |---|---|---|---|---|---|
@@ -172,6 +172,7 @@ Normalized lock SHA-256 is 0c077679de8a99e75c9a31d2edcb245453a8747cc7ec1ba39d3f5
 | node_modules/expect-type | 1.4.0 | Apache-2.0 | Development transitive | SHA-512 | None declared |
 | node_modules/fdir | 6.5.0 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/fill-range | 7.1.1 | MIT | Development transitive | SHA-512 | None declared |
+| node_modules/framer-motion | 15.0.3 | MIT | Production transitive | SHA-512 | None declared |
 | node_modules/fsevents | 2.3.3 | MIT | Development transitive, optional | SHA-512 | Declared |
 | node_modules/gensync | 1.0.0-beta.2 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/graceful-fs | 4.2.11 | ISC | Development transitive | SHA-512 | None declared |
@@ -201,6 +202,9 @@ Normalized lock SHA-256 is 0c077679de8a99e75c9a31d2edcb245453a8747cc7ec1ba39d3f5
 | node_modules/magic-string | 0.30.21 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/micromatch | 4.0.8 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/micromatch/node_modules/picomatch | 2.3.2 | MIT | Development transitive | SHA-512 | None declared |
+| node_modules/motion | 15.0.3 | MIT | Production direct | SHA-512 | None declared |
+| node_modules/motion-dom | 15.0.3 | MIT | Production transitive | SHA-512 | None declared |
+| node_modules/motion-utils | 15.0.0 | MIT | Production transitive | SHA-512 | None declared |
 | node_modules/ms | 2.1.3 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/nanoid | 3.3.20 | MIT | Development transitive | SHA-512 | None declared |
 | node_modules/node-releases | 2.0.59 | MIT | Development transitive | SHA-512 | None declared |

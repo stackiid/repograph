@@ -1,3 +1,7 @@
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
 import { useMemo, useState } from "react";
 import type { DataFlow, SymbolReference } from "@/core/contracts/types";
 import { definitionCatalog } from "@/core/symbols/catalog";
@@ -76,7 +80,7 @@ export function CallsPanel(nav: Navigation) {
       </div>
       {calls.length > 0 && <CallTrace items={items} calls={calls} show={show} />}
       <div className="p-3 space-y-2">
-        <input
+        <SearchField
           type="search"
           aria-label="Find a call"
           placeholder="Caller, target or path"
@@ -87,31 +91,31 @@ export function CallsPanel(nav: Navigation) {
           }}
           className="p-2 w-full bg-[var(--bg-canvas)] border border-[var(--border-default)] rounded"
         />
-        <select
+        <Select
           aria-label="Call confidence"
           value={state}
-          onChange={(e) => {
-            setState(e.target.value);
+          onValueChange={(choiceValue) => {
+            setState(choiceValue);
             setLimit(40);
           }}
           className="p-2 w-full bg-[var(--bg-canvas)] border border-[var(--border-default)] rounded"
         >
-          <option value="">All confidence levels</option>
+          <Choice value="">All confidence levels</Choice>
           {["confirmed", "inferred", "unresolved", "unsupported"].map((x) => (
-            <option key={x}>{x}</option>
+            <Choice key={x}>{x}</Choice>
           ))}
-        </select>
-        <p role="status">
+        </Select>
+        <Notification as="p" role="status">
           {filtered.length
             ? filtered.length + (filtered.length === 1 ? " call site" : " call sites")
             : "No matching calls"}
-        </p>
+        </Notification>
       </div>
       {filtered.slice(0, limit).map(show)}
       {filtered.length > limit && (
-        <button type="button" className="p-3 underline" onClick={() => setLimit(limit + 40)}>
+        <Button type="button" className="p-3 underline" onClick={() => setLimit(limit + 40)}>
           Show more calls
-        </button>
+        </Button>
       )}
     </section>
   );

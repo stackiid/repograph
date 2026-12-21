@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faVial } from "@fortawesome/free-solid-svg-icons";
 import type { FileNode } from "@/core/contracts/types";
@@ -67,14 +68,14 @@ export function FileMetrics({ selectedNode, nodeConnections, onSelectNode }: Fil
             Related Test Candidates
           </div>
           {selectedNode.metrics.relatedTestIds.map((tid) => (
-            <button
+            <Button
               key={tid}
               type="button"
               onClick={() => onSelectNode(tid)}
               className="block w-full text-left font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] truncate cursor-pointer"
             >
               {tid}
-            </button>
+            </Button>
           ))}
         </div>
       )}

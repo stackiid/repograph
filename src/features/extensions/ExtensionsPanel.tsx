@@ -1,3 +1,6 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Button } from "@/shared/ui/controls/Button";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { useMemo, useState } from "react";
 import { extensions } from "@/core/extensions/builtins";
 import { facts, execute } from "@/core/extensions/run";
@@ -22,45 +25,53 @@ export function ExtensionsPanel({
         Badges use the complete graph, even when a folder is collapsed.
       </p>
       {extensions.rejected.map((message) => (
-        <p role="alert" key={message}>
+        <Notification as="p" role="alert" key={message}>
           {message}
-        </p>
+        </Notification>
       ))}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Notification as="p" role="alert">
+          {error}
+        </Notification>
+      )}
       {outputs.map(({ ext, out }) => (
         <div className="ins-record" key={ext.id}>
           <strong>{ext.title}</strong> · {ext.kind}
           {out.kind === "text" && <p>{out.message}</p>}
-          {out.kind === "error" && <p role="alert">{out.message}</p>}
+          {out.kind === "error" && (
+            <Notification as="p" role="alert">
+              {out.message}
+            </Notification>
+          )}
           {out.kind === "marks" && (
             <>
               {!out.badges.length && <p>No files match this overlay.</p>}
               <div className="ins-actions">
-                <button
+                <Button
                   disabled={!out.badges.length}
                   onClick={() => mark(new Map(out.badges.map((b) => [b.id, b.label])))}
                 >
                   Highlight on graph
-                </button>
-                <button onClick={() => mark(new Map())}>Clear overlay</button>
+                </Button>
+                <Button onClick={() => mark(new Map())}>Clear overlay</Button>
               </div>
-              <details>
+              <Disclosure>
                 <summary>Marked files ({out.badges.length})</summary>
                 <Records
                   items={out.badges}
                   render={(b) => (
-                    <button onClick={() => select(b.id)}>
+                    <Button onClick={() => select(b.id)}>
                       {b.id} · {b.label}
-                    </button>
+                    </Button>
                   )}
                 />
-              </details>
+              </Disclosure>
             </>
           )}
           {out.kind === "json" && (
             <>
               <pre>{out.content}</pre>
-              <button
+              <Button
                 onClick={() => {
                   try {
                     triggerBrowserDownload(ext.id + ".json", out.content, "application/json");
@@ -71,7 +82,7 @@ export function ExtensionsPanel({
                 }}
               >
                 Download {ext.title} JSON
-              </button>
+              </Button>
             </>
           )}
         </div>

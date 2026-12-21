@@ -196,7 +196,7 @@ small {
 }
 .chip {
   color: var(--action);
-  background: var(--accent-primary-soft);
+  background: var(--selection);
   padding: 4px 9px;
   font: 600 12px/1.25 var(--code);
   border-radius: 6px;
@@ -230,7 +230,7 @@ small {
 }
 .selected {
   border: 2px solid var(--action);
-  background: var(--accent-primary-soft);
+  background: var(--selection);
   color: var(--action);
 }
 .selected .filetype {

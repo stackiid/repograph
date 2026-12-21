@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { useMemo } from "react";
 import { projectSummary } from "@/core/persistence/projectSummary";
 import type { SavedWorkspaceRecord } from "@/core/contracts/types";
@@ -22,12 +23,12 @@ export function ProjectCard({
           {item.name}
           {item.isDemo && <span> · Demo</span>}
         </h4>
-        <button className="ws-accent" onClick={open}>
+        <Button variant="primary" className="ws-accent" onClick={open}>
           Open
-        </button>
-        <button onClick={remove} aria-label={"Delete saved workspace " + item.name}>
+        </Button>
+        <Button onClick={remove} aria-label={"Delete saved workspace " + item.name}>
           Delete
-        </button>
+        </Button>
       </div>
       <p>
         Analyzed <time dateTime={data.analyzed}>{new Date(data.analyzed).toLocaleString()}</time> ·

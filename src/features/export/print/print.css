@@ -1,5 +1,5 @@
 .rg-report {
-  color: #172d39;
+  color: #291e19;
   font:
     14px/1.45 system-ui,
     sans-serif;
@@ -12,7 +12,7 @@
 }
 .rg-sheet .rg-notes {
   padding-left: 12px;
-  border-left: 3px solid #087966;
+  border-left: 3px solid #c43c0b;
 }
 .rg-sheet {
   display: flex;
@@ -26,12 +26,12 @@
   box-shadow: 0 3px 14px #0003;
 }
 .rg-sheet .rg-kicker {
-  color: #006458;
+  color: #96310d;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 700;
-  border-top: 4px solid #087966;
+  border-top: 4px solid #c43c0b;
   padding-top: 14px;
 }
 .rg-sheet h2 {
@@ -42,11 +42,11 @@
 }
 .rg-sheet h3 {
   font-weight: 650;
-  color: #132e3e;
+  color: #391f10;
 }
 .rg-sheet p,
 .rg-sheet figcaption {
-  color: #405667;
+  color: #64534a;
 }
 .rg-sheet figcaption {
   font-size: 12px;
@@ -61,7 +61,7 @@
 .rg-counts {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-block: 1px solid #a6b7c1;
+  border-block: 1px solid #ad9283;
   padding-block: 10px;
   font-size: 12px;
 }
@@ -70,7 +70,7 @@
   font-size: 22px;
 }
 .rg-row {
-  border-top: 1px solid #bbcad2;
+  border-top: 1px solid #d4c3b5;
   padding-block: 8px;
   break-inside: avoid;
 }
@@ -81,9 +81,9 @@
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  border-top: 1px solid #becad1;
+  border-top: 1px solid #d4c3b5;
   padding-top: 9px;
-  color: #405667;
+  color: #64534a;
   font-size: 11px;
   margin-top: auto;
 }

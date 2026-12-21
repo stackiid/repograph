@@ -1,3 +1,6 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useRef, useState } from "react";
 import type { ProjectGraph } from "@/core/contracts/types";
 import type { OperationStage } from "@/core/diagnostics/operationError";
@@ -58,16 +61,16 @@ export function ReportReview({
         . No source, project names, paths, notes or raw error messages. Nothing is uploaded.
       </p>
       {preview === null ? (
-        <button ref={start} onClick={review}>
+        <Button ref={start} onClick={review}>
           Review diagnostics
-        </button>
+        </Button>
       ) : (
         <>
           <pre aria-label="Diagnostics JSON preview" role="region" tabIndex={0} ref={box}>
             {preview}
           </pre>
           <label className="ws-inline">
-            <input
+            <Checkbox
               type="checkbox"
               checked={approved}
               onChange={(e) => {
@@ -79,15 +82,21 @@ export function ReportReview({
             I reviewed the JSON and approve this download
           </label>
           <div className="ws-actions">
-            <button className="ws-accent" disabled={!approved} onClick={download}>
+            <Button variant="primary" className="ws-accent" disabled={!approved} onClick={download}>
               Download diagnostics
-            </button>
-            <button onClick={cancel}>Cancel review</button>
+            </Button>
+            <Button onClick={cancel}>Cancel review</Button>
           </div>
         </>
       )}
-      {error && <p role="alert">{error}</p>}
-      <span role="status">{status}</span>
+      {error && (
+        <Notification as="p" role="alert">
+          {error}
+        </Notification>
+      )}
+      <Notification as="span" role="status">
+        {status}
+      </Notification>
     </section>
   );
 }

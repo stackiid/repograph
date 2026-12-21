@@ -1,7 +1,7 @@
 // Pure geometry shared by the product, diagram exports and the icon generator.
 export const brandMark = {
-  paper: "#103f34",
-  ink: "#fff9ea",
+  paper: "#c43c0b",
+  ink: "#fff0b4",
   points: [
     [12, 5, 3.1],
     [6.1, 8.5, 2.1],

@@ -1,3 +1,4 @@
+from ui_controls import pick_choice
 """UI Phase 1. Use disposable origins for the separate document and offline rehearsal."""
 import functools
 import hashlib
@@ -46,8 +47,8 @@ def preferences(browser, url):
     expect(html).to_have_attribute("data-theme", "dark")
     button(p, "Switch to light theme").click()
     button(p, "Limits and privacy").click()
-    p.get_by_label("Graph density").select_option("compact")
-    p.get_by_label("Motion preference").select_option("reduced")
+    pick_choice(p.get_by_label("Graph density"), "compact")
+    pick_choice(p.get_by_label("Motion preference"), "reduced")
     p.reload()
     for name, value in [("theme","light"),("density","compact"),("motion","reduced")]:
         expect(html).to_have_attribute("data-"+name, value)
@@ -182,12 +183,16 @@ def main():
         target=Path(temp,"repograph")
         previous=Path(os.getenv("RG_UI_PREVIOUS",ROOT/"dist"))
         if os.getenv("RG_UI_PREVIOUS"):
-            for file,digest in [
-                ("index.html","dce2d3f62b2651205c563e8320cb7841f4375cec952c61673a556cdfc30b956d"),
-                ("repograph-sw.js","517be0bbbd502af1671771ba1f103000c3dda70a51d73095653697f6124594ae"),
-            ]:
-                assert hashlib.sha256((previous/file).read_bytes()).hexdigest()==digest
-            print("Verified original Phase 10 pair")
+            pairs = {
+                ("dce2d3f62b2651205c563e8320cb7841f4375cec952c61673a556cdfc30b956d",
+                 "517be0bbbd502af1671771ba1f103000c3dda70a51d73095653697f6124594ae"): "Phase 10",
+                ("b4466071d12b3a0accf7797542db7171852d855caf2d1490e26eb5be72d503fd",
+                 "51d199cef1d6fa8832627f07883ffc3d1bc9a1bb299a94b57a228ab2e712c36e"): "UI Phase 1",
+            }
+            pair = tuple(hashlib.sha256((previous/file).read_bytes()).hexdigest()
+                         for file in ("index.html","repograph-sw.js"))
+            assert pair in pairs, pair
+            print("Verified original",pairs[pair],"pair")
         shutil.copytree(previous,target)
         handler=functools.partial(ReleaseHandler,directory=temp)
         with ThreadingHTTPServer(("127.0.0.1",0),handler) as server:

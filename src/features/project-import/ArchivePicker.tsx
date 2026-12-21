@@ -1,3 +1,6 @@
+import { Input } from "@/shared/ui/controls/Input";
+import { Button } from "@/shared/ui/controls/Button";
+import { FileDrop } from "@/shared/ui/controls/FileDrop";
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { actions } from "@/shared/brand/actions";
@@ -23,7 +26,9 @@ export function ArchivePicker({
   isAnalyzing,
 }: ArchivePickerProps) {
   return (
-    <div
+    <FileDrop
+      active={isDragOver}
+      disabled={isAnalyzing}
       role="group"
       aria-label="Repository file import"
       onDragOver={(e) => {
@@ -39,7 +44,7 @@ export function ArchivePicker({
           : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/70 hover:bg-[var(--bg-raised)]/60"
       }`}
     >
-      <input
+      <Input
         ref={zipInputRef}
         type="file"
         accept=".zip,application/zip,application/x-zip-compressed"
@@ -49,7 +54,7 @@ export function ArchivePicker({
           e.currentTarget.value = "";
         }}
       />
-      <input
+      <Input
         ref={jsonInputRef}
         type="file"
         accept=".json,.repograph,application/json"
@@ -77,7 +82,8 @@ export function ArchivePicker({
         </div>
 
         <div className="flex flex-col gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-          <button
+          <Button
+            variant="primary"
             type="button"
             disabled={isAnalyzing}
             onClick={() => zipInputRef.current?.click()}
@@ -85,8 +91,8 @@ export function ArchivePicker({
           >
             <FontAwesomeIcon icon={actions.browse} />
             Select .ZIP Archive
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             disabled={isAnalyzing}
             onClick={() => jsonInputRef.current?.click()}
@@ -94,9 +100,9 @@ export function ArchivePicker({
           >
             <FontAwesomeIcon icon={faFileImport} />
             Import .repograph or JSON
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </FileDrop>
   );
 }

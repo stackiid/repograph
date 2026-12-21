@@ -1,0 +1,202 @@
+.ui-popup {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  z-index: 1200;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--connector);
+  border-radius: 12px;
+  max-width: calc(100vw - 16px);
+  max-height: 320px;
+  min-width: 0;
+  margin: 0;
+  padding: 5px;
+  box-shadow: var(--float-shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: 500 0.875rem/1.5 var(--reading);
+  text-transform: none;
+  letter-spacing: normal;
+  text-align: left;
+  animation: ui-reveal var(--hover-time) var(--ease);
+}
+.ui-popup [role="option"],
+.ui-popup [role="menuitem"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: 8px 12px;
+  width: 100%;
+  overflow-wrap: anywhere;
+  min-height: var(--row);
+  font: inherit;
+}
+.ui-popup [role="option"][aria-selected="true"] {
+  color: var(--action);
+  background: var(--selection);
+  font-weight: 650;
+}
+.ui-popup [role="option"] i {
+  flex: none;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(-45deg);
+}
+.ui-popup [role="option"][data-active],
+.ui-popup [role="menuitem"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+  outline: none;
+}
+@media (hover: hover) {
+  .ui-popup [role="option"]:not([aria-disabled]):hover,
+  .ui-popup [role="menuitem"]:enabled:hover {
+    background: var(--highlight);
+    color: var(--on-highlight);
+  }
+}
+@media (pointer: coarse) {
+  .ui-popup [role="option"],
+  .ui-popup [role="menuitem"] {
+    min-height: 44px;
+  }
+}
+.ui-popup [aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+@keyframes ui-reveal {
+  from {
+    opacity: 0;
+    translate: 0 -3px;
+  }
+}
+.ui-tip {
+  position: fixed;
+  inset: auto;
+  z-index: 1600;
+  max-width: min(325px, calc(100vw - 16px));
+  border-radius: 7px;
+  box-shadow: var(--float-shadow);
+  font: 530 0.8rem/1.5 var(--reading);
+  padding: 7px 12px;
+  color: var(--surface);
+  background: var(--ink);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.ui-ask {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 26px;
+  max-width: min(calc(100vw - 28px), 430px);
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  box-shadow: var(--float-shadow);
+  font: 400 0.925rem/1.6 var(--reading);
+  color: var(--ink);
+  background: var(--surface);
+}
+.ui-ask::backdrop,
+.ui-drawer-shade {
+  background: rgb(21 13 9 / 60%);
+  backdrop-filter: blur(3px);
+}
+body:has(.ui-ask[open]) {
+  overflow: hidden;
+}
+.ui-caution {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--highlight);
+  color: var(--on-highlight);
+  font-size: 19px;
+}
+.ui-ask h2 {
+  font-size: 1.3rem;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  font-weight: 680;
+  margin: 18px 0 12px;
+}
+.ui-ask strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ui-ask p {
+  color: var(--subtext);
+  margin: 5px 0 22px;
+}
+.ui-ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.ui-ask-actions button {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.ui-drawer-shade {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  z-index: 40;
+}
+.ui-drawer-shade[data-side="right"] {
+  justify-content: flex-end;
+}
+.ui-drawer {
+  background: var(--surface);
+  width: min(94vw, 390px);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--float-shadow);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.ui-drawer-top {
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+.ui-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+@media (max-width: 400px) {
+  .ui-ask {
+    padding: 20px;
+  }
+  .ui-ask-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .ui-ask-actions button {
+    width: 100%;
+  }
+}

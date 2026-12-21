@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #020b11b8;
+  background: #180e08b8;
   display: grid;
   place-items: center;
   padding: 12px;
@@ -188,10 +188,10 @@
   position: absolute;
 }
 .rg-image[data-paper="dark"] img {
-  background: #0b1116;
+  background: #231e1d;
 }
 .rg-image[data-paper="light"] img {
-  background: #f5f8fa;
+  background: #fff8ed;
 }
 .rg-image p {
   position: relative;

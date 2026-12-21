@@ -1,3 +1,7 @@
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { Button } from "@/shared/ui/controls/Button";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { useMemo, useState } from "react";
 import { reuseMap, matchesComponent } from "@/core/design/reuseMap";
 import { propReader } from "@/core/design/propEvidence";
@@ -25,7 +29,9 @@ export function DesignPanel(nav: InsightProps) {
         spread values can change what renders. Template consumers outside JSX are not indexed.
       </p>
       {(!graph.optionsUsed.includeSymbolEdges || !graph.references) && (
-        <p role="status">Reanalyze with symbol indexing enabled for usage links.</p>
+        <Notification as="p" role="status">
+          Reanalyze with symbol indexing enabled for usage links.
+        </Notification>
       )}
       <div className="rg-summary" aria-label="Relationship totals">
         <span>{data.rows.length} candidates</span>
@@ -34,7 +40,7 @@ export function DesignPanel(nav: InsightProps) {
       </div>
       <label>
         Find component or consumer
-        <input
+        <SearchField
           type="search"
           value={query}
           maxLength={150}
@@ -47,13 +53,13 @@ export function DesignPanel(nav: InsightProps) {
             items={rows}
             empty="No matching component definitions."
             render={(g) => (
-              <button aria-pressed={g === current} onClick={() => choose(g.definition.symbol.id)}>
+              <Button aria-pressed={g === current} onClick={() => choose(g.definition.symbol.id)}>
                 <strong>{g.definition.symbol.name}</strong>
                 <small>{g.definition.file.path}</small>
                 <span>
                   {g.consumers.size} consumer files · {g.sites.length} sites
                 </span>
-              </button>
+              </Button>
             )}
           />
         </div>
@@ -78,14 +84,14 @@ export function DesignPanel(nav: InsightProps) {
           </div>
         )}
       </div>
-      <details>
+      <Disclosure>
         <summary>Unassigned JSX sites ({data.unknown.length})</summary>
         <Records
           items={data.unknown}
           render={(site) => <UsageEvidence key={site.ref.id} site={site} nav={nav} read={read} />}
         />
-      </details>
-      <details>
+      </Disclosure>
+      <Disclosure>
         <summary>Framework declarations ({data.adapters.length})</summary>
         <Records
           items={data.adapters}
@@ -102,7 +108,7 @@ export function DesignPanel(nav: InsightProps) {
             </>
           )}
         />
-      </details>
+      </Disclosure>
     </>
   );
 }

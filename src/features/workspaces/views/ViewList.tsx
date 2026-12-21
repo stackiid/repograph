@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import type { SavedView } from "@/core/persistence/views/schema";
 import { layouts } from "@/core/graph/layoutEngine";
 export function ViewList({
@@ -18,9 +19,9 @@ export function ViewList({
         <article key={view.name} className="ws-project">
           <div className="ws-row">
             <h4>{view.name}</h4>
-            <button onClick={() => apply(view)}>Apply</button>
-            <button onClick={() => edit(view)}>Edit</button>
-            <button onClick={() => remove(view)}>Delete</button>
+            <Button onClick={() => apply(view)}>Apply</Button>
+            <Button onClick={() => edit(view)}>Edit</Button>
+            <Button onClick={() => remove(view)}>Delete</Button>
           </div>
           <p>
             {layouts[view.layout]} · {view.filter.searchQuery || "No search"} ·{" "}

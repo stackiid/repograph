@@ -1,4 +1,5 @@
-import { nextTab } from "../accessibility/tabKeys";
+import { Button } from "@/shared/ui/controls/Button";
+import { Tabs } from "@/shared/ui/navigation/Tabs";
 import { createInitialFilterState } from "./defaultFilters";
 import { CodePanel } from "./panels/CodePanel";
 
@@ -158,22 +159,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       className="h-full flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border-default)] select-none"
     >
       {/* Top Mode Tabs */}
-      <div
-        role="tablist"
-        onKeyDown={(event) => {
-          const controls = [
-            ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-          ];
-          const index = nextTab(
-            event.key,
-            controls.findIndex((el) => el === event.target),
-            controls.length,
-          );
-          if (index === null) return;
-          event.preventDefault();
-          controls[index].focus();
-          controls[index].click();
-        }}
+      <Tabs
         aria-label="Sidebar sections"
         className="grid grid-cols-4 border-b border-[var(--border-default)] bg-[var(--bg-raised)]/50 px-1.5 pt-1.5 gap-1"
       >
@@ -192,7 +178,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         ).map((tab) => {
           const active = activeTab === tab.id;
           return (
-            <button
+            <Button
+              variant="tab"
               key={tab.id}
               role="tab"
               id={"sidebar-" + tab.id}
@@ -214,10 +201,10 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   {tab.badge}
                 </span>
               )}
-            </button>
+            </Button>
           );
         })}
-      </div>
+      </Tabs>
 
       <div
         className="flex flex-1 min-h-0 flex-col"

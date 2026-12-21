@@ -1,3 +1,7 @@
+import { Button } from "@/shared/ui/controls/Button";
+import { Form } from "@/shared/ui/controls/Form";
+import { Input } from "@/shared/ui/controls/Input";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useState } from "react";
 import type { Exploration } from "@/core/contracts/types";
 import { bookmark, pin, removeBookmark } from "./history";
@@ -21,10 +25,10 @@ export function NavigationPanel({
     [message, say] = useState("");
   const target = editing ? nav.bookmarks.find((b) => b.name === editing)?.id : selected;
   const link = (id: string, label: string) => (
-    <button disabled={!ids.has(id)} onClick={() => jump(id)}>
+    <Button disabled={!ids.has(id)} onClick={() => jump(id)}>
       {label}
       {ids.has(id) ? "" : " (missing)"}
-    </button>
+    </Button>
   );
   return (
     <>
@@ -34,14 +38,14 @@ export function NavigationPanel({
       </p>
       <h3>{selected || "Select a file first"}</h3>
       {selected && (
-        <button
+        <Button
           disabled={nav.pins.length >= 100 && !nav.pins.includes(selected)}
           onClick={() => setNav(pin(nav, selected))}
         >
           {nav.pins.includes(selected) ? "Unpin selection" : "Pin selection"}
-        </button>
+        </Button>
       )}
-      <form
+      <Form
         onSubmit={(e) => {
           e.preventDefault();
           if (!target) return;
@@ -60,11 +64,13 @@ export function NavigationPanel({
       >
         <label>
           Bookmark name
-          <input maxLength={80} value={name} onChange={(e) => change(e.target.value)} />
+          <Input maxLength={80} value={name} onChange={(e) => change(e.target.value)} />
         </label>
-        <button disabled={!target || !name.trim()}>{editing ? "Save name" : "Add bookmark"}</button>
+        <Button type="submit" disabled={!target || !name.trim()}>
+          {editing ? "Save name" : "Add bookmark"}
+        </Button>
         {editing && (
-          <button
+          <Button
             type="button"
             onClick={() => {
               edit(undefined);
@@ -72,15 +78,17 @@ export function NavigationPanel({
             }}
           >
             Cancel rename
-          </button>
+          </Button>
         )}
-      </form>
-      <p role="status">{message}</p>
+      </Form>
+      <Notification as="p" role="status">
+        {message}
+      </Notification>
       <h3>Bookmarks ({nav.bookmarks.length}/100)</h3>
       {nav.bookmarks.map((b) => (
         <div className="explore-row" key={b.name}>
           {link(b.id, b.name + " · " + b.id)}
-          <button
+          <Button
             aria-label={"Rename " + b.name}
             onClick={(e) => {
               edit(b.name);
@@ -89,8 +97,8 @@ export function NavigationPanel({
             }}
           >
             Rename
-          </button>
-          <button
+          </Button>
+          <Button
             aria-label={"Remove " + b.name}
             onClick={() => {
               setNav(removeBookmark(nav, b.name));
@@ -102,30 +110,30 @@ export function NavigationPanel({
             }}
           >
             Remove
-          </button>
+          </Button>
         </div>
       ))}
       <h3>Pins ({nav.pins.length}/100)</h3>
       {nav.pins.map((id) => (
         <div className="explore-row" key={id}>
           {link(id, id)}
-          <button onClick={() => setNav(pin(nav, id))}>Unpin</button>
+          <Button onClick={() => setNav(pin(nav, id))}>Unpin</Button>
         </div>
       ))}
       <h3>History ({nav.history.length}/100)</h3>
       {nav.history.length > 0 && (
-        <button onClick={() => setNav({ ...nav, history: [], cursor: 0 })}>Clear history</button>
+        <Button onClick={() => setNav({ ...nav, history: [], cursor: 0 })}>Clear history</Button>
       )}
       {nav.history
         .map((id, i) => (
           <div key={i}>
-            <button
+            <Button
               disabled={!ids.has(id)}
               aria-current={i === nav.cursor ? "step" : undefined}
               onClick={() => travel(i)}
             >
               {i + 1}. {id} {i === nav.cursor ? "(current)" : ""}
-            </button>
+            </Button>
           </div>
         ))
         .reverse()}

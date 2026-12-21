@@ -1,3 +1,8 @@
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Input as FileInput } from "@/shared/ui/controls/Input";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useRef, useState, useEffect } from "react";
 import type { ProjectGraph, SavedWorkspaceRecord } from "@/core/contracts/types";
 import type { ComparisonResult, Input } from "@/core/comparison/job";
@@ -20,25 +25,25 @@ function Snapshot({
     <div>
       <label>
         {label}
-        <select
+        <Select
           value={value}
-          onChange={(e) => {
-            const v = e.target.value;
+          onValueChange={(choiceValue) => {
+            const v = choiceValue;
             pick(v);
             update(v === "active" ? graph : saved.find((r) => "saved:" + r.id === v)?.graph);
           }}
         >
-          <option value="active">Current · {graph.name}</option>
-          <option value="json">Open JSON or .repograph</option>
+          <Choice value="active">Current · {graph.name}</Choice>
+          <Choice value="json">Open JSON or .repograph</Choice>
           {saved.map((r) => (
-            <option key={r.id} value={"saved:" + r.id}>
+            <Choice key={r.id} value={"saved:" + r.id}>
               {r.name} · {r.savedAt}
-            </option>
+            </Choice>
           ))}
-        </select>
+        </Select>
       </label>
       {value === "json" && (
-        <input
+        <FileInput
           type="file"
           aria-label={label + " JSON"}
           accept=".json,.repograph,application/json"
@@ -52,12 +57,12 @@ function DifferenceList({ name, rows }: { name: string; rows: string[] }) {
   const [open, set] = useState(false);
   if (!rows.length) return <p>{name} (0)</p>;
   return (
-    <details onToggle={(e) => set(e.currentTarget.open)}>
+    <Disclosure onToggle={(e) => set(e.currentTarget.open)}>
       <summary>
         {name} ({rows.length})
       </summary>
       {open && <Records items={rows} render={(s) => <code>{s}</code>} />}
-    </details>
+    </Disclosure>
   );
 }
 export function ComparePanel(props: Projects) {
@@ -129,15 +134,19 @@ export function ComparePanel(props: Projects) {
         />
       </div>
       <div className="ins-actions">
-        <button disabled={busy || !before || !after} onClick={compare}>
+        <Button disabled={busy || !before || !after} onClick={compare}>
           Compare snapshots
-        </button>
-        {busy && <button onClick={() => reset("Comparison cancelled.")}>Cancel comparison</button>}
-        <span role="status">
+        </Button>
+        {busy && <Button onClick={() => reset("Comparison cancelled.")}>Cancel comparison</Button>}
+        <Notification as="span" role="status">
           {status || (!error && (!before || !after) ? "Choose both snapshots to continue." : "")}
-        </span>
+        </Notification>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Notification as="p" role="alert">
+          {error}
+        </Notification>
+      )}
       {result && (
         <>
           <h3>

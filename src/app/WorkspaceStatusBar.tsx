@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSyncAlt } from "@fortawesome/free-solid-svg-icons";
 import { type GraphFilterState, type LayoutMode, type ProjectGraph } from "@/core/contracts/types";
@@ -43,7 +44,7 @@ export function WorkspaceStatusBar({
 
       <div className="flex items-center gap-3 shrink-0">
         {activeGraph.summary.cycleCount > 0 && (
-          <button
+          <Button
             type="button"
             onClick={() => {
               setLeftTab("health");
@@ -54,11 +55,11 @@ export function WorkspaceStatusBar({
             <FontAwesomeIcon icon={faSyncAlt} className="text-[9px]" />
             {activeGraph.summary.cycleCount}{" "}
             {activeGraph.summary.cycleCount === 1 ? "cycle" : "cycles"}
-          </button>
+          </Button>
         )}
 
         {activeGraph.summary.unresolvedLocalCount > 0 && (
-          <button
+          <Button
             type="button"
             onClick={() => {
               setLeftTab("health");
@@ -67,7 +68,7 @@ export function WorkspaceStatusBar({
             className="text-[var(--status-error)] hover:underline cursor-pointer"
           >
             {activeGraph.summary.unresolvedLocalCount} unresolved
-          </button>
+          </Button>
         )}
 
         <span className="text-[var(--text-muted)] hidden md:inline">

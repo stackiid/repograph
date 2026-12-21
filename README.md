@@ -4,6 +4,12 @@ Explore a repository as a dependency graph in your browser. Choose a local ZIP, 
 
 See the [Phase 10 release notes](docs/release/RELEASE_NOTES.md) and [supported scope and limitations](docs/release/KNOWN_LIMITATIONS.md).
 
+## UI Phase 2
+
+The working app now uses warm charcoal and ivory themes, orange-red actions and amber highlights. Shared controls handle forms, selections, dialogs, feedback and keyboard navigation. The device theme is used until the user overrides it. See [UI Phase 2](docs/release/UI_02_REPORT.md) and the [interaction guide](docs/ui/INTERACTIONS.md).
+
+Build and serve the review as shown below. Open `http://127.0.0.1:4173/repograph/controls/` for the isolated gallery. The production analyzer remains under `dist/`.
+
 ## UI Phase 1
 
 The working application keeps its Phase 10 entry. Its new foundation includes the identity, device-aware theme and shared type and graph styles. See the [phase report](docs/release/UI_01_REPORT.md), [brand and permissions](docs/ui/BRAND.md), [route rehearsal](docs/ui/ROUTES.md), [feature and command ledger](docs/ui/COVERAGE.md) and [source inventory](docs/release/CHANGES_UI_01.md).

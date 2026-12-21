@@ -6,7 +6,7 @@
   --control-radius: 8px;
   --panel-radius: 16px;
   --row: 2.5rem;
-  --float-shadow: 0 10px 30px rgb(11 42 31 / 14%);
+  --float-shadow: 0 10px 30px rgb(48 25 8 / 14%);
 }
 [data-theme="dark"] {
   --float-shadow: 0 10px 30px rgb(0 0 0 / 35%);

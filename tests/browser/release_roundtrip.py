@@ -1,3 +1,4 @@
+from ui_controls import decide
 """Exercise real file pickers and downloads without an external service."""
 import io
 import json
@@ -70,8 +71,8 @@ def legacy_roundtrip(page, url):
     expect(button(page, "Source Preview")).to_be_disabled()
     # Imported snapshots retain IDs. Declining replacement must keep the local source copy.
     prompts = []
-    page.once("dialog", lambda dialog: (prompts.append(dialog.message), dialog.dismiss()))
     button(page, "Save").press("Enter")
+    prompts.append(decide(page,False,"Replace this local project"))
     assert len(prompts) == 1 and "Replace" in prompts[0]
     button(page, "Import Another").press("Enter")
     expect(page.get_by_role("region", name="Project dashboard")).to_contain_text("Includes source")

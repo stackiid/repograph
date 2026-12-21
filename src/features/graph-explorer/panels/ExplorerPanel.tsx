@@ -1,10 +1,16 @@
+import { Checkbox } from "@/shared/ui/controls/Checkbox";
+import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Button } from "@/shared/ui/controls/Button";
 import { compileSearch } from "@/core/graph/search";
 import { evidenceStates } from "@/core/analysis/evidence";
 import type { FolderRecord } from "@/core/contracts/types";
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faCheckSquare,
   faChevronDown,
   faChevronRight,
   faCompressAlt,
@@ -12,7 +18,6 @@ import {
   faFolder,
   faFolderOpen,
   faSearch,
-  faSquare,
   faSyncAlt,
   faTimes,
 } from "@fortawesome/free-solid-svg-icons";
@@ -73,7 +78,7 @@ export function ExplorerPanel({
     });
   }, [filesByDirectory, limit]);
   return (
-    <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
+    <ScrollArea className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
       {/* Search + Quick Toggles */}
       <div className="p-3 space-y-2.5">
         <div className="relative">
@@ -81,7 +86,7 @@ export function ExplorerPanel({
             icon={faSearch}
             className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[var(--text-muted)]"
           />
-          <input
+          <SearchField
             type="search"
             maxLength={256}
             aria-label="Filter graph by path, symbol, route or evidence state"
@@ -91,29 +96,29 @@ export function ExplorerPanel({
             className="w-full pl-8 pr-7 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
           {filter.searchQuery && (
-            <button
+            <IconButton
               type="button"
               aria-label="Clear search query"
               onClick={() => onUpdateFilter((prev) => ({ ...prev, searchQuery: "" }))}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <FontAwesomeIcon icon={faTimes} className="text-xs" />
-            </button>
+            </IconButton>
           )}
         </div>
 
         {error ? (
-          <p role="alert" className="text-xs">
+          <Notification as="p" role="alert" className="text-xs">
             {error}
-          </p>
+          </Notification>
         ) : (
           !filesByDirectory.length && (
-            <p role="status" className="text-xs">
+            <Notification as="p" role="status" className="text-xs">
               No matching files. Clear the query to try again.
-            </p>
+            </Notification>
           )
         )}
-        <details className="text-xs text-[var(--text-secondary)]">
+        <Disclosure className="text-xs text-[var(--text-secondary)]">
           <summary className="cursor-pointer">Search help</summary>
           <p className="my-1">Combine up to 12 conditions with spaces. Quote phrases. Example</p>
           <code>lang:typescript name:api in:&gt;=1</code>
@@ -123,12 +128,12 @@ export function ExplorerPanel({
             matches either endpoint.
           </p>
           <p>Tree results use the query. The canvas also applies the toggles below.</p>
-        </details>
-        <details className="text-xs text-[var(--text-secondary)]">
+        </Disclosure>
+        <Disclosure className="text-xs text-[var(--text-secondary)]">
           <summary className="cursor-pointer">Filter by evidence</summary>
           {Object.entries(evidenceStates).map(([state, explanation]) => (
             <p key={state} className="mt-2">
-              <button
+              <Button
                 type="button"
                 className="underline font-mono"
                 onClick={() =>
@@ -136,13 +141,13 @@ export function ExplorerPanel({
                 }
               >
                 state:{state}
-              </button>{" "}
+              </Button>{" "}
               {explanation}
             </p>
           ))}
-        </details>
+        </Disclosure>
         <div className="flex flex-wrap gap-1.5">
-          <button
+          <Button
             type="button"
             aria-pressed={filter.onlyCycles}
             onClick={() =>
@@ -159,9 +164,9 @@ export function ExplorerPanel({
             }`}
           >
             Cycles ({graph.summary.cycleCount})
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
             aria-pressed={filter.onlyOrphans}
             onClick={() =>
@@ -178,9 +183,9 @@ export function ExplorerPanel({
             }`}
           >
             Orphans ({graph.summary.orphanCandidateCount})
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
             aria-pressed={filter.hideIsolated}
             onClick={() => onUpdateFilter((p) => ({ ...p, hideIsolated: !p.hideIsolated }))}
@@ -191,7 +196,7 @@ export function ExplorerPanel({
             }`}
           >
             Hide Isolated
-          </button>
+          </Button>
 
           {(filter.searchQuery ||
             filter.onlyCycles ||
@@ -202,13 +207,13 @@ export function ExplorerPanel({
             filter.selectedDirectories.length > 0 ||
             filter.enabledRelationshipKinds.length !== ALL_RELATIONSHIP_KINDS.length ||
             filter.collapsedDirectories.length > 0) && (
-            <button
+            <Button
               type="button"
               onClick={onResetFilters}
               className="px-2 py-0.5 rounded text-[10px] font-mono text-[var(--accent-primary)] hover:underline cursor-pointer"
             >
               Reset all
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -222,7 +227,7 @@ export function ExplorerPanel({
           {extensionsSummary.map(([ext, count]) => {
             const selected = filter.selectedExtensions.includes(ext);
             return (
-              <button
+              <Button
                 key={ext}
                 type="button"
                 aria-pressed={selected}
@@ -234,7 +239,7 @@ export function ExplorerPanel({
                 }`}
               >
                 {ext} <span>{count}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -250,33 +255,24 @@ export function ExplorerPanel({
             const meta = RELATIONSHIP_VISUAL_META[kind];
             const enabled = filter.enabledRelationshipKinds.includes(kind);
             return (
-              <button
+              <label
                 key={kind}
-                type="button"
-                role="checkbox"
-                aria-checked={enabled}
-                onClick={() => toggleRelationshipKind(kind)}
-                className="flex items-center justify-between px-2 py-1 rounded hover:bg-[var(--bg-hover)] text-left text-xs cursor-pointer"
+                className="flex items-center justify-between gap-2 px-2 py-1 rounded hover:bg-[var(--bg-hover)] text-left text-xs cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <FontAwesomeIcon
-                    icon={enabled ? faCheckSquare : faSquare}
-                    className={
-                      enabled
-                        ? "text-[var(--accent-primary)] text-xs"
-                        : "text-[var(--text-muted)] text-xs"
-                    }
-                  />
-                  <span
-                    className={enabled ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}
-                  >
-                    {meta.label}
-                  </span>
+                <Checkbox checked={enabled} onChange={() => toggleRelationshipKind(kind)} />
+                <span
+                  className={
+                    enabled
+                      ? "flex-1 text-[var(--text-primary)]"
+                      : "flex-1 text-[var(--text-muted)]"
+                  }
+                >
+                  {meta.label}
                 </span>
                 <span className="font-mono text-[10px] text-[var(--text-muted)]">
                   {kindCounts[kind]}
                 </span>
-              </button>
+              </label>
             );
           })}
         </div>
@@ -291,9 +287,9 @@ export function ExplorerPanel({
 
         <div className="space-y-1">
           {filesByDirectory.reduce((s, d) => s + d.files.length, 0) > limit && (
-            <button className="underline text-xs" onClick={() => setLimit(limit + 150)}>
+            <Button className="underline text-xs" onClick={() => setLimit(limit + 150)}>
               Show 150 more files
-            </button>
+            </Button>
           )}
           {page.map(({ directory: dir, files, total }) => {
             const isOpen = expandedDirs[dir] ?? true;
@@ -303,7 +299,7 @@ export function ExplorerPanel({
             return (
               <div key={dir} className="space-y-0.5">
                 <div className="flex items-center justify-between gap-1 group rounded hover:bg-[var(--bg-hover)] pr-1">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setExpandedDirs((prev) => ({ ...prev, [dir]: !isOpen }))}
                     className="flex-1 flex items-center gap-1.5 py-1 px-1.5 text-left min-w-0 cursor-pointer"
@@ -322,10 +318,10 @@ export function ExplorerPanel({
                     <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0">
                       ({total})
                     </span>
-                  </button>
+                  </Button>
 
                   {dir !== "." && (
-                    <button
+                    <IconButton
                       type="button"
                       onClick={() => toggleFoldDirectoryInGraph(dir)}
                       title={
@@ -341,7 +337,7 @@ export function ExplorerPanel({
                       }`}
                     >
                       <FontAwesomeIcon icon={isFoldedInGraph ? faExpandAlt : faCompressAlt} />
-                    </button>
+                    </IconButton>
                   )}
                 </div>
 
@@ -351,7 +347,7 @@ export function ExplorerPanel({
                       const cat = CATEGORY_VISUAL_META[f.category];
                       const selected = f.id === selectedNodeId;
                       return (
-                        <button
+                        <Button
                           key={f.id}
                           type="button"
                           onClick={() => onSelectNode(f.id)}
@@ -373,10 +369,11 @@ export function ExplorerPanel({
                             <FontAwesomeIcon
                               icon={faSyncAlt}
                               className="text-[9px] text-[var(--status-warning)] shrink-0"
-                              title="In circular dependency"
+                              data-hint="In circular dependency"
+                              aria-label="In circular dependency"
                             />
                           )}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -404,6 +401,6 @@ export function ExplorerPanel({
           ))}
         </div>
       )}
-    </div>
+    </ScrollArea>
   );
 }

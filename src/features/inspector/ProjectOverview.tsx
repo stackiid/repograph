@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import type { ProjectGraph } from "@/core/contracts/types";
 import type { FileNode } from "@/core/contracts/types";
 
@@ -68,7 +69,7 @@ export function ProjectOverview({ graph, entryNodes, onSelectNode }: ProjectOver
           </div>
           <div className="space-y-1">
             {entryNodes.map((n) => (
-              <button
+              <Button
                 key={n.id}
                 type="button"
                 onClick={() => onSelectNode(n.id)}
@@ -80,7 +81,7 @@ export function ProjectOverview({ graph, entryNodes, onSelectNode }: ProjectOver
                 <span className="font-mono text-[10px] text-[var(--accent-primary)] shrink-0 ml-2">
                   out:{n.metrics.fanOut}
                 </span>
-              </button>
+              </Button>
             ))}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import { useState, type ReactNode } from "react";
 import type { ProjectGraph, FileNode } from "@/core/contracts/types";
 import { readSource } from "@/core/source/document";
@@ -21,12 +22,12 @@ export function Location({
   const available = !!line && readSource(nav.graph, id) !== undefined;
   return (
     <div className="ins-actions">
-      <button onClick={() => nav.select(id)}>{id}</button>
+      <Button onClick={() => nav.select(id)}>{id}</Button>
       {line !== undefined && (
-        <button disabled={!available} onClick={() => nav.source(id, line)}>
+        <Button disabled={!available} onClick={() => nav.source(id, line)}>
           {available ? "Source" : "Source unavailable"} · L{line}
           {column ? ":" + column : ""}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -50,9 +51,9 @@ export function Records<T>({
         </div>
       ))}
       {limit < items.length && (
-        <button onClick={() => more(limit + 40)}>
+        <Button onClick={() => more(limit + 40)}>
           Show more ({items.length - limit} remaining)
-        </button>
+        </Button>
       )}
     </>
   );

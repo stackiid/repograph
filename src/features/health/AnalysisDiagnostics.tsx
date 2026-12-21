@@ -1,8 +1,9 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { maskText } from "@/core/security/secretScanner";
 import type { DiagnosticItem } from "@/core/contracts/types";
 export function AnalysisDiagnostics({ items }: { items: DiagnosticItem[] }) {
   return (
-    <details
+    <Disclosure
       className="p-3 text-xs break-words"
       open={items.some((d) => d.severity === "error") || undefined}
     >
@@ -21,6 +22,6 @@ export function AnalysisDiagnostics({ items }: { items: DiagnosticItem[] }) {
         ))}
       </ul>
       {items.length > 100 && <p>Showing the first 100. The snapshot includes all diagnostics.</p>}
-    </details>
+    </Disclosure>
   );
 }

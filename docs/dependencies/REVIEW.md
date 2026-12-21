@@ -1,4 +1,12 @@
-# Phase 8 dependency review
+# Dependency review
+
+## UI Phase 2 update
+
+16 December 2026. The locked total is now 242 entries. `motion@15.0.3` is an exact direct production dependency. The lock adds `framer-motion@15.0.3`, `motion-dom@15.0.3` and `motion-utils@15.0.0` transitively. Each declares MIT and no installation script. The production and review builds carry the licenses. See the [inventory](INVENTORY.md).
+
+Import only `motion/mini` for short, interruptible panel entrances. Retain the local CSS transitions and direct landing animation on their own elements. No duplicate runtime or animation library for the future Home illustration was added. The external verification record includes the whole build size change. Lock and script checks are separate from live vulnerability auditing.
+
+## Historical Phase 8 dependency review
 
 Reviewed 13 December 2026 using Node 24.24.0 and npm 11.21.3. See the [complete inventory](INVENTORY.md). The lock contains 238 entries, with 52 production and 186 development entries including optional platforms. A clean Linux x86-64 install selected 164 packages. The manifest has 14 production and 11 development dependencies, all at exact versions.
 

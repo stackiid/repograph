@@ -19,7 +19,7 @@ it("renders custom title, notes, dimensions, theme, labels, spacing and backgrou
   expect(svg).toContain("&lt;Header&gt;");
   expect(svg).toContain("John &amp; Kim");
   expect(svg).toContain("src/a.ts");
-  expect(svg).toContain("#17252d");
+  expect(svg).toContain("#1b1918");
   expect(svg).not.toContain("Dashed =");
   expect(svg).not.toContain('width="100%"');
   const compact = generateStandaloneSvg(g.name, g.nodes, g.edges, "tree", { spacing: 1 });

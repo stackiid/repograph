@@ -27,11 +27,6 @@
   gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
 }
-.rg-settings select {
-  display: block;
-  width: 100%;
-  margin-top: 5px;
-}
 html[data-size="large"] {
   font-size: 112.5%;
 }

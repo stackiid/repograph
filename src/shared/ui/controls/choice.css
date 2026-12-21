@@ -1,0 +1,112 @@
+:root input[data-choice][type] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  width: 19px;
+  min-width: 19px;
+  height: 19px;
+  min-height: 19px;
+  padding: 0;
+  border: 1.5px solid var(--connector);
+  border-radius: 5px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color var(--hover-time),
+    border-color var(--hover-time);
+}
+:root input[data-choice][type]:checked {
+  background: var(--action);
+  border-color: var(--action);
+}
+[data-choice="check"]:checked::before {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--on-action);
+  border-bottom: 2px solid var(--on-action);
+  transform: translateY(-1px) rotate(-45deg);
+}
+:root input[data-choice="radio"][type] {
+  border-radius: 50%;
+}
+[data-choice="radio"]:checked::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--on-action);
+  border-radius: 50%;
+}
+:root input[data-choice="switch"][type] {
+  width: 40px;
+  min-width: 40px;
+  height: 23px;
+  min-height: 23px;
+  border-radius: 16px;
+}
+[data-choice="switch"]::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: var(--connector);
+  border-radius: 50%;
+  transform: translateX(-8px);
+  transition: transform var(--hover-time) var(--ease);
+}
+[data-choice="switch"]:checked::before {
+  background: var(--on-action);
+  transform: translateX(8px);
+}
+:root input[data-choice][type]:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+:root input[data-slider] {
+  appearance: none;
+  min-height: 32px;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+}
+[data-slider]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 5px;
+  background: var(--connector);
+}
+[data-slider]::-moz-range-track {
+  height: 6px;
+  border-radius: 5px;
+  background: var(--connector);
+}
+[data-slider]::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--action);
+  box-shadow: 0 0 0 1px var(--action);
+}
+[data-slider]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--action);
+  box-shadow: 0 0 0 1px var(--action);
+}
+label:has(> [data-choice]) {
+  cursor: pointer;
+  min-height: 24px;
+}
+@media (pointer: coarse) {
+  label:has(> [data-choice]) {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

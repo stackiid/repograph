@@ -1,3 +1,6 @@
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { Button } from "@/shared/ui/controls/Button";
+import { Notification } from "@/shared/ui/feedback/Notification";
 import { useEffect, useState } from "react";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import type { ProjectGraph } from "@/core/contracts/types";
@@ -50,7 +53,7 @@ export function ArchitectureDialog({ graph, close, apply, inspect, source }: Pro
     : undefined;
   return (
     <div className="ar-backdrop">
-      <div
+      <Dialog
         ref={ref}
         className="ar-panel"
         role="dialog"
@@ -62,21 +65,21 @@ export function ArchitectureDialog({ graph, close, apply, inspect, source }: Pro
             <h2 id="ar-heading">Architecture health</h2>
             <p>{graph.name} · Full project</p>
           </div>
-          <button className="ar-button" onClick={close} aria-label="Close architecture dashboard">
+          <Button className="ar-button" onClick={close} aria-label="Close architecture dashboard">
             Close
-          </button>
+          </Button>
         </header>
         <nav aria-label="Architecture views">
           {screens.map((s) => (
-            <button key={s} aria-pressed={screen === s} onClick={() => page(s)}>
+            <Button key={s} aria-pressed={screen === s} onClick={() => page(s)}>
               {s}
-            </button>
+            </Button>
           ))}
         </nav>
         {state.error ? (
-          <div role="alert" className="ar-body">
+          <Notification as="div" role="alert" className="ar-body">
             <p>{state.error}</p>
-            <button
+            <Button
               className="ar-button"
               onClick={() => {
                 setState({});
@@ -84,15 +87,19 @@ export function ArchitectureDialog({ graph, close, apply, inspect, source }: Pro
               }}
             >
               Retry analysis
-            </button>
-          </div>
+            </Button>
+          </Notification>
         ) : !nav ? (
-          <p className="ar-body" role="status">
+          <Notification as="p" className="ar-body" role="status">
             Calculating architecture metrics…
-          </p>
+          </Notification>
         ) : (
           <>
-            {data?.graph !== graph && <p role="status">Updating results…</p>}
+            {data?.graph !== graph && (
+              <Notification as="p" role="status">
+                Updating results…
+              </Notification>
+            )}
             <div className="ar-body" key={screen} hidden={screen === "Rules"}>
               {!graph.nodes.length ? (
                 <p>
@@ -116,7 +123,7 @@ export function ArchitectureDialog({ graph, close, apply, inspect, source }: Pro
             </div>
           </>
         )}
-      </div>
+      </Dialog>
     </div>
   );
 }

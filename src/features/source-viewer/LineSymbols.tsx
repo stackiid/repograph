@@ -1,3 +1,5 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Button } from "@/shared/ui/controls/Button";
 import { useMemo, useState } from "react";
 import type { ProjectGraph, FileNode } from "@/core/contracts/types";
 import { navigationIndex } from "@/core/symbols/navigation";
@@ -12,7 +14,7 @@ export function LineSymbols({ graph, file, line, open }: Props) {
   const index = useMemo(() => navigationIndex(graph), [graph]);
   const [expanded, show] = useState(false);
   return (
-    <details onToggle={(e) => show(e.currentTarget.open)}>
+    <Disclosure onToggle={(e) => show(e.currentTarget.open)}>
       <summary>Definitions and references on line {line}</summary>
       {expanded && (
         <Locations
@@ -24,7 +26,7 @@ export function LineSymbols({ graph, file, line, open }: Props) {
           open={open}
         />
       )}
-    </details>
+    </Disclosure>
   );
 }
 function Locations({
@@ -101,7 +103,7 @@ function Locations({
       )}
       {links.slice(0, limit).map((r, i) =>
         r.id !== undefined && r.line !== undefined ? (
-          <button
+          <Button
             key={i}
             disabled={readSource(graph, r.id) === undefined}
             onClick={() => {
@@ -110,12 +112,12 @@ function Locations({
           >
             {r.text}
             {readSource(graph, r.id) === undefined ? " (source unavailable)" : ""}
-          </button>
+          </Button>
         ) : (
           <p key={i}>{r.text}</p>
         ),
       )}
-      {limit < links.length && <button onClick={() => more(limit + 40)}>More locations</button>}
+      {limit < links.length && <Button onClick={() => more(limit + 40)}>More locations</Button>}
     </div>
   );
 }

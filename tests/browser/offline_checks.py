@@ -1,3 +1,4 @@
+from ui_controls import decide
 """Exercise the generated worker at a subpath with two verified HTML revisions."""
 import hashlib
 from phase01 import upload, repository, expect, axe
@@ -74,11 +75,11 @@ def check_offline(page,url,target):
     settings()
     button("Repair offline copy").click()
     expect(panel).to_contain_text("Offline launch is ready",timeout=30000)
-    page.once("dialog",lambda d:d.dismiss())
     button("Clear offline cache").click()
+    decide(page, False, "Clear offline cache")
     assert len(manifest())==2
-    page.once("dialog",lambda d:d.accept())
     button("Clear offline cache").click()
+    decide(page, True, "Clear offline cache")
     expect(panel).to_contain_text("Offline launch is off")
     assert not installed() and manifest()==[["unrelated-app",[]]], manifest()
     esc()

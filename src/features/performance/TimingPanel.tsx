@@ -1,3 +1,4 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { stageNames, type Stage, type Timings } from "@/core/performance/session";
 import "./performance.css";
 export function TimingPanel({ data }: { data: Timings }) {
@@ -21,7 +22,7 @@ export function TimingPanel({ data }: { data: Timings }) {
           );
         })}
       </dl>
-      <details>
+      <Disclosure>
         <summary>How to read these times</summary>
         <p>
           Graph construction measures edge assembly within resolution. Rendering spans the end of
@@ -32,7 +33,7 @@ export function TimingPanel({ data }: { data: Timings }) {
           Try a file query, Code search, Save or a generated JSON, bundle, CSV, Markdown or PNG
           download. Reopen this panel to refresh. Export ends at the browser download request.
         </p>
-      </details>
+      </Disclosure>
     </section>
   );
 }

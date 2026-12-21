@@ -2,6 +2,12 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-16 - UI Phase 2
+
+- Applied golden highlights, orange-red actions and paths, warm charcoal panels and light ivory to the interface, icon family, diagrams and printable reports.
+- Replaced 33 native selects and 11 blocking confirmations. Added keyboard and touch controls, validation, motion preferences and an isolated component gallery.
+- Preserved the analyzer entry, storage, exports and offline scope. Added browser comparisons and release checks. See the [phase report](docs/release/UI_02_REPORT.md).
+
 ## 2026-12-16 - UI Phase 1
 
 - Introduced the seven-node mark, local typefaces, warm color roles, graph label and edge adjustments, a device-aware first run and a focusable saved-project bookmark.

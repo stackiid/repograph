@@ -1,3 +1,6 @@
+import { Form } from "@/shared/ui/controls/Form";
+import { Input } from "@/shared/ui/controls/Input";
+import { Button } from "@/shared/ui/controls/Button";
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faGlobe } from "@fortawesome/free-solid-svg-icons";
@@ -18,7 +21,7 @@ export function GitHubImportForm({
   localOnlyMode,
 }: GitHubImportFormProps) {
   return (
-    <form
+    <Form
       onSubmit={handleUrlSubmit}
       className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-3"
     >
@@ -36,7 +39,7 @@ export function GitHubImportForm({
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2.5">
-        <input
+        <Input
           spellCheck={false}
           autoComplete="off"
           id="github-repo-url"
@@ -51,14 +54,14 @@ export function GitHubImportForm({
           }
           className="flex-1 px-3.5 py-2 rounded-lg text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-55"
         />
-        <button
+        <Button
           type="submit"
           disabled={isAnalyzing || !repoUrl.trim() || localOnlyMode}
           className="px-4 py-2 rounded-lg text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)] text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 disabled:opacity-45 cursor-pointer shrink-0"
         >
           <span>Analyze Public Repo</span>
           <FontAwesomeIcon icon={faArrowRight} />
-        </button>
+        </Button>
       </div>
 
       <p className="text-[11px] text-[var(--text-muted)] leading-normal">
@@ -66,6 +69,6 @@ export function GitHubImportForm({
         file requests. Local files stay in your browser. Use a ZIP for private repositories, rate
         limits or more than 260 public files.
       </p>
-    </form>
+    </Form>
   );
 }

@@ -1,3 +1,4 @@
+from ui_controls import pick_choice
 """Exercise Phase 4 on a production single-file deployment in a fresh browser."""
 import functools
 import io
@@ -48,7 +49,7 @@ def check(browser, url):
     expect(nodes).to_have_count(6)
     expect(edges).to_have_count(5)
     for mode in ["hierarchical","directory","radial","tree","circular"]:
-        layout.select_option(mode)
+        pick_choice(layout, mode)
         page.wait_for_timeout(160)
         expect(nodes).to_have_count(6)
         expect(edges).to_have_count(5)
@@ -79,9 +80,9 @@ def check(browser, url):
     expect(page.get_by_label("Selected module inspector")).to_contain_text("a.ts")
     btn("Focus Neighbors").click()
     direction=page.get_by_role("combobox",name="Direction",exact=True)
-    direction.select_option("outgoing")
+    pick_choice(direction, "outgoing")
     expect(nodes).to_have_count(3)
-    direction.select_option("incoming")
+    pick_choice(direction, "incoming")
     btn("2 hops").click()
     expect(nodes).to_have_count(4)
     btn("Exit Focus").click()
@@ -107,10 +108,10 @@ def check(browser, url):
     press("Escape")
     expect(btn("Explore")).to_be_focused()
     btn("Groups").click()
-    dialog.get_by_label("Group by").select_option("package")
+    pick_choice(dialog.get_by_label("Group by"), "package")
     db("Fold src/db (2)").click()
     expect(dialog).to_contain_text("1 visible group")
-    dialog.get_by_label("Group by").select_option("feature")
+    pick_choice(dialog.get_by_label("Group by"), "feature")
     db("Fold all").click()
     db("Inspect src/features/ui (2)").click()
     expect(dialog).to_contain_text("Internal links (1)")
@@ -127,8 +128,8 @@ def check(browser, url):
     expect(edges).to_have_count(5)
     print("PASS package, feature, internal, aggregate and contributor inspection",flush=True)
     page.get_by_role("tab",name="Path").click()
-    page.locator("#path-from-select").select_option("src/main.ts")
-    page.locator("#path-to-select").select_option("src/db/io.ts")
+    pick_choice(page.locator("#path-from-select"), "src/main.ts")
+    pick_choice(page.locator("#path-to-select"), "src/db/io.ts")
     expect(page.get_by_text(re.compile("Shortest Path Found"))).to_contain_text("2 hops")
     expect(nodes.filter(has_text="#3")).to_have_count(1)
     expect(edges.filter(has_text="PATH")).to_have_count(2)
@@ -152,7 +153,7 @@ def check(browser, url):
     btn("View").click()
     settings={"Node style":"outline","Edge style":"straight","Link labels":"selection","Spacing":"wide","Density":"compact","Detail level":"full"}
     for key,value in settings.items():
-        dialog.get_by_role("combobox",name=key,exact=True).select_option(value)
+        pick_choice(dialog.get_by_role("combobox",name=key,exact=True), value)
     axe(page,"appearance dark")
     press("Escape")
     btn("Switch to light theme").click()
@@ -170,10 +171,10 @@ def check(browser, url):
     expect(btn("Saved")).to_be_visible()
     page.reload()
     btn("Open").click()
-    expect(layout).to_have_value("circular")
+    expect(layout).to_have_attribute("data-selected", "circular")
     btn("View").click()
     for key,value in settings.items():
-        expect(dialog.get_by_role("combobox",name=key,exact=True)).to_have_value(value)
+        expect(dialog.get_by_role("combobox",name=key,exact=True)).to_have_attribute("data-selected", value)
     db("Navigation").click()
     expect(dialog).to_contain_text("Pins (1")
     expect(dialog).to_contain_text("History (2")

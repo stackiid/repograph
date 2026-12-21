@@ -1,3 +1,4 @@
+from ui_controls import pick_choice, decide
 from phase01 import expect,axe,upload,repository
 from pathlib import Path
 
@@ -27,8 +28,8 @@ def decisions(p):
     show()
     t("Entry title").fill("Dependency boundary")
     t("Markdown text").fill("## Context\nKeep private-intent here <script>bad()</script>")
-    sel("Linked module").select_option("src/main.ts")
-    sel("Linked view").select_option("Entry")
+    pick_choice(sel("Linked module"), "src/main.ts")
+    pick_choice(sel("Linked view"), "Entry")
     b("Save entry").click()
     expect(dlg).to_contain_text("Entry saved locally.")
     expect(dlg.locator("script")).to_have_count(0)
@@ -55,12 +56,12 @@ def decisions(p):
     raw=download("Export Markdown")
     assert "## Context" in raw and "<script" not in raw and "src/main.ts" in raw and "Revised" in raw
     b("Edit entry").click()
-    sel("Entry type").select_option("Note")
-    sel("Linked view").select_option("")
-    sel("Linked module").select_option("")
+    pick_choice(sel("Entry type"), "Note")
+    pick_choice(sel("Linked view"), "")
+    pick_choice(sel("Linked module"), "")
     b("Save entry changes").click()
     expect(b("View · Revised")).to_have_count(0)
     expect(b("Module · src/main.ts")).to_have_count(0)
-    p.once("dialog",lambda d:d.accept())
     b("Delete entry").click()
+    decide(p, True, "Delete entry")
     expect(dlg).to_contain_text("Entry deleted.")

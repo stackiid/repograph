@@ -1,3 +1,4 @@
+import { Button } from "@/shared/ui/controls/Button";
 import type { SavedView } from "@/core/persistence/views/schema";
 import { LandingHeader } from "@/features/project-import/LandingHeader";
 import { ImportProgress } from "@/features/project-import/ImportProgress";
@@ -102,6 +103,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
 }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [repoUrl, setRepoUrl] = useState("");
+  const [localFile, setLocalFile] = useState("");
   const [selectedPreviewEdgeId, setSelectedPreviewEdgeId] = useState("p1");
 
   const zipInputRef = useRef<HTMLInputElement | null>(null);
@@ -129,6 +131,7 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
 
   const handleFileSelection = (file: File | undefined) => {
     if (!file) return;
+    setLocalFile(file.name);
     const lower = file.name.toLowerCase();
     if (lower.endsWith(".json") || lower.endsWith(".repograph")) {
       onImportSnapshotFile(file);
@@ -186,13 +189,13 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
           </div>
 
           <div className="ws-ui ws-actions">
-            <button
+            <Button
               aria-label="Open command palette"
               aria-keyshortcuts={shortcut ? "Control+k Meta+k" : undefined}
               onClick={() => showPalette(true)}
             >
               Commands {shortcut && <kbd>Ctrl / Cmd + K</kbd>}
-            </button>
+            </Button>
           </div>
           <FirstUse step={guide} change={changeGuide} demo={demo} busy={isAnalyzing} />
           <CommandPaletteModal
@@ -200,6 +203,11 @@ export const LandingScreen: React.FC<LandingScreenProps> = ({
             onClose={() => showPalette(false)}
             commands={commands}
           />
+          {localFile && (
+            <p className="text-xs font-mono break-all text-[var(--text-secondary)]">
+              Last local selection <bdi>{localFile}</bdi>
+            </p>
+          )}
           {/* Live Analysis Progress Banner */}
           {isAnalyzing && progress && (
             <ImportProgress progress={progress} onCancelAnalysis={onCancelAnalysis} />

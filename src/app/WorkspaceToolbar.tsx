@@ -1,3 +1,6 @@
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { Button } from "@/shared/ui/controls/Button";
+import { Select, Choice } from "@/shared/ui/controls/Select";
 import { Wordmark } from "@/shared/brand/Wordmark";
 import { layouts } from "@/core/graph/layoutEngine";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -54,21 +57,21 @@ export function WorkspaceToolbar({
   shortcut,
 }: WorkspaceToolbarProps) {
   return (
-    <header className="h-12 shrink-0 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 flex items-center justify-between gap-2 z-30">
+    <header className="ui-workbar h-12 shrink-0 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 flex items-center justify-between gap-2 z-30">
       {/* Left: Brand + Active Project Name + Panel Toggles */}
       <div className="flex items-center gap-2 min-w-0">
         {/* Mobile Explorer Drawer Trigger */}
-        <button
+        <IconButton
           type="button"
           onClick={() => setMobileDrawer((d) => (d === "left" ? "none" : "left"))}
           aria-label="Open file tree drawer"
           className="lg:hidden px-2 py-1 rounded bg-[var(--bg-raised)] border border-[var(--border-default)] text-xs font-mono text-[var(--text-secondary)] cursor-pointer"
         >
           <FontAwesomeIcon icon={faFolderOpen} />
-        </button>
+        </IconButton>
 
         {/* Desktop Left Panel Collapse Toggle */}
-        <button
+        <IconButton
           type="button"
           onClick={() => setLeftPanelOpen((o) => !o)}
           title="Toggle left explorer sidebar"
@@ -76,7 +79,7 @@ export function WorkspaceToolbar({
           className="hidden lg:inline-flex w-7 h-7 items-center justify-center rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-xs text-[var(--text-secondary)] cursor-pointer"
         >
           <FontAwesomeIcon icon={faColumns} />
-        </button>
+        </IconButton>
 
         <div className="flex items-center gap-2 min-w-0">
           <span className="hidden lg:inline-flex">
@@ -89,14 +92,14 @@ export function WorkspaceToolbar({
           {activeGraph.isDemo && (
             <span
               className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--status-warning-soft)] text-[var(--status-warning)] border border-[var(--status-warning)]/35 shrink-0"
-              title="Built-in sample repository fixture"
+              data-hint="Built-in sample repository fixture"
             >
               DEMO
             </span>
           )}
         </div>
 
-        <button
+        <Button
           type="button"
           aria-label="Import Another"
           onClick={() => setActiveGraph(null)}
@@ -104,24 +107,24 @@ export function WorkspaceToolbar({
         >
           <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
           <span className="hidden md:inline">Import Another</span>
-        </button>
+        </Button>
       </div>
 
-      <select
+      <Select
         className="hidden lg:block rounded-md border border-[var(--border-default)] bg-[var(--bg-raised)] text-xs py-1 px-2"
         aria-label="Graph layout algorithm"
         value={layoutMode}
-        onChange={(e) => setLayoutMode(e.target.value as LayoutMode)}
+        onValueChange={(choiceValue) => setLayoutMode(choiceValue as LayoutMode)}
       >
         {Object.entries(layouts).map(([k, v]) => (
-          <option key={k} value={k}>
+          <Choice key={k} value={k}>
             {v}
-          </option>
+          </Choice>
         ))}
-      </select>
+      </Select>
       {/* Right: Command Palette, Save Local, Export, Theme, Settings */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
+        <Button
           type="button"
           aria-label="Architecture health"
           title="Architecture health"
@@ -130,8 +133,8 @@ export function WorkspaceToolbar({
         >
           <FontAwesomeIcon icon={faChartSimple} />
           <span className="hidden xl:inline">Architecture</span>
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => setCommandPaletteOpen(true)}
           aria-label="Open command palette"
@@ -144,9 +147,9 @@ export function WorkspaceToolbar({
           {shortcut && (
             <kbd className="hidden xl:inline text-[10px] text-[var(--text-muted)]">^K</kbd>
           )}
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
           aria-label={saveToastState === "saved" ? "Saved" : "Save"}
           onClick={handleSaveCurrentWorkspace}
@@ -158,9 +161,10 @@ export function WorkspaceToolbar({
             className={saveToastState === "saved" ? "text-[var(--status-success)]" : "text-[11px]"}
           />
           <span className="hidden sm:inline">{saveToastState === "saved" ? "Saved" : "Save"}</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="primary"
           type="button"
           aria-label="Export"
           onClick={() => setExportModalOpen(true)}
@@ -168,28 +172,28 @@ export function WorkspaceToolbar({
         >
           <FontAwesomeIcon icon={faDownload} className="text-[11px]" />
           <span className="hidden sm:inline">Export</span>
-        </button>
+        </Button>
 
-        <button
+        <IconButton
           type="button"
           onClick={toggleTheme}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
           className="w-7 h-7 rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
         >
           <FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} className="text-xs" />
-        </button>
+        </IconButton>
 
-        <button
+        <IconButton
           type="button"
           onClick={() => setSettingsModalOpen(true)}
           aria-label="Open analysis limits and privacy settings"
           className="w-7 h-7 rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
         >
           <FontAwesomeIcon icon={faSliders} className="text-xs" />
-        </button>
+        </IconButton>
 
         {/* Desktop Right Inspector Toggle */}
-        <button
+        <IconButton
           type="button"
           onClick={() => setRightPanelOpen((o) => !o)}
           title="Toggle right inspector panel"
@@ -197,7 +201,7 @@ export function WorkspaceToolbar({
           className="hidden lg:inline-flex w-7 h-7 items-center justify-center rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-xs text-[var(--text-secondary)] cursor-pointer"
         >
           <FontAwesomeIcon icon={faColumns} />
-        </button>
+        </IconButton>
       </div>
     </header>
   );

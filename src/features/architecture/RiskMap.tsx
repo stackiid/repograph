@@ -1,3 +1,5 @@
+import { SearchField } from "@/shared/ui/controls/SearchField";
+import { Button } from "@/shared/ui/controls/Button";
 import { useMemo, useState } from "react";
 import { riskMap, signals } from "@/core/architecture/risk";
 import type { Navigation } from "./navigation";
@@ -21,7 +23,7 @@ export function RiskMap({ data, metric, inspect, page }: Navigation) {
         <section>
           <label>
             Filter risk map
-            <input type="search" value={query} onChange={(e) => search(e.target.value)} />
+            <SearchField type="search" value={query} onChange={(e) => search(e.target.value)} />
           </label>
           <div className="ar-matrix">
             <div className="ar-cells ar-labels" aria-hidden="true">
@@ -33,7 +35,7 @@ export function RiskMap({ data, metric, inspect, page }: Navigation) {
             <PagedList
               items={matches}
               render={({ node: n, reasons: r }) => (
-                <button
+                <Button
                   className="ar-cells"
                   key={n.id}
                   aria-pressed={n.id === id}
@@ -52,7 +54,7 @@ export function RiskMap({ data, metric, inspect, page }: Navigation) {
                           : "-"}
                     </b>
                   ))}
-                </button>
+                </Button>
               )}
             />
           </div>
@@ -73,14 +75,14 @@ export function RiskMap({ data, metric, inspect, page }: Navigation) {
               </p>
             )}
             {id && (
-              <button className="ar-link" onClick={() => metric(id)}>
+              <Button className="ar-link" onClick={() => metric(id)}>
                 Inspect metrics and edges →
-              </button>
+              </Button>
             )}
             {current.node.metrics.inCycle && (
-              <button className="ar-link" onClick={() => page("Cycles")}>
+              <Button className="ar-link" onClick={() => page("Cycles")}>
                 Review cycle groups →
-              </button>
+              </Button>
             )}
             <PagedList
               items={data.local.filter((u) => u.sourceFileId === id)}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { enterPanel } from "../ui/overlays/motion";
 const focusable =
   'summary,button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex="0"]';
 export function useDialogFocus(open: boolean, close: () => void) {
@@ -11,6 +12,9 @@ export function useDialogFocus(open: boolean, close: () => void) {
     const panel = dialog.current;
     if (!open || !panel) return;
     const previous = document.activeElement;
+    const animated = panel.classList.contains("inset-0") ? panel.firstElementChild : panel;
+    const stop = animated instanceof HTMLElement ? enterPanel(animated) : () => {};
+
     const controls = () =>
       [...panel.querySelectorAll<HTMLElement>(focusable)].filter(
         (el) =>
@@ -22,7 +26,14 @@ export function useDialogFocus(open: boolean, close: () => void) {
     const first = panel.querySelector<HTMLElement>("[data-initial-focus]") ?? controls()[0];
     first?.focus();
     function handle(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
+        if (
+          event.target instanceof HTMLElement &&
+          (event.target.matches('[role="combobox"][aria-expanded="true"]') ||
+            event.target.closest('[role="menu"]'))
+        )
+          return;
         event.preventDefault();
         event.stopPropagation();
         currentClose.current();
@@ -56,7 +67,9 @@ export function useDialogFocus(open: boolean, close: () => void) {
       if (!panel.isConnected) return;
       if (
         active === document.body ||
-        (active && panel.contains(active) && (active.matches(":disabled") || active.closest("[hidden]")))
+        (active &&
+          panel.contains(active) &&
+          (active.matches(":disabled") || active.closest("[hidden]")))
       ) {
         const items = controls();
         (items.find((item) => item.hasAttribute("data-initial-focus")) ?? items[0])?.focus();
@@ -69,6 +82,7 @@ export function useDialogFocus(open: boolean, close: () => void) {
     });
     panel.addEventListener("keydown", handle);
     return () => {
+      stop();
       recovery.disconnect();
       panel.removeEventListener("keydown", handle);
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();

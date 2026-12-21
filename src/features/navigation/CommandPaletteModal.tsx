@@ -1,3 +1,8 @@
+import { Dialog } from "@/shared/ui/overlays/Dialog";
+import { Input } from "@/shared/ui/controls/Input";
+import { Notification } from "@/shared/ui/feedback/Notification";
+import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
+import { Button } from "@/shared/ui/controls/Button";
 import { matches, type Command } from "../commands/registry";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import React, { useEffect, useMemo, useState } from "react";
@@ -50,7 +55,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   if (!open) return null;
 
   return (
-    <div
+    <Dialog
       ref={dialogRef}
       onKeyDown={(event) => {
         if (
@@ -84,7 +89,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       >
         <div className="px-3.5 py-2.5 border-b border-[var(--border-default)] flex items-center gap-2.5">
           <FontAwesomeIcon icon={faSearch} className="text-[var(--accent-primary)] text-xs" />
-          <input
+          <Input
             type="text"
             data-initial-focus
             maxLength={256}
@@ -105,18 +110,18 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           see shortcuts. {nodes.length > 0 ? "Up to 25 files." : ""}
         </p>
         {!filteredActions.length && !filteredFiles.length && (
-          <p role="status" className="p-3">
+          <Notification as="p" role="status" className="p-3">
             No matches. Try a file path or command.
-          </p>
+          </Notification>
         )}
-        <div className="max-h-[min(24rem,55dvh)] overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
+        <ScrollArea className="max-h-[min(24rem,55dvh)] overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
           {filteredActions.length > 0 && (
             <div className="p-2 space-y-0.5">
               <div className="px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                 Available commands
               </div>
               {filteredActions.map((act) => (
-                <button
+                <Button
                   key={act.id}
                   type="button"
                   onClick={() => {
@@ -129,7 +134,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   {act.alias && (
                     <kbd className="float-right text-[var(--text-secondary)]">{act.alias}</kbd>
                   )}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -140,7 +145,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                 Files ({filteredFiles.length})
               </div>
               {filteredFiles.map((file) => (
-                <button
+                <Button
                   key={file.id}
                   type="button"
                   onClick={() => {
@@ -155,13 +160,13 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0 ml-2">
                     in:{file.metrics.fanIn} out:{file.metrics.fanOut}
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           )}
-        </div>
+        </ScrollArea>
       </div>
-    </div>
+    </Dialog>
   );
 };
 

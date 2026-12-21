@@ -1,3 +1,4 @@
+from ui_controls import pick_choice
 """Upgrade a real Phase 9 browser profile at the same static origin.
 
 Supply the dist directory of the trusted Phase 9 build. No existing browser profile is used.
@@ -69,7 +70,7 @@ def exercise(page, url, target):
     expect(button(page, "Module · src/main.ts")).to_be_visible()
     expect(page.get_by_role("dialog")).to_contain_text("Private rationale from the earlier build")
     click("Profiles")
-    page.get_by_role("combobox", name="Saved profile", exact=True).select_option(label="Prior review")
+    pick_choice(page.get_by_role("combobox", name="Saved profile", exact=True), label="Prior review")
     expect(page.get_by_label("Profile name")).to_have_value("Prior review")
     close()
     click("Export")

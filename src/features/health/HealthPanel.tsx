@@ -1,3 +1,5 @@
+import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
+import { Button } from "@/shared/ui/controls/Button";
 import { maskText } from "@/core/security/secretScanner";
 import { AnalysisDiagnostics } from "./AnalysisDiagnostics";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -25,14 +27,14 @@ export function HealthPanel({
   onOpenSourceAtLine,
 }: HealthPanelProps) {
   return (
-    <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
+    <ScrollArea className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
       <div className="p-3">
-        <button
+        <Button
           className="w-full py-2 border border-[var(--border-strong)] rounded bg-[var(--bg-raised)] text-xs font-semibold"
           onClick={openArchitecture}
         >
           Open dashboard and rules →
-        </button>
+        </Button>
       </div>
       <AnalysisDiagnostics items={graph.diagnostics} />
       {/* Circular Dependencies */}
@@ -43,13 +45,13 @@ export function HealthPanel({
             Circular Dependencies ({graph.cycles.length})
           </span>
           {graph.cycles.length > 0 && (
-            <button
+            <Button
               type="button"
               onClick={() => onUpdateFilter((p) => ({ ...p, onlyCycles: !p.onlyCycles }))}
               className="font-mono text-[10px] text-[var(--accent-primary)] hover:underline cursor-pointer"
             >
               {filter.onlyCycles ? "Show all" : "Isolate in graph"}
-            </button>
+            </Button>
           )}
         </div>
 
@@ -68,7 +70,7 @@ export function HealthPanel({
               </div>
               <div className="space-y-1">
                 {cyc.cyclePath.map((nodeId, idx) => (
-                  <button
+                  <Button
                     key={`${cyc.id}-${nodeId}-${idx}`}
                     type="button"
                     onClick={() => onSelectNode(nodeId)}
@@ -76,7 +78,7 @@ export function HealthPanel({
                   >
                     {idx > 0 ? "-> " : ""}
                     {nodeId}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -98,7 +100,7 @@ export function HealthPanel({
         ) : (
           <div className="space-y-1.5">
             {unresolvedLocalList.slice(0, 30).map((u) => (
-              <button
+              <Button
                 key={u.id}
                 type="button"
                 onClick={() => {
@@ -119,7 +121,7 @@ export function HealthPanel({
                 <div className="text-[10px] text-[var(--text-muted)]">
                   {u.confidence} · {u.resolutionMethod ?? u.reason} · {u.explanation}
                 </div>
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -145,7 +147,7 @@ export function HealthPanel({
           </p>
         ) : (
           graph.secretFindings.map((sec) => (
-            <button
+            <Button
               key={sec.id}
               type="button"
               onClick={() => {
@@ -161,7 +163,7 @@ export function HealthPanel({
               <div className="font-mono text-[11px] text-[var(--text-primary)]">
                 {maskText(sec.ruleName)} · {sec.maskedPreview}
               </div>
-            </button>
+            </Button>
           ))
         )}
       </div>
@@ -175,7 +177,7 @@ export function HealthPanel({
           .sort((a, b) => b.metrics.centralityScore - a.metrics.centralityScore)
           .slice(0, 6)
           .map((hub) => (
-            <button
+            <Button
               key={hub.id}
               type="button"
               onClick={() => onSelectNode(hub.id)}
@@ -187,9 +189,9 @@ export function HealthPanel({
               <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--accent-primary)] shrink-0">
                 degree {hub.metrics.fanIn + hub.metrics.fanOut}
               </span>
-            </button>
+            </Button>
           ))}
       </div>
-    </div>
+    </ScrollArea>
   );
 }

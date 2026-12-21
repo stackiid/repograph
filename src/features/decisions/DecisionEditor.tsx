@@ -1,3 +1,8 @@
+import { Form } from "@/shared/ui/controls/Form";
+import { Select, Choice } from "@/shared/ui/controls/Select";
+import { Input } from "@/shared/ui/controls/Input";
+import { TextArea } from "@/shared/ui/controls/TextArea";
+import { Button } from "@/shared/ui/controls/Button";
 import type { Decision } from "@/core/decisions/records";
 import type { FileNode } from "@/core/contracts/types";
 import type { SavedView } from "@/core/persistence/views/schema";
@@ -25,7 +30,7 @@ export function DecisionEditor({
 }) {
   const missing = d.module && !files.some((f) => f.id === d.module);
   return (
-    <form
+    <Form
       onSubmit={(e) => {
         e.preventDefault();
         save();
@@ -34,19 +39,19 @@ export function DecisionEditor({
       <div className="ins-grid">
         <label>
           Entry type
-          <select
+          <Select
             value={d.kind}
-            onChange={(e) =>
-              change({ ...d, kind: e.target.value === "Note" ? "Note" : "Decision" })
+            onValueChange={(choiceValue) =>
+              change({ ...d, kind: choiceValue === "Note" ? "Note" : "Decision" })
             }
           >
-            <option>Decision</option>
-            <option>Note</option>
-          </select>
+            <Choice>Decision</Choice>
+            <Choice>Note</Choice>
+          </Select>
         </label>
         <label>
           Entry title
-          <input
+          <Input
             id="rg-entry-title"
             maxLength={120}
             required
@@ -57,7 +62,7 @@ export function DecisionEditor({
       </div>
       <label>
         Markdown text
-        <textarea
+        <TextArea
           rows={5}
           required
           maxLength={16384}
@@ -69,40 +74,40 @@ export function DecisionEditor({
       <div className="ins-grid">
         <label>
           Linked module
-          <select
+          <Select
             value={d.module ?? ""}
-            onChange={(e) => change({ ...d, module: e.target.value || null })}
+            onValueChange={(choiceValue) => change({ ...d, module: choiceValue || null })}
           >
-            <option value="">No module</option>
-            {missing && <option value={d.module ?? ""}>Missing · {d.module}</option>}
+            <Choice value="">No module</Choice>
+            {missing && <Choice value={d.module ?? ""}>Missing · {d.module}</Choice>}
             {files.map((f) => (
-              <option key={f.id} value={f.id}>
+              <Choice key={f.id} value={f.id}>
                 {f.path}
-              </option>
+              </Choice>
             ))}
-          </select>
+          </Select>
         </label>
         <label>
           Linked view
-          <select
+          <Select
             value={d.view ?? ""}
-            onChange={(e) => change({ ...d, view: e.target.value || null })}
+            onValueChange={(choiceValue) => change({ ...d, view: choiceValue || null })}
           >
-            <option value="">No saved view</option>
+            <Choice value="">No saved view</Choice>
             {views.map((v) => (
-              <option key={v.name}>{v.name}</option>
+              <Choice key={v.name}>{v.name}</Choice>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <div className="ins-actions">
-        <button className="rg-primary" type="submit">
+        <Button variant="primary" className="rg-primary" type="submit">
           {d.id ? "Save entry changes" : "Save entry"}
-        </button>
-        <button type="button" onClick={() => change(blank())}>
+        </Button>
+        <Button type="button" onClick={() => change(blank())}>
           {d.id ? "Cancel edit" : "Clear draft"}
-        </button>
+        </Button>
       </div>
-    </form>
+    </Form>
   );
 }
