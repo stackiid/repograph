@@ -1,5 +1,7 @@
 import { icon } from "../shared/icons.mjs";
 import { cta } from "../shared/article.mjs";
+import { walkthrough } from "./walkthrough.mjs";
+import { questions } from "./questions.mjs";
 import { example } from "./example.mjs";
 export default function home(link) {
   return `<div class="wrap hero">
@@ -12,7 +14,7 @@ export default function home(link) {
   </section>
   ${example()}
  </div>
- <section class="wrap trail"><h2>From a file to its callers</h2>
+ <section class="wrap trail"><h2>From a file to its dependencies</h2>
  <div>${[
    [
      "FolderOpen",
@@ -32,5 +34,7 @@ export default function home(link) {
  ]
    .map(([ico, title, desc]) => `<article>${icon(ico)}<h3>${title}</h3><p>${desc}</p></article>`)
    .join("")}</div>
- <a class="quiet" href="${link("guide")}">Read the import guide ${icon("ArrowRight")}</a></section>`;
+ <a class="quiet" href="${link("guide")}">Read the import guide ${icon("ArrowRight")}</a></section>
+ ${walkthrough(link)}
+ ${questions(link)}`;
 }

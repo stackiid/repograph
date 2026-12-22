@@ -25,5 +25,9 @@ export function useWorkspaceRoute(hasProject: boolean) {
     }
     hadProject.current = hasProject;
   }, [hasProject]);
-  return { open, inWorkspace: hash === "#workspace" };
+  const chooseSource = useCallback(() => {
+    history.pushState(null, "", location.pathname);
+    show("");
+  }, []);
+  return { chooseSource, open, inWorkspace: hash === "#workspace" };
 }

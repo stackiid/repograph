@@ -85,21 +85,21 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
     >
       {d.badge && <span className="rg-badge">{d.badge}</span>}
       <Handle type="target" position={Position.Left} className="!bg-[var(--text-secondary)]" />
-      <div className="text-[10px] flex items-center gap-1 leading-4 text-[var(--text-secondary)]">
+      <div className="map-tags text-[10px] flex items-center gap-1 leading-4 text-[var(--text-secondary)]">
         {!compact && d.internal == null && (
           <FontAwesomeIcon icon={cat.icon} style={{ color: cat.accentColorVar }} />
         )}
         {tags}
       </div>
-      <div className="truncate text-[length:var(--file-label)] leading-5 font-semibold">
+      <div className="map-filename truncate text-[length:var(--file-label)] leading-5 font-semibold">
         {file.name}
       </div>
       {!compact && (
         <>
-          <div className="truncate text-xs text-[var(--text-secondary)]">
+          <div className="map-folder truncate text-xs text-[var(--text-secondary)]">
             {file.directory === "." ? "Repository root" : file.directory}
           </div>
-          <div className="mt-1 border-t border-[var(--border-default)] pt-1 text-xs flex justify-between">
+          <div className="map-counts mt-1 border-t border-[var(--border-default)] pt-1 text-xs flex justify-between">
             <span>In {file.metrics.fanIn}</span>
             <span>Out {file.metrics.fanOut}</span>
           </div>

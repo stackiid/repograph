@@ -56,6 +56,11 @@ for (const page of pages) {
 assert(at("robots.txt").includes(inventory.base + "sitemap.xml"));
 assert(!/import|review|contact|terms|privacy|permissions|404/.test(at("sitemap.xml")));
 const html = at("import/index.html");
+const boot = html.indexOf('id="rg-wait"');
+assert(boot > 0 && boot < 8192 && boot < html.indexOf('<script type="module"'));
+assert(!at("index.html").includes("account_tree"));
+assert(at("index.html").includes("Before you change the navigation"));
+assert.equal((at("index.html").match(/<summary>/g) ?? []).length, 5);
 assert(/name="repograph-entry" content="import"/.test(html));
 assert(
   html.includes(

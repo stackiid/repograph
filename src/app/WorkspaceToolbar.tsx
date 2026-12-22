@@ -25,7 +25,7 @@ interface WorkspaceToolbarProps {
   setMobileDrawer: React.Dispatch<React.SetStateAction<"none" | "left" | "right">>;
   setLeftPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
   activeGraph: ProjectGraph;
-  setActiveGraph: React.Dispatch<React.SetStateAction<ProjectGraph | null>>;
+  importAnother: () => void;
   layoutMode: LayoutMode;
   setLayoutMode: (mode: LayoutMode) => void;
   setCommandPaletteOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -43,7 +43,7 @@ export function WorkspaceToolbar({
   setMobileDrawer,
   setLeftPanelOpen,
   activeGraph,
-  setActiveGraph,
+  importAnother,
   layoutMode,
   setLayoutMode,
   setCommandPaletteOpen,
@@ -57,7 +57,7 @@ export function WorkspaceToolbar({
   shortcut,
 }: WorkspaceToolbarProps) {
   return (
-    <header className="ui-workbar h-12 shrink-0 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 flex items-center justify-between gap-2 z-30">
+    <header className="ui-workbar">
       {/* Left: Brand + Active Project Name + Panel Toggles */}
       <div className="flex items-center gap-2 min-w-0">
         {/* Mobile Explorer Drawer Trigger */}
@@ -65,7 +65,7 @@ export function WorkspaceToolbar({
           type="button"
           onClick={() => setMobileDrawer((d) => (d === "left" ? "none" : "left"))}
           aria-label="Open file tree drawer"
-          className="lg:hidden px-2 py-1 rounded bg-[var(--bg-raised)] border border-[var(--border-default)] text-xs font-mono text-[var(--text-secondary)] cursor-pointer"
+          className="lg:hidden inline-flex"
         >
           <FontAwesomeIcon icon={faFolderOpen} />
         </IconButton>
@@ -76,7 +76,7 @@ export function WorkspaceToolbar({
           onClick={() => setLeftPanelOpen((o) => !o)}
           title="Toggle left explorer sidebar"
           aria-label="Toggle left explorer sidebar"
-          className="hidden lg:inline-flex w-7 h-7 items-center justify-center rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-xs text-[var(--text-secondary)] cursor-pointer"
+          className="hidden lg:inline-flex"
         >
           <FontAwesomeIcon icon={faColumns} />
         </IconButton>
@@ -102,8 +102,8 @@ export function WorkspaceToolbar({
         <Button
           type="button"
           aria-label="Import Another"
-          onClick={() => setActiveGraph(null)}
-          className="ml-1 px-2.5 py-1 rounded text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 shrink-0 cursor-pointer"
+          onClick={importAnother}
+          className="inline-flex items-center"
         >
           <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
           <span className="hidden md:inline">Import Another</span>
@@ -111,7 +111,7 @@ export function WorkspaceToolbar({
       </div>
 
       <Select
-        className="hidden lg:block rounded-md border border-[var(--border-default)] bg-[var(--bg-raised)] text-xs py-1 px-2"
+        className="hidden lg:block"
         aria-label="Graph layout algorithm"
         value={layoutMode}
         onValueChange={(choiceValue) => setLayoutMode(choiceValue as LayoutMode)}
@@ -129,7 +129,7 @@ export function WorkspaceToolbar({
           aria-label="Architecture health"
           title="Architecture health"
           onClick={openArchitecture}
-          className="rounded border border-[var(--border-strong)] text-xs flex items-center gap-2 px-2 h-7 bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] cursor-pointer"
+          className="inline-flex items-center"
         >
           <FontAwesomeIcon icon={faChartSimple} />
           <span className="hidden xl:inline">Architecture</span>
@@ -140,7 +140,7 @@ export function WorkspaceToolbar({
           aria-label="Open command palette"
           aria-keyshortcuts={shortcut ? "Control+k Meta+k" : undefined}
           title={shortcut ? "Open Command Palette (Ctrl/Cmd + K)" : "Open Command Palette"}
-          className="px-2.5 py-1 rounded text-xs font-mono bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
+          className="inline-flex items-center"
         >
           <FontAwesomeIcon icon={faSearch} className="text-[10px]" />
           <span className="hidden xl:inline">Jump</span>
@@ -154,7 +154,7 @@ export function WorkspaceToolbar({
           aria-label={saveToastState === "saved" ? "Saved" : "Save"}
           onClick={handleSaveCurrentWorkspace}
           title="Save project snapshot in browser IndexedDB"
-          className="px-2.5 py-1 rounded text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer"
+          className="inline-flex items-center"
         >
           <FontAwesomeIcon
             icon={saveToastState === "saved" ? faCheck : faBookmark}
@@ -168,7 +168,7 @@ export function WorkspaceToolbar({
           type="button"
           aria-label="Export"
           onClick={() => setExportModalOpen(true)}
-          className="px-2.5 py-1 rounded text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--on-accent)] flex items-center gap-1.5 cursor-pointer"
+          className="inline-flex items-center"
         >
           <FontAwesomeIcon icon={faDownload} className="text-[11px]" />
           <span className="hidden sm:inline">Export</span>
@@ -178,7 +178,7 @@ export function WorkspaceToolbar({
           type="button"
           onClick={toggleTheme}
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-          className="w-7 h-7 rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+          className="inline-flex items-center"
         >
           <FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} className="text-xs" />
         </IconButton>
@@ -187,7 +187,7 @@ export function WorkspaceToolbar({
           type="button"
           onClick={() => setSettingsModalOpen(true)}
           aria-label="Open analysis limits and privacy settings"
-          className="w-7 h-7 rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
+          className="inline-flex items-center"
         >
           <FontAwesomeIcon icon={faSliders} className="text-xs" />
         </IconButton>
@@ -198,7 +198,7 @@ export function WorkspaceToolbar({
           onClick={() => setRightPanelOpen((o) => !o)}
           title="Toggle right inspector panel"
           aria-label="Toggle right inspector panel"
-          className="hidden lg:inline-flex w-7 h-7 items-center justify-center rounded bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-xs text-[var(--text-secondary)] cursor-pointer"
+          className="hidden lg:inline-flex"
         >
           <FontAwesomeIcon icon={faColumns} />
         </IconButton>

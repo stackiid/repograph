@@ -1,108 +1,126 @@
+import { useState, type RefObject } from "react";
 import { Input } from "@/shared/ui/controls/Input";
-import { Button } from "@/shared/ui/controls/Button";
 import { FileDrop } from "@/shared/ui/controls/FileDrop";
-import React from "react";
+import { Button } from "@/shared/ui/controls/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { actions } from "@/shared/brand/actions";
-import { faFileImport } from "@fortawesome/free-solid-svg-icons";
-
-interface ArchivePickerProps {
-  zipInputRef: React.RefObject<HTMLInputElement | null>;
-  setIsDragOver: React.Dispatch<React.SetStateAction<boolean>>;
-  handleDrop: (e: React.DragEvent<HTMLDivElement>) => void;
-  isDragOver: boolean;
-  handleFileSelection: (file: File | undefined) => void;
-  jsonInputRef: React.RefObject<HTMLInputElement | null>;
-  isAnalyzing: boolean;
-}
-
-export function ArchivePicker({
-  zipInputRef,
-  setIsDragOver,
-  handleDrop,
-  isDragOver,
-  handleFileSelection,
-  jsonInputRef,
-  isAnalyzing,
-}: ArchivePickerProps) {
+import {
+  faFolderOpen,
+  faFileZipper,
+  faFileCode,
+  faLock,
+  faArrowUpFromBracket,
+} from "@fortawesome/free-solid-svg-icons";
+import { MAX_SNAPSHOT_BYTES } from "@/core/contracts/validateGraph";
+import type { AnalysisOptions } from "@/core/contracts/types";
+type Picker = RefObject<HTMLInputElement | null>;
+type Inputs = {
+  zip: Picker;
+  snap: Picker;
+  choose: (file: File | undefined) => void;
+  busy: boolean;
+};
+export function FileInputs({ zip, snap, choose, busy }: Inputs) {
+  const select = (el: HTMLInputElement) => {
+    choose(el.files?.[0]);
+    el.value = "";
+  };
   return (
-    <FileDrop
-      active={isDragOver}
-      disabled={isAnalyzing}
-      role="group"
-      aria-label="Repository file import"
-      onDragOver={(e) => {
-        e.preventDefault();
-        setIsDragOver(true);
-      }}
-      onDragLeave={() => setIsDragOver(false)}
-      onDrop={handleDrop}
-      onClick={() => zipInputRef.current?.click()}
-      className={`rounded-xl border-2 border-dashed p-6 sm:p-8 transition-colors cursor-pointer ${
-        isDragOver
-          ? "border-[var(--accent-primary)] bg-[var(--accent-primary-soft)]"
-          : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-primary)]/70 hover:bg-[var(--bg-raised)]/60"
-      }`}
-    >
+    <>
       <Input
-        ref={zipInputRef}
         type="file"
+        hidden
+        aria-label="Local ZIP file"
+        disabled={busy}
+        ref={zip}
         accept=".zip,application/zip,application/x-zip-compressed"
-        className="hidden"
-        onChange={(e) => {
-          handleFileSelection(e.target.files?.[0]);
-          e.currentTarget.value = "";
-        }}
+        onChange={(e) => select(e.currentTarget)}
       />
       <Input
-        ref={jsonInputRef}
         type="file"
+        hidden
+        aria-label="Snapshot file"
+        disabled={busy}
+        ref={snap}
         accept=".json,.repograph,application/json"
-        className="hidden"
-        onChange={(e) => {
-          handleFileSelection(e.target.files?.[0]);
-          e.currentTarget.value = "";
-        }}
+        onChange={(e) => select(e.currentTarget)}
       />
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-mono text-[var(--accent-primary)]">
-            <FontAwesomeIcon icon={actions.zip} />
-            PRIMARY DEPENDABLE IMPORT PATH
-          </div>
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
-            Drop a codebase .ZIP archive here
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Automatically filters <code className="font-mono">node_modules</code>,{" "}
-            <code className="font-mono">.git</code>, <code className="font-mono">dist</code>, and
-            binary files. Source code is parsed strictly as text and never executed.
-          </p>
+    </>
+  );
+}
+function mib(n: number) {
+  return Number((n / 1048576).toFixed(3)) + " MiB";
+}
+export function ArchivePicker({
+  snapshot,
+  open,
+  choose,
+  busy,
+  options,
+}: {
+  snapshot: boolean;
+  open: () => void;
+  choose: Inputs["choose"];
+  busy: boolean;
+  options: AnalysisOptions;
+}) {
+  const [over, setOver] = useState(false);
+  return (
+    <div className="archive-panel">
+      <FileDrop
+        className="import-drop"
+        active={over}
+        disabled={busy}
+        aria-label={snapshot ? "Snapshot file import" : "Repository file import"}
+        onDragOver={() => setOver(true)}
+        onDragLeave={(e) => {
+          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget))
+            setOver(false);
+        }}
+        onDrop={(e) => {
+          setOver(false);
+          choose(e.dataTransfer.files[0]);
+        }}
+        onClick={open}
+      >
+        <div className="drop-art" aria-hidden="true">
+          <FontAwesomeIcon icon={snapshot ? faFileCode : faFileZipper} />
+          <span>
+            <FontAwesomeIcon icon={faArrowUpFromBracket} />
+          </span>
         </div>
-
-        <div className="flex flex-col gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-          <Button
-            variant="primary"
-            type="button"
-            disabled={isAnalyzing}
-            onClick={() => zipInputRef.current?.click()}
-            className="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--on-accent)] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-          >
-            <FontAwesomeIcon icon={actions.browse} />
-            Select .ZIP Archive
-          </Button>
-          <Button
-            type="button"
-            disabled={isAnalyzing}
-            onClick={() => jsonInputRef.current?.click()}
-            className="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-          >
-            <FontAwesomeIcon icon={faFileImport} />
-            Import .repograph or JSON
-          </Button>
+        <h2>
+          {over ? "Release to open" : snapshot ? "Reopen a snapshot" : "Drop your project ZIP here"}
+        </h2>
+        <p>
+          {snapshot
+            ? "Choose a .repograph or JSON export up to " + mib(MAX_SNAPSHOT_BYTES) + "."
+            : "Or choose an archive from your device."}
+        </p>
+        <Button variant="primary" disabled={busy} onClick={open}>
+          <FontAwesomeIcon icon={faFolderOpen} />
+          {snapshot ? "Choose snapshot" : "Choose ZIP file"}
+        </Button>
+      </FileDrop>
+      {snapshot ? (
+        <p className="local-note">
+          <FontAwesomeIcon icon={faLock} />
+          Analysis-only snapshots open without source. Saving is a separate action.
+        </p>
+      ) : (
+        <div className="limit-list" aria-label="Active ZIP limits">
+          {[
+            [mib(options.maxArchiveBytes), "ZIP"],
+            [mib(options.maxDecompressedBytes), "expanded"],
+            [options.maxFileCount.toLocaleString("en-US"), "files"],
+            [mib(options.maxSingleFileBytes), "per text file"],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <strong>{value}</strong>
+              <span>{label}</span>
+            </div>
+          ))}
         </div>
-      </div>
-    </FileDrop>
+      )}
+    </div>
   );
 }

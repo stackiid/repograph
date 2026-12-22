@@ -1,0 +1,135 @@
+@import "./titlebar.css";
+@import "./explorer.css";
+@import "./canvas.css";
+.editor-shell {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--quiet) 88%, var(--rule));
+  color: var(--ink);
+  overflow: hidden;
+  --split: 8px;
+  --corner: 13px;
+}
+[data-theme="dark"] .editor-shell {
+  background: #131211;
+}
+.editor-body {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  gap: var(--split);
+  padding: 0 var(--split);
+}
+.editor-sidebar {
+  flex: 0 0 clamp(316px, 24.5vw, 395px);
+  min-width: 0;
+}
+.editor-inspector {
+  flex: 0 0 clamp(280px, 22.5vw, 372px);
+  min-width: 0;
+}
+.editor-canvas,
+.editor-inspector,
+.explorer-content {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--corner);
+  overflow: hidden;
+  box-shadow: 0 1px 4px #23160006;
+}
+.editor-inspector > aside {
+  border-left: 0;
+}
+.editor-inspector aside > * {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+.overview-start,
+.analysis-coverage {
+  padding: 16px 18px;
+}
+.overview-start h2,
+.explorer-title {
+  font: 655 0.93rem/1.4 var(--reading);
+  letter-spacing: -0.025em;
+}
+.overview-start p,
+.analysis-coverage p {
+  color: var(--subtext);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  margin: 6px 0 0;
+}
+.analysis-coverage strong {
+  font: 610 0.86rem var(--reading);
+  color: var(--action);
+}
+.analysis-coverage svg {
+  margin-right: 7px;
+}
+.editor-inspector [aria-label="Project overview inspector"] .uppercase {
+  font: 600 0.72rem var(--code);
+}
+.editor-inspector [aria-label="Project overview inspector"] .space-y-1\.5.font-mono {
+  font: 470 0.8rem/1.65 var(--reading);
+}
+.editor-inspector [aria-label="Project overview inspector"] button {
+  border-radius: 7px;
+  padding: 8px;
+}
+.editor-inspector [aria-label="Project overview inspector"] button span {
+  font-size: 0.77rem;
+}
+.editor-status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  overflow: auto;
+  font: 480 0.72rem/1.4 var(--code);
+  color: var(--subtext);
+  padding: 2px 16px;
+  min-height: 30px;
+}
+.status-action {
+  color: var(--warning);
+}
+.editor-status .source-state {
+  color: var(--warning);
+}
+.render-notice {
+  position: absolute;
+  top: 65px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+@media (max-width: 639px) {
+  .editor-shell {
+    --split: 5px;
+    --corner: 12px;
+  }
+  .editor-status {
+    padding-inline: 10px;
+    font-size: 0.67rem;
+  }
+}
+@media (pointer: coarse) {
+  .editor-status button {
+    min-height: 40px;
+  }
+}
+@media (forced-colors: active) {
+  .editor-body :is([aria-selected="true"], [aria-current="true"]) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}

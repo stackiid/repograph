@@ -1,3 +1,4 @@
+import { AnalysisCoverage } from "./AnalysisCoverage";
 import { Button } from "@/shared/ui/controls/Button";
 import type { ProjectGraph } from "@/core/contracts/types";
 import type { FileNode } from "@/core/contracts/types";
@@ -14,19 +15,14 @@ export function ProjectOverview({ graph, entryNodes, onSelectNode }: ProjectOver
       aria-label="Project overview inspector"
       className="h-full flex flex-col bg-[var(--bg-surface)] border-l border-[var(--border-default)] overflow-y-auto divide-y divide-[var(--border-subtle)]"
     >
-      <div className="p-4 space-y-2">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent-primary)]">
-          Workspace Overview
-        </span>
-        <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-          Select any file or edge to inspect
-        </h2>
-        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-          Click a file card to trace its imports, dependents, blast radius, and symbol definitions.
-          Click an arrow edge to inspect exact source line evidence.
+      <div className="overview-start">
+        <h2>Workspace Overview</h2>
+        <p>
+          Select a file to trace its imports and dependents. Select a connection to see the source
+          line.
         </p>
       </div>
-
+      <AnalysisCoverage graph={graph} />
       <div className="p-4 space-y-2.5 text-xs">
         <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
           Local analysis summary

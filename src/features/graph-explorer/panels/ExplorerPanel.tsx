@@ -92,7 +92,7 @@ export function ExplorerPanel({
             aria-label="Filter graph by path, symbol, route or evidence state"
             value={filter.searchQuery}
             onChange={(e) => onUpdateFilter((prev) => ({ ...prev, searchQuery: e.target.value }))}
-            placeholder="Path, symbol, route, state:inferred..."
+            placeholder="Path, symbol or route..."
             className="w-full pl-8 pr-7 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
           {filter.searchQuery && (
@@ -218,68 +218,79 @@ export function ExplorerPanel({
         </div>
       </div>
 
-      {/* Extension Chips */}
-      <div className="p-3 space-y-1.5">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-          Extensions
-        </div>
-        <div className="flex flex-wrap gap-1">
-          {extensionsSummary.map(([ext, count]) => {
-            const selected = filter.selectedExtensions.includes(ext);
-            return (
-              <Button
-                key={ext}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => toggleExtension(ext)}
-                className={`px-2 py-0.5 rounded font-mono text-[10px] border cursor-pointer ${
-                  selected
-                    ? "bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] border-[var(--accent-primary)]"
-                    : "bg-[var(--bg-raised)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
-                }`}
-              >
-                {ext} <span>{count}</span>
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Relationship Visibility Checkboxes */}
-      <div className="p-3 space-y-1.5">
-        <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-          Relationship Types
-        </div>
-        <div className="grid grid-cols-1 gap-1">
-          {ALL_RELATIONSHIP_KINDS.map((kind) => {
-            const meta = RELATIONSHIP_VISUAL_META[kind];
-            const enabled = filter.enabledRelationshipKinds.includes(kind);
-            return (
-              <label
-                key={kind}
-                className="flex items-center justify-between gap-2 px-2 py-1 rounded hover:bg-[var(--bg-hover)] text-left text-xs cursor-pointer"
-              >
-                <Checkbox checked={enabled} onChange={() => toggleRelationshipKind(kind)} />
-                <span
-                  className={
-                    enabled
-                      ? "flex-1 text-[var(--text-primary)]"
-                      : "flex-1 text-[var(--text-muted)]"
-                  }
+      <Disclosure className="explorer-filters">
+        <summary>
+          File types and connections
+          {(filter.selectedExtensions.length > 0 ||
+            filter.enabledRelationshipKinds.length !== ALL_RELATIONSHIP_KINDS.length) &&
+            " (filtered)"}
+        </summary>
+        {/* Extension Chips */}
+        <div className="p-3 space-y-1.5">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            Extensions
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {extensionsSummary.map(([ext, count]) => {
+              const selected = filter.selectedExtensions.includes(ext);
+              return (
+                <Button
+                  key={ext}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleExtension(ext)}
+                  className={`px-2 py-0.5 rounded font-mono text-[10px] border cursor-pointer ${
+                    selected
+                      ? "bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] border-[var(--accent-primary)]"
+                      : "bg-[var(--bg-raised)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                  }`}
                 >
-                  {meta.label}
-                </span>
-                <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                  {kindCounts[kind]}
-                </span>
-              </label>
-            );
-          })}
+                  {ext} <span>{count}</span>
+                </Button>
+              );
+            })}
+          </div>
         </div>
-      </div>
 
+        {/* Relationship Visibility Checkboxes */}
+        <div className="p-3 space-y-1.5">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            Relationship Types
+          </div>
+          <div className="grid grid-cols-1 gap-1">
+            {ALL_RELATIONSHIP_KINDS.map((kind) => {
+              const meta = RELATIONSHIP_VISUAL_META[kind];
+              const enabled = filter.enabledRelationshipKinds.includes(kind);
+              return (
+                <label
+                  key={kind}
+                  className="flex items-center justify-between gap-2 px-2 py-1 rounded hover:bg-[var(--bg-hover)] text-left text-xs cursor-pointer"
+                >
+                  <Checkbox
+                    aria-label={meta.label}
+                    checked={enabled}
+                    onChange={() => toggleRelationshipKind(kind)}
+                  />
+                  <span
+                    className={
+                      enabled
+                        ? "flex-1 text-[var(--text-primary)]"
+                        : "flex-1 text-[var(--text-muted)]"
+                    }
+                  >
+                    {meta.label}
+                  </span>
+                  <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                    {kindCounts[kind]}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      </Disclosure>
       {/* Hierarchical Directory Tree */}
-      <div className="p-3 space-y-2">
+      <div className="explorer-tree p-3 space-y-2">
         <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
           <span>Repository Tree ({graph.nodes.length})</span>
           <span>Fold</span>
@@ -349,6 +360,7 @@ export function ExplorerPanel({
                       return (
                         <Button
                           key={f.id}
+                          aria-current={selected ? "true" : undefined}
                           type="button"
                           onClick={() => onSelectNode(f.id)}
                           className={`w-full flex items-center justify-between gap-2 px-2 py-1 rounded text-left transition-colors cursor-pointer ${

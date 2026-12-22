@@ -50,9 +50,9 @@ for (const dir of ["src/app", "src/features", "src/shared", "src/core"]) {
 }
 assert.deepEqual(obsolete, []);
 const targets = {
-  Button: 238,
-  IconButton: 14,
-  Link: 4,
+  Button: 241,
+  IconButton: 17,
+  Link: 5,
   Select: 33,
   Choice: 74,
   Checkbox: 14,
@@ -65,12 +65,12 @@ const targets = {
   Form: 5,
   Dialog: 10,
   Drawer: 1,
-  Tabs: 1,
+  Tabs: 2,
   Progress: 2,
   Table: 1,
-  Notification: 63,
+  Notification: 62,
   ScrollArea: 9,
-  Disclosure: 22,
+  Disclosure: 24,
   ask: 11,
 };
 for (const [tag, total] of Object.entries(targets)) {
@@ -80,7 +80,7 @@ for (const [tag, total] of Object.entries(targets)) {
     tag + " consumers changed. Reconcile the ledger in docs/ui/INTERACTIONS.md.",
   );
 }
-assert.equal(totals.Button + totals.IconButton + totals.Drawer, 253);
+assert.equal(totals.Button + totals.IconButton + totals.Drawer, 259);
 assert.equal(
   totals.Input + totals.FileInput + totals.NumberField + totals.SearchField + totals.Checkbox - 1,
   46,

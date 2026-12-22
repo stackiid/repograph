@@ -59,6 +59,5 @@ export const assets = {
   "assets/jetbrains-mono.woff2": "src/shared/theme/fonts/jetbrains-mono.woff2",
   "notices/inter.txt": "src/shared/theme/fonts/inter-OFL.txt",
   "notices/jetbrains-mono.txt": "src/shared/theme/fonts/jetbrains-mono-OFL.txt",
-  "notices/material.txt": "src/shared/brand/assets/Apache-2.0.txt",
   "notices/fontawesome.txt": "node_modules/@fortawesome/free-solid-svg-icons/LICENSE.txt",
 };

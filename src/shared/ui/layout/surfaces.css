@@ -1,25 +1,6 @@
 :root {
   accent-color: var(--action);
 }
-:root * {
-  scrollbar-width: auto;
-  scrollbar-color: var(--connector) var(--quiet);
-}
-:root *::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-:root *::-webkit-scrollbar-track {
-  background: var(--quiet);
-}
-:root *::-webkit-scrollbar-thumb {
-  border: 2px solid var(--quiet);
-  border-radius: 12px;
-  background: var(--connector);
-}
-:root *::-webkit-scrollbar-thumb:hover {
-  background: var(--action);
-}
 [data-scroll] {
   overscroll-behavior: contain;
   min-width: 0;
@@ -38,19 +19,13 @@
 [data-disclosure] > summary::-webkit-details-marker {
   display: none;
 }
-[data-disclosure] > summary:before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin: 0 10px 2px 3px;
-  border-right: 2px solid;
-  border-bottom: 2px solid;
-  transform: rotate(-45deg);
+[data-disclosure] > summary > .ui-caret {
+  width: 0.78em;
+  margin: 0 0.55em 0 0.1em;
   transition: transform var(--hover-time);
 }
-[data-disclosure][open] > summary:before {
-  transform: rotate(45deg);
+[data-disclosure][open] > summary > .ui-caret {
+  transform: rotate(90deg);
 }
 [data-progress] {
   appearance: none;
@@ -100,19 +75,6 @@
   min-height: var(--row);
   border-radius: 6px;
   font: 500 0.82rem/1.5 var(--code);
-}
-.ui-tree [aria-expanded] > span:before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid;
-  border-bottom: 2px solid;
-  transform: rotate(-45deg);
-  margin-right: 10px;
-}
-.ui-tree [aria-expanded="true"] > span:before {
-  transform: rotate(45deg);
 }
 .ui-tree [role="treeitem"] > span:hover {
   background: var(--hover);
@@ -204,68 +166,5 @@
   }
   * {
     scrollbar-color: auto !important;
-  }
-}
-
-/* Preserve the project name, explorer trigger and comfortable targets on narrow screens. */
-.ui-workbar > .ui-combo {
-  flex-shrink: 0;
-}
-.ui-workbar > div:first-child {
-  flex: 0 1 auto;
-}
-.ui-workbar > div:last-child [data-button] {
-  justify-content: center;
-}
-:root [data-tabs][aria-label="Sidebar sections"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1.25fr);
-  gap: 2px;
-}
-[data-tabs][aria-label="Sidebar sections"] [role="tab"] {
-  white-space: nowrap;
-  gap: 4px;
-  padding-inline: 4px;
-  min-height: var(--row);
-  font-family: var(--reading);
-  font-size: 12px;
-}
-@media (max-width: 639px) {
-  :root .ui-workbar {
-    display: grid;
-    height: auto;
-    grid-template-columns: minmax(0, 1fr);
-    padding: 6px 8px;
-    gap: 6px;
-  }
-  .ui-workbar > div:first-child > div {
-    flex: 1;
-  }
-  .ui-workbar > div:first-child > button {
-    min-width: 44px;
-    justify-content: center;
-  }
-  .ui-workbar > div:last-child {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 6px;
-  }
-  :root .ui-workbar > div:last-child > button {
-    width: 100%;
-    min-height: 40px;
-    padding: 6px;
-  }
-  :root .ui-workbar button svg {
-    font-size: 14px;
-  }
-}
-@media (max-width: 350px) {
-  [data-tabs][aria-label="Sidebar sections"] svg {
-    display: none;
-  }
-}
-@media (pointer: coarse) {
-  :root .ui-workbar > div:last-child > button {
-    min-height: 44px;
-    min-width: 44px;
   }
 }

@@ -1,6 +1,5 @@
 * {
   box-sizing: border-box;
-  scrollbar-color: var(--connector) var(--quiet);
 }
 [hidden] {
   display: none !important;

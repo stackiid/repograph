@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, copyFileSync } from
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { buildSync, transformSync } from "esbuild";
+import { stageEntry } from "./entry.mjs";
 import { layout } from "./shared/layout.mjs";
 import { assets, entries, fileFor, identity, pathFor, drafts } from "./settings.mjs";
 import home from "./pages/home.mjs";
@@ -41,7 +42,7 @@ function script(file) {
   }).outputFiles[0].text;
 }
 export function common() {
-  const css = ["palette", "typography", "spacing", "motion"]
+  const css = ["palette", "typography", "spacing", "motion", "scrollbars"]
     .map((n) => read("src/shared/theme/" + n + ".css"))
     .join("\n")
     .replace(
@@ -64,7 +65,11 @@ export function common() {
 }
 export function render(key, bundle) {
   const styles =
-    key === "home" ? ["home"] : key === "contact" ? ["article", "contact"] : ["article"];
+    key === "home"
+      ? ["home", "discovery"]
+      : key === "contact"
+        ? ["article", "contact"]
+        : ["article"];
   const css = transformSync(
     bundle.css + styles.map((n) => read("site/styles/" + n + ".css")).join("\n"),
     { loader: "css", minify: true, target: "es2020" },
@@ -75,6 +80,7 @@ export function generate(dir) {
   const app = join(dir, "import/index.html");
   mkdirSync(dirname(app), { recursive: true });
   renameSync(join(dir, "index.html"), app);
+  writeFileSync(app, stageEntry(read(app)));
   const out = (file, content) => writeFileSync(join(dir, file), content);
   const bundle = common();
   for (const key of Object.keys(entries)) {

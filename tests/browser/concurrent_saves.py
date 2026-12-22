@@ -37,6 +37,7 @@ def concurrent_saves(page, url):
         button(page, "Save").click()
         expect(page.get_by_role("alert")).to_contain_text("another tab")
         other.reload()
+        other.locator("#pick-saved").click()
         expect(other.get_by_role("region", name="Project dashboard")).to_contain_text("No saved projects")
         assert not errors, errors
     finally:

@@ -9,19 +9,19 @@ export default (link) =>
         "zip",
         "Open a local ZIP",
         `<ol><li>Compress the project folder. Leave out generated builds, dependencies and anything you do not want to inspect.</li>
- <li>Open Import and choose <strong>Select .ZIP Archive</strong>, or drop the ZIP on the import area.</li>
+ <li>Open Import, select Local ZIP and choose <strong>Choose ZIP file</strong>, or drop the ZIP on the import area.</li>
  <li>Let RepoGraph read the files. When the graph opens, check Diagnostics for skipped or unresolved items.</li></ol>
- <p>The default limits are 60 MiB compressed, 150 MiB expanded, 2,500 analyzed files and 1.5 MiB per text file. Check Limits and Privacy before importing if you need different settings.</p>`,
+ <p>The default limits are 60 MiB compressed, 150 MiB expanded, 2,500 retained files and 1.5 MiB per text file. Check Limits and Privacy before importing if you need different settings.</p>`,
       ],
       [
         "github",
         "Use a public GitHub project",
-        `<ol><li>Paste the public repository address or <code>owner/repository</code>. Never include a token or password.</li><li>Choose <strong>Analyze Public Repo</strong>. GitHub receives the repository, branch and requested paths.</li><li>If a rate limit or a private repository blocks the request, use a local ZIP. The public import supports up to 260 files.</li></ol><p>Strict Local-Only Mode disables public imports.</p>`,
+        `<ol><li>Select GitHub. Paste the public repository address or <code>owner/repository</code>. Never include a token or password.</li><li>Choose <strong>Analyze Public Repo</strong>. GitHub receives the repository, branch and requested paths.</li><li>If a rate limit or a private repository blocks the request, use a local ZIP. The public import supports up to 260 files.</li></ol><p>Strict Local-Only Mode disables public imports.</p>`,
       ],
       [
         "snapshot",
         "Reopen a map",
-        `<p>Choose <strong>Import .repograph or JSON</strong> and select a compatible export. If a snapshot omits source, its map can still open. Import the original project ZIP to inspect code.</p><p>For a project you saved in this browser, go to <a href="${link("import")}#saved">Saved projects</a> and choose Open. Device storage can be cleared. Keep a separate export for backup.</p>`,
+        `<p>Select Snapshot, choose <strong>Choose snapshot</strong> and select a compatible export. If a snapshot omits source, its map can still open. Import the original project ZIP to inspect code.</p><p>For a project you saved in this browser, go to <a href="${link("import")}#saved">Saved projects</a> and choose Open. Device storage can be cleared. Keep a separate export for backup.</p>`,
       ],
       [
         "trace",

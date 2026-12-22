@@ -1,4 +1,5 @@
 import { githubGet } from "../privacy/network";
+export const PUBLIC_FILE_LIMIT = 260;
 const validName = (value: string) => /^[A-Za-z0-9_.-]+$/.test(value) && !/^\.{1,2}$/.test(value);
 import { normalizeRepoPath } from "./pathUtils";
 export interface ParsedGitHubRepo {
@@ -28,13 +29,22 @@ export function parseGitHubRepoInput(rawInput: string): ParsedGitHubRepo | null 
     if (url.hostname !== "github.com" && url.hostname !== "www.github.com") {
       return null;
     }
-    if (url.username || url.password || url.port || !["http:", "https:"].includes(url.protocol))
+    if (
+      [...url.searchParams.keys()].some((key) =>
+        /token|secret|auth|password|api[_-]?key/i.test(key),
+      ) ||
+      url.username ||
+      url.password ||
+      url.port ||
+      !["http:", "https:"].includes(url.protocol)
+    )
       return null;
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts.length < 2) return null;
     const owner = parts[0];
     const repo = parts[1];
     if (!validName(owner) || !validName(repo)) return null;
+    if (parts.length > 2 && (parts[2] !== "tree" || !parts[3])) return null;
     let branch: string | undefined;
     if (parts[2] === "tree" && parts[3]) {
       branch = parts.slice(3).join("/");
@@ -57,7 +67,7 @@ export function buildDirectGitHubZipUrl(parsed: ParsedGitHubRepo): string {
 export async function fetchPublicGitHubArchive(
   parsed: ParsedGitHubRepo,
   maxBytes: number,
-  onStatus?: (msg: string) => void,
+  onStatus?: (msg: string, completed?: number, total?: number) => void,
   signal?: AbortSignal,
 ): Promise<
   | { ok: true; zipBytes: Uint8Array; resolvedRef: string; method: string }
@@ -86,13 +96,16 @@ export async function fetchPublicGitHubArchive(
       };
     }
 
-    if (metaRes.status === 403 || metaRes.status === 429) {
+    if (
+      metaRes.status === 429 ||
+      (metaRes.status === 403 && metaRes.headers.get("x-ratelimit-remaining") === "0")
+    ) {
       return {
         ok: false,
         failure: {
           title: "GitHub unauthenticated API rate limit reached",
           detail:
-            "GitHub limits unauthenticated browser requests to 60 API calls per hour per IP address. Download the repository ZIP directly from GitHub below and drop it into RepoGraph.",
+            "Wait for GitHub to accept more requests, or download the repository ZIP and open it locally.",
           directZipDownloadUrl,
         },
       };
@@ -102,7 +115,10 @@ export async function fetchPublicGitHubArchive(
       return {
         ok: false,
         failure: {
-          title: `GitHub API returned HTTP ${metaRes.status}`,
+          title:
+            metaRes.status === 403 || metaRes.status === 401
+              ? "Missing permission to access this repository"
+              : `GitHub API returned HTTP ${metaRes.status}`,
           detail:
             "Could not read public repository metadata from the browser. Use the direct GitHub ZIP link below and upload the archive.",
           directZipDownloadUrl,
@@ -173,7 +189,12 @@ export async function fetchPublicGitHubArchive(
       return {
         ok: false,
         failure: {
-          title: `Could not read branch '${defaultBranch}' tree (HTTP ${treeRes.status})`,
+          title:
+            treeRes.status === 429
+              ? "GitHub rate limit reached"
+              : treeRes.status === 403
+                ? "GitHub denied access to the tree"
+                : `Could not read branch '${defaultBranch}' tree (HTTP ${treeRes.status})`,
           detail:
             "Verify the branch name exists on GitHub or download the ZIP directly from GitHub.",
           directZipDownloadUrl: buildDirectGitHubZipUrl({
@@ -200,13 +221,12 @@ export async function fetchPublicGitHubArchive(
         !item.path.startsWith("build/"),
     );
 
-    const CLIENT_URL_FILE_LIMIT = 260;
-    if (treeJson.truncated || blobs.length > CLIENT_URL_FILE_LIMIT) {
+    if (treeJson.truncated || blobs.length > PUBLIC_FILE_LIMIT) {
       return {
         ok: false,
         failure: {
           title: `Large public repository (${blobs.length}${treeJson.truncated ? "+" : ""} files)`,
-          detail: `Direct browser file-by-file CORS fetch is capped at ${CLIENT_URL_FILE_LIMIT} source files to avoid GitHub rate throttling. Click 'Download GitHub ZIP' below, then drag the downloaded .zip file right onto RepoGraph for fast analysis of up to 2,500+ files.`,
+          detail: `Direct browser file-by-file CORS fetch is capped at ${PUBLIC_FILE_LIMIT} source files to avoid GitHub rate throttling. Choose 'Download ZIP from GitHub' below, then drag the downloaded .zip file right onto RepoGraph within the current ZIP limits.`,
           directZipDownloadUrl: buildDirectGitHubZipUrl({
             ...parsed,
             branch: defaultBranch,
@@ -218,6 +238,9 @@ export async function fetchPublicGitHubArchive(
     const memZip = new JSZip();
     const CONCURRENCY = 8;
     let completed = 0;
+    const report = () =>
+      onStatus?.("Downloading public repository files...", completed, blobs.length);
+    report();
     let totalBytes = 0;
 
     for (let i = 0; i < blobs.length; i += CONCURRENCY) {
@@ -239,7 +262,11 @@ export async function fetchPublicGitHubArchive(
           const r = await githubGet(rawUrl, signal);
           if (!r.ok || !r.body)
             throw new Error(
-              "Could not read all public files. Download the repository ZIP and retry.",
+              r.status === 429
+                ? "GitHub rate limit reached. Try later or use a ZIP."
+                : r.status === 403
+                  ? "Missing permission to read a public file. Use a ZIP."
+                  : "Could not read all public files. Download the repository ZIP and retry.",
             );
           const reader = r.body.getReader();
           const chunks: Uint8Array<ArrayBuffer>[] = [];
@@ -259,10 +286,8 @@ export async function fetchPublicGitHubArchive(
           }
           memZip.file(p, await new Blob(chunks).arrayBuffer());
           completed += 1;
+          report();
         }),
-      );
-      onStatus?.(
-        `Downloading public repository files (${completed} / ${blobs.length}) over CORS...`,
       );
     }
 

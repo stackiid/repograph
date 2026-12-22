@@ -6,11 +6,7 @@ export const image = (name) =>
   "data:image/svg+xml;base64," + Buffer.from(brand(name)).toString("base64");
 export const wordmark = `<span class="rg-wordmark"><img alt="" width="34" height="34" src="${image("master.svg")}">RepoGraph</span>`;
 export function icon(name) {
-  if (name === "Map")
-    return brand("account_tree.svg").replace(
-      "<svg ",
-      '<svg aria-hidden="true" class="ico" fill="currentColor" ',
-    );
+  if (name === "Map") name = "DiagramProject";
   const [w, h, , , d] = icons["fa" + name].icon;
   return `<svg aria-hidden="true" class="ico" viewBox="0 0 ${w} ${h}" fill="currentColor"><path d="${d}"/></svg>`;
 }

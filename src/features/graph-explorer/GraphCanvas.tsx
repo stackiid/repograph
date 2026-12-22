@@ -1,3 +1,4 @@
+import { ViewportTools } from "./ViewportTools";
 import { Button } from "@/shared/ui/controls/Button";
 import { IconButton } from "@/shared/ui/controls/IconButton";
 import { useGraphViewport } from "./useGraphViewport";
@@ -13,7 +14,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Background,
   BackgroundVariant,
-  Controls,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
@@ -479,7 +479,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             size={1.25}
             color="var(--grid-dot)"
           />
-          <Controls showInteractive={false} position="bottom-left" />
+          <ViewportTools reduced={reduced} />
           {showMinimap && (
             <MiniMap
               position="bottom-right"

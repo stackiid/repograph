@@ -1,3 +1,11 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faArrowLeft,
+  faArrowRight,
+  faCircleQuestion,
+  faCompass,
+  faChartLine,
+} from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import type { Explorer } from "./useExplorer";
@@ -31,22 +39,28 @@ export function ExplorationBar({
   return (
     <div className="exploration">
       <div className="explore-row">
-        <Button onClick={() => show("Navigation")}>Explore</Button>
-        <Button onClick={insights}>Insights</Button>
+        <Button onClick={() => show("Navigation")}>
+          <FontAwesomeIcon icon={faCompass} />
+          Explore
+        </Button>
+        <Button onClick={insights}>
+          <FontAwesomeIcon icon={faChartLine} />
+          Insights
+        </Button>
         {children}
         <Button
           aria-label="Back in history"
           disabled={nav.cursor === 0}
           onClick={() => travel(nav.cursor - 1)}
         >
-          Back
+          <FontAwesomeIcon icon={faArrowLeft} />
         </Button>
         <Button
           aria-label="Forward in history"
           disabled={nav.cursor >= nav.history.length - 1}
           onClick={() => travel(nav.cursor + 1)}
         >
-          Next
+          <FontAwesomeIcon icon={faArrowRight} />
         </Button>
         <Button onClick={() => show("Groups")}>
           Groups{view.groups.size ? " (" + view.groups.size + ")" : ""}
@@ -54,7 +68,7 @@ export function ExplorationBar({
         <Button onClick={() => show("Appearance")}>View</Button>
         <Button onClick={() => show("Legend")}>Legend</Button>
         <Button aria-label="Shortcut help" onClick={() => show("Shortcuts")}>
-          ?
+          <FontAwesomeIcon icon={faCircleQuestion} />
         </Button>
       </div>
       {(selected || active || x.notice || view.groups.size > 0) && (

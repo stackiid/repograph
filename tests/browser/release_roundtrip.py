@@ -39,6 +39,7 @@ def legacy_roundtrip(page, url):
     strict.press("Space")
     expect(strict).to_be_checked()
     key("Escape")
+    page.locator("#pick-github").click()
     expect(page.locator("#github-repo-url")).to_be_disabled()
     page.context.set_offline(True)
     with page.expect_file_chooser() as chooser:
@@ -83,6 +84,7 @@ def legacy_roundtrip(page, url):
     graph["edges"][0]["confidence"] = "inferred"
     upload(page, {"name": "bad.json", "mimeType": "application/json", "buffer": json.dumps(graph).encode()}, ".json")
     expect(page.get_by_role("alert")).to_contain_text("relationship")
+    page.locator("#pick-saved").click()
     button(page, "Open").press("Enter")
     expect(button(page, "Export")).to_be_visible()
     command(page, "src/f1.ts")

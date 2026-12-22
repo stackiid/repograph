@@ -1,6 +1,14 @@
 # RepoGraph
 
 
+## UI Phase 4
+
+Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and `npm run dev`. Start on Home, choose **Reveal my code map** and open a local archive. To explore without a project, choose **Try isolated demo**. The Demos tab also offers Telemetry.
+
+The [guided import page](docs/ui/GUIDED_IMPORT.md) opens Saved when this browser has a project. Bookmark `/repograph/import/#saved` on a Pages-style deployment. Import Another keeps the active map in the current tab until the next import succeeds. Use Save or Export before reloading.
+
+See the [phase report](docs/release/UI_04_REPORT.md), [file inventory](docs/release/CHANGES_UI_04.md) and [verification instructions](docs/testing/FINAL_ACCEPTANCE.md). For a local production build run `npm run build` and `npm run preview`. The review still uses simulated contact replies. Public release remains gated.
+
 ## UI Phase 3
 
 Run `npm run dev` after the locked install below. Open Home and choose **Reveal my code map**, or go straight to `/import/`. Try the isolated demo. Select a file and open Source Preview for compact, syntax-colored code. Use `/import/#saved` for projects saved on this origin.

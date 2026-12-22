@@ -117,7 +117,7 @@ def frames(browser, url):
 def upgrade(browser, url, target):
     context = browser.new_context(reduced_motion="reduce")
     p = context.new_page()
-    p.goto(url)
+    p.goto(url+"import/" if (target/"import/index.html").exists() else url)
     button(p,"Limits and privacy").click()
     button(p,"Enable offline launch").click()
     panel=p.get_by_role("region",name="Offline launch")
@@ -184,6 +184,8 @@ def main():
         previous=Path(os.getenv("RG_UI_PREVIOUS",ROOT/"review-dist/legacy"))
         if os.getenv("RG_UI_PREVIOUS"):
             pairs = {
+                ("058ab060618fcec5730135fe59cebeb0be6a83ad0f3e2910de92fa54c3c9877c",
+                 "a77c75dcf2183e714b530d064e6cda622f0c613d5cc62035a4618b3eff348b8b"): "UI Phase 3",
                 ("7eefd554afc08773fe76132cf39e01aad861fe4ccae1064cc48ccb68e303996f",
                  "39be382510f301b15e283ebbab1e44cd3a85444c4511fd5c7ce30c647eb806d4"): "UI Phase 2",
                 ("dce2d3f62b2651205c563e8320cb7841f4375cec952c61673a556cdfc30b956d",
@@ -194,6 +196,8 @@ def main():
             pair = tuple(hashlib.sha256((previous/file).read_bytes()).hexdigest()
                          for file in ("index.html","repograph-sw.js"))
             assert pair in pairs, pair
+            if pairs[pair]=="UI Phase 3":
+                assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="87bd0740f5525e19513dfb62ea535616730aaa34918b714ab6e6ae237a8638dd"
             print("Verified original",pairs[pair],"pair")
         shutil.copytree(previous,target)
         handler=functools.partial(ReleaseHandler,directory=temp)

@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-18 - UI Phase 4
+
+- Expanded Home with a real import path from Pulse Commerce, language coverage, privacy details and keyboard-accessible questions.
+- Rebuilt Import around a single source, three contextual steps, saved projects, local demos, real progress and recoverable errors.
+- Separated Explorer, graph and inspector panes. Added a vertical activity rail, phone focus, slimmer scrolling and Font Awesome controls.
+- Added browser tests for interrupted requests, drag and drop, offline reopening, responsive layout and the previous release upgrade.
+
 ## 2026-12-18 - UI Phase 3
 
 - Added the public site, sample code map and navigation into the existing analyzer. Contact is simulated and policies await review.

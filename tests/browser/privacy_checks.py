@@ -37,6 +37,7 @@ def privacy(page, url, traffic):
     expect(button("Saved")).to_be_visible()
     button("Import Another").click()
     assert not requests
+    page.locator("#pick-github").click()
     repo.fill("example/fixture")
     button("Analyze Public Repo").click()
     expect(button("Export")).to_be_visible(timeout=16000)
@@ -46,6 +47,7 @@ def privacy(page, url, traffic):
         assert not {"cookie","authorization","referer"}.intersection(req.all_headers())
     button("Import Another").click()
     mode[0] = "missing"
+    page.locator("#pick-github").click()
     repo.fill("example/fixture")
     button("Analyze Public Repo").click()
     expect(page.locator('a[href*="archive/HEAD"]')).to_be_visible()
@@ -59,6 +61,7 @@ def privacy(page, url, traffic):
     expect(repo).to_be_disabled()
     expect(page.locator('a[href^="https:"]')).to_have_count(0)
     page.reload()
+    page.locator("#pick-github").click()
     expect(repo).to_be_disabled()
     repo.evaluate("el=>el.form.requestSubmit()")
     upload(page,repository())
@@ -70,6 +73,7 @@ def privacy(page, url, traffic):
     strict.uncheck()
     page.keyboard.press("Escape")
     mode[0] = "pause"
+    page.locator("#pick-github").click()
     repo.fill("example/fixture")
     with page.expect_request(api):
         button("Analyze Public Repo").click()

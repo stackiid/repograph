@@ -74,6 +74,11 @@ def public(browser, url, scan):
                 if not route and w == 320:
                     expect(p.locator(".hero .cta")).to_be_in_viewport(ratio=1)
             p.set_viewport_size(dict(width=1366 if mode == "light" else 390, height=844))
+            if not route:
+                for item in p.locator(".answers summary").all():
+                    item.press("Enter")
+                    expect(item.locator("..").locator("p")).to_be_visible()
+                assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
             if scan:
                 axe(p, mode+" "+(route or "home"))
             assert not p.evaluate("window.reads"), (full, p.evaluate("window.reads"))

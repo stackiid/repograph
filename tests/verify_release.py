@@ -20,7 +20,10 @@ def verify_docs():
     print("PASS reviewed asset manifest and digests")
     check_registry(ROOT, files)
     check_links(ROOT, files)
-    for key in ("site/build.mjs","site/settings.mjs", "tests/browser/phaseui03.py",
+    for key in ("docs/ui/GUIDED_IMPORT.md", "docs/release/UI_04_REPORT.md",
+                "tests/browser/phaseui04.py","tests/browser/import_network.py",
+                "src/features/project-import/SourceTabs.tsx","src/features/graph-explorer/ActivityRail.tsx",
+                "src/shared/theme/scrollbars.css","site/entry.mjs","site/build.mjs","site/settings.mjs", "tests/browser/phaseui03.py",
                 "docs/ui/PUBLIC_SITE.md","docs/release/UI_03_REPORT.md",
                 "src/features/source-viewer/syntax.ts","src/features/source-viewer/editor.css",
                 "tests/browser/phaseui02.py", "tests/ui/controls.mjs", "tests/ui/gallery.mjs",
@@ -35,7 +38,7 @@ def verify_docs():
         assert key in files, key
     for suite in [*(f"{n:02}" for n in range(1, 11)), "061"]:
         assert f"tests/browser/phase{suite}.py" in files
-    inventory = (ROOT / "docs/release/CHANGES_UI_03.md").read_text(encoding="utf-8")
+    inventory = (ROOT / "docs/release/CHANGES_UI_04.md").read_text(encoding="utf-8")
     members = re.findall(r"^\| `([^`]+)` \| (?:Added|Changed|Preserved) \|$", inventory, re.M)
     assert len(members) == len(files) and set(members) == files, files.symmetric_difference(members)
     print("PASS release inventory and required build, template and QA files")

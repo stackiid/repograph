@@ -18,6 +18,7 @@ def welcome(p):
     b("Next step").click()
     b("Finish guide").click()
     expect(guide).to_contain_text("Guide complete")
+    p.locator("#pick-github").click()
     p.locator("#github-repo-url").focus()
     key("Control+k")
     expect(p.get_by_role("dialog")).to_have_count(0)

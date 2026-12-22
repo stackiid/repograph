@@ -21,7 +21,7 @@ export default (link) => `<div class="wrap contact">
  ${field("message", "Message", 'maxlength="4000" rows="4" required', "textarea")}
  <input name="_gotcha" type="text" aria-hidden="true" hidden tabindex="-1" autocomplete="off">
  <div class="review-note"><strong>Local preview</strong><p>Test the form with sample information. Nothing is sent or saved. A live form would use an external delivery service. <a href="${link("privacy")}#contact">Privacy details</a></p>
- <details><summary>Test a delivery response</summary><fieldset><legend class="vh">Response</legend><div class="topics">${outcomes.map(([key, name], i) => `<label><input type="radio" name="outcome" value="${key}" ${i === 0 ? "checked" : ""}>${name}</label>`).join("")}</div></fieldset></details></div>
+ <details><summary>${icon("ChevronRight")} Test a delivery response</summary><fieldset><legend class="vh">Response</legend><div class="topics">${outcomes.map(([key, name], i) => `<label><input type="radio" name="outcome" value="${key}" ${i === 0 ? "checked" : ""}>${name}</label>`).join("")}</div></fieldset></details></div>
  <button disabled class="cta" type="submit">Test message ${icon("ArrowRight")}</button>
  <noscript>Enable JavaScript to test this local form.</noscript>
  <div role="status" class="result"></div><div role="alert" class="result"></div>

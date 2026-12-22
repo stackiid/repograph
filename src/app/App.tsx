@@ -7,6 +7,8 @@ import { recordFailure } from "@/core/diagnostics/issues";
 import { UpdateZip } from "@/features/project-import/UpdateZip";
 import { PerformanceDialog } from "@/features/performance/PerformanceDialog";
 import { WorkspaceDrawer } from "@/features/accessibility/WorkspaceDrawer";
+import "./styles/workspace.css";
+import { RenderNotice } from "@/features/performance/RenderNotice";
 import { GraphStatus } from "@/features/accessibility/GraphStatus";
 import { forgetAnalysis } from "@/workers/analyzeInBrowser";
 import { WorkspaceViews } from "@/features/workspaces/views/WorkspaceViews";
@@ -97,7 +99,7 @@ export default function App() {
   const [pathEndId, setPathEndId] = useState("");
   const [pathMode, setPathMode] = useState<PathDirectionMode>("directed");
 
-  const { open: openWorkspace, inWorkspace } = useWorkspaceRoute(!!activeGraph);
+  const { open: openWorkspace, inWorkspace, chooseSource } = useWorkspaceRoute(!!activeGraph);
   const explorer = useExplorer(activeGraph, appearance, !!pathStartId && !!pathEndId, () => {
     if (!wide) setMobileDrawer("right");
     else setRightPanelOpen(true);
@@ -223,6 +225,9 @@ export default function App() {
     handleLoadDemo,
     handleDownloadDemoZip,
   } = useProjectImport(analysisOptions, localOnlyMode, activateLoadedGraph);
+  useEffect(() => {
+    if (activeGraph && inWorkspace && isAnalyzing) cancel();
+  }, [activeGraph, inWorkspace, isAnalyzing, cancel]);
 
   const handleSaveCurrentWorkspace = async () => {
     if (!activeGraph) return;
@@ -330,6 +335,7 @@ export default function App() {
     return (
       <>
         <LandingScreen
+          options={analysisOptions}
           resume={activeGraph ? openWorkspace : undefined}
           cold={!activeGraph && inWorkspace}
           guide={guide}
@@ -400,6 +406,7 @@ export default function App() {
     linked?.id === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id);
   const sidebar = (
     <LeftSidebar
+      wide={wide}
       openArchitecture={openArchitecture}
       graph={activeGraph}
       activeTab={leftTab}
@@ -453,7 +460,7 @@ export default function App() {
    * VIEW B: INTERACTIVE GRAPH WORKSPACE
    * ======================================================================== */
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="editor-shell">
       {(storageError || catalog.problem) && (
         <Notification as="div" role="alert" className="bg-[var(--bg-surface)] px-3 py-2">
           {storageError || catalog.problem}{" "}
@@ -479,6 +486,7 @@ export default function App() {
       >
         Skip to graph controls
       </Button>
+      <RenderNotice graph={activeGraph} key={activeGraph.id} />
       <GraphStatus
         graph={activeGraph}
         files={filteredView.files.length}
@@ -512,7 +520,7 @@ export default function App() {
         setMobileDrawer={setMobileDrawer}
         setLeftPanelOpen={setLeftPanelOpen}
         activeGraph={activeGraph}
-        setActiveGraph={setActiveGraph}
+        importAnother={chooseSource}
         layoutMode={layoutMode}
         setLayoutMode={chooseLayout}
         setCommandPaletteOpen={setCommandPaletteOpen}
@@ -526,11 +534,9 @@ export default function App() {
       />
 
       {/* 2. CENTRAL MULTI-PANEL WORKSPACE */}
-      <div className="flex-1 flex min-h-0 relative">
+      <div className="editor-body">
         {/* Desktop Left Sidebar */}
-        {wide && leftPanelOpen && (
-          <div className="hidden lg:block w-76 shrink-0 h-full">{sidebar}</div>
-        )}
+        {wide && leftPanelOpen && <div className="editor-sidebar">{sidebar}</div>}
 
         {/* Mobile Left Slide-Over Sheet */}
         {!wide && mobileDrawer === "left" && (
@@ -540,7 +546,7 @@ export default function App() {
         )}
 
         {/* Center Graph Canvas */}
-        <main className="flex-1 min-w-0 h-full flex flex-col">
+        <main className="editor-canvas">
           <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")}>
             {marks.size > 0 && (
               <Button onClick={() => mark(new Map())}>Clear graph overlay ({marks.size})</Button>
@@ -600,9 +606,7 @@ export default function App() {
         </main>
 
         {/* Desktop Right Inspector */}
-        {wide && rightPanelOpen && (
-          <div className="hidden lg:block w-80 shrink-0 h-full">{inspector}</div>
-        )}
+        {wide && rightPanelOpen && <div className="editor-inspector">{inspector}</div>}
 
         {/* Mobile Right Slide-Over Inspector Sheet */}
         {!wide && mobileDrawer === "right" && (
@@ -618,8 +622,11 @@ export default function App() {
         activeGraph={activeGraph}
         layoutMode={layoutMode}
         filter={filter}
-        setLeftTab={setLeftTab}
-        setLeftPanelOpen={setLeftPanelOpen}
+        openHealth={() => {
+          setLeftTab("health");
+          if (wide) setLeftPanelOpen(true);
+          else setMobileDrawer("left");
+        }}
       />
 
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
@@ -687,11 +694,11 @@ export default function App() {
                 title: "Return to import?",
                 subject: activeGraph.name,
                 detail:
-                  "Unsaved changes in this workspace will be lost. Export or save before leaving if you want to keep them.",
+                  "You can resume in this tab until a new project opens. Save or export to keep a copy.",
                 action: "Leave workspace",
               })
             )
-              setActiveGraph(null);
+              chooseSource();
           },
           architecture: openArchitecture,
           insight: setInsight,

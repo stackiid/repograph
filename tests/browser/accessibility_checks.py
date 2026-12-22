@@ -88,6 +88,9 @@ def accessibility(page,url,traffic):
     key("Tab")
     expect(dialog.get_by_role("tab",name=re.compile("Health"))).to_be_focused()
     axe(page,"mobile explorer dialog")
+    # A labeled rail tab must not open a delayed tooltip that consumes Escape.
+    page.wait_for_timeout(500)
+    expect(page.get_by_role("tooltip")).to_have_count(0)
     key("Escape")
     expect(button("Open file tree drawer")).to_be_focused()
     if os.getenv("RG_READER"):

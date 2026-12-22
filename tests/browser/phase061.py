@@ -41,6 +41,7 @@ def check(browser, url):
         expect(dialog).to_contain_text(f"{size[0]} × {size[1]} px")
         return raw, preview, size
 
+    page.locator("#pick-demo").click()
     btn("Load Demo Graph").first.click()
     btn("Export").click()
     btn("Export PNG").focus()

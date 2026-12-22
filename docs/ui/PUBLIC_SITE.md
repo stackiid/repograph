@@ -1,6 +1,6 @@
 # Public site and source preview
 
-UI Phase 3 | 18 December 2026 | Local review
+UI Phase 4 | 18 December 2026 | Local review
 
 ## Running the build
 
@@ -43,7 +43,7 @@ The previous page supplies context for multiline constructs. Styling is bounded 
 
 ## Build integrity and release holds
 
-The generated `build-manifest.json` records SHA-256 for all 25 other files, including the worker. `tests/pages.mjs` checks the complete inventory, embedded fonts, social metadata, exact app and Home hashes, static file bytes and public size limits. The offline worker validates both self-contained documents before activation. It ignores query strings, other pages and ordinary data requests. Guides and policies need a connection unless already available to the browser.
+The generated `build-manifest.json` records SHA-256 for all 24 other files, including the worker. `tests/pages.mjs` checks the complete inventory, embedded fonts, social metadata, exact app and Home hashes, static file bytes and public size limits. The offline worker validates both self-contained documents before activation. It ignores query strings, other pages and ordinary data requests. Guides and policies need a connection unless already available to the browser.
 
 Public icon artwork comes from the approved local brand family. The 1200 x 630 social card is a capture of `site/social.mjs` rendered at that viewport and device scale 1 after fonts are ready. Its reviewed PNG is pinned in `tests/ui/assets.json`. Fonts, icon notices and license files ship with the build. See [dependency review](../dependencies/REVIEW.md).
 

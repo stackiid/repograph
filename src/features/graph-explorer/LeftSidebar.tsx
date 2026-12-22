@@ -1,5 +1,4 @@
-import { Button } from "@/shared/ui/controls/Button";
-import { Tabs } from "@/shared/ui/navigation/Tabs";
+import { ActivityRail, sections, type LeftSidebarTab } from "./ActivityRail";
 import { createInitialFilterState } from "./defaultFilters";
 import { CodePanel } from "./panels/CodePanel";
 
@@ -9,14 +8,13 @@ import { SourceSearchPanel } from "@/features/search/SourceSearchPanel";
 import { PathFinderPanel } from "@/features/path-finder/PathFinderPanel";
 import { HealthPanel } from "@/features/health/HealthPanel";
 import React, { useMemo, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFolder, faRoute, faSearch, faWaveSquare } from "@fortawesome/free-solid-svg-icons";
 import type { GraphFilterState, ProjectGraph, RelationshipKind } from "../../core/contracts/types";
 import type { PathDirectionMode, ShortestPathResult } from "../../core/graph/pathFinder";
 
-export type LeftSidebarTab = "explorer" | "search" | "paths" | "health";
+export type { LeftSidebarTab };
 
 interface LeftSidebarProps {
+  wide: boolean;
   openArchitecture: () => void;
   graph: ProjectGraph;
   activeTab: LeftSidebarTab;
@@ -40,6 +38,7 @@ interface LeftSidebarProps {
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   graph,
+  wide,
   openArchitecture,
   activeTab,
   onChangeTab,
@@ -154,64 +153,15 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     graph.diagnostics.filter((d) => d.stage !== "resolver").length;
 
   return (
-    <aside
-      aria-label="Project explorer and graph controls"
-      className="h-full flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border-default)] select-none"
-    >
-      {/* Top Mode Tabs */}
-      <Tabs
-        aria-label="Sidebar sections"
-        className="grid grid-cols-4 border-b border-[var(--border-default)] bg-[var(--bg-raised)]/50 px-1.5 pt-1.5 gap-1"
-      >
-        {(
-          [
-            { id: "explorer", label: "Files", icon: faFolder },
-            { id: "search", label: "Code", icon: faSearch },
-            { id: "paths", label: "Path", icon: faRoute },
-            {
-              id: "health",
-              label: "Health",
-              icon: faWaveSquare,
-              badge: issueBadgeCount > 0 ? issueBadgeCount : undefined,
-            },
-          ] as const
-        ).map((tab) => {
-          const active = activeTab === tab.id;
-          return (
-            <Button
-              variant="tab"
-              key={tab.id}
-              role="tab"
-              id={"sidebar-" + tab.id}
-              aria-controls="sidebar-content"
-              tabIndex={active ? 0 : -1}
-              type="button"
-              aria-selected={active}
-              onClick={() => onChangeTab(tab.id)}
-              className={`py-2 px-1.5 rounded-t-md text-[11px] font-mono font-medium flex items-center justify-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
-                active
-                  ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] border-[var(--accent-primary)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-transparent"
-              }`}
-            >
-              <FontAwesomeIcon icon={tab.icon} className="text-[10px]" />
-              <span>{tab.label}</span>
-              {"badge" in tab && tab.badge !== undefined && (
-                <span className="px-1 rounded text-[9px] bg-[var(--status-warning-soft)] text-[var(--status-warning)]">
-                  {tab.badge}
-                </span>
-              )}
-            </Button>
-          );
-        })}
-      </Tabs>
-
+    <aside aria-label="Project explorer and graph controls" className="explorer-layout">
+      <ActivityRail tab={activeTab} select={onChangeTab} issues={issueBadgeCount} wide={wide} />
       <div
-        className="flex flex-1 min-h-0 flex-col"
+        className="explorer-content"
         role="tabpanel"
         aria-labelledby={"sidebar-" + activeTab}
         id="sidebar-content"
       >
+        <h2 className="explorer-title">{sections[activeTab][1]}</h2>
         {/* TAB 1: FILE TREE & GRAPH FILTERS */}
         {activeTab === "explorer" && (
           <ExplorerPanel

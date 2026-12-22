@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
 export type Branch = { id: string; name: string; children?: Branch[] };
 export function Tree({
@@ -82,7 +84,16 @@ export function Tree({
             e.preventDefault();
           }}
         >
-          <span>{item.name}</span>
+          <span>
+            {item.children && (
+              <FontAwesomeIcon
+                icon={faChevronDown}
+                rotation={open ? undefined : 270}
+                style={{ marginRight: 8 }}
+              />
+            )}
+            {item.name}
+          </span>
           {item.children && open && <ul role="group">{render(item.children)}</ul>}
         </li>
       );

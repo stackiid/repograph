@@ -2,16 +2,16 @@
 
 ## Address map
 
-All paths below are relative to [the existing project base](https://stackiid.github.io/repograph/). In UI 3 Home is the built root and `import/` is the private application. A browser rehearsal runs from `review-dist` under the same lowercase path on loopback. It is never published by the deploy workflow.
+All paths below are relative to [the existing project base](https://stackiid.github.io/repograph/). In UI 4 Home is the built root and `import/` is the private application. A browser rehearsal runs from `review-dist` under the same lowercase path on loopback. It is never published by the deploy workflow.
 
 | Phase 10 action | Address or surface | Current behavior |
 |---|---|---|
 | First or returning visit | `./` and `index.html` show public Home | Staged root and explicit index, online and offline |
-| Open ZIP, public GitHub or snapshot | `import/` and `import/index.html` | Home action opens the actual client. No input opens automatically. |
-| Restart guide or use a sample | Import > Guide or isolated demo | Original actions remain available. The review uses a fixed example. |
+| Open ZIP, public GitHub or snapshot | `import/` and `import/index.html` | Local ZIP opens first unless this browser has saved projects. Only the selected method is visible. |
+| Restart guide or use a sample | Import > Guide or isolated demo | Skip or restart a contextual three-step guide. Demos opens Pulse Commerce or Telemetry. |
 | Saved projects, views, refresh, retry, open or delete | `import/#saved` | Bookmark focuses the dashboard. No project ID or name in a link. |
-| Analysis, progress, cancel and retry | Import document, local state | Existing worker events. The preview freezes a measured-files example for review. |
-| Open graph or evidence | `import/#workspace` when a live session exists | Back shows Import with Resume workspace. Forward reopens the live map. Reload offers saved projects or a fresh import. |
+| Analysis, progress, cancel and retry | Import document, local state | Worker stages and file counts, with retry and cancellation. Refer to [guided import](GUIDED_IMPORT.md). |
+| Open graph or evidence | `import/#workspace` when a live session exists | Back or Import Another shows Import with Resume workspace. Forward reopens the live map. Reload offers saved projects or a fresh import. |
 | Explore, layout, select, search, inspect, navigate | Workspace graph, table, file list, source and inspector | Original app and fixed examples. Keep selection, scroll, zoom and filters on return. |
 | Profiles, notes, architecture, comparison and overlays | Workspace insights and analysis | See the [ledger](COVERAGE.md) for all commands. |
 | Export, print, PNG, data or snapshot | Workspace > Export | No public artifact link. Preserve opt-in source and existing format readers. |

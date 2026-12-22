@@ -1,74 +1,60 @@
 import { Form } from "@/shared/ui/controls/Form";
-import { Input } from "@/shared/ui/controls/Input";
 import { Button } from "@/shared/ui/controls/Button";
-import React from "react";
+import { Input } from "@/shared/ui/controls/Input";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faGlobe } from "@fortawesome/free-solid-svg-icons";
-
-interface GitHubImportFormProps {
-  handleUrlSubmit: (e: React.FormEvent<Element>) => void;
-  repoUrl: string;
-  setRepoUrl: React.Dispatch<React.SetStateAction<string>>;
-  isAnalyzing: boolean;
-  localOnlyMode: boolean;
-}
-
-export function GitHubImportForm({
-  handleUrlSubmit,
-  repoUrl,
-  setRepoUrl,
-  isAnalyzing,
-  localOnlyMode,
-}: GitHubImportFormProps) {
+import { faArrowRight, faCodeBranch, faLock } from "@fortawesome/free-solid-svg-icons";
+import { PUBLIC_FILE_LIMIT } from "@/core/archive/githubFetcher";
+type Props = {
+  url: string;
+  setUrl: (v: string) => void;
+  busy: boolean;
+  local: boolean;
+  submit: () => void;
+  zip: () => void;
+};
+export function GitHubImportForm({ url, setUrl, busy, local, submit, zip }: Props) {
   return (
     <Form
-      onSubmit={handleUrlSubmit}
-      className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-3"
+      className="remote-panel"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!local && !busy) submit();
+      }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <label
-          htmlFor="github-repo-url"
-          className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-2"
-        >
-          <FontAwesomeIcon icon={faGlobe} className="text-[var(--accent-secondary)]" />
-          Public GitHub Repository URL
-        </label>
-        <span className="text-[11px] font-mono text-[var(--text-muted)]">
-          No token or server proxy
-        </span>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-2.5">
-        <Input
-          spellCheck={false}
-          autoComplete="off"
-          id="github-repo-url"
-          type="text"
-          value={repoUrl}
-          onChange={(e) => setRepoUrl(e.target.value)}
-          disabled={isAnalyzing || localOnlyMode}
-          placeholder={
-            localOnlyMode
-              ? "Disabled while Strict Local-Only Mode is active"
-              : "https://github.com/owner/repository or owner/repository"
-          }
-          className="flex-1 px-3.5 py-2 rounded-lg text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-55"
-        />
-        <Button
-          type="submit"
-          disabled={isAnalyzing || !repoUrl.trim() || localOnlyMode}
-          className="px-4 py-2 rounded-lg text-xs font-medium bg-[var(--bg-raised)] hover:bg-[var(--bg-hover)] border border-[var(--border-strong)] text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 disabled:opacity-45 cursor-pointer shrink-0"
-        >
-          <span>Analyze Public Repo</span>
-          <FontAwesomeIcon icon={faArrowRight} />
-        </Button>
-      </div>
-
-      <p className="text-[11px] text-[var(--text-muted)] leading-normal">
-        GitHub receives the owner, repository, branch and public file paths for metadata, tree and
-        file requests. Local files stay in your browser. Use a ZIP for private repositories, rate
-        limits or more than 260 public files.
+      <h2>
+        <FontAwesomeIcon icon={local ? faLock : faCodeBranch} /> Public GitHub
+      </h2>
+      <label htmlFor="github-repo-url">Repository URL or owner/repository</label>
+      <Input
+        id="github-repo-url"
+        type="text"
+        value={url}
+        required
+        spellCheck={false}
+        autoComplete="off"
+        autoCapitalize="none"
+        disabled={local || busy}
+        aria-describedby="what-leaves"
+        placeholder="https://github.com/owner/repository"
+        onChange={(e) => setUrl(e.currentTarget.value)}
+      />
+      <p id="what-leaves">
+        {local ? (
+          "Strict Local-Only Mode is on. Public requests are disabled. Use a ZIP or change Limits and privacy."
+        ) : (
+          <>
+            Choosing Analyze Public Repo sends the owner, repository, branch and public file paths
+            to GitHub for metadata, the file tree and raw files. No tokens or local files are sent.
+            Up to {PUBLIC_FILE_LIMIT} files.
+          </>
+        )}
       </p>
+      <Button variant="primary" type="submit" disabled={local || busy}>
+        Analyze Public Repo <FontAwesomeIcon icon={faArrowRight} />
+      </Button>
+      <Button variant="quiet" disabled={busy} onClick={zip}>
+        Use a local ZIP instead
+      </Button>
     </Form>
   );
 }

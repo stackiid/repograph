@@ -12,8 +12,13 @@ export function Tabs({ onKeyDown, ...props }: ComponentPropsWithRef<"div">) {
         const items = [
           ...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'),
         ];
+        const vertical = props["aria-orientation"] === "vertical";
         const index = nextTab(
-          e.key,
+          vertical && e.key === "ArrowUp"
+            ? "ArrowLeft"
+            : vertical && e.key === "ArrowDown"
+              ? "ArrowRight"
+              : e.key,
           items.findIndex((el) => el === e.target),
           items.length,
         );

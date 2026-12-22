@@ -1,5 +1,9 @@
 # Interaction guide
 
+UI Phase 4 routes the launch choices through a tab list. See [the import guide](GUIDED_IMPORT.md) for key bindings, return visits and layout. The JSX audit counts 241 Button, 17 IconButton, 5 Link, 2 Tabs, 62 Notification, and 24 Disclosure consumers. The 259 button and drawer sites and 46 field sites are checked in `tests/ui/controls.mjs`. Font Awesome supplies all interface icons.
+
+## Historical UI 3 inventory
+
 UI Phase 3 adds the Import wordmark link and one saved-list link in the cold recovery notice. Resume workspace adds a Button. The application now has 238 Button sites, 14 IconButton sites and four Link sites. The source number uses the shared row variant with an editor-specific box. Static public documents use styled HTML controls and share the theme, motion, font and graphic assets. See [public controls](PUBLIC_SITE.md) and `tests/browser/phaseui03.py`.
 
 ## Historical UI 2 inventory

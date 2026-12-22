@@ -224,7 +224,8 @@ def check(browser, scheme, scan=True):
     decide(p,False,"Clear local data")
     expect(button(p,"Clear Local Data")).to_be_focused()
     button(p,"Close settings modal").click()
-    for name,kind in [("Select .ZIP Archive",".zip"),("Import .repograph or JSON",".repograph")]:
+    for name,kind in [("Choose ZIP file",".zip"),("Choose snapshot",".repograph")]:
+        p.locator("#pick-zip" if kind==".zip" else "#pick-snapshot").click()
         with p.expect_file_chooser() as event:
             button(p,name).click()
         assert kind in event.value.element.get_attribute("accept")

@@ -1,12 +1,9 @@
+import { downloadPublic } from "./downloadPublic";
 import { failureStage } from "@/core/diagnostics/issues";
 import type { OperationStage } from "@/core/diagnostics/operationError";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { analyzeInBrowser } from "@/workers/analyzeInBrowser";
-import {
-  fetchPublicGitHubArchive,
-  parseGitHubRepoInput,
-  type GitHubFetchFailureInfo,
-} from "@/core/archive/githubFetcher";
+import { parseGitHubRepoInput, type GitHubFetchFailureInfo } from "@/core/archive/githubFetcher";
 import type { AnalysisOptions, AnalysisProgressEvent, ProjectGraph } from "@/core/contracts/types";
 import { MAX_SNAPSHOT_BYTES } from "@/core/contracts/validateGraph";
 import { buildDemoRepositoryZip } from "@/core/demo/sampleProjects";
@@ -105,15 +102,14 @@ export function useProjectImport(
     run("Reading public GitHub repository...", async (update, signal) => {
       if (localOnly)
         throw new Error("Local-only mode is enabled. Upload a ZIP or change this setting.");
-      remote.current = signal;
+
       const parsed = parseGitHubRepoInput(url);
       if (!parsed) throw new Error("Enter a public GitHub repository URL or owner/repository.");
-      const result = await fetchPublicGitHubArchive(
-        parsed,
-        options.maxArchiveBytes,
-        (message) => update({ stage: "reading-archive", message }),
-        signal,
-      );
+      if (navigator.onLine === false)
+        throw new Error("Offline. Reconnect to GitHub or use a local ZIP.");
+      remote.current = signal;
+      const result = await downloadPublic(parsed, options.maxArchiveBytes, update, signal);
+      if (remote.current === signal) remote.current = null;
       checkCancellation(signal);
       if (!result.ok) {
         setFailure("archive");

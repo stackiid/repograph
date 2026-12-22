@@ -10,7 +10,7 @@ rmSync("review-dist", { force: true, recursive: true });
 cpSync("dist", dest, { recursive: true });
 mkdirSync(dest + "/review", { recursive: true });
 const fonts = "src/shared/theme/fonts/";
-const shared = ["palette", "typography", "spacing", "motion", "compatibility"]
+const shared = ["palette", "typography", "spacing", "motion", "scrollbars", "compatibility"]
   .map((name) => read("src/shared/theme/" + name + ".css"))
   .join("\n")
   .replace(
@@ -21,7 +21,6 @@ const notices = [
   read(fonts + "inter-OFL.txt"),
   read(fonts + "jetbrains-mono-OFL.txt"),
   read("src/shared/brand/assets/Apache-2.0.txt"),
-  "Material Symbols by Google. Rounded account_tree, unmodified path.",
   read("node_modules/@fortawesome/free-solid-svg-icons/LICENSE.txt"),
 ]
   .join("\n")

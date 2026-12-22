@@ -1,3 +1,5 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import {
   useCallback,
   useMemo,
@@ -116,15 +118,7 @@ export function Combobox({
         }}
       >
         <span>{items[selected]?.label ?? "Choose an option"}</span>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path
-            d="m3 6 5 5 5-5"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <FontAwesomeIcon icon={faChevronDown} />
       </button>
       {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
       {open && (

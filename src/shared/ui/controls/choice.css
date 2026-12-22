@@ -23,11 +23,10 @@
 }
 [data-choice="check"]:checked::before {
   content: "";
-  width: 10px;
-  height: 6px;
-  border-left: 2px solid var(--on-action);
-  border-bottom: 2px solid var(--on-action);
-  transform: translateY(-1px) rotate(-45deg);
+  width: 12px;
+  height: 12px;
+  background: var(--on-action);
+  mask: var(--check-mark) center/contain no-repeat;
 }
 :root input[data-choice="radio"][type] {
   border-radius: 50%;

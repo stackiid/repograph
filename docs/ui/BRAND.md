@@ -1,5 +1,9 @@
 # Brand and interface foundation
 
+## UI Phase 4 icon inventory
+
+Live pages, the review build and the workspace use Font Awesome Free icons supplied by the locked packages, including the diagram, disclosure, checkbox, tree and viewport controls. The approved RepoGraph mark remains the product identity. Graph geometry and browser control tracks are drawn by the application. The historical Material file and license remain in source for provenance. They are unused by the distributed pages.
+
 ## UI Phase 2 direction
 
 Ubaid approved a warm, bright reading surface, device theme with manual override, comfortable spacing with a compact alternative, and a focused graph before the phone file list. Use one primary Home action, **Reveal my code map**. Use the bundled Pulse Commerce demo consistently. The highlighted relationship is `src/main.tsx` importing `./App` at line 3. The review shows four of 19 files. It does not claim full graph coverage.

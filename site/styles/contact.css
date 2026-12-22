@@ -91,12 +91,12 @@
 .review-note summary::-webkit-details-marker {
   display: none;
 }
-.review-note summary:before {
-  content: "+";
-  margin-right: 10px;
+.review-note summary svg {
+  width: 0.75em;
+  transition: transform var(--hover-time);
 }
-.review-note [open] summary:before {
-  content: "-";
+.review-note [open] summary svg {
+  transform: rotate(90deg);
 }
 .result {
   font-size: 0.92rem;

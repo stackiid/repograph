@@ -1,0 +1,113 @@
+.method-guide {
+  min-width: 0;
+  padding-top: 8px;
+  --index: 32px;
+}
+.guide-heading,
+.guide-controls,
+.full-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-heading {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.guide-heading [data-button="quiet"] {
+  padding-inline: 6px;
+}
+.guide-page li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--index) minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 24px;
+}
+.guide-page li:not(:last-child):before {
+  content: "";
+  width: 1px;
+  position: absolute;
+  top: var(--index);
+  bottom: 0;
+  left: calc(var(--index) / 2);
+  background: var(--rule);
+}
+.guide-page li > span {
+  display: grid;
+  place-items: center;
+  width: var(--index);
+  height: var(--index);
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font: 550 0.86rem var(--code);
+  background: var(--surface);
+  color: var(--subtext);
+  transition: background-color var(--panel-time);
+}
+.guide-page [aria-current="step"] > span {
+  background: var(--gold);
+  color: #3f2306;
+  border-color: transparent;
+  box-shadow: 0 0 0 4px var(--quiet);
+}
+.guide-page [data-past] > span {
+  color: var(--action);
+  background: var(--selection);
+}
+.guide-page h3 {
+  font-weight: 655;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+  padding-top: 4px;
+}
+.guide-page p {
+  font-size: 0.915rem;
+  line-height: 1.56;
+  color: var(--subtext);
+  margin-top: 5px;
+}
+.guide-controls {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+}
+.guide-controls > span {
+  font: 500 0.79rem var(--code);
+  margin-right: auto;
+  color: var(--subtext);
+}
+.guide-next svg {
+  transition: transform var(--panel-time);
+}
+.guide-next:hover svg:last-child {
+  transform: translateX(3px);
+}
+.method-guide .full-guide {
+  width: fit-content;
+  margin-top: 16px;
+  color: var(--subtext);
+  font-size: 0.85rem;
+  font-weight: 550;
+  min-height: 34px;
+}
+@media (max-width: 850px) {
+  .guide-heading {
+    margin-bottom: 14px;
+  }
+  .guide-page li:not([aria-current="step"]),
+  .guide-page li:before {
+    display: none;
+  }
+  .method-guide {
+    padding: 0 6px;
+  }
+  .method-guide h2 {
+    font-size: 1.15rem;
+  }
+  .guide-controls {
+    gap: 3px;
+  }
+  .guide-controls [data-button] {
+    padding-inline: 10px;
+  }
+}

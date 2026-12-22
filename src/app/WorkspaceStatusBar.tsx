@@ -2,7 +2,8 @@ import { Button } from "@/shared/ui/controls/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSyncAlt } from "@fortawesome/free-solid-svg-icons";
 import { type GraphFilterState, type LayoutMode, type ProjectGraph } from "@/core/contracts/types";
-import { type LeftSidebarTab } from "@/features/graph-explorer/LeftSidebar";
+import { coverage } from "@/features/inspector/AnalysisCoverage";
+import { useMemo } from "react";
 import type { FileNode } from "@/core/contracts/types";
 import type { RelationshipEdge } from "@/core/contracts/types";
 
@@ -11,8 +12,7 @@ interface WorkspaceStatusBarProps {
   activeGraph: ProjectGraph;
   layoutMode: LayoutMode;
   filter: GraphFilterState;
-  setLeftTab: React.Dispatch<React.SetStateAction<LeftSidebarTab>>;
-  setLeftPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  openHealth: () => void;
 }
 
 export function WorkspaceStatusBar({
@@ -20,11 +20,11 @@ export function WorkspaceStatusBar({
   activeGraph,
   layoutMode,
   filter,
-  setLeftTab,
-  setLeftPanelOpen,
+  openHealth,
 }: WorkspaceStatusBarProps) {
+  const { partial, summary } = useMemo(() => coverage(activeGraph), [activeGraph]);
   return (
-    <footer className="h-7 shrink-0 border-t border-[var(--border-default)] bg-[var(--bg-surface)] px-3 flex items-center justify-between gap-3 font-mono text-[11px] text-[var(--text-secondary)] overflow-x-auto">
+    <footer className="editor-status">
       <div className="flex items-center gap-3 shrink-0">
         <span>
           Nodes: <strong className="text-[var(--text-primary)]">{filteredView.nodes.length}</strong>
@@ -34,6 +34,12 @@ export function WorkspaceStatusBar({
           Edges: <strong className="text-[var(--text-primary)]">{filteredView.edges.length}</strong>
           /{activeGraph.edges.length}
         </span>
+        <span className="source-state">{summary}</span>
+        {partial > 0 && (
+          <Button className="status-action" onClick={openHealth}>
+            Partial analysis
+          </Button>
+        )}
         <span className="hidden sm:inline text-[var(--text-muted)]">Layout: {layoutMode}</span>
         {filter.focusNodeId && (
           <span className="text-[var(--accent-primary)]">
@@ -46,10 +52,7 @@ export function WorkspaceStatusBar({
         {activeGraph.summary.cycleCount > 0 && (
           <Button
             type="button"
-            onClick={() => {
-              setLeftTab("health");
-              setLeftPanelOpen(true);
-            }}
+            onClick={openHealth}
             className="text-[var(--status-warning)] hover:underline flex items-center gap-1 cursor-pointer"
           >
             <FontAwesomeIcon icon={faSyncAlt} className="text-[9px]" />
@@ -61,10 +64,7 @@ export function WorkspaceStatusBar({
         {activeGraph.summary.unresolvedLocalCount > 0 && (
           <Button
             type="button"
-            onClick={() => {
-              setLeftTab("health");
-              setLeftPanelOpen(true);
-            }}
+            onClick={openHealth}
             className="text-[var(--status-error)] hover:underline cursor-pointer"
           >
             {activeGraph.summary.unresolvedLocalCount} unresolved
@@ -72,7 +72,7 @@ export function WorkspaceStatusBar({
         )}
 
         <span className="text-[var(--text-muted)] hidden md:inline">
-          {activeGraph.summary.excludedEntries} excluded | Client-Side AST
+          {activeGraph.summary.excludedEntries} excluded
         </span>
       </div>
     </footer>

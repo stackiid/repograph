@@ -13,6 +13,7 @@ import {
 import type { GitHubFetchFailureInfo } from "@/core/archive/githubFetcher";
 
 interface ImportFailureProps {
+  retry?: () => void;
   githubFailure: GitHubFetchFailureInfo | null;
   errorMessage: string | null;
   onClearError: () => void;
@@ -20,6 +21,7 @@ interface ImportFailureProps {
 }
 
 export function ImportFailure({
+  retry,
   githubFailure,
   errorMessage,
   onClearError,
@@ -65,7 +67,7 @@ export function ImportFailure({
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--accent-primary)] text-[var(--on-accent)] hover:bg-[var(--accent-primary-hover)] transition-colors"
           >
             <FontAwesomeIcon icon={faDownload} />
-            1. Download GitHub .ZIP Directly
+            Download ZIP from GitHub
           </Link>
           <Button
             type="button"
@@ -73,10 +75,11 @@ export function ImportFailure({
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--bg-surface)] hover:bg-[var(--bg-raised)] border border-[var(--border-strong)] text-[var(--text-primary)] cursor-pointer"
           >
             <FontAwesomeIcon icon={faFileArchive} />
-            2. Select Downloaded .ZIP
+            Choose downloaded ZIP
           </Button>
         </div>
       )}
+      {retry && <Button onClick={retry}>Try again</Button>}
     </Notification>
   );
 }
