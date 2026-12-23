@@ -11,13 +11,13 @@ import { TimingPanel } from "./TimingPanel";
 export function PerformanceDialog({ graph }: { graph: ProjectGraph }) {
   const [data, show] = useState<Timings | null>(null);
   const close = () => show(null);
-  const ref = useDialogFocus(!!data, close);
+  const { ref, dismiss } = useDialogFocus(!!data, close);
   return (
     <>
       <Button onClick={() => show(timings(graph.summary.timings))}>Diagnostics</Button>
       {data &&
         createPortal(
-          <div className="explore-shade" onClick={close}>
+          <div className="explore-shade" onClick={dismiss}>
             <Dialog
               className="ws-ui explore-dialog"
               role="dialog"
@@ -28,7 +28,7 @@ export function PerformanceDialog({ graph }: { graph: ProjectGraph }) {
             >
               <div className="ws-row px-4 py-3 border-b border-[var(--border-default)]">
                 <h2 className="font-semibold">Project diagnostics</h2>
-                <Button data-initial-focus onClick={close}>
+                <Button data-initial-focus onClick={dismiss}>
                   Close
                 </Button>
               </div>

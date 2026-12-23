@@ -1,5 +1,5 @@
 import { Button } from "@/shared/ui/controls/Button";
-import { maskText } from "@/core/security/secretScanner";
+import { Connections, FileCallers, Confidence } from "./Connections";
 import { FrameworkFindings } from "@/features/frameworks/FrameworkFindings";
 import { ParserCoverage } from "./ParserCoverage";
 import { EdgeInspector } from "@/features/inspector/EdgeInspector";
@@ -9,7 +9,7 @@ import { ProjectOverview } from "@/features/inspector/ProjectOverview";
 import React, { useMemo } from "react";
 import type { GraphFilterState, ProjectGraph } from "../../core/contracts/types";
 import { computeNeighborhood } from "../../core/graph/pathFinder";
-import { CATEGORY_VISUAL_META, RELATIONSHIP_VISUAL_META } from "../../shared/ui/IconMeta";
+import { CATEGORY_VISUAL_META } from "../../shared/ui/IconMeta";
 
 interface RightInspectorProps {
   graph: ProjectGraph;
@@ -93,6 +93,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     return (
       <aside
         aria-label="Selected module inspector"
+        key={selectedNode.id}
         className="h-full flex flex-col bg-[var(--bg-surface)] border-l border-[var(--border-default)] overflow-y-auto divide-y divide-[var(--border-subtle)]"
       >
         {/* Header & Primary Node Actions */}
@@ -109,6 +110,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           filter={filter}
         />
 
+        <Connections
+          incoming
+          links={nodeConnections.incomingEdges}
+          select={onSelectNode}
+          inspect={onSelectEdge}
+          open={onOpenSourceAtLine}
+        />
+        <Connections
+          links={nodeConnections.outgoingEdges}
+          select={onSelectNode}
+          inspect={onSelectEdge}
+          open={onOpenSourceAtLine}
+        />
+        <FileCallers file={selectedNode} graph={graph} open={onOpenSourceAtLine} />
         {/* Coupling & Impact Metrics */}
         <ParserCoverage file={selectedNode} />
         <FrameworkFindings file={selectedNode} available={hasSource} onOpen={onOpenSourceAtLine} />
@@ -117,90 +132,6 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           nodeConnections={nodeConnections}
           onSelectNode={onSelectNode}
         />
-
-        {/* Outgoing Local Dependencies */}
-        <div className="p-4 space-y-2">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-            Direct Local Imports ({nodeConnections.outgoingEdges.length})
-          </div>
-          {nodeConnections.outgoingEdges.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">
-              Does not import other local files in this repository.
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              {nodeConnections.outgoingEdges.map((edge) => (
-                <div
-                  key={edge.id}
-                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-raised)]/55 p-2 space-y-1"
-                >
-                  <Button
-                    type="button"
-                    onClick={() => onSelectNode(edge.target)}
-                    className="w-full text-left font-mono text-[11px] font-medium text-[var(--accent-primary)] hover:underline truncate cursor-pointer"
-                  >
-                    {edge.target}
-                  </Button>
-                  <div className="flex flex-wrap gap-1">
-                    {edge.evidence.map((ev) => (
-                      <Button
-                        key={ev.statementId}
-                        type="button"
-                        onClick={() => onOpenSourceAtLine(selectedNode.id, ev.line)}
-                        title={maskText(ev.codeSnippet)}
-                        className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] cursor-pointer"
-                      >
-                        {RELATIONSHIP_VISUAL_META[ev.kind]?.shortCode ?? ev.kind} :L{ev.line}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Incoming Local Dependents */}
-        <div className="p-4 space-y-2">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-            Imported By Dependents ({nodeConnections.incomingEdges.length})
-          </div>
-          {nodeConnections.incomingEdges.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">
-              No local files statically import this module.
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              {nodeConnections.incomingEdges.map((edge) => (
-                <div
-                  key={edge.id}
-                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-raised)]/55 p-2 space-y-1"
-                >
-                  <Button
-                    type="button"
-                    onClick={() => onSelectNode(edge.source)}
-                    className="w-full text-left font-mono text-[11px] font-medium text-[var(--accent-secondary)] hover:underline truncate cursor-pointer"
-                  >
-                    {edge.source}
-                  </Button>
-                  <div className="flex flex-wrap gap-1">
-                    {edge.evidence.map((ev) => (
-                      <Button
-                        key={ev.statementId}
-                        type="button"
-                        onClick={() => onOpenSourceAtLine(edge.source, ev.line)}
-                        title={maskText(ev.codeSnippet)}
-                        className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-secondary)] cursor-pointer"
-                      >
-                        {RELATIONSHIP_VISUAL_META[ev.kind]?.shortCode ?? ev.kind} :L{ev.line}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
 
         {/* External & Unresolved Specifiers in Selected File */}
         {nodeConnections.fileUnresolved.length > 0 && (
@@ -220,7 +151,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     {u.specifier} · L{u.line}:{u.column}
                   </span>
                   <span className="block text-xs text-[var(--text-secondary)]">
-                    {u.kind} · {u.confidence} · {u.resolutionMethod ?? u.reason}
+                    {u.kind} · <Confidence state={u.confidence} /> ·{" "}
+                    {u.resolutionMethod ?? u.reason}
                   </span>
                   <span className="block text-xs text-[var(--text-muted)]">{u.explanation}</span>
                 </Button>

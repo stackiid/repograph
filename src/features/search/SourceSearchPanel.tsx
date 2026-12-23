@@ -1,15 +1,18 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { SearchField } from "@/shared/ui/controls/SearchField";
 import { Select, Choice } from "@/shared/ui/controls/Select";
 import { Checkbox } from "@/shared/ui/controls/Checkbox";
 import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Button } from "@/shared/ui/controls/Button";
-import { useState } from "react";
+
 import type { ProjectGraph } from "@/core/contracts/types";
 import type { SearchMode } from "@/core/search/projectSearch";
 import { readSource } from "@/core/source/document";
 import { useSourceSearch } from "./searchSource";
 interface Props {
+  mode: SearchMode;
+  choose: (v: SearchMode) => void;
   graph: ProjectGraph;
   sourceQuery: string;
   setSourceQuery: (v: string) => void;
@@ -19,6 +22,8 @@ interface Props {
   onOpenSourceAtLine: (id: string, line?: number) => void;
 }
 export function SourceSearchPanel({
+  mode,
+  choose,
   graph,
   sourceQuery,
   setSourceQuery,
@@ -27,7 +32,6 @@ export function SourceSearchPanel({
   onSelectNode,
   onOpenSourceAtLine,
 }: Props) {
-  const [mode, choose] = useState<SearchMode>("source");
   const { state, runAgain, cancel } = useSourceSearch(graph, sourceQuery, mode, caseSensitive),
     { result } = state;
   const unit =
@@ -105,7 +109,7 @@ export function SourceSearchPanel({
         {state.status === "idle" && "Enter a query to search this project."}
         {state.status === "searching" && (
           <>
-            Searching · {state.scanned} files{" "}
+            <GraphLoader /> Searching · {state.scanned} files{" "}
             <Button className="underline" onClick={cancel}>
               Cancel search
             </Button>

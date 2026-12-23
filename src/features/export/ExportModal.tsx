@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
@@ -50,10 +51,10 @@ function Studio({
     show("studio");
     requestAnimationFrame(() => previous.current?.focus());
   }
-  const ref = useDialogFocus(true, panel === "studio" ? onClose : back);
+  const { ref, dismiss } = useDialogFocus(true, onClose, panel === "studio" ? undefined : back);
   const scope = files.length + " files · " + edges.length + " links · " + layoutMode;
   return (
-    <div className="rg-export-layer" onClick={onClose}>
+    <div className="rg-export-layer" onClick={dismiss}>
       <Dialog
         role="dialog"
         ref={ref}
@@ -95,7 +96,7 @@ function Studio({
               <h2>Export project</h2>
               <p>{graph.name}</p>
             </div>
-            <Button data-initial-focus aria-label="Close export modal" onClick={onClose}>
+            <Button data-initial-focus aria-label="Close export modal" onClick={dismiss}>
               Close
             </Button>
           </div>
@@ -126,6 +127,7 @@ function Studio({
               </Notification>
             ) : (
               <Notification as="span" role="status">
+                {job.busy && <GraphLoader />}
                 {job.status || "Generated locally in this browser."}
               </Notification>
             )}

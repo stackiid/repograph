@@ -64,7 +64,8 @@ def check(browser,url):
     payload=Path(event.value.path()).read_bytes()
     assert "lib.ts" in json.loads(payload)["sourceContents"]
     press("Escape")
-    btn("Import Another").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     upload(page,fixture())
     btn("Table View").click()
     source=page.get_by_role("dialog",name=re.compile("Read-only source"))
@@ -235,7 +236,8 @@ def check(browser,url):
     expect(btn("Insights")).to_be_focused()
     print("PASS saved and uploaded comparisons, version rejection, file, symbol, edge and move evidence",flush=True)
     page.set_viewport_size({"width":375,"height":745})
-    btn("Switch to light theme").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Switch to light theme",exact=True).click()
     btn("Insights").click()
     for view in ["Compare","Routes","Components","Tests","Impact"]:
         action(view).click()

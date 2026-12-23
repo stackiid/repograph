@@ -40,7 +40,7 @@ export function FileActions({
   filter,
 }: FileActionsProps) {
   return (
-    <div className="p-4 space-y-3">
+    <div className="file-actions space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-1.5">
@@ -85,7 +85,7 @@ export function FileActions({
       </div>
 
       {/* Interactive Action Bar */}
-      <div className="grid grid-cols-2 gap-1.5 pt-1">
+      <div className="file-commands">
         <Button
           variant="primary"
           type="button"
@@ -146,6 +146,11 @@ export function FileActions({
         </div>
       </div>
 
+      {!hasSource && (
+        <p className="unavailable">
+          Source unavailable. Import the original project to read this file.
+        </p>
+      )}
       {isFocusedHere && (
         <div className="flex items-center justify-between pt-1 text-[11px] font-mono text-[var(--text-secondary)]">
           <label>

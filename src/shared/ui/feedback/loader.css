@@ -1,0 +1,121 @@
+.node-loader {
+  display: inline-block;
+  position: relative;
+  vertical-align: middle;
+  width: 1.8em;
+  height: 1.35em;
+  flex: none;
+  margin-inline-end: 0.45em;
+  color: var(--action, #ba400e);
+  pointer-events: none;
+}
+.node-loader.node-loader-large {
+  font-size: 44px;
+  display: block;
+  margin: 0 auto 14px;
+}
+.node-loader i {
+  position: absolute;
+  display: block;
+  left: 50%;
+  top: 50%;
+  width: 49%;
+  height: 5%;
+  border-radius: 6px;
+  background: currentColor;
+  transform-origin: left center;
+  rotate: var(--angle);
+  opacity: 0.82;
+}
+.node-loader i::before,
+.node-loader i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: currentColor;
+}
+.node-loader i::before {
+  left: 95%;
+  width: 32%;
+  animation: node-light 1.45s var(--lag) ease-in-out infinite;
+}
+.node-loader i::after {
+  left: 0;
+  width: 16%;
+  background: var(--gold, #ffba40);
+  animation: node-pulse 1.45s var(--lag) ease-out infinite;
+}
+.node-loader i:nth-child(1) {
+  --angle: 34deg;
+  --lag: -1.15s;
+}
+.node-loader i:nth-child(2) {
+  --angle: 146deg;
+  --lag: -0.8s;
+}
+.node-loader i:nth-child(3) {
+  --angle: 214deg;
+  --lag: -0.45s;
+}
+.node-loader i:nth-child(4) {
+  --angle: 326deg;
+  --lag: -0.1s;
+}
+.node-loader i:nth-child(5) {
+  width: 24%;
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  opacity: 1;
+  box-shadow: 0 0 0 0.08em var(--paper, #fff8ed);
+}
+.node-loader i:nth-child(5)::after {
+  display: none;
+}
+.node-loader i:nth-child(5)::before {
+  left: 50%;
+  width: 40%;
+  background: var(--gold, #ffba40);
+}
+@keyframes node-light {
+  0%,
+  55%,
+  100% {
+    scale: 0.9;
+  }
+  32% {
+    scale: 1.25;
+    background: var(--gold, #ffba40);
+  }
+}
+@keyframes node-pulse {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  12% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
+    transform: translateX(590%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .node-loader i::before,
+  :root:not([data-motion="full"]) .node-loader i::after {
+    animation: none;
+  }
+}
+[data-motion="reduced"] .node-loader i::before,
+[data-motion="reduced"] .node-loader i::after {
+  animation: none;
+}
+[data-button] .node-loader {
+  color: inherit;
+}

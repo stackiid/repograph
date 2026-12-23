@@ -1,0 +1,272 @@
+.workspace-surface,
+.surface-body,
+.surface-graph {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+.workspace-surface {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.surface-body {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+.surface-graph {
+  position: absolute;
+  inset: 0;
+}
+.surface-graph[inert] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.surface-strip,
+.surface-strip [role="toolbar"],
+.surface-switch {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.surface-strip {
+  flex: none;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  padding: 5px 8px;
+  justify-content: space-between;
+}
+.surface-strip [role="toolbar"] {
+  margin-inline-start: auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.surface-switch {
+  background: var(--quiet);
+  border: 1px solid var(--rule);
+  padding: 2px;
+  border-radius: 9px;
+}
+:root .surface-strip [data-button] {
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--subtext);
+  gap: 6px;
+  font: 565 0.76rem/1.2 var(--reading);
+  min-width: 28px;
+  min-height: 28px;
+  flex: none;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+:root .surface-strip [role="toolbar"] button {
+  padding-inline: 7px;
+}
+:root .surface-strip [data-button]:enabled:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+:root .surface-strip [data-button][aria-pressed="true"] {
+  background: var(--selection);
+  color: var(--action);
+}
+:root .surface-switch [data-button][aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--action);
+  font-weight: 660;
+  box-shadow: 0 1px 4px #431e0a15;
+  border-color: var(--rule);
+}
+.surface-body .source-pane {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.source-empty {
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+  font: 500 0.88rem/1.55 var(--reading);
+}
+.source-empty h2 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.source-empty p {
+  color: var(--subtext);
+  margin-bottom: 8px;
+}
+.trace-summary {
+  position: absolute;
+  z-index: 6;
+  top: 10px;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  padding: 6px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  font: 550 0.74rem var(--code);
+  white-space: nowrap;
+  max-width: 95%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  animation: veil-open var(--hover-time);
+}
+.surface-body > [data-scroll],
+.surface-body > .source-pane,
+.surface-graph:not([inert]),
+.file-actions {
+  animation: veil-open var(--panel-time) var(--ease);
+}
+.editor-shell[data-full="true"]
+  :is(.ui-workbar, .exploration, .pane-space, .editor-status, .pocket-dock) {
+  display: none;
+}
+.editor-shell[data-full="true"] .editor-body {
+  padding: 3px;
+}
+@container (max-width:750px) {
+  .surface-strip [role="toolbar"] span {
+    display: none;
+  }
+}
+@container (max-width:520px) {
+  .surface-switch svg {
+    display: none;
+  }
+  .surface-strip {
+    padding: 4px;
+    gap: 4px;
+  }
+  :root .surface-strip [data-button] {
+    padding-inline: 5px;
+    gap: 3px;
+  }
+}
+@container (max-width:360px) {
+  .surface-strip [role="toolbar"] {
+    mask-image: linear-gradient(to right, black calc(100% - 8px), transparent);
+    padding-right: 8px;
+  }
+}
+@media (pointer: coarse) {
+  :root .surface-strip [data-button] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  @container (max-width:590px) {
+    .surface-strip [role="toolbar"] {
+      order: 3;
+    }
+    .surface-strip .screen-toggle {
+      order: 4;
+    }
+  }
+}
+@media (max-height: 520px) {
+  .editor-shell .exploration nav {
+    display: none;
+  }
+  .editor-status {
+    height: 24px;
+  }
+}
+.map-extra {
+  display: none;
+}
+@container (max-width:560px) {
+  .surface-strip [role="toolbar"] {
+    display: none;
+  }
+  .map-extra {
+    display: block;
+    margin-left: auto;
+  }
+  .surface-strip .map-extra > button {
+    font-size: 0;
+  }
+  :root .surface-strip .map-extra > [data-button] {
+    font-size: 0;
+    gap: 0;
+  }
+  .surface-strip .map-extra > button svg {
+    font-size: 1rem;
+  }
+  :root .surface-strip .map-extra [role="menuitem"] {
+    justify-content: start;
+    padding: 7px 10px;
+  }
+  .surface-switch {
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .surface-switch svg {
+    display: none;
+  }
+}
+@container (max-width:340px) {
+  :root .surface-strip [data-button] {
+    font-size: 0.7rem;
+    padding-inline: 4px;
+  }
+  .surface-strip {
+    padding-inline: 3px;
+    gap: 1px;
+  }
+  .surface-switch {
+    gap: 1px;
+  }
+}
+.surface-graph [data-dim] {
+  filter: saturate(0.42);
+}
+.surface-graph[data-preview] .react-flow__edge-path {
+  transition: stroke var(--hover-time);
+}
+@media (max-width: 620px) {
+  .editor-shell .editor-status {
+    height: 28px;
+    min-height: 28px;
+    gap: 5px;
+    padding: 2px 8px;
+    font-size: 0.67rem;
+  }
+  .editor-status > div {
+    gap: 8px;
+  }
+  .editor-status > div:last-child,
+  .editor-status > div > button,
+  .editor-status > div span:nth-child(n + 4) {
+    display: none;
+  }
+  .project-meta {
+    flex: 1;
+  }
+  .editor-shell .project-identity {
+    flex: 1;
+  }
+}
+/* React Flow gives individual measured nodes explicit visibility. Isolate the
+   entire layer so those descendants cannot paint through a table or reader. */
+.surface-graph[inert] {
+  opacity: 0;
+}
+@container (max-width:360px) {
+  .surface-switch {
+    flex-shrink: 1;
+  }
+  .surface-strip .surface-switch [data-button] {
+    min-width: 0;
+  }
+}

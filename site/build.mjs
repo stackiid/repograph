@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, copyFileSync } from
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { buildSync, transformSync } from "esbuild";
+import { loaderCSS } from "./shared/loading.mjs";
 import { stageEntry } from "./entry.mjs";
 import { layout } from "./shared/layout.mjs";
 import { assets, entries, fileFor, identity, pathFor, drafts } from "./settings.mjs";
@@ -54,7 +55,7 @@ export function common() {
     behavior: script("shared/boot"),
     contact: script("contact/form"),
     icon: "data:image/svg+xml;base64," + data(assets["favicon.svg"]),
-    css: css + read("site/styles/base.css"),
+    css: css + loaderCSS + read("site/styles/base.css"),
     notices: Object.entries(assets)
       .filter(([k]) => k.startsWith("notices/"))
       .map(([, file]) => read(file))

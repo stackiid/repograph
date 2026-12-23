@@ -98,16 +98,11 @@
 .explorer-tree button svg {
   font-size: 0.79rem;
 }
-.explorer-tree .pl-4 {
-  border-left: 1px solid var(--rule);
-  margin-left: 10px;
-  padding-left: 12px;
-}
 [data-density="compact"] .explorer-tree button {
   min-height: 24px;
   padding-block: 2px;
 }
-@media (max-width: 1023px) {
+.editor-shell[data-wide="false"] {
   .explorer-layout {
     flex-direction: column;
     gap: 0;
@@ -138,4 +133,17 @@
   .explorer-tree button {
     min-height: 40px;
   }
+}
+
+.explorer-content {
+  animation: ui-reveal var(--panel-time) var(--ease);
+}
+.activity-rail [role="tab"] svg {
+  transition:
+    translate var(--hover-time),
+    scale var(--hover-time);
+}
+.activity-rail [role="tab"]:hover svg {
+  translate: 0 -1px;
+  scale: 1.08;
 }

@@ -1,5 +1,9 @@
 # Brand and interface foundation
 
+## UI Phase 5
+
+The graph loader uses five CSS branches. Light travels from the hub toward its neighbors while work is pending. A stable hub and text communicate the same state with reduced motion. The toolbar, resize controls, folder tree and status bar use the existing palette and locally packaged Font Awesome Free symbols. The loader geometry is original. No new fonts, external artwork or license terms were introduced.
+
 ## UI Phase 4 icon inventory
 
 Live pages, the review build and the workspace use Font Awesome Free icons supplied by the locked packages, including the diagram, disclosure, checkbox, tree and viewport controls. The approved RepoGraph mark remains the product identity. Graph geometry and browser control tracks are drawn by the application. The historical Material file and license remain in source for provenance. They are unused by the distributed pages.

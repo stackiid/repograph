@@ -13,9 +13,9 @@ export function Drawer({
   close: () => void;
   children: React.ReactNode;
 }) {
-  const ref = useDialogFocus(true, close);
+  const { ref, dismiss } = useDialogFocus(true, close);
   return (
-    <div className="ui-drawer-shade" data-side={side} onClick={close}>
+    <div className="ui-drawer-shade" data-side={side} onClick={dismiss}>
       <Dialog
         ref={ref}
         className="ui-drawer"
@@ -24,7 +24,7 @@ export function Drawer({
       >
         <div className="ui-drawer-top">
           <strong>{title}</strong>
-          <Button data-initial-focus onClick={close}>
+          <Button data-initial-focus onClick={dismiss}>
             Close
           </Button>
         </div>

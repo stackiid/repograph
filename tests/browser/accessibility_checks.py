@@ -47,6 +47,10 @@ def accessibility(page,url,traffic):
     axe(page,"keyboard canvas")
     key("Enter")
     key("Tab")
+    expect(button("Source")).to_be_focused()
+    key("Tab")
+    expect(button("Full screen graph")).to_be_focused()
+    key("Tab")
     key("Enter")
     link=page.get_by_role("button",name="src/main.ts to src/lib.ts")
     expect(link).to_be_visible()
@@ -59,7 +63,7 @@ def accessibility(page,url,traffic):
     expect(page.locator(".sr-only[role=status]")).to_contain_text("Selected file src/main.ts")
     read("table",["columnheader, File Path","button, Inspect src/main.ts, pressed"],70)
     page.get_by_role("tab",name="Files").focus()
-    for k,label in [("ArrowLeft","Health"),("Home","Files"),("ArrowRight","Code"),("End","Health")]:
+    for k,label in [("ArrowLeft","Health"),("Home","Files"),("ArrowRight","Search code"),("End","Health")]:
         key(k)
         tab=page.get_by_role("tab",name=re.compile(label))
         expect(tab).to_be_focused()
@@ -75,7 +79,8 @@ def accessibility(page,url,traffic):
     read("[role=dialog]",["Read-only source preview","Close source preview"],12)
     key("Escape")
     expect(button("Source Preview")).to_be_focused()
-    button("Switch to light theme").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Switch to light theme",exact=True).click()
     axe(page,"light matrix and inspector")
     assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
     assert not page.locator(".react-flow__edge.animated").count()
@@ -86,7 +91,7 @@ def accessibility(page,url,traffic):
     expect(dialog).to_be_visible()
     expect(dialog.get_by_role("button",name="Close",exact=True)).to_be_focused()
     key("Tab")
-    expect(dialog.get_by_role("tab",name=re.compile("Health"))).to_be_focused()
+    expect(dialog.get_by_role("tab",name=re.compile("Files"))).to_be_focused()
     axe(page,"mobile explorer dialog")
     # A labeled rail tab must not open a delayed tooltip that consumes Escape.
     page.wait_for_timeout(500)

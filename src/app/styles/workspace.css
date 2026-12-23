@@ -1,6 +1,7 @@
 @import "./titlebar.css";
 @import "./explorer.css";
 @import "./canvas.css";
+@import "./surface.css";
 .editor-shell {
   height: 100vh;
   height: 100dvh;
@@ -20,7 +21,7 @@
   min-height: 0;
   display: flex;
   flex: 1;
-  gap: var(--split);
+  gap: 0;
   padding: 0 var(--split);
 }
 .editor-sidebar {

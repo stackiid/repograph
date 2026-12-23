@@ -1,3 +1,4 @@
+import { RepositoryTree } from "../tree/RepositoryTree";
 import { Checkbox } from "@/shared/ui/controls/Checkbox";
 import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
 import { SearchField } from "@/shared/ui/controls/SearchField";
@@ -10,23 +11,9 @@ import { evidenceStates } from "@/core/analysis/evidence";
 import type { FolderRecord } from "@/core/contracts/types";
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faChevronDown,
-  faChevronRight,
-  faCompressAlt,
-  faExpandAlt,
-  faFolder,
-  faFolderOpen,
-  faSearch,
-  faSyncAlt,
-  faTimes,
-} from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faTimes } from "@fortawesome/free-solid-svg-icons";
 import type { GraphFilterState, ProjectGraph, RelationshipKind } from "@/core/contracts/types";
-import {
-  ALL_RELATIONSHIP_KINDS,
-  CATEGORY_VISUAL_META,
-  RELATIONSHIP_VISUAL_META,
-} from "@/shared/ui/IconMeta";
+import { ALL_RELATIONSHIP_KINDS, RELATIONSHIP_VISUAL_META } from "@/shared/ui/IconMeta";
 
 interface ExplorerPanelProps {
   filter: GraphFilterState;
@@ -67,16 +54,6 @@ export function ExplorerPanel({
     () => compileSearch(graph, filter.searchQuery).error,
     [graph, filter.searchQuery],
   );
-  const [limit, setLimit] = React.useState(150);
-  const page = React.useMemo(() => {
-    let count = 0;
-    return filesByDirectory.slice(0, limit).flatMap((d) => {
-      if (count >= limit) return [];
-      const files = d.files.slice(0, limit - count);
-      count += files.length;
-      return [{ ...d, files, total: d.files.length }];
-    });
-  }, [filesByDirectory, limit]);
   return (
     <ScrollArea className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)]">
       {/* Search + Quick Toggles */}
@@ -91,7 +68,11 @@ export function ExplorerPanel({
             maxLength={256}
             aria-label="Filter graph by path, symbol, route or evidence state"
             value={filter.searchQuery}
-            onChange={(e) => onUpdateFilter((prev) => ({ ...prev, searchQuery: e.target.value }))}
+            onChange={(e) => {
+              const searchQuery = e.target.value;
+              if (searchQuery.trim()) setExpandedDirs({});
+              onUpdateFilter((prev) => ({ ...prev, searchQuery }));
+            }}
             placeholder="Path, symbol or route..."
             className="w-full pl-8 pr-7 py-1.5 rounded-md text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
@@ -289,113 +270,15 @@ export function ExplorerPanel({
           </div>
         </div>
       </Disclosure>
-      {/* Hierarchical Directory Tree */}
-      <div className="explorer-tree p-3 space-y-2">
-        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-          <span>Repository Tree ({graph.nodes.length})</span>
-          <span>Fold</span>
-        </div>
-
-        <div className="space-y-1">
-          {filesByDirectory.reduce((s, d) => s + d.files.length, 0) > limit && (
-            <Button className="underline text-xs" onClick={() => setLimit(limit + 150)}>
-              Show 150 more files
-            </Button>
-          )}
-          {page.map(({ directory: dir, files, total }) => {
-            const isOpen = expandedDirs[dir] ?? true;
-            const isFoldedInGraph =
-              filter.groupBy === "folder" && filter.collapsedDirectories.includes(dir);
-
-            return (
-              <div key={dir} className="space-y-0.5">
-                <div className="flex items-center justify-between gap-1 group rounded hover:bg-[var(--bg-hover)] pr-1">
-                  <Button
-                    type="button"
-                    onClick={() => setExpandedDirs((prev) => ({ ...prev, [dir]: !isOpen }))}
-                    className="flex-1 flex items-center gap-1.5 py-1 px-1.5 text-left min-w-0 cursor-pointer"
-                  >
-                    <FontAwesomeIcon
-                      icon={isOpen ? faChevronDown : faChevronRight}
-                      className="text-[9px] text-[var(--text-muted)] w-2.5 shrink-0"
-                    />
-                    <FontAwesomeIcon
-                      icon={isOpen ? faFolderOpen : faFolder}
-                      className="text-[11px] text-[var(--accent-primary)]/85 shrink-0"
-                    />
-                    <span className="font-mono text-[11px] font-medium text-[var(--text-secondary)] truncate">
-                      {dir === "." ? "(root)" : dir}
-                    </span>
-                    <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0">
-                      ({total})
-                    </span>
-                  </Button>
-
-                  {dir !== "." && (
-                    <IconButton
-                      type="button"
-                      onClick={() => toggleFoldDirectoryInGraph(dir)}
-                      title={
-                        isFoldedInGraph
-                          ? `Expand '${dir}' nodes back into individual files in graph`
-                          : `Collapse '${dir}' files into a single folder node in graph`
-                      }
-                      aria-label={`Toggle graph cluster folding for ${dir}`}
-                      className={`p-1 rounded text-[10px] cursor-pointer ${
-                        isFoldedInGraph
-                          ? "bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]"
-                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <FontAwesomeIcon icon={isFoldedInGraph ? faExpandAlt : faCompressAlt} />
-                    </IconButton>
-                  )}
-                </div>
-
-                {isOpen && (
-                  <div className="pl-4 space-y-0.5">
-                    {files.map((f) => {
-                      const cat = CATEGORY_VISUAL_META[f.category];
-                      const selected = f.id === selectedNodeId;
-                      return (
-                        <Button
-                          key={f.id}
-                          aria-current={selected ? "true" : undefined}
-                          type="button"
-                          onClick={() => onSelectNode(f.id)}
-                          className={`w-full flex items-center justify-between gap-2 px-2 py-1 rounded text-left transition-colors cursor-pointer ${
-                            selected
-                              ? "bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] font-medium"
-                              : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                          }`}
-                        >
-                          <span className="flex items-center gap-1.5 min-w-0">
-                            <FontAwesomeIcon
-                              icon={cat.icon}
-                              style={{ color: cat.accentColorVar }}
-                              className="text-[10px] shrink-0"
-                            />
-                            <span className="font-mono text-[11px] truncate">{f.name}</span>
-                          </span>
-                          {f.metrics.inCycle && (
-                            <FontAwesomeIcon
-                              icon={faSyncAlt}
-                              className="text-[9px] text-[var(--status-warning)] shrink-0"
-                              data-hint="In circular dependency"
-                              aria-label="In circular dependency"
-                            />
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
+      <RepositoryTree
+        folders={filesByDirectory}
+        filter={filter}
+        expanded={expandedDirs}
+        change={setExpandedDirs}
+        fold={toggleFoldDirectoryInGraph}
+        selected={selectedNodeId}
+        select={onSelectNode}
+      />
       {/* Excluded Entries Summary */}
       {excludedByReason.length > 0 && (
         <div className="p-3 space-y-1.5 text-xs">

@@ -40,6 +40,7 @@ def network(browser,url,scan,capture):
     submit.click()
     expect(p.get_by_role("progressbar")).to_be_visible()
     assert p.get_by_role("progressbar").get_attribute("aria-valuenow") is None
+    expect(p.locator(".import-busy .node-loader")).to_be_visible()
     capture(p,"unknown")
     button(p,"Cancel").click()
     expect(alert).to_contain_text("cancelled")
@@ -66,6 +67,7 @@ def network(browser,url,scan,capture):
     button(p,"Try again").click()
     expect(p.locator("progress")).to_have_attribute("value","1")
     expect(p.locator("progress")).to_have_attribute("max","2")
+    expect(p.locator(".import-busy .node-loader")).to_be_visible()
     capture(p,"count")
     if scan:
         axe(p,"exact file progress")

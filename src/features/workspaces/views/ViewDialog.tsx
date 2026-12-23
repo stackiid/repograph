@@ -4,9 +4,9 @@ import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
 import { createPortal } from "react-dom";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 export function ViewDialog({ children, close }: { children: React.ReactNode; close: () => void }) {
-  const ref = useDialogFocus(true, close);
+  const { ref, dismiss } = useDialogFocus(true, close);
   return createPortal(
-    <div className="explore-shade" onClick={close}>
+    <div className="explore-shade" onClick={dismiss}>
       <Dialog
         className="ws-ui explore-dialog"
         role="dialog"
@@ -17,7 +17,7 @@ export function ViewDialog({ children, close }: { children: React.ReactNode; clo
       >
         <div className="ws-row px-4 py-3 border-b border-[var(--border-default)]">
           <h3>Saved views</h3>
-          <Button onClick={close} data-initial-focus>
+          <Button onClick={dismiss} data-initial-focus>
             Close
           </Button>
         </div>

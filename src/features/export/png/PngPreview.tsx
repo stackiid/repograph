@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -130,7 +131,7 @@ export function PngPreview({
             !preview.ready &&
             !job.busy && (
               <Notification as="p" role="status">
-                Preparing preview...
+                <GraphLoader /> Preparing preview...
               </Notification>
             )
           )}
@@ -161,6 +162,7 @@ export function PngPreview({
           </Notification>
         ) : (
           <Notification as="span" role="status">
+            {job.busy && <GraphLoader />}
             {job.status || "Generated locally in your browser."}
           </Notification>
         )}

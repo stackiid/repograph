@@ -1,6 +1,6 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { useEffect, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faDiagramProject } from "@fortawesome/free-solid-svg-icons";
+
 import type { ProjectGraph } from "@/core/contracts/types";
 // Report first layout and paint without gating the canvas on a timer.
 export function RenderNotice({ graph }: { graph: ProjectGraph }) {
@@ -36,7 +36,7 @@ export function RenderNotice({ graph }: { graph: ProjectGraph }) {
             : "");
   return (
     <div aria-live="polite" className={visible && stage !== "shown" ? "render-notice" : "sr-only"}>
-      <FontAwesomeIcon icon={faDiagramProject} /> {body}
+      {visible && stage !== "shown" && <GraphLoader immediate />} {body}
     </div>
   );
 }

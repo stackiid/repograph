@@ -35,7 +35,8 @@ def privacy(page, url, traffic):
     upload(page, repository())
     button("Save").click()
     expect(button("Saved")).to_be_visible()
-    button("Import Another").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     assert not requests
     page.locator("#pick-github").click()
     repo.fill("example/fixture")
@@ -45,7 +46,8 @@ def privacy(page, url, traffic):
     for req in requests:
         assert req.method=="GET" and not req.post_data
         assert not {"cookie","authorization","referer"}.intersection(req.all_headers())
-    button("Import Another").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     mode[0] = "missing"
     page.locator("#pick-github").click()
     repo.fill("example/fixture")
@@ -67,7 +69,8 @@ def privacy(page, url, traffic):
     upload(page,repository())
     expect(button("Export")).to_be_visible()
     expect(page.locator('a[href^="https:"]')).to_have_count(0)
-    button("Import Another").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     assert len(requests)==4
     button("Limits and privacy").click()
     strict.uncheck()

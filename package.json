@@ -22,7 +22,7 @@
     "benchmark": "python -B tests/browser/phase08_benchmark.py",
     "package:source": "python -B tests/verify_release.py --create",
     "build:review": "npm run build && node tests/ui/stage.mjs && node tests/ui/gallery.mjs",
-    "test:ui": "node tests/ui/stage.mjs && node tests/ui/gallery.mjs && python -B tests/browser/phaseui01.py && python -B tests/browser/phaseui02.py && python -B tests/browser/phaseui03.py && python -B tests/browser/phaseui04.py",
+    "test:ui": "node tests/ui/stage.mjs && node tests/ui/gallery.mjs && python -B tests/browser/phaseui01.py && python -B tests/browser/phaseui02.py && python -B tests/browser/phaseui03.py && python -B tests/browser/phaseui04.py && python -B tests/browser/phaseui05.py",
     "ci": "npm run verify && node tests/ui/stage.mjs && node tests/ui/gallery.mjs && npm run test:release"
   },
   "dependencies": {

@@ -1,3 +1,4 @@
+import { CommandStrip } from "./CommandStrip";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowLeft,
@@ -38,7 +39,7 @@ export function ExplorationBar({
     .join(" / ");
   return (
     <div className="exploration">
-      <div className="explore-row">
+      <CommandStrip>
         <Button onClick={() => show("Navigation")}>
           <FontAwesomeIcon icon={faCompass} />
           Explore
@@ -70,7 +71,7 @@ export function ExplorationBar({
         <Button aria-label="Shortcut help" onClick={() => show("Shortcuts")}>
           <FontAwesomeIcon icon={faCircleQuestion} />
         </Button>
-      </div>
+      </CommandStrip>
       {(selected || active || x.notice || view.groups.size > 0) && (
         <nav aria-label="File breadcrumbs">
           <Button onClick={x.reset}>All files</Button>

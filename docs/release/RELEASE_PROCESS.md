@@ -1,6 +1,6 @@
 # Releasing RepoGraph
 
-1. Check the [registry](../features/PHASE_STATUS.md), all changed files and [dependency review](../dependencies/REVIEW.md). Compare the tree against the previous approved source. Keep the [inventory](CHANGES_UI_04.md) synchronized when adding or removing files. Update the feature documents and reports. Verify the owner's distribution terms before public release.
+1. Check the [registry](../features/PHASE_STATUS.md), all changed files and [dependency review](../dependencies/REVIEW.md). Compare the tree against the previous approved source. Keep the [inventory](CHANGES_UI_05.md) synchronized when adding or removing files. Update the feature documents and reports. Verify the owner's distribution terms before public release.
 2. Run the [full acceptance sequence](../testing/FINAL_ACCEPTANCE.md) on a clean tree. Review the individual results, visual states and local requests. Stop on a failed test, missing evidence, privacy regression, incompatible migration or unresolved severe defect.
 3. Retain the previous production build and manifest in a separate directory. Save a synthetic project in that build. The phaseui01 test switches builds at the same origin, checks the restored project, view, linked decision, profile and JSON, and saves again.
 4. Create a fresh ZIP outside the repository. The command refuses to overwrite an existing path. Run the steps below from the project directory with the QA environment still active. Supply the previous source and build paths as shown or adjust them for your staging area.
@@ -8,8 +8,8 @@
 ```sh
 set -e
 original="$PWD"
-prior="$original/../RepoGraph_UI_Phase_3_Verified.zip"
-current="$original/../RepoGraph_UI_Phase_4_Verified.zip"
+prior="$original/../RepoGraph_UI_Phase_4_Verified.zip"
+current="$original/../RepoGraph_UI_Phase_5_Verified.zip"
 RG_UI_PREVIOUS="$original/../baseline-dist" python -B tests/browser/phaseui01.py
 npm run package:source -- "$current"
 python -B tests/verify_release.py "$current"

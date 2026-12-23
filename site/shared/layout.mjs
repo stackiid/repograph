@@ -1,4 +1,5 @@
 import { entries, identity, pathFor, drafts } from "../settings.mjs";
+import { loader } from "./loading.mjs";
 import { header } from "./header.mjs";
 import { footer } from "./footer.mjs";
 export function layout(key, content, { css, icon, theme, behavior, contact, notices }) {
@@ -27,7 +28,7 @@ export function layout(key, content, { css, icon, theme, behavior, contact, noti
  <link rel="icon" href="${icon}" type="image/svg+xml">
  <script>${theme}</script><style>${css}</style>
  </head><body data-page="${key}">${header(key, link)}
- <main id="main" tabindex="-1">${content(link)}</main>
+ <main id="main" tabindex="-1">${content(link)}</main><div id="opening-import" hidden role="status">${loader}Opening Import</div>
  ${footer(link)}<template>${notices}</template>
  <script>${behavior}</script>${key === "contact" ? `<script>${contact}</script>` : ""}</body></html>`;
 }

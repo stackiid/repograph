@@ -200,3 +200,20 @@ body:has(.ui-ask[open]) {
     width: 100%;
   }
 }
+@keyframes veil-open {
+  from {
+    opacity: 0;
+  }
+}
+:is(
+  .ui-drawer-shade,
+  .ar-backdrop,
+  .source-shade,
+  .ins-shade,
+  .rg-export-layer,
+  .explore-shade,
+  [data-dialog].inset-0
+),
+.ui-ask::backdrop {
+  animation: veil-open var(--panel-time) var(--ease);
+}

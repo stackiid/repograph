@@ -1,3 +1,4 @@
+import type { SearchMode } from "@/core/search/projectSearch";
 import { ActivityRail, sections, type LeftSidebarTab } from "./ActivityRail";
 import { createInitialFilterState } from "./defaultFilters";
 import { CodePanel } from "./panels/CodePanel";
@@ -7,13 +8,23 @@ import { ExplorerPanel } from "@/features/graph-explorer/panels/ExplorerPanel";
 import { SourceSearchPanel } from "@/features/search/SourceSearchPanel";
 import { PathFinderPanel } from "@/features/path-finder/PathFinderPanel";
 import { HealthPanel } from "@/features/health/HealthPanel";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import type { GraphFilterState, ProjectGraph, RelationshipKind } from "../../core/contracts/types";
 import type { PathDirectionMode, ShortestPathResult } from "../../core/graph/pathFinder";
 
 export type { LeftSidebarTab };
 
 interface LeftSidebarProps {
+  session: {
+    mode: SearchMode;
+    choose: (v: SearchMode) => void;
+    query: string;
+    setQuery: (value: string) => void;
+    cases: boolean;
+    setCases: (v: boolean) => void;
+    folders: Record<string, boolean>;
+    setFolders: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  };
   wide: boolean;
   openArchitecture: () => void;
   graph: ProjectGraph;
@@ -38,6 +49,7 @@ interface LeftSidebarProps {
 
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   graph,
+  session,
   wide,
   openArchitecture,
   activeTab,
@@ -57,10 +69,16 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onChangePathMode,
   onClearPath,
 }) => {
-  const [expandedDirs, setExpandedDirs] = useState<Record<string, boolean>>({});
-  const [sourceQuery, setSourceQuery] = useState("");
-  const [caseSensitive, setCaseSensitive] = useState(false);
-
+  const {
+    mode,
+    choose,
+    query: sourceQuery,
+    setQuery: setSourceQuery,
+    cases: caseSensitive,
+    setCases: setCaseSensitive,
+    folders: expandedDirs,
+    setFolders: setExpandedDirs,
+  } = session;
   // Distinct extensions with file counts
   const extensionsSummary = useMemo(() => {
     const counts = new Map<string, number>();
@@ -157,6 +175,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       <ActivityRail tab={activeTab} select={onChangeTab} issues={issueBadgeCount} wide={wide} />
       <div
         className="explorer-content"
+        key={activeTab}
         role="tabpanel"
         aria-labelledby={"sidebar-" + activeTab}
         id="sidebar-content"
@@ -191,6 +210,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             onOpenSourceAtLine={onOpenSourceAtLine}
           >
             <SourceSearchPanel
+              mode={mode}
+              choose={choose}
               sourceQuery={sourceQuery}
               setSourceQuery={setSourceQuery}
               caseSensitive={caseSensitive}

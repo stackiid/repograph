@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import type { SavedView, ViewBook } from "@/core/persistence/views/schema";
@@ -56,7 +57,7 @@ export function SavedProjects({
       )}
       {status === "loading" ? (
         <Notification as="p" role="status">
-          Reading saved projects...
+          <GraphLoader /> Reading saved projects...
         </Notification>
       ) : status === "error" ? (
         <p>Saved projects unavailable. Check browser storage permissions and retry.</p>

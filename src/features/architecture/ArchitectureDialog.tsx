@@ -21,7 +21,7 @@ type Props = {
   source: Navigation["source"];
 };
 export function ArchitectureDialog({ graph, close, apply, inspect, source }: Props) {
-  const ref = useDialogFocus(true, close);
+  const { ref, dismiss } = useDialogFocus(true, close);
   const [screen, page] = useState<Screen>("Overview"),
     [selected, select] = useState("");
   const [state, setState] = useState<{ data?: Dashboard; error?: string }>({});
@@ -65,7 +65,7 @@ export function ArchitectureDialog({ graph, close, apply, inspect, source }: Pro
             <h2 id="ar-heading">Architecture health</h2>
             <p>{graph.name} · Full project</p>
           </div>
-          <Button className="ar-button" onClick={close} aria-label="Close architecture dashboard">
+          <Button className="ar-button" onClick={dismiss} aria-label="Close architecture dashboard">
             Close
           </Button>
         </header>

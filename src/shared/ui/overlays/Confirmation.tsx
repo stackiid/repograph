@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "../controls/Button";
-import { enterPanel } from "./motion";
+import { enterPanel, dismissPanel } from "./motion";
 
 interface Request {
   title: string;
@@ -65,6 +65,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
 
 function Confirmation({ request, answer }: { request: Request; answer: (ok: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const decide = (ok: boolean) => dismissPanel(ref.current, () => answer(ok));
   const safe = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!,
@@ -89,7 +90,7 @@ function Confirmation({ request, answer }: { request: Request; answer: (ok: bool
       aria-describedby="rg-ask-detail"
       onCancel={(e) => {
         e.preventDefault();
-        answer(false);
+        decide(false);
       }}
       onKeyDown={(e) => {
         if (e.key === "Tab") {
@@ -108,10 +109,10 @@ function Confirmation({ request, answer }: { request: Request; answer: (ok: bool
         <p>{request.detail}</p>
       </div>
       <div className="ui-ask-actions">
-        <Button ref={safe} onClick={() => answer(false)}>
+        <Button ref={safe} onClick={() => decide(false)}>
           Cancel
         </Button>
-        <Button variant="danger" onClick={() => answer(true)}>
+        <Button variant="danger" onClick={() => decide(true)}>
           {request.action}
         </Button>
       </div>

@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Input } from "@/shared/ui/controls/Input";
@@ -24,10 +25,9 @@ export function UpdateZip({ graph, options, replace }: Props) {
     [summary, say] = useState("");
   const job = useRef<AbortController | null>(null);
   function close() {
-    job.current?.abort();
     show(false);
   }
-  const ref = useDialogFocus(open, close);
+  const { ref, dismiss } = useDialogFocus(open, close, undefined, () => job.current?.abort());
   useEffect(() => () => job.current?.abort(), []);
   async function update(file: File) {
     const current = new AbortController();
@@ -126,6 +126,7 @@ export function UpdateZip({ graph, options, replace }: Props) {
                 </Notification>
               ) : (
                 <Notification as="p" role="status">
+                  {progress && <GraphLoader />}
                   {progress || summary}
                 </Notification>
               )}
@@ -139,7 +140,7 @@ export function UpdateZip({ graph, options, replace }: Props) {
                   Cancel update
                 </Button>
               )}
-              <Button data-initial-focus onClick={close}>
+              <Button data-initial-focus onClick={dismiss}>
                 Close
               </Button>
             </Dialog>

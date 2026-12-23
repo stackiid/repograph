@@ -13,11 +13,11 @@ export function ExploreDialog({
   ...options
 }: AppearanceProps & { explorer: Explorer; files: FileNode[] }) {
   const close = () => x.show(null);
-  const ref = useDialogFocus(Boolean(x.panel), close);
+  const { ref, dismiss } = useDialogFocus(Boolean(x.panel), close);
   if (!x.panel) return null;
   const details = !!(x.detail.edges || x.detail.group);
   return (
-    <div className="explore-shade" onClick={close}>
+    <div className="explore-shade" onClick={dismiss}>
       <Dialog
         ref={ref}
         role="dialog"
@@ -37,7 +37,7 @@ export function ExploreDialog({
               {section}
             </Button>
           ))}
-          <Button onClick={close} className="ml-auto">
+          <Button onClick={dismiss} className="ml-auto">
             Close
           </Button>
         </div>

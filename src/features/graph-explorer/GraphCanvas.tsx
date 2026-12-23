@@ -1,3 +1,7 @@
+import { SurfaceTools, type Surface } from "./SurfaceTools";
+import { useFileTrace } from "./useFileTrace";
+import { SourcePane } from "../source-viewer/SourcePane";
+import type { ProjectGraph } from "@/core/contracts/types";
 import { ViewportTools } from "./ViewportTools";
 import { Button } from "@/shared/ui/controls/Button";
 import { IconButton } from "@/shared/ui/controls/IconButton";
@@ -28,8 +32,6 @@ import {
   faLock,
   faMap,
   faRedo,
-  faTable,
-  faProjectDiagram,
 } from "@fortawesome/free-solid-svg-icons";
 import type { FileNode, LayoutMode, RelationshipEdge } from "../../core/contracts/types";
 import type { ShortestPathResult } from "../../core/graph/pathFinder";
@@ -46,6 +48,9 @@ const NODE_TYPES = {
 };
 
 interface GraphCanvasProps {
+  graph: ProjectGraph;
+  full: boolean;
+  toggleScreen: () => void;
   marks: Map<string, string>;
   timeKey: import("@/core/contracts/analysis").AnalysisTimings;
   strict: boolean;
@@ -68,6 +73,9 @@ interface GraphCanvasProps {
 }
 
 const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
+  graph,
+  full,
+  toggleScreen,
   timeKey,
   strict,
   marks,
@@ -94,7 +102,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   const [mapOverride, setMapOverride] = useState<boolean>();
   const showMinimap = mapOverride ?? (!policy.cull && window.innerWidth > 700);
   const pinned = useMemo(() => new Set(pins), [pins]);
-  const [viewRepresentation, setViewRepresentation] = useState<"canvas" | "table">("canvas");
+  const [viewRepresentation, setViewRepresentation] = useState<Surface>("canvas");
   const [manualOffsets, setManualOffsets] = useState<Record<string, NodePosition>>({});
   const [layoutResetKey, setLayoutResetKey] = useState(0);
 
@@ -116,7 +124,8 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   const computedLayout = layoutSample.value;
   useEffect(() => setManualOffsets({}), [computedLayout]);
   useEffect(() => {
-    if (focusRequestCounter) setViewRepresentation("canvas");
+    if (focusRequestCounter)
+      setViewRepresentation((mode) => (mode === "source" ? "source" : "canvas"));
   }, [focusRequestCounter]);
   useGraphViewport(
     computedLayout,
@@ -126,26 +135,28 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     viewRepresentation === "canvas" && visibleNodes.length > 0,
     reduced,
   );
-  // Neighbor lookup relative to selected node
+  const preview = useFileTrace(view);
+  const highlight = preview ?? selectedNodeId;
+  // Neighbor lookup relative to preview or pinned selection
   const neighborLookup = useMemo(() => {
     const incoming = new Set<string>();
     const outgoing = new Set<string>();
     const connectedEdges = new Set<string>();
 
-    if (selectedNodeId) {
+    if (highlight) {
       for (const e of visibleEdges) {
-        if (e.source === selectedNodeId) {
+        if (e.source === highlight) {
           outgoing.add(e.target);
           connectedEdges.add(e.id);
         }
-        if (e.target === selectedNodeId) {
+        if (e.target === highlight) {
           incoming.add(e.source);
           connectedEdges.add(e.id);
         }
       }
     }
     return { incoming, outgoing, connectedEdges };
-  }, [selectedNodeId, visibleEdges]);
+  }, [highlight, visibleEdges]);
 
   const pathStepByNode = useMemo(() => {
     const map = new Map<string, number>();
@@ -160,7 +171,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   }, [activePathResult]);
 
   const hasHighlightContext =
-    Boolean(selectedNodeId) ||
+    Boolean(highlight) ||
     Boolean(selectedEdgeId) ||
     Boolean(activePathResult?.found && activePathResult.nodeIds.length > 0);
 
@@ -204,7 +215,11 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         (selectedEdgeObj.source === file.id || selectedEdgeObj.target === file.id);
 
       const isRelevant =
-        isSelected || inOut !== null || stepIdx !== null || Boolean(onSelectedEdge);
+        file.id === highlight ||
+        isSelected ||
+        inOut !== null ||
+        stepIdx !== null ||
+        Boolean(onSelectedEdge);
 
       const data: FileGraphNodeData = {
         file,
@@ -226,14 +241,20 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         className: marks.has(file.id) ? "rg-overlay-mark" : undefined,
         ariaLabel: describeNode(data).description,
         data,
-        initialWidth: 236,
-        initialHeight: policy.compact ? 50 : 94,
+        // A new highlight changes the node data, not the handle geometry. Keep
+        // measured bounds so React Flow need not unregister and measure every
+        // visible card on each hover. The first DOM measurement refines the hint.
+        measured: reactFlow.getInternalNode(file.id)?.measured ?? {
+          width: 236,
+          height: policy.compact ? 54 : 95,
+        },
       };
     });
 
     return [...clusterNodes, ...fileNodes];
   }, [
     computedLayout,
+    reactFlow,
     view,
     policy.compact,
     appearance.style,
@@ -243,6 +264,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     manualOffsets,
     selectedNodeId,
     neighborLookup,
+    highlight,
     pathStepByNode,
     selectedEdgeObj,
     nodesDraggable,
@@ -253,7 +275,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     () =>
       buildEdges(
         view,
-        selectedNodeId,
+        highlight,
         selectedEdgeId,
         pathEdgeSet,
         hasHighlightContext,
@@ -264,7 +286,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       ),
     [
       view,
-      selectedNodeId,
+      highlight,
       selectedEdgeId,
       pathEdgeSet,
       hasHighlightContext,
@@ -300,6 +322,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           >
             Reset Active Filters
           </Button>
+          {full && <Button onClick={toggleScreen}>Exit full screen</Button>}
         </div>
       </div>
     );
@@ -307,7 +330,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
 
   return (
     <div
-      className="relative h-full w-full bg-[var(--bg-canvas)]"
+      className="workspace-surface"
       onKeyDownCapture={(e) => {
         // Keep Enter on the current graph item when its action moves focus to a dialog.
         if (
@@ -318,185 +341,206 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           e.preventDefault();
       }}
     >
-      {/* Top-Right Floating Canvas Controls */}
-      <div
-        role="toolbar"
-        aria-label="Graph canvas controls"
-        className="absolute top-2 right-2 max-w-[calc(100%-16px)] z-20 flex flex-wrap items-center gap-1.5 bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-[var(--border-default)] rounded-lg p-1 shadow-md"
+      <SurfaceTools
+        mode={viewRepresentation}
+        change={setViewRepresentation}
+        full={full}
+        toggle={toggleScreen}
+        actions={[
+          {
+            label: "Fit visible graph",
+            run: () => void reactFlow.fitView({ padding: 0.16, duration: reduced ? 0 : 200 }),
+          },
+          ...(selectedNodeId ? [{ label: "Center selection", run: fitSelection }] : []),
+          {
+            label: nodesDraggable ? "Lock positions" : "Unlock positions",
+            run: () => setNodesDraggable((v) => !v),
+          },
+          { label: "Reset positions", run: () => setLayoutResetKey((v) => v + 1) },
+          {
+            label: showMinimap ? "Hide minimap" : "Show minimap",
+            run: () => setMapOverride(!showMinimap),
+          },
+        ]}
       >
         <Button
           type="button"
-          onClick={() => setViewRepresentation((prev) => (prev === "canvas" ? "table" : "canvas"))}
+          onClick={() => reactFlow.fitView({ padding: 0.16, duration: reduced ? 0 : 240 })}
+          title="Fit visible graph to viewport"
+          aria-label="Fit visible graph to viewport"
+          className="px-2 py-1 rounded text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] flex items-center gap-1.5 cursor-pointer"
+        >
+          <FontAwesomeIcon icon={faCompressArrowsAlt} />
+          <span className="hidden xl:inline">Fit</span>
+        </Button>
+
+        {selectedNodeId && (
+          <Button
+            type="button"
+            onClick={fitSelection}
+            title="Center viewport on selected node"
+            aria-label="Center viewport on selected node"
+            className="px-2 py-1 rounded text-xs font-mono text-[var(--accent-primary)] hover:bg-[var(--bg-hover)] flex items-center gap-1.5 cursor-pointer"
+          >
+            <FontAwesomeIcon icon={faCrosshairs} />
+            <span className="hidden xl:inline">Center</span>
+          </Button>
+        )}
+
+        <Button
+          type="button"
+          onClick={() => setNodesDraggable((d) => !d)}
           title={
-            viewRepresentation === "canvas"
-              ? "Switch to accessible HTML table view"
-              : "Switch back to interactive graph canvas"
+            nodesDraggable
+              ? "Nodes are unlocked for manual dragging"
+              : "Node positions locked to prevent accidental drag while clicking"
           }
-          className={`px-2.5 py-1 rounded text-xs font-mono flex items-center gap-1.5 cursor-pointer transition-colors ${
-            viewRepresentation === "table"
-              ? "bg-[var(--accent-primary-soft)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/40"
+          aria-label="Allow dragging graph nodes"
+          aria-pressed={nodesDraggable}
+          className={`px-2 py-1 rounded text-xs font-mono flex items-center gap-1.5 cursor-pointer ${
+            nodesDraggable
+              ? "bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]"
               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
           }`}
         >
-          <FontAwesomeIcon icon={viewRepresentation === "canvas" ? faTable : faProjectDiagram} />
-          <span>{viewRepresentation === "canvas" ? "Table View" : "Graph Canvas"}</span>
+          <FontAwesomeIcon icon={nodesDraggable ? faHandPaper : faLock} />
+          <span className="hidden xl:inline">{nodesDraggable ? "Drag On" : "Locked"}</span>
         </Button>
 
-        {viewRepresentation === "canvas" && (
-          <>
-            <Button
-              type="button"
-              onClick={() => reactFlow.fitView({ padding: 0.16, duration: reduced ? 0 : 240 })}
-              title="Fit visible graph to viewport"
-              aria-label="Fit visible graph to viewport"
-              className="px-2 py-1 rounded text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] flex items-center gap-1.5 cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faCompressArrowsAlt} />
-              <span className="hidden xl:inline">Fit</span>
-            </Button>
-
-            {selectedNodeId && (
-              <Button
-                type="button"
-                onClick={fitSelection}
-                title="Center viewport on selected node"
-                aria-label="Center viewport on selected node"
-                className="px-2 py-1 rounded text-xs font-mono text-[var(--accent-primary)] hover:bg-[var(--bg-hover)] flex items-center gap-1.5 cursor-pointer"
-              >
-                <FontAwesomeIcon icon={faCrosshairs} />
-                <span className="hidden xl:inline">Center</span>
-              </Button>
-            )}
-
-            <Button
-              type="button"
-              onClick={() => setNodesDraggable((d) => !d)}
-              title={
-                nodesDraggable
-                  ? "Nodes are unlocked for manual dragging"
-                  : "Node positions locked to prevent accidental drag while clicking"
-              }
-              aria-label="Allow dragging graph nodes"
-              aria-pressed={nodesDraggable}
-              className={`px-2 py-1 rounded text-xs font-mono flex items-center gap-1.5 cursor-pointer ${
-                nodesDraggable
-                  ? "bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-              }`}
-            >
-              <FontAwesomeIcon icon={nodesDraggable ? faHandPaper : faLock} />
-              <span className="hidden xl:inline">{nodesDraggable ? "Drag On" : "Locked"}</span>
-            </Button>
-
-            <IconButton
-              type="button"
-              onClick={() => setLayoutResetKey((k) => k + 1)}
-              title="Reset layout positions"
-              aria-label="Reset layout positions"
-              className="px-2 py-1 rounded text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faRedo} />
-            </IconButton>
-
-            <IconButton
-              type="button"
-              onClick={() => setMapOverride(!showMinimap)}
-              aria-pressed={showMinimap}
-              title="Toggle minimap"
-              aria-label="Toggle minimap"
-              className={`px-2 py-1 rounded text-xs font-mono cursor-pointer ${
-                showMinimap
-                  ? "text-[var(--accent-primary)] bg-[var(--accent-primary-soft)]"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <FontAwesomeIcon icon={faMap} />
-            </IconButton>
-          </>
-        )}
-      </div>
-
-      {viewRepresentation === "table" ? (
-        <GraphTable
-          marks={marks}
-          visibleNodes={view.files}
-          visibleEdges={view.links}
-          openLink={openLink}
-          path={pathStepByNode}
-          pinned={pinned}
-          onSelectNode={onSelectNode}
-          selectedNodeId={selectedNodeId}
-        />
-      ) : (
-        <ReactFlow
-          nodes={rfNodes}
-          edges={rfEdges}
-          nodeTypes={NODE_TYPES}
-          edgeTypes={EDGE_TYPES}
-          onEdgesChange={(changes) => {
-            for (const change of changes)
-              if (change.type === "select" && change.selected) onSelectEdge(change.id);
-          }}
-          onNodesChange={(changes) => {
-            for (const change of changes)
-              if (
-                change.type === "select" &&
-                change.selected &&
-                visibleNodes.some((n) => n.id === change.id)
-              )
-                onSelectNode(change.id);
-          }}
-          onNodeClick={(_event, node) => {
-            if (node.type === "clusterBox") return;
-            onSelectNode(node.id);
-          }}
-          onEdgeClick={(_event, edge) => {
-            onSelectEdge(edge.id);
-          }}
-          onPaneClick={() => {
-            onSelectNode(null);
-            onSelectEdge(null);
-          }}
-          onNodeDragStop={handleNodeDragStop}
-          minZoom={0.055}
-          maxZoom={2.2}
-          onlyRenderVisibleElements={
-            (policy.cull && view.groups.size === 0) || visibleNodes.length >= 100
-          }
-          proOptions={{ hideAttribution: strict }}
+        <IconButton
+          type="button"
+          onClick={() => setLayoutResetKey((k) => k + 1)}
+          title="Reset layout positions"
+          aria-label="Reset layout positions"
+          className="px-2 py-1 rounded text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
         >
-          {strict && (
-            <div
-              className="react-flow__attribution react-flow__panel bottom right"
-              style={{ pointerEvents: "none" }}
-            >
-              React Flow
+          <FontAwesomeIcon icon={faRedo} />
+        </IconButton>
+
+        <IconButton
+          type="button"
+          onClick={() => setMapOverride(!showMinimap)}
+          aria-pressed={showMinimap}
+          title="Toggle minimap"
+          aria-label="Toggle minimap"
+          className={`px-2 py-1 rounded text-xs font-mono cursor-pointer ${
+            showMinimap
+              ? "text-[var(--accent-primary)] bg-[var(--accent-primary-soft)]"
+              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          }`}
+        >
+          <FontAwesomeIcon icon={faMap} />
+        </IconButton>
+      </SurfaceTools>
+      <div className="surface-body">
+        {viewRepresentation === "table" && (
+          <GraphTable
+            marks={marks}
+            visibleNodes={view.files}
+            visibleEdges={view.links}
+            openLink={openLink}
+            path={pathStepByNode}
+            pinned={pinned}
+            onSelectNode={onSelectNode}
+            selectedNodeId={selectedNodeId}
+          />
+        )}
+        {viewRepresentation === "source" && (
+          <SourcePane
+            graph={graph}
+            key={selectedNodeId}
+            selected={selectedNodeId}
+            close={() => {
+              setViewRepresentation("canvas");
+              requestAnimationFrame(() =>
+                document
+                  .querySelector<HTMLButtonElement>('.surface-switch [aria-label="Source"]')
+                  ?.focus(),
+              );
+            }}
+          />
+        )}
+        <div
+          className="surface-graph"
+          inert={viewRepresentation !== "canvas"}
+          data-preview={preview || undefined}
+        >
+          {preview && (
+            <div className="trace-summary">
+              {preview.split("/").pop()} · Uses {neighborLookup.outgoing.size} · Used by{" "}
+              {neighborLookup.incoming.size}
             </div>
           )}
-          <Background
-            variant={BackgroundVariant.Dots}
-            gap={20}
-            size={1.25}
-            color="var(--grid-dot)"
-          />
-          <ViewportTools reduced={reduced} />
-          {showMinimap && (
-            <MiniMap
-              position="bottom-right"
-              pannable
-              zoomable
-              nodeColor={(n) => {
-                if (n.type === "clusterBox") return "transparent";
-                const d = n.data as unknown as FileGraphNodeData | undefined;
-                if (d?.isSelected) return "var(--action)";
-                if (d?.file?.metrics.inCycle) return "var(--warning)";
-                return "var(--connector)";
-              }}
-              maskColor="color-mix(in srgb, var(--paper) 62%, transparent)"
+          <ReactFlow
+            nodes={rfNodes}
+            edges={rfEdges}
+            nodeTypes={NODE_TYPES}
+            edgeTypes={EDGE_TYPES}
+            onEdgesChange={(changes) => {
+              for (const change of changes)
+                if (change.type === "select" && change.selected) onSelectEdge(change.id);
+            }}
+            onNodesChange={(changes) => {
+              for (const change of changes)
+                if (
+                  change.type === "select" &&
+                  change.selected &&
+                  visibleNodes.some((n) => n.id === change.id)
+                )
+                  onSelectNode(change.id);
+            }}
+            onNodeClick={(_event, node) => {
+              if (node.type === "clusterBox") return;
+              onSelectNode(node.id);
+            }}
+            onEdgeClick={(_event, edge) => {
+              onSelectEdge(edge.id);
+            }}
+            onPaneClick={() => {
+              onSelectNode(null);
+              onSelectEdge(null);
+            }}
+            onNodeDragStop={handleNodeDragStop}
+            minZoom={0.055}
+            maxZoom={2.2}
+            onlyRenderVisibleElements={
+              (policy.cull && view.groups.size === 0) || visibleNodes.length >= 100
+            }
+            proOptions={{ hideAttribution: strict }}
+          >
+            {strict && (
+              <div
+                className="react-flow__attribution react-flow__panel bottom right"
+                style={{ pointerEvents: "none" }}
+              >
+                React Flow
+              </div>
+            )}
+            <Background
+              variant={BackgroundVariant.Dots}
+              gap={20}
+              size={1.25}
+              color="var(--grid-dot)"
             />
-          )}
-        </ReactFlow>
-      )}
+            <ViewportTools reduced={reduced} />
+            {showMinimap && (
+              <MiniMap
+                position="bottom-right"
+                pannable
+                zoomable
+                nodeColor={(n) => {
+                  if (n.type === "clusterBox") return "transparent";
+                  const d = n.data as unknown as FileGraphNodeData | undefined;
+                  if (d?.isSelected) return "var(--action)";
+                  if (d?.file?.metrics.inCycle) return "var(--warning)";
+                  return "var(--connector)";
+                }}
+                maskColor="color-mix(in srgb, var(--paper) 62%, transparent)"
+              />
+            )}
+          </ReactFlow>
+        </div>
+      </div>
     </div>
   );
 };

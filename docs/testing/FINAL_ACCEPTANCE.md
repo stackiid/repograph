@@ -25,11 +25,13 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 ## How to interpret the gates
 
 - `npm run verify` checks dependencies, TypeScript, AST lint, unit and integration tests, schema, architecture, production build, Pages output and workflow, packaging tests and document evidence. It requires no browser or registry after installation.
-- `npm run test:browser` runs the workflow and integration smoke tests with axe after a build. `npm run test:release` runs all 15 suites after `npm run build:review`. It requires the four QA bundles above, Python consumers and successful axe results in every suite. It also requires a virtual reader pass. `npm run ci` runs verify and the complete browser gate.
+- `npm run test:browser` runs the workflow and integration smoke tests with axe after a build. `npm run test:release` runs all 16 suites after `npm run build:review`. It requires the four QA bundles above, Python consumers and successful axe results in every suite. It also requires a virtual reader pass. `npm run ci` runs verify and the complete browser gate.
 - `npm run benchmark` enforces the previously recorded budgets. For additional workloads run `python -B tests/browser/NAME.py` with NAME set to benchmark, renderer, source_benchmark, export_benchmark, png_benchmark and incremental_benchmark. See [measurements](PERFORMANCE_BENCHMARKS.md).
 - Inspect the diff and license inventory, run the [interaction checklist](MANUAL_QA.md) and follow the [release process](../release/RELEASE_PROCESS.md) for real build upgrades, archive comparisons and a clean rebuild. Automated checks can miss confusing labels, visual defects and problems on particular devices.
 
 ## Controls comparison
+
+UI 5 adds nine scans, bringing the release minimum to 115. Follow [the editor walkthrough](../ui/WORKSPACE.md). Use `RG_EDITOR_ENGINES=firefox,webkit python -B tests/browser/phaseui05.py` for the optional cross-engine pass. The loader check holds a same-origin navigation locally. Set `RG_EDITOR_SHOTS` to an empty folder outside the repository for captures. Use a matched Phase 4 build for the upgrade.
 
 UI 4 adds 10 scans and the [import checks](../ui/GUIDED_IMPORT.md). Set `RG_IMPORT_ENGINES=chromium,firefox,webkit` for the optional cross-engine pass of `python -B tests/browser/phaseui04.py`. UI 3 adds public routes, private data isolation, local contact responses, history, source geometry and 23 axe scans. Use `RG_SITE_ENGINES=chromium,firefox,webkit python -B tests/browser/phaseui03.py` for comparison after installing browsers. Use `python -B tests/browser/home_benchmark.py` for three local cold and warm runs at each of two widths and two network profiles. Event Timing durations describe the demo interaction only. Values below the 16 ms reporting threshold can read zero.
 

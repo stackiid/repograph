@@ -55,7 +55,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
   catalog,
   onClearAllLocalData,
 }) => {
-  const dialogRef = useDialogFocus(open, onClose);
+  const { ref: dialogRef, dismiss } = useDialogFocus(open, onClose);
   const ask = useConfirmation();
   const [ignoreInput, setIgnoreInput] = useState(options.ignoredDirectories.join(", "));
   const [clearError, setClearError] = useState("");
@@ -74,7 +74,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
       aria-modal="true"
       aria-label="Settings, safety limits, and local privacy controls"
       className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4"
-      onClick={onClose}
+      onClick={dismiss}
     >
       <div
         className="w-full max-w-xl max-h-[88vh] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
@@ -89,7 +89,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
           </div>
           <IconButton
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
             aria-label="Close settings modal"
             className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
           >

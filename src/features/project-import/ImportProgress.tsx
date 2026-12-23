@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Progress } from "@/shared/ui/feedback/Progress";
 import { useEffect, useState } from "react";
@@ -25,6 +26,7 @@ export function ImportProgress({
   const { label, unit } = describeStage(progress);
   return (
     <section className="import-busy" aria-label="Import progress">
+      {show && <GraphLoader large immediate />}
       <h2 aria-live="polite">
         {show ? label : "Opening project"}
         {show && known && (

@@ -184,6 +184,8 @@ def main():
         previous=Path(os.getenv("RG_UI_PREVIOUS",ROOT/"review-dist/legacy"))
         if os.getenv("RG_UI_PREVIOUS"):
             pairs = {
+                ("af2e5fc1cecbee491d79fd2fbefad731bcd993d76bfca40931b98a10436893b0",
+                 "c70b9bda842675e338ae227deb1af985aab4aa5bcafdbfd99ea0f3ed74dd3332"): "UI Phase 4",
                 ("058ab060618fcec5730135fe59cebeb0be6a83ad0f3e2910de92fa54c3c9877c",
                  "a77c75dcf2183e714b530d064e6cda622f0c613d5cc62035a4618b3eff348b8b"): "UI Phase 3",
                 ("7eefd554afc08773fe76132cf39e01aad861fe4ccae1064cc48ccb68e303996f",
@@ -196,6 +198,8 @@ def main():
             pair = tuple(hashlib.sha256((previous/file).read_bytes()).hexdigest()
                          for file in ("index.html","repograph-sw.js"))
             assert pair in pairs, pair
+            if pairs[pair]=="UI Phase 4":
+                assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="7c1b2c395f291ba42774679c3fd9abc1cf5ee08e197d90559a68473bdfda221c"
             if pairs[pair]=="UI Phase 3":
                 assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="87bd0740f5525e19513dfb62ea535616730aaa34918b714ab6e6ae237a8638dd"
             print("Verified original",pairs[pair],"pair")

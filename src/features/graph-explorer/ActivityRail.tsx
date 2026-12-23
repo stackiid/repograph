@@ -10,8 +10,8 @@ import {
 export type LeftSidebarTab = keyof typeof sections;
 export const sections = {
   explorer: ["Files", "Explorer", faFolderOpen],
-  search: ["Code", "Search code", faMagnifyingGlass],
-  paths: ["Path", "Trace a path", faRoute],
+  search: ["Search", "Search code", faMagnifyingGlass],
+  paths: ["Paths", "Trace a path", faRoute],
   health: ["Health", "Project health", faWaveSquare],
 } as const;
 type Props = {
@@ -35,6 +35,7 @@ export function ActivityRail({ tab, select, issues, wide }: Props) {
             variant="tab"
             role="tab"
             id={"sidebar-" + id}
+            aria-label={id === "search" ? "Search code" : undefined}
             aria-controls="sidebar-content"
             tabIndex={tab === id ? 0 : -1}
             aria-selected={tab === id}

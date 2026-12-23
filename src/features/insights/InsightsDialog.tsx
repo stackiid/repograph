@@ -48,13 +48,13 @@ export function InsightsDialog({
   select,
   source,
 }: Props) {
-  const ref = useDialogFocus(true, close);
+  const { ref, dismiss } = useDialogFocus(true, close);
   const [tab, setTab] = useState(initial),
     [fileId, choose] = useState(selected ?? graph.nodes[0]?.id ?? "");
   const file = graph.nodes.find((n) => n.id === fileId);
   const nav = file ? { graph, file, source, select } : null;
   return (
-    <div className="ins-shade" onClick={close}>
+    <div className="ins-shade" onClick={dismiss}>
       <Dialog
         ref={ref}
         role="dialog"
@@ -65,7 +65,7 @@ export function InsightsDialog({
       >
         <header>
           <h2>Project insights</h2>
-          <Button onClick={close}>Close</Button>
+          <Button onClick={dismiss}>Close</Button>
         </header>
         <div role="group" aria-label="Insight views" className="ins-actions">
           {tabs.map((t) => (

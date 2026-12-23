@@ -1,3 +1,4 @@
+import { GraphLoader } from "../feedback/GraphLoader";
 import type { ComponentPropsWithRef } from "react";
 export type ButtonProps = ComponentPropsWithRef<"button"> & {
   variant?: "default" | "primary" | "quiet" | "danger" | "icon" | "tab" | "menu" | "row";
@@ -22,7 +23,7 @@ export function Button({
       data-button={variant}
       data-hint={title}
     >
-      {busy && <span className="ui-spinner" aria-hidden="true" />}
+      {busy && <GraphLoader />}
       {children}
     </button>
   );

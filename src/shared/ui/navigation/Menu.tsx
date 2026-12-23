@@ -1,9 +1,9 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../controls/Button";
 import { useFloating } from "../overlays/useFloating";
 
 type Action = { label: string; disabled?: boolean; run: () => void };
-export function Menu({ label, items }: { label: string; items: Action[] }) {
+export function Menu({ label, items, icon }: { icon?: ReactNode; label: string; items: Action[] }) {
   const anchor = useRef<HTMLButtonElement>(null),
     layer = useRef<HTMLDivElement>(null),
     id = useId();
@@ -35,6 +35,7 @@ export function Menu({ label, items }: { label: string; items: Action[] }) {
           }
         }}
       >
+        {icon}
         {label}
       </Button>
       {open && (

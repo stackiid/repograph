@@ -70,6 +70,7 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
   return (
     <div
       data-hint={description}
+      data-dim={isDimmed || undefined}
       className="w-[236px] rounded-lg px-2.5 py-2 font-mono text-[var(--text-primary)] select-none"
       style={{
         background: outline
@@ -77,10 +78,16 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
           : isDimmed
             ? "var(--bg-raised)"
             : "var(--bg-surface)",
-        borderWidth: isSelected || pathStepIndex || outline ? 2 : 1,
+        borderWidth: 1,
         borderStyle: file.metrics.isOrphanCandidate ? "dashed" : "solid",
         borderColor: "var(" + accent + ")",
-        boxShadow: isSelected ? "0 0 0 3px var(--accent-primary-soft)" : undefined,
+        boxShadow:
+          isSelected || pathStepIndex || outline
+            ? "inset 0 0 0 1px var(" +
+              accent +
+              ")" +
+              (isSelected ? ", 0 0 0 3px var(--accent-primary-soft)" : "")
+            : undefined,
       }}
     >
       {d.badge && <span className="rg-badge">{d.badge}</span>}

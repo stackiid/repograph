@@ -29,7 +29,7 @@ export function GraphTable({
 }: GraphTableProps) {
   const [count, more] = useState(0);
   return (
-    <ScrollArea className="h-full w-full overflow-auto pt-14 px-4 pb-6">
+    <ScrollArea className="h-full w-full overflow-auto pt-4 px-4 pb-6">
       <div className="max-w-5xl mx-auto space-y-4">
         <h2 className="font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)]">
           Accessible File & Relationship Matrix ({visibleNodes.length} files, {visibleEdges.length}{" "}
@@ -79,6 +79,7 @@ export function GraphTable({
               {visibleNodes.map((n) => (
                 <tr
                   key={n.id}
+                  data-file={n.id}
                   onClick={() => onSelectNode(n.id)}
                   tabIndex={-1}
                   aria-selected={n.id === selectedNodeId}

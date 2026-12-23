@@ -1,14 +1,23 @@
-import { useEffect, useRef } from "react";
-import { enterPanel } from "../ui/overlays/motion";
+import { useEffect, useRef, useLayoutEffect } from "react";
+import { enterPanel, dismissPanel } from "../ui/overlays/motion";
 const focusable =
   'summary,button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex="0"]';
-export function useDialogFocus(open: boolean, close: () => void) {
+export function useDialogFocus(
+  open: boolean,
+  close: () => void,
+  back?: () => void,
+  beforeExit?: () => void,
+) {
   const dialog = useRef<HTMLDivElement>(null);
   const currentClose = useRef(close);
+  const dismiss = () => {
+    beforeExit?.();
+    dismissPanel(dialog.current, close);
+  };
   useEffect(() => {
-    currentClose.current = close;
-  }, [close]);
-  useEffect(() => {
+    currentClose.current = back ?? dismiss;
+  }, [close, back, beforeExit]);
+  useLayoutEffect(() => {
     const panel = dialog.current;
     if (!open || !panel) return;
     const previous = document.activeElement;
@@ -88,5 +97,5 @@ export function useDialogFocus(open: boolean, close: () => void) {
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
   }, [open]);
-  return dialog;
+  return { ref: dialog, dismiss };
 }

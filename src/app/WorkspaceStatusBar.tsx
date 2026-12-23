@@ -12,6 +12,7 @@ interface WorkspaceStatusBarProps {
   activeGraph: ProjectGraph;
   layoutMode: LayoutMode;
   filter: GraphFilterState;
+  saving: boolean;
   openHealth: () => void;
 }
 
@@ -21,6 +22,7 @@ export function WorkspaceStatusBar({
   layoutMode,
   filter,
   openHealth,
+  saving,
 }: WorkspaceStatusBarProps) {
   const { partial, summary } = useMemo(() => coverage(activeGraph), [activeGraph]);
   return (
@@ -34,7 +36,7 @@ export function WorkspaceStatusBar({
           Edges: <strong className="text-[var(--text-primary)]">{filteredView.edges.length}</strong>
           /{activeGraph.edges.length}
         </span>
-        <span className="source-state">{summary}</span>
+        <span className="source-state">{saving ? "Saving locally" : summary}</span>
         {partial > 0 && (
           <Button className="status-action" onClick={openHealth}>
             Partial analysis

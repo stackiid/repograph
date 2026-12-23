@@ -40,8 +40,8 @@ export function buildEdges(
         ? "PATH "
         : neighbor
           ? selected === e.source
-            ? "OUT "
-            : "IN "
+            ? "Uses "
+            : "Used by "
           : "";
     const count = members
       ? " x" + members.length

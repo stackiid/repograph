@@ -1,4 +1,5 @@
 import "./navigation";
+import "./transition";
 import "../pages/example";
 const sketch = document.querySelector(".diptych");
 if (sketch && "IntersectionObserver" in window) {

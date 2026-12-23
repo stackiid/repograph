@@ -55,7 +55,8 @@ def measure(browser, url, count):
     assert len(graph["nodes"])==count and len(graph["edges"])==count-1
     page.keyboard.press("Escape")
     start=time.perf_counter()
-    page.get_by_role("button",name="Architecture health",exact=True).click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Architecture health",exact=True).click()
     panel=page.get_by_role("dialog",name="Architecture health")
     expect(panel.get_by_text("Language distribution",exact=True)).to_be_visible()
     expect(panel.get_by_role("button").filter(has_text="Files").first).to_contain_text(str(count))

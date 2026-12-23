@@ -1,0 +1,112 @@
+.explorer-tree {
+  padding: 8px 7px 14px;
+  container-type: inline-size;
+}
+.tree-head,
+.tree-line,
+.tree-entry {
+  display: flex;
+  align-items: center;
+}
+.explorer-tree .tree-head {
+  justify-content: space-between;
+  letter-spacing: 0.068em;
+  text-transform: uppercase;
+  color: var(--subtext);
+  padding: 0 4px 0 7px;
+  margin-bottom: 4px;
+}
+.tree-head button,
+.tree-fold {
+  background: transparent;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: var(--subtext);
+  width: 29px;
+}
+.tree-head button:hover,
+.tree-fold:hover,
+.tree-fold[aria-pressed="true"] {
+  color: var(--action);
+  background: var(--selection);
+}
+.tree-line {
+  --indent: clamp(12px, 6.6cqw, 19px);
+  position: relative;
+  padding-inline-start: calc(var(--depth) * var(--indent));
+  border-radius: 6px;
+  color: var(--subtext);
+  transition: background-color var(--hover-time);
+}
+.tree-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 11px;
+  width: calc(var(--depth) * var(--indent));
+  background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px var(--indent));
+  pointer-events: none;
+}
+.tree-line:hover,
+.tree-line:focus-within {
+  background: var(--hover);
+}
+.tree-line[data-selected] {
+  background: var(--selection);
+  box-shadow: inset 2px 0 var(--action);
+}
+.tree-entry {
+  min-width: 0;
+  flex: 1;
+  gap: 7px;
+  padding: 3px 5px;
+  text-align: left;
+  line-height: 1.35;
+}
+.tree-entry span {
+  flex: 0 1 auto;
+}
+.tree-line .tree-entry .branch-toggle {
+  font-size: 0.6rem;
+  width: 12px;
+  transition: rotate var(--panel-time) var(--ease);
+}
+.tree-entry[aria-expanded="true"] .branch-toggle {
+  rotate: 90deg;
+}
+.tree-entry .tree-folder {
+  color: var(--action);
+}
+.tree-entry .tree-file {
+  margin-inline-start: 4px;
+}
+.tree-entry small {
+  font: 500 0.68rem var(--code);
+  color: var(--subtext);
+}
+.tree-entry svg {
+  width: 15px;
+  flex: none;
+}
+.tree-line .tree-entry[aria-expanded] span {
+  font-weight: 620;
+}
+.tree-empty,
+.tree-more {
+  padding: 8px;
+  color: var(--subtext);
+  font-size: 0.82rem;
+}
+.tree-more {
+  color: var(--action);
+}
+@media (pointer: coarse) {
+  .tree-line button,
+  .tree-head button {
+    min-height: 44px;
+  }
+  .tree-fold,
+  .tree-head button {
+    width: 44px;
+  }
+}

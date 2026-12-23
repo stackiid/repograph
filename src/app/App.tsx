@@ -1,3 +1,8 @@
+import type { SearchMode } from "@/core/search/projectSearch";
+import { fitPanes, defaults, minimum } from "@/features/settings/panes";
+import { WorkspaceMenu } from "./WorkspaceMenu";
+import { SidePane } from "./panes/SidePane";
+import { usePocketDrawer } from "./panes/usePocketDrawer";
 import { useWorkspaceRoute } from "./useWorkspaceRoute";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Button } from "@/shared/ui/controls/Button";
@@ -62,7 +67,7 @@ export default function App() {
   const ask = useConfirmation();
   const [marks, mark] = useState(new Map<string, string>());
   const [insight, setInsight] = useState<InsightTab | null>(null);
-  const wide = useWideWorkspace();
+  const { wide, width } = useWideWorkspace();
   const [architecture, setArchitecture] = useState(false);
   const openArchitecture = () => {
     setMobileDrawer("none");
@@ -90,10 +95,36 @@ export default function App() {
   const [appearance, setAppearance] = useState(initialPrefs.appearance);
   const [leftTab, setLeftTab] = useState<LeftSidebarTab>("explorer");
   // Responsive panels & drawers
-  const [leftPanelOpen, setLeftPanelOpen] = useState(true);
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
-  const [mobileDrawer, setMobileDrawer] = useState<"none" | "left" | "right">("none");
-
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const exit = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector('[role="dialog"],dialog[open], [role="menu"]')
+      )
+        setFull(false);
+    };
+    window.addEventListener("keydown", exit);
+    return () => window.removeEventListener("keydown", exit);
+  }, [full]);
+  const [panes, setPanes] = useState(initialPrefs.panes ?? defaults);
+  const [rightPanelOpen, setRightPanelOpen] = useState(false);
+  const [mobileDrawer, setMobileDrawer] = usePocketDrawer(wide);
+  const [query, setQuery] = useState("");
+  const [cases, setCases] = useState(false);
+  const [mode, choose] = useState<SearchMode>("source");
+  const [folders, setFolders] = useState<Record<string, boolean>>({});
+  const [saving, setSaving] = useState(false);
+  // A refresh may replace a graph containing retained sources. Do not pin its old copy.
+  const [savedGraphs, setSavedGraphs] = useState(() => new WeakSet<ProjectGraph>());
+  const setLeftPanelOpen = (explorer: boolean) => setPanes((p) => ({ ...p, explorer }));
+  const sizes = fitPanes(width, panes, rightPanelOpen);
+  const resetPanes = () => {
+    setPanes(defaults);
+    setRightPanelOpen(false);
+  };
   // Shortest Path Finder state
   const [pathStartId, setPathStartId] = useState("");
   const [pathEndId, setPathEndId] = useState("");
@@ -102,7 +133,10 @@ export default function App() {
   const { open: openWorkspace, inWorkspace, chooseSource } = useWorkspaceRoute(!!activeGraph);
   const explorer = useExplorer(activeGraph, appearance, !!pathStartId && !!pathEndId, () => {
     if (!wide) setMobileDrawer("right");
-    else setRightPanelOpen(true);
+    else {
+      setFull(false);
+      setRightPanelOpen(true);
+    }
   });
   const {
     filter,
@@ -153,6 +187,7 @@ export default function App() {
     try {
       const payload: PersistedPreferences = {
         theme,
+        panes,
         motionPref,
         appearance,
         defaultLayout,
@@ -167,6 +202,7 @@ export default function App() {
     }
   }, [
     theme,
+    panes,
     motionPref,
     appearance,
     defaultLayout,
@@ -193,6 +229,13 @@ export default function App() {
       mark(new Map());
       setLinked(savedAt ? { id: graph.id, savedAt } : null);
       setActiveGraph(graph);
+      setFull(false);
+      setSavedGraphs(new WeakSet(savedAt ? [graph] : []));
+      setRightPanelOpen(!!(view?.selected || view?.edge));
+      setQuery("");
+      setCases(false);
+      choose("source");
+      setFolders({});
       openWorkspace();
       setSaveToastState("idle");
       explorer.load(graph, saved);
@@ -230,7 +273,7 @@ export default function App() {
   }, [activeGraph, inWorkspace, isAnalyzing, cancel]);
 
   const handleSaveCurrentWorkspace = async () => {
-    if (!activeGraph) return;
+    if (!activeGraph || saving) return;
     const existing = savedWorkspaces.find((item) => item.id === activeGraph.id);
     if (
       linked?.id !== activeGraph.id &&
@@ -245,10 +288,12 @@ export default function App() {
     )
       return;
     try {
+      setSaving(true);
       setSaveToastState("idle");
       const expected =
         existing && linked?.id === activeGraph.id ? linked.savedAt : existing?.savedAt;
       const saved = await saveWorkspaceLocally(activeGraph, true, explorer.nav, expected ?? null);
+      setSavedGraphs(new WeakSet([activeGraph]));
       setLinked({ id: saved.id, savedAt: saved.savedAt });
       setStorageError(null);
       await refreshSavedWorkspaces();
@@ -257,6 +302,8 @@ export default function App() {
     } catch (err) {
       recordFailure(activeGraph.summary.timings, err, "persistence");
       setStorageError(describeFailure(err));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -293,6 +340,7 @@ export default function App() {
         layout: defaultLayout,
         setLayout: chooseLayout,
         reset: () => {
+          resetPanes();
           setDisplay(readDisplay(null));
           setAppearance(defaultAppearance);
           setMotionPref("system");
@@ -319,6 +367,7 @@ export default function App() {
           await clearAllLocalRepoGraphData();
           forgetAnalysis();
           explorer.setNav(emptyNavigation());
+          setSavedGraphs(new WeakSet());
           setLinked(null);
           setStorageError(null);
         } finally {
@@ -406,6 +455,7 @@ export default function App() {
     linked?.id === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id);
   const sidebar = (
     <LeftSidebar
+      session={{ query, setQuery, cases, setCases, mode, choose, folders, setFolders }}
       wide={wide}
       openArchitecture={openArchitecture}
       graph={activeGraph}
@@ -442,7 +492,6 @@ export default function App() {
       onCenterSelectedNode={() => {
         setMobileDrawer("none");
         explorer.fit();
-        setMobileDrawer("none");
       }}
       onUpdateFilter={setFilter}
       onOpenSourceAtLine={(fileId, line) => setSourcePreviewTarget({ fileId, line: line ?? 1 })}
@@ -450,17 +499,38 @@ export default function App() {
         if (role === "start") setPathStartId(fileId);
         else setPathEndId(fileId);
         setLeftTab("paths");
-        if (window.innerWidth < 1024) setMobileDrawer("left");
+        if (!wide) setMobileDrawer("left");
         else setLeftPanelOpen(true);
       }}
     />
   );
 
+  const menu = (
+    <WorkspaceMenu
+      wide={wide}
+      theme={theme}
+      toggleTheme={toggleTheme}
+      settings={() => setSettingsModalOpen(true)}
+      layout={chooseLayout}
+      architecture={openArchitecture}
+      reset={resetPanes}
+      importAnother={chooseSource}
+      files={() => {
+        setLeftTab("explorer");
+        setMobileDrawer("left");
+      }}
+      search={() => {
+        setLeftTab("search");
+        setMobileDrawer("left");
+      }}
+      inspect={() => setMobileDrawer("right")}
+    />
+  );
   /* ==========================================================================
    * VIEW B: INTERACTIVE GRAPH WORKSPACE
    * ======================================================================== */
   return (
-    <div className="editor-shell">
+    <div className="editor-shell" data-wide={wide} data-full={full}>
       {(storageError || catalog.problem) && (
         <Notification as="div" role="alert" className="bg-[var(--bg-surface)] px-3 py-2">
           {storageError || catalog.problem}{" "}
@@ -479,7 +549,7 @@ export default function App() {
         onClick={() =>
           document
             .querySelector<HTMLElement>(
-              "#graph-controls button, #graph-controls [role=toolbar] button",
+              "#graph-controls .view-table, #graph-controls > div:not(.workspace-surface) button",
             )
             ?.focus()
         }
@@ -505,7 +575,7 @@ export default function App() {
           }}
           inspect={(id) => {
             setArchitecture(false);
-            setRightPanelOpen(true);
+            if (wide) setRightPanelOpen(true);
             handleSelectEdge(id, true);
           }}
           source={(fileId, line) => {
@@ -516,27 +586,39 @@ export default function App() {
       )}
       <WorkspaceToolbar
         shortcut={display.shortcut}
-        openArchitecture={openArchitecture}
-        setMobileDrawer={setMobileDrawer}
-        setLeftPanelOpen={setLeftPanelOpen}
+        wide={wide}
+        left={panes.explorer}
+        right={rightPanelOpen}
+        toggleLeft={() => setLeftPanelOpen(!panes.explorer)}
+        toggleRight={() => setRightPanelOpen((v) => !v)}
         activeGraph={activeGraph}
-        importAnother={chooseSource}
         layoutMode={layoutMode}
         setLayoutMode={chooseLayout}
-        setCommandPaletteOpen={setCommandPaletteOpen}
-        handleSaveCurrentWorkspace={handleSaveCurrentWorkspace}
-        saveToastState={saveToastState}
-        setExportModalOpen={setExportModalOpen}
-        toggleTheme={toggleTheme}
-        theme={theme}
-        setSettingsModalOpen={setSettingsModalOpen}
-        setRightPanelOpen={setRightPanelOpen}
-      />
+        jump={() => setCommandPaletteOpen(true)}
+        save={handleSaveCurrentWorkspace}
+        saved={saveToastState === "saved"}
+        saving={saving}
+        linked={isLinked}
+        changed={!!isLinked && !savedGraphs.has(activeGraph)}
+        download={() => setExportModalOpen(true)}
+      >
+        {wide && menu}
+      </WorkspaceToolbar>
 
       {/* 2. CENTRAL MULTI-PANEL WORKSPACE */}
       <div className="editor-body">
         {/* Desktop Left Sidebar */}
-        {wide && leftPanelOpen && <div className="editor-sidebar">{sidebar}</div>}
+        {wide && (
+          <SidePane
+            side="left"
+            width={sizes.left}
+            available={sizes.available}
+            other={rightPanelOpen ? minimum.right : 0}
+            change={(left) => setPanes((p) => ({ ...p, left }))}
+          >
+            {sidebar}
+          </SidePane>
+        )}
 
         {/* Mobile Left Slide-Over Sheet */}
         {!wide && mobileDrawer === "left" && (
@@ -582,6 +664,9 @@ export default function App() {
           </ExplorationBar>
           <div id="graph-controls" className="flex-1 min-h-0">
             <GraphCanvas
+              graph={activeGraph}
+              full={full}
+              toggleScreen={() => setFull((v) => !v)}
               marks={marks}
               timeKey={activeGraph.summary.timings}
               strict={localOnlyMode}
@@ -606,7 +691,17 @@ export default function App() {
         </main>
 
         {/* Desktop Right Inspector */}
-        {wide && rightPanelOpen && <div className="editor-inspector">{inspector}</div>}
+        {wide && (
+          <SidePane
+            side="right"
+            width={sizes.right}
+            available={sizes.available}
+            other={sizes.left}
+            change={(right) => setPanes((p) => ({ ...p, right }))}
+          >
+            {inspector}
+          </SidePane>
+        )}
 
         {/* Mobile Right Slide-Over Inspector Sheet */}
         {!wide && mobileDrawer === "right" && (
@@ -618,6 +713,7 @@ export default function App() {
 
       {/* 3. BOTTOM STATUS BAR */}
       <WorkspaceStatusBar
+        saving={saving}
         filteredView={{ nodes: filteredView.files, edges: filteredView.links }}
         activeGraph={activeGraph}
         layoutMode={layoutMode}
@@ -629,6 +725,7 @@ export default function App() {
         }}
       />
 
+      {!wide && menu}
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
       {insight && (
         <InsightsDialog

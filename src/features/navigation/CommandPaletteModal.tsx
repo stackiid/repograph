@@ -27,7 +27,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   nodes = [],
   onSelectFile,
 }) => {
-  const dialogRef = useDialogFocus(open, onClose);
+  const { ref: dialogRef, dismiss } = useDialogFocus(open, onClose);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       aria-modal="true"
       aria-label="Command palette"
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 px-4"
-      onClick={onClose}
+      onClick={dismiss}
     >
       <div
         className="w-full max-w-xl rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"

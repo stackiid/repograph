@@ -114,16 +114,60 @@
     min-inline-size: 44px;
   }
 }
-.ui-spinner {
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  border-inline-end-color: transparent;
-  animation: ui-spin 0.75s linear infinite;
-}
-@keyframes ui-spin {
-  to {
-    transform: rotate(360deg);
+@media (pointer: fine) {
+  :root [data-button="default"]:not([class]),
+  :root [data-button="quiet"],
+  :root [data-button="danger"],
+  :root [data-button="primary"],
+  :root [data-button="icon"]:not([class]) {
+    min-height: min(var(--row), 34px);
+    padding: 5px 11px;
+    gap: 6px;
+    font-size: 0.82rem;
+    letter-spacing: -0.008em;
   }
+  :root [data-button="icon"]:not([class]) {
+    padding: 5px;
+    min-width: 32px;
+  }
+  :root .source-card .method-body [data-button="primary"] {
+    min-height: 40px;
+    padding-inline: 16px;
+    font-size: 0.875rem;
+  }
+}
+:root [data-button="primary"]:enabled {
+  background-image: linear-gradient(180deg, #fff1, transparent 62%, #4010000b);
+  box-shadow:
+    0 1px 3px #37170318,
+    inset 0 1px 0 #fff2,
+    inset 0 -1px 0 #3216091a;
+}
+[data-button]:is([data-button="primary"], [data-button="danger"], [data-button="icon"]) svg {
+  transition: translate var(--hover-time) var(--ease);
+}
+@media (hover: hover) {
+  :root [data-button="primary"]:enabled:hover {
+    box-shadow:
+      inset 0 1px 0 #fff2,
+      0 3px 9px color-mix(in srgb, var(--action) 21%, transparent);
+  }
+  [data-button="primary"]:enabled:hover svg {
+    translate: 0 -1px;
+  }
+}
+:root [data-button="primary"]:enabled:active {
+  box-shadow: inset 0 1px 4px #180c0026;
+}
+[data-dialog] summary,
+[data-button="row"] {
+  transition:
+    color var(--hover-time),
+    background-color var(--hover-time);
+}
+details[open] > :not(summary) {
+  animation: veil-open var(--panel-time) var(--ease);
+}
+[data-motion="reduced"] [data-button] svg {
+  translate: none !important;
 }

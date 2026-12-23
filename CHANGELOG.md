@@ -2,6 +2,13 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-18 - UI Phase 5
+
+- Reorganized the workspace around Graph, Table and Source with independent panes, a compact command bar and a phone dock.
+- Added nested folders, keyboard navigation, direct connection highlighting and explicit Uses and Used by evidence.
+- Added entrance and exit motion, slimmer desktop buttons, touch spacing and a shared graph activity indicator driven by pending work.
+- Extended the browser suite, upgrade checks, documentation and source packaging checks. Preserved the project data format and dependency lock.
+
 ## 2026-12-18 - UI Phase 4
 
 - Expanded Home with a real import path from Pulse Commerce, language coverage, privacy details and keyboard-accessible questions.

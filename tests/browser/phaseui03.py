@@ -144,7 +144,7 @@ def contact(browser, url, scan):
     p.locator("[value=accepted]").check()
     p.locator("[name=_gotcha]").evaluate("e=>e.value='automated'")
     send.click()
-    expect(p.locator('[role=status]')).to_be_empty()
+    expect(p.locator('#contact [role=status]')).to_be_empty()
     assert not sent and not errors, (sent,errors)
     assert p.evaluate("!localStorage.length && !sessionStorage.length")
     p.close()

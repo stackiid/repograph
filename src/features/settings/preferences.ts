@@ -1,3 +1,4 @@
+import { readPanes, type Panes } from "./panes";
 import { readAppearance, type Appearance } from "./appearance";
 import { record } from "@/core/contracts/guards";
 import { validSettings, type AnalysisSettings } from "@/core/security/exclusions";
@@ -8,6 +9,7 @@ import type { MotionPreference } from "@/shared/hooks/useMotion";
 import { readDisplay, readGuide, type Display } from "./display";
 import type { GuideStep } from "../onboarding/FirstUse";
 export interface PersistedPreferences {
+  panes?: Panes;
   display: Display;
   guide: GuideStep;
   appearance: Appearance;
@@ -33,6 +35,7 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
 
       return {
         appearance: readAppearance(parsed.appearance),
+        panes: readPanes(parsed.panes),
         display: readDisplay(parsed.display, parsed.theme),
         guide: readGuide(parsed.guide),
         theme: parsed.theme === "light" ? "light" : "dark",

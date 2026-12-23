@@ -1,0 +1,80 @@
+.editor-body {
+  gap: 0;
+}
+.pane-space {
+  position: relative;
+  flex: none;
+  width: calc(var(--pane) + var(--split));
+  transition: width var(--panel-time) var(--ease);
+}
+.pane-space > :first-child {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--pane);
+  transition:
+    opacity var(--panel-time) var(--ease),
+    translate var(--panel-time) var(--ease),
+    visibility var(--panel-time);
+}
+.pane-space[data-side="left"] > :first-child {
+  left: 0;
+  --offset: -8px;
+}
+.pane-space[data-side="right"] > :first-child {
+  right: 0;
+  --offset: 8px;
+}
+.pane-space[data-open="false"] {
+  width: 0;
+}
+.pane-space[data-open="false"] > :first-child {
+  opacity: 0;
+  translate: var(--offset);
+  visibility: hidden;
+  pointer-events: none;
+}
+.pane-space:has(.resize-line:active),
+.editor-body:has(.resize-line:active) .pane-space {
+  transition: none;
+}
+.resize-line {
+  position: absolute;
+  z-index: 5;
+  width: var(--split);
+  cursor: col-resize;
+  top: 9px;
+  bottom: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+}
+[data-side="left"] > .resize-line {
+  right: 0;
+}
+[data-side="right"] > .resize-line {
+  left: 0;
+}
+.resize-line::after {
+  content: "";
+  border-radius: 8px;
+  width: 3px;
+  height: 32px;
+  background: var(--connector);
+  opacity: 0.5;
+  transition:
+    height var(--panel-time) var(--ease),
+    background-color var(--hover-time);
+}
+.resize-line:is(:hover, :focus-visible, :active)::after {
+  opacity: 1;
+  background: var(--action);
+  height: 60px;
+}
+@media (pointer: coarse) {
+  .editor-shell[data-wide="true"] {
+    --split: 12px;
+  }
+}

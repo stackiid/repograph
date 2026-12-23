@@ -67,7 +67,7 @@ export function Tooltip() {
       leaveTimer = window.setTimeout(hide, 130);
     }
     function key(e: KeyboardEvent) {
-      if (active && e.key === "Escape" && !bubble.hidden) {
+      if (active && e.key === "Escape" && !bubble.hidden && !active.closest('[role="dialog"]')) {
         e.preventDefault();
         e.stopPropagation();
       }

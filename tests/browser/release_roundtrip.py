@@ -64,7 +64,8 @@ def legacy_roundtrip(page, url):
         assert archive.testzip() is None
         assert json.loads(archive.read("graph.json")) == graph
     key("Escape")
-    button(page, "Import Another").press("Enter")
+    page.get_by_role("button",name="More",exact=True).press("Enter")
+    page.get_by_role("menuitem",name="Import Another",exact=True).press("Enter")
     with page.expect_file_chooser() as again:
         command(page, "/snapshot")
     again.value.set_files({"name": "restored.repograph", "mimeType": "application/octet-stream", "buffer": snapshot})
@@ -77,7 +78,8 @@ def legacy_roundtrip(page, url):
     button(page, "Save").press("Enter")
     prompts.append(decide(page,False,"Replace this local project"))
     assert len(prompts) == 1 and "Replace" in prompts[0]
-    button(page, "Import Another").press("Enter")
+    page.get_by_role("button",name="More",exact=True).press("Enter")
+    page.get_by_role("menuitem",name="Import Another",exact=True).press("Enter")
     expect(page.get_by_role("region", name="Project dashboard")).to_contain_text("Includes source")
     axe(page, "offline migrated project")
     # Reject inconsistent evidence without destroying a healthy saved project.
@@ -104,7 +106,8 @@ def source_free_names(page, url):
     raw = download(page, "Download JSON")
     assert b"PRIVATE_LINE" not in raw
     page.keyboard.press("Escape")
-    button(page, "Import Another").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     upload(page, {"name": "names.json", "mimeType": "application/json", "buffer": raw}, ".json")
     button(page, "Table View").click()
     for name in ("constructor", "toString"):

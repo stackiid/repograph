@@ -1,6 +1,12 @@
 # RepoGraph
 
 
+## UI Phase 5
+
+Install with `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and run `npm run dev`. On Home, choose **Reveal my code map**, then **Try isolated demo**. Select **App.tsx** in the indented Explorer. Under **Used by**, open the line 3 link for **main.tsx**. Escape returns to the inspector. Try **Source** above the graph for a side-by-side reading view.
+
+Read the [editor guide](docs/ui/WORKSPACE.md), [phase report](docs/release/UI_05_REPORT.md), [changes](docs/release/CHANGES_UI_05.md) and [local verification instructions](docs/testing/FINAL_ACCEPTANCE.md). Contact delivery remains simulated in this review build. Keep the Phase 4 archive for rollback.
+
 ## UI Phase 4
 
 Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and `npm run dev`. Start on Home, choose **Reveal my code map** and open a local archive. To explore without a project, choose **Try isolated demo**. The Demos tab also offers Telemetry.

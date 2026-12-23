@@ -147,7 +147,8 @@ def check(browser, url):
     btn("Compare snapshots").click()
     expect(dialog).to_contain_text("Changed files (0)")
     press("Escape")
-    btn("Import Another").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     upload(page, payload(b"malformed"), ".repograph")
     expect(page.get_by_role("alert")).to_contain_text("ZIP")
     for raw, word in [(brief, "unavailable"), (full, "PRIVATE_LINE")]:
@@ -160,10 +161,12 @@ def check(browser, url):
             press("Escape")
         else:
             expect(btn("Source Preview")).to_be_disabled()
-            btn("Import Another").click()
+            page.get_by_role("button",name="More",exact=True).click()
+            page.get_by_role("menuitem",name="Import Another",exact=True).click()
     print("PASS .repograph import, comparison and malformed recovery", flush=True)
     page.set_viewport_size({"width":375,"height":740})
-    btn("Switch to light theme").click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Switch to light theme",exact=True).click()
     btn("Export").click()
     expect(btn("Export SVG")).to_be_enabled()
     for title in ("mobile export", "mobile print"):

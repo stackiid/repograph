@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Select, Choice } from "@/shared/ui/controls/Select";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Button } from "@/shared/ui/controls/Button";
@@ -70,7 +71,7 @@ export function DiagramPreview({ diagram: d, style, scope, preview, png, downloa
         ) : (
           !d.ready && (
             <Notification as="p" role="status">
-              Preparing diagram...
+              <GraphLoader /> Preparing diagram...
             </Notification>
           )
         )}

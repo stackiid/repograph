@@ -39,13 +39,16 @@ def check(browser, url):
     upload(page, fixture())
     dialog = page.get_by_role("dialog",name="Architecture health")
     button = lambda name: dialog.get_by_role("button",name=name,exact=True)
-    open_dashboard = page.get_by_role("button",name="Architecture health",exact=True)
+    open_dashboard = page.get_by_role("button",name="More",exact=True)
+    architecture=page.get_by_role("menuitem",name="Architecture health",exact=True)
     def capture(state):
         if os.getenv("QA_DIR"):
             page.screenshot(path=str(Path(os.environ["QA_DIR"])/("phase3-"+state+".png")))
     expect(open_dashboard).to_be_visible()
     open_dashboard.focus()
     page.keyboard.press("Enter")
+    expect(architecture).to_be_visible()
+    architecture.press("Enter")
     expect(dialog).to_contain_text("Language distribution")
     expect(dialog).to_contain_text("maximum nesting 4")
     capture("overview")
@@ -110,6 +113,7 @@ def check(browser, url):
     page.reload()
     page.get_by_role("button",name="Open",exact=True).click()
     open_dashboard.click()
+    architecture.click()
     button("Rules").click()
     assert json.loads(editor.input_value())==draft
     button("Findings").click()
@@ -126,10 +130,12 @@ def check(browser, url):
     assert graph["rules"]==draft and not graph["sourceContents"]
     assert "3 findings" in exports["Architecture Doc"] and "Closed path" in exports["Architecture Doc"]
     page.keyboard.press("Escape")
-    page.get_by_role("button",name="Import Another",exact=True).click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     upload(page,{"name":"orders.json","mimeType":"application/json","buffer":exports["Download JSON"].encode()},".json")
     page.set_viewport_size({"width":390,"height":844})
     open_dashboard.click()
+    architecture.click()
     button("Risk map").click()
     expect(dialog).to_contain_text("5 of 5 review signals")
     capture("mobile")
@@ -138,7 +144,8 @@ def check(browser, url):
         assert dialog.evaluate("(e)=>e.scrollWidth<=e.clientWidth && Array.from(e.querySelectorAll('.ar-body:not([hidden])')).every(b=>b.scrollWidth<=b.clientWidth+1)"), screen
     expect(dialog).to_contain_text("Source unavailable")
     page.keyboard.press("Escape")
-    page.get_by_role("button",name="Import Another",exact=True).click()
+    page.get_by_role("button",name="More",exact=True).click()
+    page.get_by_role("menuitem",name="Import Another",exact=True).click()
     def import_snapshot(obj):
         upload(page,{"name":"check.json","mimeType":"application/json","buffer":json.dumps(obj).encode()},".json")
     graph["rules"]["entries"]=["missing.ts"]
@@ -152,6 +159,7 @@ def check(browser, url):
             graph["summary"][k]={} if k=="languageBreakdown" else 0
     import_snapshot(graph)
     open_dashboard.click()
+    architecture.click()
     expect(dialog).to_contain_text("No files in this project")
     print("PASS invalid policy recovery and empty dashboard")
     assert not errors,errors

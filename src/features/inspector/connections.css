@@ -1,0 +1,112 @@
+.link-group {
+  padding: 13px 15px;
+  font: 500 0.8rem/1.5 var(--reading);
+}
+.link-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+.link-group h3 span {
+  font: 500 0.72rem var(--code);
+  color: var(--subtext);
+}
+.link-group h3 svg {
+  color: var(--action);
+}
+.link-group p {
+  margin-top: 5px;
+  color: var(--subtext);
+}
+.link-file {
+  font: 570 0.78rem/1.4 var(--code);
+  color: var(--action);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.link-file:hover {
+  text-decoration: underline;
+}
+.link-row {
+  margin-top: 7px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 6px 9px;
+  border-radius: 9px;
+}
+.link-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0;
+}
+.link-row > div button {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font: 550 0.71rem/1.35 var(--reading);
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+.link-row > div button:hover {
+  background: var(--hover);
+  border-color: var(--connector);
+}
+.confidence {
+  font: 500 0.71rem/1.35 var(--reading);
+  color: var(--subtext);
+  overflow-wrap: normal;
+}
+.confidence svg {
+  color: var(--warning);
+}
+.file-actions {
+  padding: 14px;
+  container-type: inline-size;
+}
+.file-actions .file-commands {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  gap: 6px;
+}
+:root .file-commands button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 6px;
+  font: 570 0.77rem/1.25 var(--reading);
+  border-radius: 7px;
+}
+:root .file-commands button:enabled:not([data-button="primary"]):hover {
+  background: var(--hover);
+  color: var(--action);
+  border-color: var(--connector);
+}
+.file-commands button svg {
+  flex: none;
+}
+.file-actions h2 {
+  font: 625 0.98rem/1.4 var(--code);
+}
+.file-actions .unavailable {
+  font: 500 0.8rem/1.45 var(--reading);
+  color: var(--subtext);
+}
+@container (max-width:253px) {
+  .file-commands button > svg {
+    display: none;
+  }
+}
+@container (max-width:220px) {
+  .file-actions .file-commands {
+    grid-template-columns: 1fr;
+  }
+}
+@media (pointer: coarse) {
+  :root .file-commands button {
+    min-height: 44px;
+  }
+}

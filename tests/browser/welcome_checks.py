@@ -54,8 +54,9 @@ def welcome(p):
     p.set_viewport_size({"width":375,"height":812})
     axe(p,"mobile first use")
     b("Try isolated demo").click()
-    expect(p.get_by_text("DEMO",exact=True)).to_be_visible()
-    b("Import Another").click()
+    expect(p.get_by_text("Demo · Not saved",exact=True)).to_be_visible()
+    p.get_by_role("button",name="More",exact=True).click()
+    p.get_by_role("menuitem",name="Import Another",exact=True).click()
     assert p.evaluate("""async()=>{let db=await new Promise(r=>{const q=indexedDB.open('repograph_local_db');q.onsuccess=()=>r(q.result)});let n=await new Promise(r=>{const q=db.transaction('workspaces').objectStore('workspaces').count();q.onsuccess=()=>r(q.result)});db.close();return n}""")==0
     p.set_viewport_size({"width":1440,"height":960})
     upload(p,repository())
