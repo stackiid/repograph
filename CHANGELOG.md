@@ -2,6 +2,14 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## 2026-12-19 - UI Phase 6
+
+- Added the project review overview, connected risk and cycle tools, code evidence, draft backups and conflict recovery.
+- Staged a shared loader before large page resources and across navigation, import, storage, comparison, previews and output.
+- Added directed link pulses, a replay wand, eased unlocked dragging and an explicit Reduce motion setting. Hid the graph corner attribution while retaining distribution notices.
+- Made Entire the default 8K PNG scope. Added neighborhood and filtered selections, file checkboxes, a shared UTC timestamp and branded vector and print previews. PNG contains no source text.
+- Extended cross-engine and original Phase 10 upgrade coverage without a schema, dependency or license change.
+
 ## 2026-12-18 - UI Phase 5
 
 - Reorganized the workspace around Graph, Table and Source with independent panes, a compact command bar and a phone dock.

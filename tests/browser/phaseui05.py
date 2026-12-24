@@ -265,6 +265,10 @@ def delayed_navigation(browser,url):
       }).observe(panel,{attributes:true});
       a.click();
     })""")
+    # The loader now commits before the browser dispatches the outgoing request.
+    for _ in range(100):
+        if held:break
+        p.wait_for_timeout(10)
     assert result is True and len(held)==1,(result,len(held))
     if folder:=os.getenv("RG_EDITOR_SHOTS"):
         import base64

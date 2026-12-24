@@ -65,3 +65,98 @@
     width: 100%;
   }
 }
+.png-scope {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.png-scope p {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.png-scope legend {
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.scope-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rg-export-dialog .scope-tabs button {
+  font-size: 12px;
+  flex: 1 0 auto;
+}
+.rg-export-dialog .scope-tabs button[aria-pressed="true"] {
+  color: var(--action);
+  background: var(--accent-primary-soft);
+  border-color: currentColor;
+}
+.png-options {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 14px;
+}
+.png-options .rg-png-size {
+  margin-left: 0;
+  text-align: left;
+}
+.scope-files {
+  display: grid;
+  overflow: auto;
+  max-height: 170px;
+  overscroll-behavior: contain;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.scope-files label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  font: 12px var(--code);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.scope-files label:hover,
+.scope-files label:focus-within {
+  background: var(--bg-hover);
+}
+@media (min-width: 861px) {
+  .rg-export-dialog .rg-png-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(375px, 1fr) auto;
+    min-height: 0;
+  }
+  .png-options {
+    grid-area: 1/2/3/3;
+    max-height: 68dvh;
+    overflow: auto;
+    padding: 4px 10px 6px 3px;
+  }
+  .rg-png-panel .rg-image {
+    height: 100%;
+    min-height: 0;
+  }
+  .rg-png-panel .rg-png-help {
+    grid-column: 1;
+  }
+}
+@media (max-width: 860px) {
+  .png-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rg-png-panel .rg-image {
+    order: -1;
+  }
+  .scope-files label {
+    min-height: 44px;
+  }
+}

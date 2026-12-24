@@ -1,0 +1,76 @@
+html {
+  background: #fff8ed;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-start="light"]) {
+    background: #231e1d;
+    color-scheme: dark;
+  }
+}
+html[data-theme="dark"],
+html[data-start="dark"] {
+  background: #231e1d;
+  color-scheme: dark;
+}
+html[data-theme="light"],
+html[data-start="light"] {
+  color-scheme: light;
+}
+.rg-curtain:not([hidden]) {
+  --paper: #fff8ed;
+  --action: #b4360c;
+  --gold: #e7960c;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  overflow: auto;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 24px;
+  text-align: center;
+  font:
+    500 15px/1.55 system-ui,
+    sans-serif;
+  color: #31231b;
+  background: radial-gradient(ellipse at center, #f4a82c14, transparent 62%), var(--paper);
+}
+.rg-curtain strong {
+  font:
+    680 24px/1.6 system-ui,
+    sans-serif;
+  letter-spacing: -1px;
+}
+.rg-curtain .node-loader {
+  font-size: 54px;
+  margin: 0 auto 20px;
+}
+.rg-curtain p {
+  margin: 0;
+  max-width: 36ch;
+}
+.rg-curtain a {
+  color: inherit;
+  display: inline-block;
+  padding: 12px;
+}
+.rg-curtain[data-ready] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--panel-time, 160ms) ease-out;
+}
+:is([data-theme="dark"], [data-start="dark"]) .rg-curtain {
+  --action: #ff8a50;
+  --paper: #231e1d;
+  --gold: #ffc454;
+  color: #fff8ed;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-start="light"]) .rg-curtain {
+    --action: #ff8a50;
+    --paper: #231e1d;
+    --gold: #ffc454;
+    color: #fff8ed;
+  }
+}

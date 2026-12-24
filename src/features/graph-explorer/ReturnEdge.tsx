@@ -1,7 +1,9 @@
+import { Signal } from "./motion/SignalEdge";
 import { BaseEdge, type EdgeProps } from "@xyflow/react";
 // A direct segment between opposed handles would run through both cards.
 // Reserve an outside lane for return arrows and self-references.
 export function ReturnEdge({
+  data,
   id,
   sourceX: x,
   sourceY: y,
@@ -60,18 +62,21 @@ export function ReturnEdge({
     " " +
     v;
   return (
-    <BaseEdge
-      id={id}
-      path={path}
-      markerEnd={markerEnd}
-      style={style}
-      label={label}
-      labelX={(x + u) / 2}
-      labelY={lane}
-      labelStyle={labelStyle}
-      labelBgStyle={labelBgStyle}
-      labelBgPadding={labelBgPadding}
-      labelBgBorderRadius={labelBgBorderRadius}
-    />
+    <>
+      <BaseEdge
+        id={id}
+        path={path}
+        markerEnd={markerEnd}
+        style={style}
+        label={label}
+        labelX={(x + u) / 2}
+        labelY={lane}
+        labelStyle={labelStyle}
+        labelBgStyle={labelBgStyle}
+        labelBgPadding={labelBgPadding}
+        labelBgBorderRadius={labelBgBorderRadius}
+      />
+      <Signal path={path} data={data} />
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Select, Choice } from "@/shared/ui/controls/Select";
 import { Input } from "@/shared/ui/controls/Input";
@@ -182,6 +183,7 @@ export function ProfilesPanel(nav: InsightProps) {
         </div>
       </fieldset>
       <Notification as="p" role="status">
+        {busy && <GraphLoader />}
         {busy ? "Reading local profile…" : notice}
       </Notification>
       {error && (

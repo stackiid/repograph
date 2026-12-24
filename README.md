@@ -1,6 +1,17 @@
 # RepoGraph
 
 
+## UI Phase 6
+
+Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and `npm run dev`. Open Home, choose **Reveal my code map**, then **Try isolated demo**.
+
+- Use the wand beside Fit to replay the map. Escape stops it. Turn on Drag to reposition a file.
+- Open **Insights** for an overview, then inspect impact, risks, cycles or code evidence.
+- Select **src/App.tsx**, open **Export** and choose **Export PNG**. Compare **Entire** with **Selected part** at 8K. Try removing a file and watch the link count.
+- Review [the controls](docs/ui/REVIEW.md), [phase report](docs/release/UI_06_REPORT.md), [inventory](docs/release/CHANGES_UI_06.md) and [test setup](docs/testing/FINAL_ACCEPTANCE.md).
+
+The earlier phase notes below are historical. Retain the approved UI Phase 5 archive for rollback. Live analytics and contact delivery remain disabled.
+
 ## UI Phase 5
 
 Install with `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and run `npm run dev`. On Home, choose **Reveal my code map**, then **Try isolated demo**. Select **App.tsx** in the indented Explorer. Under **Used by**, open the line 3 link for **main.tsx**. Escape returns to the inspector. Try **Source** above the graph for a side-by-side reading view.

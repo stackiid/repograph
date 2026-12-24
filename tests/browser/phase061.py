@@ -96,6 +96,9 @@ def check(browser, url):
     for field,value in [("Theme","dark"),("Background","transparent"),("Legend","hide")]:
         pick_choice(select(field), value)
     btn("Export PNG").click()
+    expect(btn("Entire")).to_have_attribute("aria-pressed","true")
+    btn("Selected part").click()
+    btn("Use filtered graph").click()
     pick_choice(select("Graph area"), "ratio")
     data, preview, size = download(4096)
     assert all(text in preview for text in ["&lt;script&gt;","&lt;image&gt;","1 / 14","0 / ","workshop", "main.ts"])

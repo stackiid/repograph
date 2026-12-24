@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { useRef, useState, useEffect } from "react";
@@ -44,7 +45,7 @@ export function PrintPreview({
             }
           }}
         >
-          Print / Save PDF
+          {!ready && !error && <GraphLoader />} Print / Save PDF
         </Button>
       </div>
       <p className="rg-instructions rg-noprint">

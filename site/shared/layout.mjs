@@ -1,5 +1,5 @@
 import { entries, identity, pathFor, drafts } from "../settings.mjs";
-import { loader } from "./loading.mjs";
+import { curtainCSS, arrival, departure } from "./loading.mjs";
 import { header } from "./header.mjs";
 import { footer } from "./footer.mjs";
 export function layout(key, content, { css, icon, theme, behavior, contact, notices }) {
@@ -26,9 +26,8 @@ export function layout(key, content, { css, icon, theme, behavior, contact, noti
  <meta property="og:image:alt" content="RepoGraph shows main.tsx importing App.tsx in the Pulse Commerce demo.">
  <meta name="twitter:card" content="summary_large_image">
  <link rel="icon" href="${icon}" type="image/svg+xml">
- <script>${theme}</script><style>${css}</style>
- </head><body data-page="${key}">${header(key, link)}
- <main id="main" tabindex="-1">${content(link)}</main><div id="opening-import" hidden role="status">${loader}Opening Import</div>
- ${footer(link)}<template>${notices}</template>
+ <script>${theme}</script><style>${curtainCSS}</style>
+ </head><body data-page="${key}">${arrival}<style>${css}</style>${header(key, link)}
+ <main id="main" tabindex="-1">${content(link)}</main>${departure}${footer(link)}<template>${notices}</template>
  <script>${behavior}</script>${key === "contact" ? `<script>${contact}</script>` : ""}</body></html>`;
 }

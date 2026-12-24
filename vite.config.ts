@@ -26,6 +26,13 @@ export default defineConfig({
           const notices = ["inter", "jetbrains-mono"].map((name) =>
             readFileSync(path.join(__dirname, "src/shared/theme/fonts", name + "-OFL.txt"), "utf8"),
           );
+          for (const name of ["@xyflow/react", "@xyflow/system"]) {
+            notices.push(
+              name +
+                "\n" +
+                readFileSync(path.join(__dirname, "node_modules", name, "LICENSE"), "utf8"),
+            );
+          }
           // Keep Motion and typeface grants with standalone and offline copies.
           for (const name of ["motion", "motion-dom", "motion-utils", "framer-motion"]) {
             notices.push(

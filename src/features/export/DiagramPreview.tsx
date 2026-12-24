@@ -79,7 +79,7 @@ export function DiagramPreview({ diagram: d, style, scope, preview, png, downloa
       <p>
         {style.width} × {style.height} px ·{" "}
         {style.background === "transparent" ? "Transparent SVG shown on a matching backing. " : ""}
-        Preview zoom leaves the export size unchanged.
+        SVG scales without a pixel limit. Preview zoom leaves export size unchanged.
       </p>
       <div className="rg-actions">
         <Button variant="primary" disabled={!d.ready} className="rg-primary" onClick={png}>

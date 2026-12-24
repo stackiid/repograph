@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-// Mount only during pending work. Let quick cache hits skip the indicator.
+// Mount only during pending work. Delayed display remains available for speculative work.
 export function GraphLoader({
-  immediate = false,
+  immediate = true,
   large = false,
 }: {
   immediate?: boolean;

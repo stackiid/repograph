@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
@@ -14,15 +15,23 @@ import { RiskMap } from "./RiskMap";
 import { RuleEditor } from "./RuleEditor";
 import "./architecture.css";
 type Props = {
+  initial?: Screen;
   graph: ProjectGraph;
   close: () => void;
   apply: (g: ProjectGraph) => void;
   inspect: Navigation["inspect"];
   source: Navigation["source"];
 };
-export function ArchitectureDialog({ graph, close, apply, inspect, source }: Props) {
+export function ArchitectureDialog({
+  initial = "Overview",
+  graph,
+  close,
+  apply,
+  inspect,
+  source,
+}: Props) {
   const { ref, dismiss } = useDialogFocus(true, close);
-  const [screen, page] = useState<Screen>("Overview"),
+  const [screen, page] = useState<Screen>(initial),
     [selected, select] = useState("");
   const [state, setState] = useState<{ data?: Dashboard; error?: string }>({});
   const [retry, setRetry] = useState(0);
@@ -91,13 +100,13 @@ export function ArchitectureDialog({ graph, close, apply, inspect, source }: Pro
           </Notification>
         ) : !nav ? (
           <Notification as="p" className="ar-body" role="status">
-            Calculating architecture metrics…
+            {true && <GraphLoader />} Calculating architecture metrics…
           </Notification>
         ) : (
           <>
             {data?.graph !== graph && (
               <Notification as="p" role="status">
-                Updating results…
+                <GraphLoader /> Updating results…
               </Notification>
             )}
             <div className="ar-body" key={screen} hidden={screen === "Rules"}>

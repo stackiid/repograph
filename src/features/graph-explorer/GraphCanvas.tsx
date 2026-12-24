@@ -1,3 +1,7 @@
+import { SignalEdge } from "./motion/SignalEdge";
+import { useReplay } from "./motion/useReplay";
+import { useSoftDrag } from "./motion/useSoftDrag";
+import "./motion/graphite.css";
 import { SurfaceTools, type Surface } from "./SurfaceTools";
 import { useFileTrace } from "./useFileTrace";
 import { SourcePane } from "../source-viewer/SourcePane";
@@ -41,7 +45,12 @@ import { useReducedMotion, type MotionPreference } from "../../shared/hooks/useM
 import { describeNode, FileGraphNode, type FileGraphNodeData } from "./FileGraphNode";
 import { DirectoryClusterNode, type DirectoryClusterNodeData } from "./DirectoryClusterNode";
 
-const EDGE_TYPES = { returnLink: ReturnEdge };
+const EDGE_TYPES = {
+  returnLink: ReturnEdge,
+  default: SignalEdge,
+  smoothstep: SignalEdge,
+  straight: SignalEdge,
+};
 const NODE_TYPES = {
   fileNode: FileGraphNode,
   clusterBox: DirectoryClusterNode,
@@ -53,7 +62,7 @@ interface GraphCanvasProps {
   toggleScreen: () => void;
   marks: Map<string, string>;
   timeKey: import("@/core/contracts/analysis").AnalysisTimings;
-  strict: boolean;
+
   view: GraphView;
   appearance: Appearance;
   pins: string[];
@@ -77,7 +86,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   full,
   toggleScreen,
   timeKey,
-  strict,
+
   marks,
   visibleNodes,
   view,
@@ -135,7 +144,12 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     viewRepresentation === "canvas" && visibleNodes.length > 0,
     reduced,
   );
-  const preview = useFileTrace(view);
+  const onMap = viewRepresentation === "canvas";
+  const { panel, playing, replay, stop } = useReplay(computedLayout, onMap && !reduced);
+  const pointerPreview = useFileTrace(view);
+  const [held, hold] = useState<string | null>(null);
+  useEffect(() => hold(null), [computedLayout, nodesDraggable, onMap]);
+  const preview = playing ? null : (held ?? pointerPreview);
   const highlight = preview ?? selectedNodeId;
   // Neighbor lookup relative to preview or pinned selection
   const neighborLookup = useMemo(() => {
@@ -279,7 +293,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         selectedEdgeId,
         pathEdgeSet,
         hasHighlightContext,
-        reduced,
+        reduced || !onMap,
         policy.labels,
         appearance.edge,
         computedLayout.positions,
@@ -291,18 +305,33 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       pathEdgeSet,
       hasHighlightContext,
       reduced,
+      onMap,
       policy.labels,
       appearance.edge,
       computedLayout,
     ],
   );
-  const handleNodeDragStop = useCallback((_e: unknown, node: Node) => {
+  const handleNodeDragStop = useCallback((node: Node) => {
     setManualOffsets((prev) => ({
       ...prev,
       [node.id]: node.position,
     }));
   }, []);
 
+  const { dragging, ...movement } = useSoftDrag(
+    rfNodes,
+    rfEdges,
+    computedLayout,
+    nodesDraggable,
+    reduced,
+    handleNodeDragStop,
+  );
+  const runSequence = () =>
+    replay(
+      rfNodes,
+      rfEdges,
+      selectedNodeId ?? visibleNodes.find((n) => n.metrics.isEntryCandidate)?.id,
+    );
   if (visibleNodes.length === 0) {
     return (
       <div className="h-full w-full flex items-center justify-center p-8 bg-[var(--bg-canvas)]">
@@ -462,6 +491,19 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         )}
         <div
           className="surface-graph"
+          ref={panel}
+          data-playing={playing || undefined}
+          data-moving={dragging || undefined}
+          data-entrance={(!reduced && visibleNodes.length < 100) || undefined}
+          onPointerDownCapture={(e) => {
+            if (playing && !(e.target as Element).closest(".graph-replay")) stop();
+          }}
+          onWheelCapture={() => {
+            if (playing) stop();
+          }}
+          onFocusCapture={(e) => {
+            if (playing && !(e.target as Element).closest(".graph-replay")) stop();
+          }}
           inert={viewRepresentation !== "canvas"}
           data-preview={preview || undefined}
         >
@@ -472,7 +514,16 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             </div>
           )}
           <ReactFlow
-            nodes={rfNodes}
+            {...movement}
+            selectNodesOnDrag={false}
+            onNodeDragStart={(event, node) => {
+              hold(node.id);
+              movement.onNodeDragStart(event, node);
+            }}
+            onNodeDragStop={(event, node) => {
+              hold(null);
+              movement.onNodeDragStop(event, node);
+            }}
             edges={rfEdges}
             nodeTypes={NODE_TYPES}
             edgeTypes={EDGE_TYPES}
@@ -500,29 +551,20 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               onSelectNode(null);
               onSelectEdge(null);
             }}
-            onNodeDragStop={handleNodeDragStop}
             minZoom={0.055}
             maxZoom={2.2}
             onlyRenderVisibleElements={
               (policy.cull && view.groups.size === 0) || visibleNodes.length >= 100
             }
-            proOptions={{ hideAttribution: strict }}
+            proOptions={{ hideAttribution: true }}
           >
-            {strict && (
-              <div
-                className="react-flow__attribution react-flow__panel bottom right"
-                style={{ pointerEvents: "none" }}
-              >
-                React Flow
-              </div>
-            )}
             <Background
               variant={BackgroundVariant.Dots}
               gap={20}
               size={1.25}
               color="var(--grid-dot)"
             />
-            <ViewportTools reduced={reduced} />
+            <ViewportTools reduced={reduced} playing={playing} replay={runSequence} />
             {showMinimap && (
               <MiniMap
                 position="bottom-right"

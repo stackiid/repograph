@@ -1,5 +1,10 @@
 # Phase 6.1 | High-resolution PNG
 
+## UI 6 scope update
+
+Enter PNG preview to choose **Entire** or **Selected part**. The initial export covers all retained nodes and edges at 8K even if the workspace is filtered. Selected part starts from the selected file and its direct neighbors, falling back to the filtered graph when there is no individual selection. **Use filtered graph** applies both file and link filters. Editing the list uses all links with both endpoints checked. The preview and download share the UTC creation time of the export session. See [the current guide](../ui/REVIEW.md). The original implementation notes below describe the earlier release.
+
+
 COMPLETE | 13 December 2026 | Addendum to [043](feature-043-svg-export.md) and [047](feature-047-presentation-styling.md)
 
 ## Make a dependency map

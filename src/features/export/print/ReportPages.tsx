@@ -13,8 +13,9 @@ interface Props {
   scope: string;
   dark: boolean;
   notes?: string;
+  created?: string;
 }
-export function ReportPages({ graph, image, title, scope, dark, notes }: Props) {
+export function ReportPages({ graph, image, title, scope, dark, notes, created }: Props) {
   const report = useMemo(() => printModel(graph), [graph]);
   const s = report.overview;
   const sheets = paginate(report.pages);
@@ -39,6 +40,12 @@ export function ReportPages({ graph, image, title, scope, dark, notes }: Props) 
           <time dateTime={graph.analyzedAt}>
             {new Date(graph.analyzedAt).toISOString().slice(0, 16).replace("T", " ")} UTC
           </time>
+          {created && (
+            <>
+              {" "}
+              · Created <time dateTime={created}>{created.slice(0, 19).replace("T", " ")} UTC</time>
+            </>
+          )}
         </p>
         {notes?.trim() && <p className="rg-notes">{notes}</p>}
         <div className="rg-counts">

@@ -134,7 +134,7 @@ export function ComparePanel(props: Projects) {
         />
       </div>
       <div className="ins-actions">
-        <Button disabled={busy || !before || !after} onClick={compare}>
+        <Button busy={busy} disabled={busy || !before || !after} onClick={compare}>
           Compare snapshots
         </Button>
         {busy && <Button onClick={() => reset("Comparison cancelled.")}>Cancel comparison</Button>}

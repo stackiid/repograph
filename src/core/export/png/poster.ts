@@ -16,13 +16,14 @@ const sources = {
   "demo-fixture": "Demo",
 };
 export interface PosterInput {
+  scope?: "Entire project" | "Selected part";
   graph: ProjectGraph;
   files: FileNode[];
   edges: RelationshipEdge[];
   layout: LayoutMode;
   style: Presentation;
 }
-export function planPoster({ graph, files, edges, layout, style }: PosterInput, fit = true) {
+export function planPoster({ graph, files, edges, layout, style, scope }: PosterInput, fit = true) {
   const p = presentation(style),
     c = palettes[p.theme],
     scene = diagramScene(files, edges, layout, p, {
@@ -44,6 +45,10 @@ export function planPoster({ graph, files, edges, layout, style }: PosterInput, 
     ...(p.title.trim() ? [project] : []),
     graph.isDemo ? "Demo" : sources[graph.sourceKind],
     layouts[layout],
+    scope ??
+      (files.length === graph.nodes.length && edges.length === graph.edges.length
+        ? "Entire project"
+        : "Selected part"),
   ].join("   /   ");
   const notes = p.notes.trim();
   const top = notes ? 218 : 188;

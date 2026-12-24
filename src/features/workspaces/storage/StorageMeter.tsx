@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Progress } from "@/shared/ui/feedback/Progress";
 import { useEffect, useState } from "react";
 import { estimateStorage } from "@/core/persistence/repair";
@@ -31,6 +32,7 @@ export function StorageMeter({ bytes }: { bytes: number }) {
         </>
       ) : (
         <p>
+          {usage === undefined && <GraphLoader />}{" "}
           {usage === undefined ? "Checking site usage..." : "Browser storage estimate unavailable."}
         </p>
       )}

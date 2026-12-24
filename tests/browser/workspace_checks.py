@@ -106,6 +106,9 @@ def check_workspaces(page, url):
     database(page, "book.book.revision++;store.put(book);")
     btn("Save view").click()
     expect(panel.get_by_role("alert")).to_contain_text("another tab")
+    draft=download("Download view draft")
+    assert draft["kind"]=="view" and draft["draft"]["form"]["name"]=="Should fail"
+    assert "sourceContents" not in json.dumps(draft)
     btn("Refresh views").click()
     expect(panel).to_contain_text("Review")
     print("PASS view create, rename, selection, export, reload, autosave, revision conflict and quota rollback",flush=True)

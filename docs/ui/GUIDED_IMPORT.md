@@ -20,7 +20,7 @@ Use Left, Right, Home and End in the source selector. Skip guide hides the steps
 
 ## Delay, progress and failure
 
-The built Import HTML streams its opening markup and critical theme before the analyzer. The 150 ms threshold controls additional feedback. An uninterrupted fast load has no required wait. A stalled bootstrap offers Retry and Return Home. A 30 second warning does not interrupt an otherwise valid slow download. An initial connection failure before the first bytes arrive remains browser controlled.
+The built Import HTML streams its opening markup and critical theme before the analyzer. The graph indicator appears in the first part of the page. An uninterrupted fast load has no required wait. A stalled bootstrap offers Retry and Return Home. A 15 second warning does not interrupt an otherwise valid slow download. An initial connection failure before the first bytes arrive remains browser controlled.
 
 A running import immediately offers Cancel. The stage name and meter appear after 150 ms of pending work. GitHub uses completed files out of the eligible tree. ZIP extraction counts entries and parsing counts files. Stages without a trustworthy total use an indeterminate indicator. There is no combined percentage or speed test. The first graph layout and the next browser frames are separate from worker analysis. Layout is synchronous and can delay painting. Diagnostics reports the measured timings.
 

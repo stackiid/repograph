@@ -1,6 +1,7 @@
 import type { Plugin } from "vite";
 import { readFileSync } from "node:fs";
-import { common, generate, render } from "./build.mjs";
+import { stageEntry } from "./entry.mjs";
+import { common, generate, render, script } from "./build.mjs";
 import { assets, entries, fileFor } from "./settings.mjs";
 const routes = new Map<string, string>(
   Object.keys(entries).map((key) => ["/" + fileFor(key), key]),
@@ -30,7 +31,7 @@ export function publicSite(): Plugin {
             }
             const app = await server.transformIndexHtml(
               "/index.html",
-              readFileSync("index.html", "utf8"),
+              stageEntry(readFileSync("index.html", "utf8"), script("shared/transition"), true),
             );
             res.setHeader("Content-Type", "text/html; charset=utf-8");
             res.end(app);

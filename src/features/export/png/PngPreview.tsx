@@ -1,3 +1,5 @@
+import { ScopePicker } from "./ScopePicker";
+import { neighborhood, projectSlice } from "./scope";
 import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
@@ -13,26 +15,36 @@ import "./png.css";
 
 export function PngPreview({
   graph,
-  files,
-  edges,
+  files: filtered,
+  edges: filteredEdges,
+  created,
+  selected,
   style,
   layout,
   back,
-}: PosterInput & { back: () => void }) {
+}: PosterInput & { back: () => void; selected?: string | null; created: string }) {
   const [edge, pick] = useState<PngEdge>(8192),
     [fit, setFit] = useState(true),
     [zoom, setZoom] = useState(0);
-  const [created, setCreated] = useState(() => new Date().toISOString());
+  const [part, mode] = useState(false);
+  const [value, change] = useState(() => neighborhood(graph, selected, filtered));
+  const { files, edges } = useMemo(
+    () => projectSlice(graph, part ? value : null, filteredEdges),
+    [graph, part, value, filteredEdges],
+  );
   const viewport = useRef<HTMLDivElement>(null);
   const job = useExport(graph.name, graph.summary.timings);
   const plan = useMemo(() => {
     try {
-      const poster = planPoster({ graph, files, edges, style, layout }, fit);
+      const poster = planPoster(
+        { graph, files, edges, style, layout, scope: part ? "Selected part" : "Entire project" },
+        fit,
+      );
       return { poster, error: "" };
     } catch (e) {
       return { text: "", error: describeFailure(e) };
     }
-  }, [graph, files, edges, style, layout, fit]);
+  }, [graph, files, edges, style, layout, fit, part]);
   const { poster } = plan;
   const artwork = useMemo(() => {
     try {
@@ -52,11 +64,16 @@ export function PngPreview({
   }, [zoom, edge, fit]);
   function download() {
     if (!poster || !pixels || !preview.ready) return;
-    const now = new Date().toISOString();
-    setCreated(now);
+    if (!files.length) return;
     job.prepare(
-      "-" + layout + "-" + pixels.width + "x" + pixels.height + ".png",
-      (signal, progress) => renderPng(poster, edge, now, signal, progress),
+      (part ? "-selected-" : "-entire-") +
+        layout +
+        "-" +
+        pixels.width +
+        "x" +
+        pixels.height +
+        ".png",
+      (signal, progress) => renderPng(poster, edge, created, signal, progress),
     );
   }
   return (
@@ -71,23 +88,31 @@ export function PngPreview({
           className="rg-primary"
           type="button"
           onClick={download}
-          disabled={!preview.ready || job.busy}
+          disabled={!files.length || !preview.ready || job.busy}
         >
           Download PNG
         </Button>
       </div>
       <div className="rg-png-panel">
-        <PngSettings
-          edge={edge}
-          pick={pick}
-          fit={fit}
-          setFit={setFit}
-          zoom={zoom}
-          setZoom={setZoom}
-          pixels={pixels}
-          background={style.background}
-          busy={job.busy}
-        />
+        <div className="png-options">
+          <ScopePicker
+            {...{ graph, selected, filtered, part, mode, value, change }}
+            count={files.length}
+            links={edges.length}
+            busy={job.busy}
+          />
+          <PngSettings
+            edge={edge}
+            pick={pick}
+            fit={fit}
+            setFit={setFit}
+            zoom={zoom}
+            setZoom={setZoom}
+            pixels={pixels}
+            background={style.background}
+            busy={job.busy}
+          />
+        </div>
         <div
           className="rg-image"
           ref={viewport}
@@ -139,13 +164,13 @@ export function PngPreview({
         <div className="rg-png-help">
           {detail !== null && detail < 12 && (
             <p>
-              <strong>Small labels at this size.</strong> Filter the graph, choose a larger size or
-              use SVG for deeper zoom.
+              <strong>Small labels at this size.</strong> Choose fewer files, select a larger size
+              or use SVG for deeper zoom.
             </p>
           )}
           <p>
-            The long edge sets the resolution. Zoom affects the preview only. The creation time
-            updates on download. Review paths and notes before sharing.
+            The long edge sets the resolution. Zoom affects the preview only. The preview and
+            download share one UTC creation time. Review paths and notes before sharing.
           </p>
           {style.background === "transparent" && (
             <p>Transparent areas use the theme background in preview.</p>

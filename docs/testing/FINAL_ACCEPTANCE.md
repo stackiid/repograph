@@ -31,6 +31,8 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 
 ## Controls comparison
 
+UI 6 adds six scans for a total minimum of 121 across 17 suites. Read [review checks](../ui/REVIEW.md). Test alternative engines with `RG_REVIEW_ENGINES=firefox,webkit python -B tests/browser/phaseui06.py`. The same-origin migration uses `python -B tests/browser/phase10_upgrade.py /path/to/phase10/dist`. Supply the original Phase 10 production directory. Test the last approved UI build separately with `RG_UI_PREVIOUS=/path/to/ui5/dist python -B tests/browser/phaseui01.py`.
+
 UI 5 adds nine scans, bringing the release minimum to 115. Follow [the editor walkthrough](../ui/WORKSPACE.md). Use `RG_EDITOR_ENGINES=firefox,webkit python -B tests/browser/phaseui05.py` for the optional cross-engine pass. The loader check holds a same-origin navigation locally. Set `RG_EDITOR_SHOTS` to an empty folder outside the repository for captures. Use a matched Phase 4 build for the upgrade.
 
 UI 4 adds 10 scans and the [import checks](../ui/GUIDED_IMPORT.md). Set `RG_IMPORT_ENGINES=chromium,firefox,webkit` for the optional cross-engine pass of `python -B tests/browser/phaseui04.py`. UI 3 adds public routes, private data isolation, local contact responses, history, source geometry and 23 axe scans. Use `RG_SITE_ENGINES=chromium,firefox,webkit python -B tests/browser/phaseui03.py` for comparison after installing browsers. Use `python -B tests/browser/home_benchmark.py` for three local cold and warm runs at each of two widths and two network profiles. Event Timing durations describe the demo interaction only. Values below the 16 ms reporting threshold can read zero.

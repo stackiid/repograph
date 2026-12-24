@@ -1,5 +1,7 @@
 # UI compatibility ledger
 
+UI 6 adds [review, safe recovery, animation and export scope](REVIEW.md). Run `tests/browser/phaseui06.py` for live streaming, movement, file selection, keyboard and mobile checks.
+
 UI 5 adds [the editor workspace](WORKSPACE.md). The suite in `tests/browser/phaseui05.py` checks pane resizing, directional tracing, tree keys, mobile navigation, loading and reduced motion.
 
 UI 4 adds [guided import](GUIDED_IMPORT.md), the live activity rail and responsive panels. Check `tests/browser/phaseui04.py` for source selection, offline drop, failures and last healthy project recovery. UI 3 moves the private application to Import. See [the public site](PUBLIC_SITE.md) and `tests/browser/phaseui03.py` for navigation, public privacy checks and the source gutter. UI 2 introduced the shared controls. See the [interaction guide](INTERACTIONS.md) and `tests/browser/phaseui02.py` for input, motion and modal regression coverage.
@@ -118,4 +120,4 @@ Ctrl or Cmd + K opens commands when enabled and outside a typing field. Keep lan
 | 068 | [Architecture decision records](../features/feature-068-architecture-decision-records.md) | Insights UI 6 | Decisions and Markdown notes | `src/test/workflows/decisions.test.ts`, `tests/browser/decision_checks.py` |
 | 069 | [Design-system relationship map](../features/feature-069-design-system-relationship-map.md) | Insights UI 6 | Design system and components | `src/test/workflows/design.test.ts`, `tests/browser/design_checks.py` |
 | 070 | [Integrated acceptance and release hardening](../features/feature-070-integrated-acceptance-and-release-hardening.md) | Release UI 7 | End-to-end release, rollback and compatibility | `src/test/release/integrity.test.ts`, `tests/browser/phase10.py` |
-| 6.1 | [PNG](../features/PNG_EXPORT.md) | Export UI 6 | Branded 4K, 8K, 12K and 16K preview, dimensions, legend and download | `src/test/export/png.test.ts`, `tests/browser/phase061.py` |
+| 6.1 | [PNG](../features/PNG_EXPORT.md) | Export UI 6 | Entire or selected at 4K, 8K, 12K and 16K with branded preview, dimensions, legend and download | `src/test/export/png.test.ts`, `tests/browser/phase061.py` |

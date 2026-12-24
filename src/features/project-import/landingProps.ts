@@ -32,7 +32,7 @@ export interface LandingScreenProps {
   onImportSnapshotFile: (file: File) => void;
   onImportGitHubUrl: (url: string) => void;
   onLoadDemo: (demoId: string) => void;
-  onDownloadDemoZip: (demoId: string) => void;
+  onDownloadDemoZip: (demoId: string) => void | Promise<void>;
   onOpenSavedWorkspace: (record: SavedWorkspaceRecord, view?: SavedView) => void;
   onDeleteSavedWorkspace: (id: string) => void;
   onOpenSettings: () => void;

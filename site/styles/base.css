@@ -428,28 +428,6 @@ footer {
     scrollbar-color: auto;
   }
 }
-#opening-import:not([hidden]) {
-  position: fixed;
-  inset: auto 50% max(25px, env(safe-area-inset-bottom)) auto;
-  translate: 50% 0;
-  z-index: 50;
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  pointer-events: none;
-  background: var(--surface);
-  color: var(--ink);
-  padding: 14px 20px;
-  white-space: nowrap;
-  border-radius: 14px;
-  box-shadow: var(--float-shadow);
-  border: 1px solid var(--rule);
-  font-size: 0.9rem;
-}
-#opening-import .node-loader {
-  font-size: 20px;
-  margin: 0;
-}
 .cta {
   min-height: 47px;
   padding: 11px 19px;

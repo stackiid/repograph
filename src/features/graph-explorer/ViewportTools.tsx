@@ -1,9 +1,23 @@
 import { Panel, useReactFlow, useStore } from "@xyflow/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMinus, faPlus, faExpand } from "@fortawesome/free-solid-svg-icons";
+import {
+  faWandMagicSparkles,
+  faStop,
+  faMinus,
+  faPlus,
+  faExpand,
+} from "@fortawesome/free-solid-svg-icons";
 import { IconButton } from "@/shared/ui/controls/IconButton";
 
-export function ViewportTools({ reduced }: { reduced: boolean }) {
+export function ViewportTools({
+  reduced,
+  playing,
+  replay,
+}: {
+  reduced: boolean;
+  playing: boolean;
+  replay: () => void;
+}) {
   const flow = useReactFlow();
   const options = { duration: reduced ? 0 : 160 };
   const atMin = useStore((s) => s.transform[2] <= s.minZoom);
@@ -27,6 +41,22 @@ export function ViewportTools({ reduced }: { reduced: boolean }) {
         onClick={() => void flow.fitView({ ...options, padding: 0.16 })}
       >
         <FontAwesomeIcon icon={faExpand} />
+      </IconButton>
+      <IconButton
+        className="graph-replay"
+        disabled={reduced || typeof Element.prototype.animate !== "function"}
+        aria-pressed={playing}
+        aria-label={playing ? "Stop graph replay" : "Replay file creation"}
+        title={
+          reduced
+            ? "Turn off Reduce motion in Settings to replay"
+            : playing
+              ? "Stop graph replay"
+              : "Replay file creation"
+        }
+        onClick={replay}
+      >
+        <FontAwesomeIcon icon={playing ? faStop : faWandMagicSparkles} />
       </IconButton>
     </Panel>
   );

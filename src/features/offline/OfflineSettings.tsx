@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Button } from "@/shared/ui/controls/Button";
 import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
@@ -66,6 +67,7 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
             </Notification>
           )}
           <Notification as="p" role="status">
+            {(busy || (!error && mode === "unknown")) && <GraphLoader />}{" "}
             {busy
               ? "Updating offline storage..."
               : mode === "unknown" && error

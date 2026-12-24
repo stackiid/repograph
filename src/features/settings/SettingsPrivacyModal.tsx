@@ -183,7 +183,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             {options.maxSingleFileBytes / 1048576} MiB per text file. Larger files retain metadata
             only. JSON snapshots are limited to 64 MiB.
           </p>
-          {/* Toggles & Motion */}
+          <h3 className="settings-topic">Analysis and accessibility</h3>
           <section className="space-y-2.5 pt-1">
             <label className="flex items-center gap-2 cursor-pointer">
               <Checkbox
@@ -200,6 +200,18 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
 
             <ScannerSettings options={options} change={onChangeOptions} />
 
+            <label className="flex gap-2 items-center">
+              <Checkbox
+                type="checkbox"
+                checked={motionPref === "reduced"}
+                onChange={(e) => onChangeMotionPref(e.target.checked ? "reduced" : "system")}
+              />
+              Reduce motion
+            </label>
+            <p>
+              Stops connection pulses, graph replay and eased dragging. Follow system also respects
+              the device setting.
+            </p>
             <div className="ui-motion-field">
               <span className="font-mono text-[11px] text-[var(--text-secondary)]">
                 Motion preference
@@ -217,6 +229,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             </div>
           </section>
 
+          <h3 className="settings-topic">Workspace preferences</h3>
           <Personalization {...controls} />
           {/* Keyboard Shortcuts Reference */}
           <section className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-raised)]/40 p-3 space-y-1.5">

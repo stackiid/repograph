@@ -1,3 +1,5 @@
+import { DraftBackup } from "../workspaces/ConflictRecovery";
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Button } from "@/shared/ui/controls/Button";
 import { SearchField } from "@/shared/ui/controls/SearchField";
@@ -95,11 +97,11 @@ export function DecisionsPanel({
           save={() => void save()}
         />
         <Notification as="p" role="status">
-          {busy ? "Saving…" : status}
+          {busy && <GraphLoader />} {busy ? "Saving…" : status}
         </Notification>
         {error && (
           <Notification as="p" role="alert">
-            {error}{" "}
+            {error} <DraftBackup kind="decision" data={d} />
             <Button
               onClick={() => {
                 c.refresh();

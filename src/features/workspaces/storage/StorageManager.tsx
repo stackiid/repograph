@@ -1,3 +1,4 @@
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
@@ -56,12 +57,15 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
     <section className="ws-ui ws-stack" aria-label="Storage manager">
       <div className="ws-row">
         <h3>Storage manager</h3>
-        <Button disabled={busy || status === "loading"} onClick={refresh}>
+        <Button busy={busy || job.busy} disabled={busy || status === "loading"} onClick={refresh}>
           Refresh storage
         </Button>
       </div>
       {status === "loading" ? (
-        <p>Reading saved projects...</p>
+        <p>
+          <GraphLoader />
+          Reading saved projects...
+        </p>
       ) : status === "error" ? (
         <Notification as="p" role="alert">
           {catalog.problem || "Browser storage unavailable. Retry when permissions allow."}
@@ -71,7 +75,8 @@ export function StorageManager({ catalog }: { catalog: ReturnType<typeof useCata
           <StorageMeter bytes={total} />
           <p>
             Export analysis omits source text. Export views includes private notes. Open a project
-            to make a source-inclusive snapshot.
+            to make a source-inclusive snapshot. Back up views and decisions separately. Deleting
+            local data leaves downloads and the original ZIP intact.
           </p>
           <fieldset className="ws-stack min-w-0" disabled={busy || job.busy}>
             {items.map((item) => (

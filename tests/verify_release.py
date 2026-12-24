@@ -20,7 +20,15 @@ def verify_docs():
     print("PASS reviewed asset manifest and digests")
     check_registry(ROOT, files)
     check_links(ROOT, files)
-    for key in ("docs/ui/WORKSPACE.md", "docs/release/UI_05_REPORT.md",
+    for key in ("docs/ui/REVIEW.md","docs/release/UI_06_REPORT.md",
+                "tests/browser/phaseui06.py","tests/browser/phase10_upgrade.py",
+                "src/features/export/png/ScopePicker.tsx","src/features/export/png/scope.ts",
+                "src/features/graph-explorer/motion/SignalEdge.tsx",
+                "src/features/graph-explorer/motion/useReplay.ts",
+                "src/features/graph-explorer/motion/useSoftDrag.ts",
+                "src/features/insights/ReviewOverview.tsx","src/features/insights/ReviewRail.tsx",
+                "src/features/workspaces/ConflictRecovery.tsx","site/shared/curtain.css",
+                "docs/ui/WORKSPACE.md", "docs/release/UI_05_REPORT.md",
                 "tests/browser/phaseui05.py", "src/app/panes/SidePane.tsx",
                 "src/features/graph-explorer/tree/RepositoryTree.tsx",
                 "src/shared/ui/overlays/motion.ts", "src/shared/ui/feedback/GraphLoader.tsx",
@@ -43,7 +51,7 @@ def verify_docs():
         assert key in files, key
     for suite in [*(f"{n:02}" for n in range(1, 11)), "061"]:
         assert f"tests/browser/phase{suite}.py" in files
-    inventory = (ROOT / "docs/release/CHANGES_UI_05.md").read_text(encoding="utf-8")
+    inventory = (ROOT / "docs/release/CHANGES_UI_06.md").read_text(encoding="utf-8")
     members = re.findall(r"^\| `([^`]+)` \| (?:Added|Changed|Preserved) \|$", inventory, re.M)
     assert len(members) == len(files) and set(members) == files, files.symmetric_difference(members)
     print("PASS release inventory and required build, template and QA files")

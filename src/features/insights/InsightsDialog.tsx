@@ -14,19 +14,15 @@ import { ExtensionsPanel } from "../extensions/ExtensionsPanel";
 import { ProfilesPanel } from "../profiles/ProfilesPanel";
 import { DecisionsPanel, type DecisionContext } from "../decisions/DecisionsPanel";
 import { DesignPanel } from "../design/DesignPanel";
-const tabs = [
-  "Impact",
-  "Compare",
-  "Routes",
-  "Components",
-  "Design system",
-  "Tests",
-  "Profiles",
-  "Decisions",
-  "Extensions",
-] as const;
-export type InsightTab = (typeof tabs)[number];
+import { ReviewRail, type Health, type InsightTab } from "./ReviewRail";
+import { ReviewOverview } from "./ReviewOverview";
+import { SymbolPanel } from "../symbols/SymbolPanel";
+import { CallsPanel } from "../calls/CallsPanel";
+import { evidence } from "./evidence";
+import "./review.css";
+export type { InsightTab } from "./ReviewRail";
 interface Props {
+  health: Health;
   decisions: DecisionContext;
   mark: (ids: Map<string, string>) => void;
   graph: ProjectGraph;
@@ -38,6 +34,7 @@ interface Props {
   source: (id: string, line: number) => void;
 }
 export function InsightsDialog({
+  health,
   decisions,
   mark,
   graph,
@@ -50,7 +47,9 @@ export function InsightsDialog({
 }: Props) {
   const { ref, dismiss } = useDialogFocus(true, close);
   const [tab, setTab] = useState(initial),
-    [fileId, choose] = useState(selected ?? graph.nodes[0]?.id ?? "");
+    [fileId, choose] = useState(
+      graph.nodes.find((n) => n.id === selected)?.id ?? graph.nodes[0]?.id ?? "",
+    );
   const file = graph.nodes.find((n) => n.id === fileId);
   const nav = file ? { graph, file, source, select } : null;
   return (
@@ -64,45 +63,65 @@ export function InsightsDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <header>
-          <h2>Project insights</h2>
+          <div>
+            <h2>Project insights</h2>
+            <small>
+              {graph.name} · {graph.nodes.length} files · {graph.edges.length} links
+            </small>
+          </div>
           <Button onClick={dismiss}>Close</Button>
         </header>
-        <div role="group" aria-label="Insight views" className="ins-actions">
-          {tabs.map((t) => (
-            <Button
-              data-initial-focus={t === tab ? true : undefined}
-              key={t}
-              aria-pressed={t === tab}
-              onClick={() => setTab(t)}
-            >
-              {t}
-            </Button>
-          ))}
+        <div className="review-layout">
+          <ReviewRail active={tab} change={setTab} healthView={health} />
+          <section className="review-content" key={tab} tabIndex={0} aria-label={tab}>
+            <div className="review-context">
+              <h3>{tab}</h3>
+              <p>{evidence[tab]}</p>
+            </div>
+            {file &&
+              (tab === "Overview" ||
+                tab === "Impact" ||
+                tab === "Components" ||
+                tab === "Tests") && (
+                <label>
+                  Focus file
+                  <Select value={fileId} onValueChange={(choiceValue) => choose(choiceValue)}>
+                    {graph.nodes.map((n) => (
+                      <Choice key={n.id} value={n.id}>
+                        {n.path}
+                      </Choice>
+                    ))}
+                  </Select>
+                </label>
+              )}
+            {nav && tab === "Overview" && (
+              <ReviewOverview
+                nav={nav}
+                impact={(id) => {
+                  choose(id);
+                  setTab("Impact");
+                }}
+                health={health}
+              />
+            )}
+            {nav && tab === "Symbols" && (
+              <SymbolPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
+            )}
+            {nav && tab === "Calls & flow" && (
+              <CallsPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
+            )}
+            {tab === "Compare" && <ComparePanel graph={graph} saved={saved} />}
+            {!nav && tab !== "Compare" && <p>No files in this project.</p>}
+            {nav && tab === "Design system" && <DesignPanel {...nav} />}
+            {nav && tab === "Decisions" && <DecisionsPanel context={decisions} {...nav} />}
+            {nav && tab === "Profiles" && <ProfilesPanel {...nav} />}
+            {nav && tab === "Extensions" && <ExtensionsPanel {...nav} mark={mark} />}
+            {nav && tab === "Tests" && <TestsPanel key={fileId} {...nav} />}
+            {nav && tab === "Components" && <ComponentsPanel key={fileId} {...nav} />}
+            {nav && tab === "Routes" && <RoutesPanel {...nav} />}
+            {nav && tab === "Impact" && <ImpactPanel key={fileId} {...nav} />}
+          </section>
         </div>
-        <section key={tab} tabIndex={0} aria-label={tab}>
-          {file && (tab === "Impact" || tab === "Components" || tab === "Tests") && (
-            <label>
-              Focus file
-              <Select value={fileId} onValueChange={(choiceValue) => choose(choiceValue)}>
-                {graph.nodes.map((n) => (
-                  <Choice key={n.id} value={n.id}>
-                    {n.path}
-                  </Choice>
-                ))}
-              </Select>
-            </label>
-          )}
-          {tab === "Compare" && <ComparePanel graph={graph} saved={saved} />}
-          {!nav && tab !== "Compare" && <p>No files in this project.</p>}
-          {nav && tab === "Design system" && <DesignPanel {...nav} />}
-          {nav && tab === "Decisions" && <DecisionsPanel context={decisions} {...nav} />}
-          {nav && tab === "Profiles" && <ProfilesPanel {...nav} />}
-          {nav && tab === "Extensions" && <ExtensionsPanel {...nav} mark={mark} />}
-          {nav && tab === "Tests" && <TestsPanel key={fileId} {...nav} />}
-          {nav && tab === "Components" && <ComponentsPanel key={fileId} {...nav} />}
-          {nav && tab === "Routes" && <RoutesPanel {...nav} />}
-          {nav && tab === "Impact" && <ImpactPanel key={fileId} {...nav} />}
-        </section>
       </Dialog>
     </div>
   );

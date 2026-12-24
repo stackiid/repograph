@@ -37,19 +37,6 @@
 }
 
 /* React Flow surface harmonization */
-.react-flow__attribution {
-  background: var(--bg-surface) !important;
-  color: var(--text-muted) !important;
-  border-top: 1px solid var(--border-subtle);
-  border-left: 1px solid var(--border-subtle);
-  font-size: 10px !important;
-  padding: 2px 6px !important;
-}
-
-.react-flow__attribution a {
-  color: var(--text-secondary) !important;
-}
-
 .react-flow__minimap {
   background-color: var(--bg-surface) !important;
   border: 1px solid var(--border-default) !important;

@@ -13,7 +13,11 @@ export function buildEdges(
   style: Appearance["edge"],
   positions?: Record<string, { x: number; y: number }>,
 ): Edge[] {
-  return view.edges.map((e): Edge => {
+  // Budget ambient motion independently of graph size. Always prioritize
+  // the selected link, then the active path or the focused neighborhood.
+  const budget = view.edges.length > 160 ? 16 : 48;
+  let remaining = edgeId ? budget - 1 : budget;
+  return view.edges.map((e, index): Edge => {
     const members = view.contributors.get(e.id);
     const picked = e.id === edgeId,
       trace = members ? members.some((m) => path.has(m.id)) : path.has(e.id);
@@ -62,7 +66,11 @@ export function buildEdges(
       source: e.source,
       target: e.target,
       type: returns ? "returnLink" : style,
-      animated: !reduced && (trace || picked),
+      animated: false,
+      data:
+        !reduced && (picked || ((!context || trace || neighbor) && remaining-- > 0))
+          ? { phase: (index * 683) % 3200, cycle: e.inCycle }
+          : undefined,
       zIndex: picked ? 20 : trace ? 18 : neighbor ? 15 : e.inCycle ? 10 : 1,
       ariaLabel: [e.source + " to " + e.target, e.kinds.join(", "), e.confidence, label].join(", "),
       label: labels || picked || trace || neighbor || !!members ? label : undefined,

@@ -17,7 +17,7 @@ export function RecoveryControls({
 }) {
   const ask = useConfirmation();
   return (
-    <div className="ws-stack">
+    <div className="ws-stack recovery-box">
       <label className="ws-inline">
         <Checkbox
           type="checkbox"

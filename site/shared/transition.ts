@@ -1,13 +1,11 @@
-// Keep native navigation, modified clicks, Back and downloads intact.
+// Leave navigation native so modified clicks, browsing history and offline entries work.
 const notice = document.querySelector<HTMLElement>("#opening-import");
-let reveal: number, expire: number;
+let expire: number;
 function hide() {
-  clearTimeout(reveal);
   clearTimeout(expire);
   if (notice) notice.hidden = true;
 }
 document.addEventListener("click", (event) => {
-  hide();
   if (
     !notice ||
     event.defaultPrevented ||
@@ -24,15 +22,25 @@ document.addEventListener("click", (event) => {
     anchor.target ||
     anchor.hasAttribute("download") ||
     anchor.origin !== location.origin ||
-    !/\/import\/(index\.html)?$/.test(anchor.pathname)
+    anchor.protocol !== location.protocol ||
+    (anchor.pathname === location.pathname && anchor.hash) ||
+    !/(?:\/|\.html)$/.test(anchor.pathname)
   )
     return;
-  reveal = window.setTimeout(() => {
-    if (!event.defaultPrevented) notice.hidden = false;
-  }, 150);
-  expire = window.setTimeout(hide, 30000);
+  clearTimeout(expire);
+  const label = notice.lastElementChild!;
+  label.textContent = /\/import\/(index\.html)?$/.test(anchor.pathname)
+    ? "Opening Import"
+    : "Opening page";
+  notice.hidden = false;
+  queueMicrotask(() => {
+    if (event.defaultPrevented) hide();
+  });
+  expire = window.setTimeout(() => {
+    label.textContent = "Still waiting. Click to return or press Escape.";
+    notice.addEventListener("click", hide, { once: true });
+  }, 12000);
 });
-window.addEventListener("pagehide", hide);
 window.addEventListener("pageshow", hide);
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") hide();

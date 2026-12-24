@@ -17,6 +17,7 @@ import { MermaidPanel } from "./MermaidPanel";
 import { Downloads, Inventories } from "./Downloads";
 import "./export.css";
 interface ExportModalProps {
+  selected?: string | null;
   open: boolean;
   onClose: () => void;
   graph: ProjectGraph;
@@ -32,6 +33,7 @@ export function ExportModal(props: ExportModalProps) {
 function Studio({
   onClose,
   graph,
+  selected,
   visibleNodes: files,
   visibleEdges: edges,
   layoutMode,
@@ -39,7 +41,8 @@ function Studio({
   const [style, change] = useState(standard),
     [panel, show] = useState<"studio" | "print" | "png">("studio");
   const job = useExport(graph.name, graph.summary.timings);
-  const diagram = useDiagram(graph.name, files, edges, layoutMode, style);
+  const [created] = useState(() => new Date().toISOString());
+  const diagram = useDiagram(graph.name, files, edges, layoutMode, style, created, !!graph.isDemo);
 
   const previous = useRef<HTMLElement | null>(null);
   function open(panel: "print" | "png") {
@@ -71,6 +74,8 @@ function Studio({
       >
         {panel === "png" && (
           <PngPreview
+            selected={selected}
+            created={created}
             graph={graph}
             files={files}
             edges={edges}
@@ -81,6 +86,7 @@ function Studio({
         )}
         {panel === "print" && (
           <PrintPreview
+            created={created}
             graph={graph}
             scope={scope}
             dark={style.theme === "dark"}
@@ -94,13 +100,23 @@ function Studio({
           <div className="rg-bar">
             <div>
               <h2>Export project</h2>
-              <p>{graph.name}</p>
+              <p>
+                {graph.name} · {graph.nodes.length} files · {graph.edges.length} links{" "}
+                {graph.isDemo ? " · Demo" : ""}
+              </p>
             </div>
             <Button data-initial-focus aria-label="Close export modal" onClick={dismiss}>
               Close
             </Button>
           </div>
           <div className="rg-export-scroll" tabIndex={0} role="region" aria-label="Export settings">
+            <div className="export-guide">
+              <b>Choose a format</b>
+              <span>
+                PNG starts with the entire project. SVG and print use the filtered diagram. Review
+                file paths and notes before sharing.
+              </span>
+            </div>
             <fieldset className="rg-grid" disabled={job.busy}>
               <DiagramPreview
                 style={style}

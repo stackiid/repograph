@@ -247,3 +247,63 @@
     grid-template-columns: auto 1fr;
   }
 }
+.export-guide {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-bottom: 15px;
+  color: var(--text-secondary);
+}
+.export-guide b {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.rg-export-dialog {
+  width: min(1190px, calc(100vw - 24px));
+  font-size: 13px;
+}
+.rg-grid {
+  align-items: start;
+}
+.rg-grid > :is(.rg-style, .rg-box, .rg-extras) {
+  min-width: 0;
+  background: var(--bg-canvas);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+}
+.rg-style legend {
+  padding: 0 6px;
+}
+.rg-image {
+  border-radius: 12px;
+}
+.rg-export-dialog :is(.rg-png-panel, .rg-studio) {
+  animation: veil-open var(--panel-time) var(--ease);
+}
+@media screen and (max-width: 640px) {
+  .rg-export-layer {
+    padding: 0;
+    align-items: end;
+  }
+  .rg-export-dialog {
+    width: 100%;
+    border-radius: 19px 19px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .rg-grid > :is(.rg-style, .rg-box, .rg-extras) {
+    padding: 12px;
+  }
+  .rg-export-dialog .rg-actions {
+    gap: 6px;
+  }
+  .rg-export-dialog .rg-actions button {
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 821px) {
+  .rg-diagram .rg-image {
+    min-height: clamp(270px, 36vh, 430px);
+  }
+}

@@ -3,13 +3,18 @@ import { Button } from "@/shared/ui/controls/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlay, faDownload, faCode } from "@fortawesome/free-solid-svg-icons";
 import { DEMO_REPOSITORIES } from "@/core/demo/sampleProjects";
-type Props = { busy: boolean; load: (id: string) => void; download: (id: string) => void };
+type Props = {
+  busy: boolean;
+  load: (id: string) => void;
+  download: (id: string) => void | Promise<void>;
+};
 const evidence = [
   ["src/main.tsx", 3],
   ["src/App.tsx", 3],
   ["src/App.tsx", 5],
 ] as const;
 export function DemoPreview({ busy, load, download }: Props) {
+  const [pending, setPending] = useState("");
   const [example, inspect] = useState(0);
   const [path, line] = evidence[example];
   return (
@@ -46,7 +51,19 @@ export function DemoPreview({ busy, load, download }: Props) {
               <FontAwesomeIcon icon={faPlay} />
               Load Demo Graph
             </Button>
-            <Button variant="quiet" disabled={busy} onClick={() => download(demo.id)}>
+            <Button
+              variant="quiet"
+              busy={pending === demo.id}
+              disabled={busy || !!pending}
+              onClick={async () => {
+                setPending(demo.id);
+                try {
+                  await download(demo.id);
+                } finally {
+                  setPending("");
+                }
+              }}
+            >
               <FontAwesomeIcon icon={faDownload} />
               Download ZIP
             </Button>

@@ -120,3 +120,82 @@
   align-items: center;
   gap: 8px;
 }
+/* Editors, management and recovery use the same surfaces as Import. */
+:where(.ui-settings-body, .explore-dialog, .ws-ui)
+  :where(.ws-project, .ws-ui.ws-stack, .recovery-box, form.ws-stack) {
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  padding: 16px;
+}
+:where(.ws-ui, .ui-settings-body, .ar-panel, .ins-dialog) :is(h3, h4) {
+  letter-spacing: -0.018em;
+}
+.ws-ui .ws-project {
+  transition:
+    border-color var(--hover-time),
+    box-shadow var(--panel-time);
+}
+.ws-ui .ws-project:focus-within {
+  border-color: var(--action);
+}
+.ws-ui .ws-project .ws-actions {
+  row-gap: 8px;
+}
+.ui-settings-body h3.settings-topic {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text-primary);
+  border-top: 1px solid var(--rule);
+  padding-block-start: 16px;
+}
+.ui-settings-body .ui-motion-field {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+:where(.ws-ui, .ui-settings-body, .ins-dialog, .ar-panel, .rg-review)
+  :where(button, input, textarea) {
+  transition:
+    border-color var(--hover-time),
+    color var(--hover-time),
+    background var(--hover-time);
+}
+.conflict-action,
+.draft-backup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+.draft-backup {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.ar-panel .ar-body:not([hidden]) {
+  animation: veil-open var(--panel-time) ease-out;
+}
+.ar-panel .ar-tiles button {
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+.ar-panel .ar-tiles strong {
+  font-family: var(--code);
+  color: var(--action);
+}
+@media (max-width: 560px) {
+  .ui-settings-body {
+    padding: 12px;
+  }
+  .ui-settings-body .ws-ui.ws-stack,
+  .ws-ui .ws-project,
+  .ws-ui .recovery-box {
+    padding: 12px;
+  }
+  .ws-ui .ws-row {
+    gap: 8px;
+  }
+}

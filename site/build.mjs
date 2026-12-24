@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, copyFileSync } from
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { buildSync, transformSync } from "esbuild";
-import { loaderCSS } from "./shared/loading.mjs";
+
 import { stageEntry } from "./entry.mjs";
 import { layout } from "./shared/layout.mjs";
 import { assets, entries, fileFor, identity, pathFor, drafts } from "./settings.mjs";
@@ -31,7 +31,7 @@ const pages = {
 const read = (file) => readFileSync(file, "utf8");
 const data = (file) => readFileSync(file).toString("base64");
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
-function script(file) {
+export function script(file) {
   return buildSync({
     entryPoints: ["site/" + file + ".ts"],
     bundle: true,
@@ -55,7 +55,7 @@ export function common() {
     behavior: script("shared/boot"),
     contact: script("contact/form"),
     icon: "data:image/svg+xml;base64," + data(assets["favicon.svg"]),
-    css: css + loaderCSS + read("site/styles/base.css"),
+    css: css + read("site/styles/base.css"),
     notices: Object.entries(assets)
       .filter(([k]) => k.startsWith("notices/"))
       .map(([, file]) => read(file))
@@ -81,7 +81,7 @@ export function generate(dir) {
   const app = join(dir, "import/index.html");
   mkdirSync(dirname(app), { recursive: true });
   renameSync(join(dir, "index.html"), app);
-  writeFileSync(app, stageEntry(read(app)));
+  writeFileSync(app, stageEntry(read(app), script("shared/transition")));
   const out = (file, content) => writeFileSync(join(dir, file), content);
   const bundle = common();
   for (const key of Object.keys(entries)) {

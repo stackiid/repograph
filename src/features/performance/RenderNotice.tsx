@@ -5,19 +5,16 @@ import type { ProjectGraph } from "@/core/contracts/types";
 // Report first layout and paint without gating the canvas on a timer.
 export function RenderNotice({ graph }: { graph: ProjectGraph }) {
   const [stage, set] = useState<"layout" | "paint" | "shown">("layout");
-  const [visible, reveal] = useState(false);
   useEffect(() => {
     let second = 0;
-    const delay = setTimeout(() => reveal(true), 150);
+
     const first = requestAnimationFrame(() => {
       set("paint");
       second = requestAnimationFrame(() => {
-        clearTimeout(delay);
         set("shown");
       });
     });
     return () => {
-      clearTimeout(delay);
       cancelAnimationFrame(first);
       cancelAnimationFrame(second);
     };
@@ -35,8 +32,8 @@ export function RenderNotice({ graph }: { graph: ProjectGraph }) {
             ? graph.summary.excludedEntries + " entries excluded. See Diagnostics."
             : "");
   return (
-    <div aria-live="polite" className={visible && stage !== "shown" ? "render-notice" : "sr-only"}>
-      {visible && stage !== "shown" && <GraphLoader immediate />} {body}
+    <div aria-live="polite" className={stage !== "shown" ? "render-notice" : "sr-only"}>
+      {stage !== "shown" && <GraphLoader immediate />} {body}
     </div>
   );
 }

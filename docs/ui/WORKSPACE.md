@@ -18,7 +18,7 @@
 
 ## Feedback during work
 
-Home shows an opening notice if navigation to Import is still pending after 150 ms. The Import document also has a boot message. The analyzer, saved list, ZIP refresh, source search, saving and export previews use the node indicator during pending work. A known total allows stage counts. Unknown totals keep a text description. The graph reports layout and paint using animation frames. Quick tasks can finish without showing an indicator. There are no synthetic speed tests, fixed display holds or invented percentages.
+UI 6 shows a full opening state immediately during internal navigation. The public and Import documents carry the same graphic before the main resources. The analyzer, saved list, ZIP refresh, source search, saving and export previews use the node indicator during pending work. A known total allows stage counts. Unknown totals keep a text description. The graph reports layout and paint using animation frames. Quick tasks can finish without showing an indicator. There are no synthetic speed tests, fixed display holds or invented percentages.
 
 Panels slide and fade. Dialogs use a small scale change with a 200 ms entry and a 160 ms exit at full motion. Pointer resizing tracks the divider directly. Choose reduced motion in settings or use the device preference. Progress text, the selection border and focus outlines remain available without movement.
 

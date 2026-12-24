@@ -10,13 +10,18 @@ export function useDiagram(
   edges: RelationshipEdge[],
   layout: LayoutMode,
   p: Presentation,
+  created: string,
+  demo: boolean,
 ) {
   const result = useMemo(() => {
     try {
-      return { text: generateStandaloneSvg(name, files, edges, layout, p), error: "" };
+      return {
+        text: generateStandaloneSvg(name, files, edges, layout, p, { created, demo }),
+        error: "",
+      };
     } catch (err) {
       return { error: describeFailure(err), text: "" };
     }
-  }, [name, files, edges, layout, p]);
+  }, [name, files, edges, layout, p, created, demo]);
   return useVectorPreview(result);
 }

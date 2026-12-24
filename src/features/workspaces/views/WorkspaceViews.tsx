@@ -1,3 +1,5 @@
+import { DraftBackup } from "../ConflictRecovery";
+import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
@@ -126,12 +128,13 @@ export function WorkspaceViews({
           ) : (
             <>
               <p>
-                Capture filters, layout and selection. Notes, tags and searches are private to this
-                browser until you export views.
+                Save view stores filters, layout and selection. Save project updates the graph
+                separately. Notes, tags and searches are private to this browser until you export
+                views.
               </p>
               {error ? (
                 <Notification as="div" role="alert">
-                  {error}{" "}
+                  {error} <DraftBackup kind="view" data={{ state, form }} />
                   <Button
                     onClick={() => {
                       refresh();
@@ -143,6 +146,7 @@ export function WorkspaceViews({
                 </Notification>
               ) : (
                 <Notification as="span" role="status">
+                  {(busy || recovery.pending) && <GraphLoader />}{" "}
                   {busy ? "Saving..." : recovery.pending ? "Recovery draft pending..." : status}
                 </Notification>
               )}

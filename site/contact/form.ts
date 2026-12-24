@@ -79,6 +79,13 @@ form.addEventListener("submit", async (e) => {
   submit.setAttribute("aria-busy", "true");
   errorBox.textContent = "";
   statusBox.textContent = "Testing locally...";
+  const indicator = document.querySelector("#opening-import .node-loader")?.cloneNode(true) as
+    | HTMLElement
+    | undefined;
+  if (indicator) {
+    indicator.classList.remove("node-loader-large");
+    submit.prepend(indicator);
+  }
   const wait = window.setTimeout(() => {
     statusBox.textContent = "Still waiting for the simulated reply.";
   }, 400);
@@ -87,6 +94,7 @@ form.addEventListener("submit", async (e) => {
     statusBox.textContent = "";
     (result === "accepted" ? statusBox : errorBox).textContent = responses[result];
   } finally {
+    indicator?.remove();
     window.clearTimeout(wait);
     busy = false;
     submit.disabled = false;

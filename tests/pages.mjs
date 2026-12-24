@@ -56,6 +56,17 @@ for (const page of pages) {
 assert(at("robots.txt").includes(inventory.base + "sitemap.xml"));
 assert(!/import|review|contact|terms|privacy|permissions|404/.test(at("sitemap.xml")));
 const html = at("import/index.html");
+for (const name of ["@xyflow/react", "@xyflow/system"]) {
+  assert(
+    html.includes(
+      name +
+        "\n" +
+        readFileSync("node_modules/" + name + "/LICENSE", "utf8")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;"),
+    ),
+  );
+}
 const boot = html.indexOf('id="rg-wait"');
 assert(boot > 0 && boot < 8192 && boot < html.indexOf('<script type="module"'));
 assert(!at("index.html").includes("account_tree"));

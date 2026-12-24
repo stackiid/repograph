@@ -1,3 +1,4 @@
+import { ConflictRecovery } from "@/features/workspaces/ConflictRecovery";
 import type { SearchMode } from "@/core/search/projectSearch";
 import { fitPanes, defaults, minimum } from "@/features/settings/panes";
 import { WorkspaceMenu } from "./WorkspaceMenu";
@@ -28,6 +29,7 @@ import { useTheme, readDisplay } from "@/features/settings/display";
 import { defaultAppearance } from "@/features/settings/appearance";
 import "@/features/settings/display.css";
 import { emptyNavigation } from "@/features/navigation/history";
+import type { Screen } from "@/features/architecture/navigation";
 import { ArchitectureDialog } from "@/features/architecture/ArchitectureDialog";
 import { useWideWorkspace } from "@/shared/hooks/useWideWorkspace";
 import { useProjectImport } from "@/features/project-import/useProjectImport";
@@ -68,10 +70,10 @@ export default function App() {
   const [marks, mark] = useState(new Map<string, string>());
   const [insight, setInsight] = useState<InsightTab | null>(null);
   const { wide, width } = useWideWorkspace();
-  const [architecture, setArchitecture] = useState(false);
+  const [architecture, setArchitecture] = useState<Screen | false>(false);
   const openArchitecture = () => {
     setMobileDrawer("none");
-    setArchitecture(true);
+    setArchitecture("Overview");
   };
   const initialPrefs = useMemo(() => loadPreferences(), []);
 
@@ -227,6 +229,7 @@ export default function App() {
       setArchitecture(false);
       setExportModalOpen(false);
       mark(new Map());
+      setStorageError(null);
       setLinked(savedAt ? { id: graph.id, savedAt } : null);
       setActiveGraph(graph);
       setFull(false);
@@ -290,8 +293,7 @@ export default function App() {
     try {
       setSaving(true);
       setSaveToastState("idle");
-      const expected =
-        existing && linked?.id === activeGraph.id ? linked.savedAt : existing?.savedAt;
+      const expected = linked?.id === activeGraph.id ? linked.savedAt : existing?.savedAt;
       const saved = await saveWorkspaceLocally(activeGraph, true, explorer.nav, expected ?? null);
       setSavedGraphs(new WeakSet([activeGraph]));
       setLinked({ id: saved.id, savedAt: saved.savedAt });
@@ -534,6 +536,7 @@ export default function App() {
       {(storageError || catalog.problem) && (
         <Notification as="div" role="alert" className="bg-[var(--bg-surface)] px-3 py-2">
           {storageError || catalog.problem}{" "}
+          {storageError && <ConflictRecovery openExport={() => setExportModalOpen(true)} />}
           <Button
             onClick={() => {
               setStorageError(null);
@@ -567,6 +570,7 @@ export default function App() {
       {/* 1. TOP WORKSPACE BAR */}
       {architecture && (
         <ArchitectureDialog
+          initial={architecture}
           graph={activeGraph}
           close={() => setArchitecture(false)}
           apply={(next) => {
@@ -629,7 +633,7 @@ export default function App() {
 
         {/* Center Graph Canvas */}
         <main className="editor-canvas">
-          <ExplorationBar explorer={explorer} insights={() => setInsight("Impact")}>
+          <ExplorationBar explorer={explorer} insights={() => setInsight("Overview")}>
             {marks.size > 0 && (
               <Button onClick={() => mark(new Map())}>Clear graph overlay ({marks.size})</Button>
             )}
@@ -669,7 +673,6 @@ export default function App() {
               toggleScreen={() => setFull((v) => !v)}
               marks={marks}
               timeKey={activeGraph.summary.timings}
-              strict={localOnlyMode}
               view={filteredView}
               appearance={appearance}
               pins={explorer.nav.pins}
@@ -729,6 +732,10 @@ export default function App() {
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
       {insight && (
         <InsightsDialog
+          health={(screen) => {
+            setInsight(null);
+            setArchitecture(screen);
+          }}
           decisions={{
             linked: isLinked,
             data: isLinked ? catalog.books.get(activeGraph.id) : undefined,
@@ -818,6 +825,7 @@ export default function App() {
       />
 
       <ExportModal
+        selected={selectedNodeId}
         open={exportModalOpen}
         onClose={() => setExportModalOpen(false)}
         graph={activeGraph}
