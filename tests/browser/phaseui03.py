@@ -91,7 +91,7 @@ def public(browser, url, scan):
         for dest, fragment in sorted(seen):
             assert dest in ids or dest == url+"import/" or dest.startswith(url+"notices/"), dest
             if fragment:
-                assert fragment in ids.get(dest, []) or (dest == url+"import/" and fragment=="saved") or (
+                assert fragment in ids.get(dest, []) or (dest == url+"import/" and fragment in ("saved","settings")) or (
                     dest == url+"contact/" and fragment in ["permission","issue","question","general","support","feature"]), (dest,fragment)
             if dest.startswith(url+"notices/"):
                 assert p.request.get(dest).ok

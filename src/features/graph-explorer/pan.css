@@ -1,0 +1,89 @@
+.pan-control {
+  display: flex;
+}
+:root .rg-zoom .pan-control button[aria-expanded="true"] {
+  background: var(--action);
+  color: var(--on-action);
+}
+.pan-pad {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  right: 0;
+  border-radius: 16px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: var(--float-shadow);
+  display: grid;
+  grid-template-areas: ". up ." "left dot right" ". down .";
+  gap: 3px;
+  animation: veil-open var(--panel-time) var(--ease);
+}
+.pan-pad::after {
+  content: "";
+  grid-area: dot;
+  place-self: center;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--action);
+  box-shadow: 0 0 0 5px var(--selection);
+}
+.pan-up {
+  grid-area: up;
+}
+.pan-down {
+  grid-area: down;
+}
+.pan-left {
+  grid-area: left;
+}
+.pan-right {
+  grid-area: right;
+}
+:root .rg-zoom .pan-pad [data-button] {
+  background: var(--quiet);
+  border-radius: 9px;
+}
+:root .rg-zoom .pan-pad [data-button]:is(:hover, :focus-visible) {
+  background: var(--selection);
+  color: var(--action);
+}
+:root .rg-zoom .pan-pad [data-button]:active {
+  transform: scale(0.94);
+}
+.pan-pad.pan-low {
+  grid-template-areas: "left up down right";
+  bottom: calc(100% + 3px);
+}
+.pan-pad.pan-low::after {
+  display: none;
+}
+.surface-graph {
+  container-type: size;
+}
+@container (max-height:134px) {
+  .react-flow .rg-zoom {
+    margin-block: 3px;
+  }
+  .rg-zoom:has(.pan-low) > button {
+    display: none;
+  }
+  .pan-control:has(.pan-low) {
+    flex-direction: row-reverse;
+  }
+  .pan-pad.pan-low {
+    position: static;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
+@container (max-width:400px) {
+  .surface-graph .react-flow__minimap {
+    bottom: 60px;
+  }
+  .react-flow .rg-zoom {
+    margin-inline: 8px;
+  }
+}

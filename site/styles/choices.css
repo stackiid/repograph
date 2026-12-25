@@ -1,0 +1,54 @@
+.consent-panel {
+  position: fixed;
+  z-index: 45;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom)) 12px;
+  max-width: 29rem;
+  max-height: 68dvh;
+  overflow: auto;
+  padding: 18px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 17px;
+  box-shadow: 0 12px 32px #24140526;
+}
+.consent-panel p {
+  font: 400 0.9rem/1.55 var(--reading);
+  margin-block: 8px 16px;
+  color: var(--subtext);
+}
+.consent-panel a,
+.consent-manage {
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.consent-panel div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+}
+.consent-panel button,
+.consent-manage {
+  appearance: none;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 8px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: 600 0.85rem var(--reading);
+}
+.consent-panel button {
+  border: 1px solid var(--connector);
+  color: var(--ink);
+}
+.consent-panel button:is(:hover, [aria-pressed="true"]),
+.consent-manage:hover {
+  background: var(--hover);
+  color: var(--action);
+}
+.consent-manage[hidden],
+.consent-panel[hidden] {
+  display: none;
+}

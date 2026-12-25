@@ -1,3 +1,4 @@
+import { connectOptional } from "../consent/choices";
 import "./navigation";
 import "./transition";
 import "../pages/example";
@@ -11,3 +12,6 @@ if (sketch && "IntersectionObserver" in window) {
   });
   observer.observe(sketch);
 }
+
+// No provider approved for this private build.
+connectOptional(null);

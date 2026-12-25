@@ -1,3 +1,5 @@
+import { GraphCountdown, useGraphCountdown } from "./motion/GraphCountdown";
+import { Routing, useRoutes } from "./motion/useRoutes";
 import { SignalEdge } from "./motion/SignalEdge";
 import { useReplay } from "./motion/useReplay";
 import { useSoftDrag } from "./motion/useSoftDrag";
@@ -57,6 +59,7 @@ const NODE_TYPES = {
 };
 
 interface GraphCanvasProps {
+  opening?: { deadline?: number };
   graph: ProjectGraph;
   full: boolean;
   toggleScreen: () => void;
@@ -83,6 +86,7 @@ interface GraphCanvasProps {
 
 const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   graph,
+  opening,
   full,
   toggleScreen,
   timeKey,
@@ -250,6 +254,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       return {
         id: file.id,
         type: "fileNode",
+        zIndex: isSelected ? 32 : 30,
         position: pos,
         draggable: nodesDraggable,
         className: marks.has(file.id) ? "rg-overlay-mark" : undefined,
@@ -326,12 +331,23 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     reduced,
     handleNodeDragStop,
   );
-  const runSequence = () =>
+  const routes = useRoutes(
+    computedLayout.positions,
+    manualOffsets,
+    policy.compact,
+    dragging ? movement.nodes : null,
+  );
+  const runSequence = (automatic = false) =>
     replay(
       rfNodes,
       rfEdges,
       selectedNodeId ?? visibleNodes.find((n) => n.metrics.isEntryCandidate)?.id,
+      automatic,
     );
+  const until = useGraphCountdown(opening, onMap && visibleNodes.length > 0 && !reduced, () =>
+    runSequence(true),
+  );
+  const waiting = until > 0;
   if (visibleNodes.length === 0) {
     return (
       <div className="h-full w-full flex items-center justify-center p-8 bg-[var(--bg-canvas)]">
@@ -489,8 +505,18 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             }}
           />
         )}
+        {waiting && onMap && (
+          <GraphCountdown
+            until={until}
+            files={graph.nodes.length}
+            links={graph.edges.length}
+            project={graph.name}
+            reduced={reduced}
+          />
+        )}
         <div
           className="surface-graph"
+          style={waiting ? { opacity: 0 } : undefined}
           ref={panel}
           data-playing={playing || undefined}
           data-moving={dragging || undefined}
@@ -504,7 +530,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           onFocusCapture={(e) => {
             if (playing && !(e.target as Element).closest(".graph-replay")) stop();
           }}
-          inert={viewRepresentation !== "canvas"}
+          inert={waiting || viewRepresentation !== "canvas"}
           data-preview={preview || undefined}
         >
           {preview && (
@@ -513,74 +539,77 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               {neighborLookup.incoming.size}
             </div>
           )}
-          <ReactFlow
-            {...movement}
-            selectNodesOnDrag={false}
-            onNodeDragStart={(event, node) => {
-              hold(node.id);
-              movement.onNodeDragStart(event, node);
-            }}
-            onNodeDragStop={(event, node) => {
-              hold(null);
-              movement.onNodeDragStop(event, node);
-            }}
-            edges={rfEdges}
-            nodeTypes={NODE_TYPES}
-            edgeTypes={EDGE_TYPES}
-            onEdgesChange={(changes) => {
-              for (const change of changes)
-                if (change.type === "select" && change.selected) onSelectEdge(change.id);
-            }}
-            onNodesChange={(changes) => {
-              for (const change of changes)
-                if (
-                  change.type === "select" &&
-                  change.selected &&
-                  visibleNodes.some((n) => n.id === change.id)
-                )
-                  onSelectNode(change.id);
-            }}
-            onNodeClick={(_event, node) => {
-              if (node.type === "clusterBox") return;
-              onSelectNode(node.id);
-            }}
-            onEdgeClick={(_event, edge) => {
-              onSelectEdge(edge.id);
-            }}
-            onPaneClick={() => {
-              onSelectNode(null);
-              onSelectEdge(null);
-            }}
-            minZoom={0.055}
-            maxZoom={2.2}
-            onlyRenderVisibleElements={
-              (policy.cull && view.groups.size === 0) || visibleNodes.length >= 100
-            }
-            proOptions={{ hideAttribution: true }}
-          >
-            <Background
-              variant={BackgroundVariant.Dots}
-              gap={20}
-              size={1.25}
-              color="var(--grid-dot)"
-            />
-            <ViewportTools reduced={reduced} playing={playing} replay={runSequence} />
-            {showMinimap && (
-              <MiniMap
-                position="bottom-right"
-                pannable
-                zoomable
-                nodeColor={(n) => {
-                  if (n.type === "clusterBox") return "transparent";
-                  const d = n.data as unknown as FileGraphNodeData | undefined;
-                  if (d?.isSelected) return "var(--action)";
-                  if (d?.file?.metrics.inCycle) return "var(--warning)";
-                  return "var(--connector)";
-                }}
-                maskColor="color-mix(in srgb, var(--paper) 62%, transparent)"
+          <Routing.Provider value={routes}>
+            <ReactFlow
+              elevateEdgesOnSelect={false}
+              {...movement}
+              selectNodesOnDrag={false}
+              onNodeDragStart={(event, node) => {
+                hold(node.id);
+                movement.onNodeDragStart(event, node);
+              }}
+              onNodeDragStop={(event, node) => {
+                hold(null);
+                movement.onNodeDragStop(event, node);
+              }}
+              edges={rfEdges}
+              nodeTypes={NODE_TYPES}
+              edgeTypes={EDGE_TYPES}
+              onEdgesChange={(changes) => {
+                for (const change of changes)
+                  if (change.type === "select" && change.selected) onSelectEdge(change.id);
+              }}
+              onNodesChange={(changes) => {
+                for (const change of changes)
+                  if (
+                    change.type === "select" &&
+                    change.selected &&
+                    visibleNodes.some((n) => n.id === change.id)
+                  )
+                    onSelectNode(change.id);
+              }}
+              onNodeClick={(_event, node) => {
+                if (node.type === "clusterBox") return;
+                onSelectNode(node.id);
+              }}
+              onEdgeClick={(_event, edge) => {
+                onSelectEdge(edge.id);
+              }}
+              onPaneClick={() => {
+                onSelectNode(null);
+                onSelectEdge(null);
+              }}
+              minZoom={0.055}
+              maxZoom={2.2}
+              onlyRenderVisibleElements={
+                (policy.cull && view.groups.size === 0) || visibleNodes.length >= 100
+              }
+              proOptions={{ hideAttribution: true }}
+            >
+              <Background
+                variant={BackgroundVariant.Dots}
+                gap={20}
+                size={1.25}
+                color="var(--grid-dot)"
               />
-            )}
-          </ReactFlow>
+              <ViewportTools reduced={reduced} playing={playing} replay={() => runSequence()} />
+              {showMinimap && (
+                <MiniMap
+                  position="bottom-right"
+                  pannable
+                  zoomable
+                  nodeColor={(n) => {
+                    if (n.type === "clusterBox") return "transparent";
+                    const d = n.data as unknown as FileGraphNodeData | undefined;
+                    if (d?.isSelected) return "var(--action)";
+                    if (d?.file?.metrics.inCycle) return "var(--warning)";
+                    return "var(--connector)";
+                  }}
+                  maskColor="color-mix(in srgb, var(--paper) 62%, transparent)"
+                />
+              )}
+            </ReactFlow>
+          </Routing.Provider>
         </div>
       </div>
     </div>

@@ -24,6 +24,11 @@ export default (link) =>
         `<p>Select Snapshot, choose <strong>Choose snapshot</strong> and select a compatible export. If a snapshot omits source, its map can still open. Import the original project ZIP to inspect code.</p><p>For a project you saved in this browser, go to <a href="${link("import")}#saved">Saved projects</a> and choose Open. Device storage can be cleared. Keep a separate export for backup.</p>`,
       ],
       [
+        "navigation",
+        "Move around the map",
+        `<p>After a ZIP, public repository or saved project opens, a five-second countdown introduces the map. The wand replays file creation. Reduce motion keeps the countdown and shows the finished graph without animation.</p><p>Open <strong>Pan graph</strong> beside the wand. Use the four buttons or the arrow keys while the control has focus. Escape closes the pad. Fit brings the whole map back into view.</p><p>Follow a moving dot from the importing file to its dependency. Select a file to emphasize its connections. For dense maps, use Files or Table to choose a file and Center to inspect it.</p>`,
+      ],
+      [
         "trace",
         "Follow a dependency",
         `<ol><li>In the Pulse Commerce demo, select <code>src/App.tsx</code> in Files or Table View.</li><li>Use Center Node to bring it into view. Inspect incoming and outgoing links, then open Source Preview.</li><li>Go to line 3. Compare the import of <code>TopNav</code> with the connection in the graph.</li></ol><p>JavaScript, TypeScript, JSX, TSX, Python, Java and Go have language-specific analysis. HTML, CSS, JSON and Markdown can also be read with syntax colors. Analysis coverage varies by language.</p>`,

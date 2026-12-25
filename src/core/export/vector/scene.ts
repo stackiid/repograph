@@ -2,7 +2,8 @@ import type { FileNode, LayoutMode, RelationshipEdge } from "../../contracts/typ
 import { computeGraphLayout, type ComputedLayout } from "../../graph/layoutEngine";
 import { palettes, type Presentation } from "../presentation";
 import { clip, svgLimits } from "../limits";
-import { bounds } from "./geometry";
+import { makeRouter } from "../../graph/routing/route";
+import { bounds, w, h } from "./geometry";
 import { card, label, link } from "./primitives";
 
 export function diagramScene(
@@ -29,7 +30,14 @@ export function diagramScene(
       `<rect x="${b.x}" y="${b.y}" width="${b.width}" height="${b.height}" fill="${c.group}" stroke="${c.border}" stroke-dasharray="5 4" rx="10"/>`,
       label(clip(b.directory, 50), b.x + 16, b.y + 28, 14, c.muted, b.width - 32, true),
     );
-  for (const e of edges) parts.push(link(e, layout, c, options.dense));
+  const route = makeRouter(
+    nodes.map((n) => ({ id: n.id, ...layout.positions[n.id], width: w, height: h })),
+  );
+  for (const e of edges) {
+    const line = route(e.id, e.source, e.target);
+    if (!line) throw new Error("An export link has no visible endpoint. Reset the graph filters.");
+    parts.push(link(e, layout, c, line.d, options.dense));
+  }
   for (const file of nodes) parts.push(card(file, layout, p, c));
   return { ...bounds(layout, nodes), content: parts.join("\n") };
 }

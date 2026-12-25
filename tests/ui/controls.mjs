@@ -51,7 +51,7 @@ for (const dir of ["src/app", "src/features", "src/shared", "src/core"]) {
 assert.deepEqual(obsolete, []);
 const targets = {
   Button: 261,
-  IconButton: 19,
+  IconButton: 21,
   Link: 5,
   Select: 33,
   Choice: 74,
@@ -80,7 +80,7 @@ for (const [tag, total] of Object.entries(targets)) {
     tag + " consumers changed. Reconcile the ledger in docs/ui/INTERACTIONS.md.",
   );
 }
-assert.equal(totals.Button + totals.IconButton + totals.Drawer, 281);
+assert.equal(totals.Button + totals.IconButton + totals.Drawer, 283);
 assert.equal(
   totals.Input + totals.FileInput + totals.NumberField + totals.SearchField + totals.Checkbox - 1,
   49,

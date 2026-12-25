@@ -2,7 +2,7 @@ import { entries, identity, pathFor, drafts } from "../settings.mjs";
 import { curtainCSS, arrival, departure } from "./loading.mjs";
 import { header } from "./header.mjs";
 import { footer } from "./footer.mjs";
-export function layout(key, content, { css, icon, theme, behavior, contact, notices }) {
+export function layout(key, content, { css, icon, theme, behavior, contact, notices, touch }) {
   const [title, summary] = entries[key];
   const base = key === "home" || key === "missing" ? "./" : "../";
   const link = (dest) => base + pathFor(dest);
@@ -25,6 +25,10 @@ export function layout(key, content, { css, icon, theme, behavior, contact, noti
  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
  <meta property="og:image:alt" content="RepoGraph shows main.tsx importing App.tsx in the Pulse Commerce demo.">
  <meta name="twitter:card" content="summary_large_image">
+ <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${summary}">
+ <meta name="twitter:image" content="${identity.base}assets/social.png">
+ <meta name="twitter:image:alt" content="Two connected files in the Pulse Commerce demo.">
+ <link rel="apple-touch-icon" sizes="180x180" href="${touch}">
  <link rel="icon" href="${icon}" type="image/svg+xml">
  <script>${theme}</script><style>${curtainCSS}</style>
  </head><body data-page="${key}">${arrival}<style>${css}</style>${header(key, link)}

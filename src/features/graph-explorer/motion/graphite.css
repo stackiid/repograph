@@ -91,3 +91,22 @@ body:has([role="dialog"][aria-modal="true"]) .rg-signal {
     stroke: Highlight;
   }
 }
+/* Keep the full hit area below the file layer, including on a selected link. */
+.surface-graph .react-flow__edge {
+  transition: opacity var(--panel-time) ease;
+}
+.surface-graph .route-dense {
+  opacity: 0.48;
+}
+.surface-graph .route-subdued {
+  opacity: 0.16;
+}
+.surface-graph .react-flow__edge:is(:hover, :focus-visible, .route-active) {
+  opacity: 1;
+}
+.surface-graph .react-flow__edge-textwrapper {
+  pointer-events: none;
+}
+.surface-graph .react-flow__node-fileNode {
+  isolation: isolate;
+}

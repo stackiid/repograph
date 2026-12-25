@@ -36,7 +36,13 @@ export function useGraphViewport(
         else {
           // On phones open around the most connected file. Fit remains available for the whole map.
           const nodes = flow.getNodes().filter((n) => n.type === "fileNode");
-          if (window.innerWidth < 768 && width < 560 && nodes.length > 6) {
+          const phone = window.innerWidth < 768 && width < 560;
+          // An extremely long chain can collapse to a hairline at Fit scale.
+          // Open a usable neighborhood and keep the explicit Fit action intact.
+          const bounds = nodes.length >= 100 ? flow.getNodesBounds(nodes) : null;
+          const narrow =
+            bounds && (bounds.width > width * 5 || bounds.height > window.innerHeight * 4);
+          if ((phone || narrow) && nodes.length > 6) {
             const scores = new Map<string, number>();
             for (const edge of flow.getEdges()) {
               for (const id of [edge.source, edge.target])
@@ -46,7 +52,7 @@ export function useGraphViewport(
               (scores.get(b.id) ?? 0) > (scores.get(a.id) ?? 0) ? b : a,
             );
             void flow.setCenter(hub.position.x + 118, hub.position.y + 44, {
-              zoom: 0.64,
+              zoom: phone ? 0.64 : 0.72,
               duration: reduced || flow.getNodes().length >= 100 ? 0 : 200,
             });
           } else

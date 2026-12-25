@@ -57,3 +57,20 @@ The browser column gives the phase script suffix under `tests/browser/phase`. Nu
 | 070 | Competing writes, source-free keys, contradictory evidence, offline migration and round trips, upgrade and ZIP checks | 10 and release checks |
 
 Hostile path, decompression and resource-limit fixtures run with the unit tests. They also cover nested snapshot validation, malformed messages, escaping, CSV formulas, sensitive strings and extension manifests. Network assertions distinguish loading the static app, optional installation or updates and explicitly requested public import. Tests use synthetic repositories, mocked GitHub responses and local servers. Never substitute a private upload for a fixture.
+
+## UI Phase 7
+
+The release suite now includes 18 suites and at least 126 axe scans. Complete the setup above. Set RG_UI_PREVIOUS to the prior verified site directory before running CI for a same-origin UI 6 upgrade. Use the optional commands below with the actual extracted comparison locations.
+
+```sh
+python -B tests/browser/phaseui07.py
+RG_RELEASE_ENGINES=firefox,webkit python -B tests/browser/phaseui07.py
+npm run package:source -- ../RepoGraph_UI_Phase_7_Verified.zip
+python -B tests/verify_release.py ../RepoGraph_UI_Phase_7_Verified.zip
+python -B tests/release/site_audit.py ../RepoGraph_UI_Phase_7_Verified.zip
+python -B tests/browser/archive_parity.py ../RepoGraph_UI_Phase_6_Verified.zip ../RepoGraph_UI_Phase_7_Verified.zip
+python -B tests/browser/phase10_upgrade.py "$PHASE10_DIST"
+RG_UI_PREVIOUS="$PHASE10_DIST" python -B tests/browser/phaseui01.py
+```
+
+Compare the two freshly built directories and repacked archive byte for byte. Keep preparation benchmarks and the five-second introduction separate. See the [deployment checklist](../release/DEPLOY_UI_07.md).

@@ -31,7 +31,7 @@ export function useReplay(layout: object, enabled: boolean) {
       document.removeEventListener("visibilitychange", stop);
     };
   }, [playing, stop]);
-  async function replay(nodes: Node[], edges: Edge[], root?: string | null) {
+  async function replay(nodes: Node[], edges: Edge[], root?: string | null, automatic = false) {
     const el = panel.current;
     if (playing) {
       stop();
@@ -53,7 +53,7 @@ export function useReplay(layout: object, enabled: boolean) {
         y + 95 * before.zoom > bounds.height
       );
     });
-    if (outside) {
+    if (outside && !automatic) {
       home.current = before;
       await flow.fitView({ padding: 0.12, duration: nodes.length < 100 ? 220 : 0 });
       if (generation.current !== run) return;

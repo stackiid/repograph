@@ -89,6 +89,7 @@ export default function App() {
   );
 
   // Active workspace & ingestion states
+  const [opening, setOpening] = useState<{ deadline?: number }>();
   const [activeGraph, setActiveGraph] = useState<ProjectGraph | null>(null);
   useEffect(() => {
     if (!activeGraph) forgetAnalysis();
@@ -166,7 +167,11 @@ export default function App() {
   } | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
-  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(() => location.hash === "#settings");
+  useEffect(() => {
+    if (location.hash === "#settings")
+      history.replaceState(null, "", location.pathname + location.search);
+  }, []);
 
   // Saved IndexedDB workspaces
   const catalog = useCatalog();
@@ -231,6 +236,11 @@ export default function App() {
       mark(new Map());
       setStorageError(null);
       setLinked(savedAt ? { id: graph.id, savedAt } : null);
+      setOpening(
+        savedAt || graph.sourceKind === "zip-upload" || graph.sourceKind === "github-archive"
+          ? {}
+          : undefined,
+      );
       setActiveGraph(graph);
       setFull(false);
       setSavedGraphs(new WeakSet(savedAt ? [graph] : []));
@@ -668,6 +678,7 @@ export default function App() {
           </ExplorationBar>
           <div id="graph-controls" className="flex-1 min-h-0">
             <GraphCanvas
+              opening={opening}
               graph={activeGraph}
               full={full}
               toggleScreen={() => setFull((v) => !v)}

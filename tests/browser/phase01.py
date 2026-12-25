@@ -63,6 +63,7 @@ def workflows(browser, url):
     expect(page.get_by_text("Workspace Overview",exact=True)).to_be_visible()
     assert workers
     expect(page.locator(".react-flow__node")).to_have_count(3)
+    expect(page.locator(".graph-countdown")).to_have_count(0,timeout=12000)
     page.locator(".react-flow__edge").first.focus()
     page.keyboard.press("Enter")
     expect(page.get_by_label("Relationship evidence inspector")).to_contain_text("inferred")
@@ -110,6 +111,7 @@ def workflows(browser, url):
     page.get_by_role("menuitem",name="Import Another",exact=True).click()
     upload(page,{"name":"graph.repograph.json","mimeType":"application/json","buffer":json.dumps(graph).encode()},".json")
     expect(page.locator(".react-flow__node")).to_have_count(3)
+    expect(page.locator(".graph-countdown")).to_have_count(0,timeout=12000)
     page.get_by_role("button",name="More",exact=True).click()
     page.get_by_role("menuitem",name="Import Another",exact=True).click()
     upload(page,{"name":"invalid.json","mimeType":"application/json","buffer":b'{"schemaVersion":"1.0.0","nodes":[{}]}' },".json")

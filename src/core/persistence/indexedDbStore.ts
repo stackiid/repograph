@@ -65,6 +65,7 @@ export async function clearAllLocalRepoGraphData(): Promise<void> {
   });
   try {
     localStorage.removeItem(profileKey);
+    localStorage.removeItem("repograph_optional_v1");
     localStorage.removeItem(PREFERENCES_STORAGE_KEY);
   } catch {
     throw failure("Workspaces cleared. Browser preferences could not be removed.");

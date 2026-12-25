@@ -1,5 +1,7 @@
 # Reviewing a project
 
+UI 7 adds the [opening sequence, pan controls and routed connectors](../release/UI_07_REPORT.md). The five seconds follow successful analysis. Network loading still has no artificial minimum.
+
 ## From Home to the graph
 
 Home and public pages send the local theme, a small graph indicator and loading text ahead of embedded fonts and content. The static content remains available without JavaScript. Ordinary internal links immediately display a departure screen. Modified clicks, downloads, external tabs and same-page fragments retain native behavior. On a stalled navigation use Escape to uncover the current page. A new tab cannot display application UI before its first response bytes.

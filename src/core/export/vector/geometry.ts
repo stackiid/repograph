@@ -21,16 +21,3 @@ export function bounds({ positions, clusters }: ComputedLayout, files: FileNode[
     height = bottom - top + 96;
   return { width, height, viewBox: [left - 48, top - 56, width, height].join(" ") };
 }
-export function curve(a: NodePosition, b: NodePosition) {
-  const dx = b.x - a.x,
-    dy = b.y - a.y,
-    x = a.x + w / 2,
-    y = a.y + h / 2;
-  if (!dx && !dy) return `M ${x + 36} ${a.y} c 40 -62 -112 -62 -72 0`;
-  if (Math.abs(dx) / w >= Math.abs(dy) / h) {
-    const offset = (Math.sign(dx) * w) / 2;
-    return `M ${x + offset} ${y} C ${x + dx / 2} ${y} ${x + dx / 2} ${y + dy} ${x + dx - offset} ${y + dy}`;
-  }
-  const offset = (Math.sign(dy) * h) / 2;
-  return `M ${x} ${y + offset} C ${x} ${y + dy / 2} ${x + dx} ${y + dy / 2} ${x + dx} ${y + dy - offset}`;
-}

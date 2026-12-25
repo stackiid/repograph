@@ -1,5 +1,16 @@
 # RepoGraph
 
+## UI Phase 7
+
+This is a private review build. Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` followed by `npm run dev`. Open Home, choose **Reveal my code map** and import a ZIP. After analysis, watch the five-second introduction. Open **Pan graph** beside the wand, then use the arrow buttons or your keyboard. Select a file to trace its direct relationships. **Fit** restores the full map. Use Table to navigate a large project by filename.
+
+- [Phase 7 behavior and architecture](docs/release/UI_07_REPORT.md)
+- [File inventory](docs/release/CHANGES_UI_07.md)
+- [Verification setup](docs/testing/FINAL_ACCEPTANCE.md)
+- [Deployment and rollback checklist](docs/release/DEPLOY_UI_07.md)
+
+Analytics remain disabled. Contact uses simulated replies. Keep the matching UI Phase 6 site and worker for rollback. The earlier phase notes below are historical.
+
 
 ## UI Phase 6
 

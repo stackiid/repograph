@@ -3,7 +3,7 @@ import type { ComputedLayout } from "../../graph/layoutEngine";
 import type { Presentation, Palette } from "../presentation";
 import { clip } from "../limits";
 import { xml } from "./xml";
-import { curve, w, h } from "./geometry";
+import { w, h } from "./geometry";
 export function label(
   s: string,
   x: number,
@@ -41,7 +41,13 @@ export function card(n: FileNode, layout: ComputedLayout, p: Presentation, c: Pa
  ${label(sub, 13, description ? 44 : 54, 11, c.muted, 208)}
  ${label(description, 13, 64, 11, m.inCycle ? c.cycle : c.entry, 208)}</g>`;
 }
-export function link(e: RelationshipEdge, layout: ComputedLayout, c: Palette, dense = false) {
+export function link(
+  e: RelationshipEdge,
+  layout: ComputedLayout,
+  c: Palette,
+  path: string,
+  dense = false,
+) {
   const a = layout.positions[e.source],
     b = layout.positions[e.target];
   if (!a || !b) throw new Error("An export link has no visible endpoint. Reset the graph filters.");
@@ -52,7 +58,7 @@ export function link(e: RelationshipEdge, layout: ComputedLayout, c: Palette, de
     : dense
       ? 'stroke-width="1.55" stroke-opacity=".65"'
       : 'stroke-width="2"';
-  return `<path d="${curve(a, b)}" fill="none" stroke="${color}" ${stroke}${dashed ? ' stroke-dasharray="7 4"' : ""} marker-end="url(#${e.inCycle ? "cycle" : "link"})"><title>${xml(e.primaryKind)} · ${xml(e.confidence)}</title></path>`;
+  return `<path d="${path}" fill="none" stroke="${color}" ${stroke}${dashed ? ' stroke-dasharray="7 4"' : ""} marker-end="url(#${e.inCycle ? "cycle" : "link"})"><title>${xml(e.primaryKind)} · ${xml(e.confidence)}</title></path>`;
 }
 export function marker(id: string, color: string) {
   return `<marker id="${id}" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="${color}"/></marker>`;

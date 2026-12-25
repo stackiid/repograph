@@ -1,3 +1,4 @@
+import { clearDrop } from "@/core/graph/routing/placement";
 import { useEffect, useRef, useState } from "react";
 import type { Edge, Node, XYPosition } from "@xyflow/react";
 
@@ -85,6 +86,15 @@ export function useSoftDrag(
   }
   function end(_: unknown, node: Node) {
     if (!enabled) return;
+    const cards = nodes
+      .filter((n) => n.type === "fileNode")
+      .map((n) => ({ id: n.id, ...n.position, width: 236, height: n.measured?.height ?? 95 }));
+    const current = cards.find((c) => c.id === node.id);
+    if (current)
+      node = {
+        ...node,
+        position: clearDrop({ ...current, ...node.position }, cards, drag.current?.from ?? current),
+      };
     commit(node);
     if (!drag.current || reduced) {
       drag.current = null;

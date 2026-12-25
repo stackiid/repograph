@@ -1,3 +1,4 @@
+import { PanPad } from "./PanPad";
 import { Panel, useReactFlow, useStore } from "@xyflow/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -58,6 +59,7 @@ export function ViewportTools({
       >
         <FontAwesomeIcon icon={playing ? faStop : faWandMagicSparkles} />
       </IconButton>
+      <PanPad reduced={reduced} />
     </Panel>
   );
 }

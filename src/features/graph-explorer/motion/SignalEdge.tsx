@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { Routing } from "./useRoutes";
 import {
   BaseEdge,
   getBezierPath,
@@ -40,7 +42,17 @@ export function SignalEdge(props: EdgeProps) {
     data,
   } = props;
   const route = routes[props.type as keyof typeof routes] ?? getBezierPath;
-  const [path, labelX, labelY] = route(props);
+  const compute = useContext(Routing);
+  const line = compute?.(
+    id,
+    props.source,
+    props.target,
+    props.type === "returnLink" ? "default" : (props.type as keyof typeof routes),
+    typeof label === "string" ? label : "",
+  );
+  const [path, labelX, labelY] = line
+    ? ([line.d, line.label?.x, line.label?.y] as const)
+    : route(props);
   return (
     <>
       <BaseEdge
@@ -49,7 +61,7 @@ export function SignalEdge(props: EdgeProps) {
           style,
           path,
           markerEnd,
-          label,
+          label: line && !line.label ? undefined : label,
           labelX,
           labelY,
           labelStyle,

@@ -51,11 +51,12 @@ export function common() {
       (_, n) => "data:font/woff2;base64," + data("src/shared/theme/fonts/" + n),
     );
   return {
+    touch: "data:image/png;base64," + data(assets["assets/apple-touch-icon.png"]),
     theme: script("shared/theme"),
     behavior: script("shared/boot"),
     contact: script("contact/form"),
     icon: "data:image/svg+xml;base64," + data(assets["favicon.svg"]),
-    css: css + read("site/styles/base.css"),
+    css: css + read("site/styles/base.css") + read("site/styles/choices.css"),
     notices: Object.entries(assets)
       .filter(([k]) => k.startsWith("notices/"))
       .map(([, file]) => read(file))

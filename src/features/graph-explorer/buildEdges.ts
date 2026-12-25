@@ -71,9 +71,24 @@ export function buildEdges(
         !reduced && (picked || ((!context || trace || neighbor) && remaining-- > 0))
           ? { phase: (index * 683) % 3200, cycle: e.inCycle }
           : undefined,
+      className:
+        picked || neighbor || trace
+          ? "route-active"
+          : context
+            ? "route-subdued"
+            : view.edges.length > 40
+              ? "route-dense"
+              : undefined,
       zIndex: picked ? 20 : trace ? 18 : neighbor ? 15 : e.inCycle ? 10 : 1,
       ariaLabel: [e.source + " to " + e.target, e.kinds.join(", "), e.confidence, label].join(", "),
-      label: labels || picked || trace || neighbor || !!members ? label : undefined,
+      label:
+        labels ||
+        picked ||
+        trace ||
+        (neighbor && view.edges.length <= 80) ||
+        (!!members && view.edges.length <= 40)
+          ? label
+          : undefined,
       labelStyle: {
         fill: "var(--text-primary)",
         fontFamily: "var(--code)",
@@ -88,7 +103,7 @@ export function buildEdges(
         strokeWidth,
         strokeDasharray: e.confidence === "inferred" ? "6 4" : meta.strokeDasharray,
       },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 15, height: 15, color: stroke },
+      markerEnd: { type: MarkerType.ArrowClosed, width: 7, height: 7, color: stroke },
     };
   });
 }
