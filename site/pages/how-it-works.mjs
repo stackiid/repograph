@@ -13,7 +13,7 @@ export default (link) =>
       [
         "parse",
         "Find an import",
-        `<p>Workers handle analysis away from the main interface where available. The JavaScript and TypeScript analyzer uses Babel. Language-specific Lezer parsers cover Python, Java and Go.</p><div class="fragment"><span>pulse-commerce-web / src/main.tsx</span><code>3   <b>import</b> { App } <b>from</b> "./App";</code></div><p>The parser records the import, its specifier and its location. This line gives us a question we can check. Which file does <code>./App</code> mean here?</p>`,
+        `<p>Workers handle analysis away from the main interface where available. The JavaScript and TypeScript analyzer uses Babel. Language-specific Lezer parsers cover Python, Java and Go. For the other 25 languages, local scanners look for declarations and references such as imports, includes and SQL table names. Each language has its own analysis limits.</p><div class="fragment"><span>pulse-commerce-web / src/main.tsx</span><code>3   <b>import</b> { App } <b>from</b> "./App";</code></div><p>The parser records the import, its specifier and its location. This line gives us a question we can check. Which file does <code>./App</code> mean here?</p>`,
       ],
       [
         "resolve",

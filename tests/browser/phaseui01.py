@@ -200,9 +200,12 @@ def main():
                 ("b4466071d12b3a0accf7797542db7171852d855caf2d1490e26eb5be72d503fd",
                  "51d199cef1d6fa8832627f07883ffc3d1bc9a1bb299a94b57a228ab2e712c36e"): "UI Phase 1",
             }
+            pairs[("173227749a8106937f334920a0193f1c77055f24e8ada163a0d1af6881f51385","0cba1eca5aa4da9a10c7a782d25c5fe243346533b7eed77434d85c6f9c16836e")]="Major-1"
             pair = tuple(hashlib.sha256((previous/file).read_bytes()).hexdigest()
                          for file in ("index.html","repograph-sw.js"))
             assert pair in pairs, pair
+            if pairs[pair]=="Major-1":
+                assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="988a320c79a3fe2569a920711555c8e6f4034be32131153c591f31514c061008"
             if pairs[pair]=="UI Phase 7":
                 assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="1eea33287cd2088e6efdd364fcf8ee8806a0a292d001dda0f9375f0cc5de19f2"
             if pairs[pair]=="UI Phase 6":

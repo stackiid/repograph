@@ -1,3 +1,4 @@
+import { LanguageMix } from "../graph-explorer/LanguageMix";
 import { useMemo } from "react";
 import { Button } from "@/shared/ui/controls/Button";
 import { riskMap } from "@/core/architecture/risk";
@@ -83,6 +84,7 @@ export function ReviewOverview({
       ) : (
         <p>No closed paths were resolved. Runtime dependencies may still be missing.</p>
       )}
+      <LanguageMix graph={graph} />
     </div>
   );
 }

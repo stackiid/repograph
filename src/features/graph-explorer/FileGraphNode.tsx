@@ -1,3 +1,4 @@
+import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -93,8 +94,11 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
       {d.badge && <span className="rg-badge">{d.badge}</span>}
       <Handle type="target" position={Position.Left} className="!bg-[var(--text-secondary)]" />
       <div className="map-tags text-[10px] flex items-center gap-1 leading-4 text-[var(--text-secondary)]">
-        {!compact && d.internal == null && (
-          <FontAwesomeIcon icon={cat.icon} style={{ color: cat.accentColorVar }} />
+        {d.internal == null && (
+          <LanguageIcon
+            id={file.language}
+            fallback={<FontAwesomeIcon icon={cat.icon} style={{ color: cat.accentColorVar }} />}
+          />
         )}
         {tags}
       </div>

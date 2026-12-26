@@ -42,6 +42,13 @@ export function resolvePythonImport(
     for (const target of matches)
       if (name || sub.length || target !== source) candidates.add(target);
   }
+  // A script run directly also searches its own directory. Prefer an
+  // existing repository module over this inferred entry-point fallback.
+  if (!relative && !candidates.size && dir !== ".") {
+    const base = dir + "/" + name;
+    for (const path of [base + ".py", base + "/__init__.py"])
+      if (path !== source && files.has(path)) candidates.add(path);
+  }
   if (candidates.size > 1)
     return failed(
       "ambiguous-target",

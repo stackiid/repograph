@@ -1,3 +1,4 @@
+import { languageProfile } from "../languages/catalog";
 import { evidenceSearch, evidenceStates } from "../analysis/evidence";
 import type { FileNode, ProjectGraph } from "../contracts/types";
 import { relationshipKinds } from "../contracts/relationships";
@@ -78,7 +79,16 @@ export function compileSearch(graph: ProjectGraph, raw: string) {
         break;
       case "language":
       case "lang":
-        tests.push((f) => f.language === value);
+        tests.push((f) => {
+          const p = languageProfile(f.language);
+          return (
+            f.language === value ||
+            p?.id === value ||
+            p?.name.toLowerCase() === value ||
+            p?.badge.toLowerCase() === value ||
+            p?.extensions.includes("." + value) === true
+          );
+        });
         break;
       case "symbol":
         tests.push((f) => f.symbols.some((s) => has(s.name)));

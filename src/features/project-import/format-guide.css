@@ -1,0 +1,55 @@
+.format-guide {
+  font-size: 0.83rem;
+  line-height: 1.6;
+  padding: 1rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.format-guide h3,
+.format-guide strong {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+.format-guide h3 svg {
+  color: var(--action);
+}
+.format-guide > p {
+  max-width: 72ch;
+  margin-block: 0.45rem;
+}
+.format-guide ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+}
+.format-guide li {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+}
+.format-guide li p {
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.format-guide code {
+  font: 500 0.74rem/1.6 var(--code);
+  color: var(--action);
+}
+.format-guide small {
+  display: block;
+  padding-top: 0.55rem;
+  margin-top: auto;
+  font-size: 0.73rem;
+  border-top: 1px solid var(--border-subtle);
+}

@@ -41,7 +41,7 @@ export default (link) =>
       [
         "recovery",
         "If something goes wrong",
-        `<p>For a damaged ZIP, make a fresh archive from the project folder. For a partial map, inspect Diagnostics and compare excluded paths with the import settings. For an incompatible snapshot, return to the original source.</p><p>When another tab has changed a saved project, export your open work before reopening the latest copy. For more help, <a href="${link("contact")}#support">describe the problem</a> without sharing private code.</p>${cta("Open Import", link("import"))}`,
+        `<p>For a damaged ZIP, make a fresh archive from the project folder. To focus on a language, open File types and connections or enter <code>lang:python</code> in Explorer. Clear the search to restore the map. For a partial map, inspect Diagnostics and compare excluded paths with the import settings. For an incompatible snapshot, return to the original source.</p><p>When another tab has changed a saved project, export your open work before reopening the latest copy. For more help, <a href="${link("contact")}#support">describe the problem</a> without sharing private code.</p>${cta("Open Import", link("import"))}`,
       ],
     ],
   );

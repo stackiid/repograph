@@ -4,7 +4,14 @@ import { javaAdapter } from "../parsers/javaAdapter";
 import { pythonAdapter } from "../parsers/pythonAdapter";
 import { registerExtensions } from "./registry";
 import type { ParserExtension } from "./contracts";
-const parsers = [babelJsTsAdapter, pythonAdapter, javaAdapter, goAdapter].map(
+import { additionalAdapters } from "../languages/adapter";
+const parsers = [
+  babelJsTsAdapter,
+  pythonAdapter,
+  javaAdapter,
+  goAdapter,
+  ...additionalAdapters,
+].map(
   (adapter): ParserExtension => ({
     api: 1,
     id: adapter.id,

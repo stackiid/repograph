@@ -1,16 +1,5 @@
-export type LanguageId =
-  | "typescript"
-  | "tsx"
-  | "javascript"
-  | "jsx"
-  | "python"
-  | "java"
-  | "go"
-  | "json"
-  | "css"
-  | "markdown"
-  | "html"
-  | "other";
+import type { languageIds } from "./languageIds";
+export type LanguageId = (typeof languageIds)[number];
 
 export type NodeCategory =
   | "entry"

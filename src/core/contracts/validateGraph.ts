@@ -1,3 +1,4 @@
+import { languageIds } from "./languageIds";
 import { consistentRelationships } from "./relationshipIntegrity";
 import { emptyRules, type RuleSet } from "./rules";
 import { validateRules } from "../rules/schema";
@@ -122,20 +123,7 @@ const node = fields<FileNode>({
   name: text,
   extension: text,
   directory: text,
-  language: oneOf(
-    "typescript",
-    "tsx",
-    "javascript",
-    "jsx",
-    "python",
-    "java",
-    "go",
-    "json",
-    "css",
-    "markdown",
-    "html",
-    "other",
-  ),
+  language: oneOf(...languageIds),
   category: oneOf(
     "entry",
     "component",

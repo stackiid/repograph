@@ -99,7 +99,7 @@ function decide(
       "Declaration is not a direct function. Its current callable value is unknown.",
     );
   const inferred =
-    ["python", "java", "go"].includes(file.language) ||
+    !["javascript", "typescript", "jsx", "tsx"].includes(file.language) ||
     s.decorated ||
     q.kind === "jsx" ||
     !!q.qualifier ||

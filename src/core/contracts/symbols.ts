@@ -30,6 +30,8 @@ export interface SymbolDefinition {
 }
 
 export interface RawImportStatement {
+  scriptLanguage?: string;
+  referenceMode?: ReferenceMode;
   specifier: string;
   kind: "import" | "re-export" | "dynamic-import";
   line: number;
@@ -50,3 +52,13 @@ export interface RawSymbolUsage {
   column: number;
   codeSnippet: string;
 }
+export type ReferenceMode =
+  | "path"
+  | "root"
+  | "library"
+  | "module"
+  | "namespace"
+  | "symbol"
+  | "implicit"
+  | "dynamic"
+  | "external";

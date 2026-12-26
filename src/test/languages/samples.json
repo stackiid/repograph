@@ -1,0 +1,245 @@
+[
+ [
+  "javascript",
+  "index.js",
+  "import {run} from './tool.js'; run()",
+  "tool.js",
+  "export function run(){}",
+  "run"
+ ],
+ [
+  "sql",
+  "report.sql",
+  "CREATE VIEW Sales AS SELECT * FROM Orders;",
+  "model.sql",
+  "CREATE TABLE Orders (id INT);",
+  "Orders"
+ ],
+ [
+  "python",
+  "app.py",
+  "from tool import run\nrun()",
+  "tool.py",
+  "def run():\n    return 42",
+  "run"
+ ],
+ [
+  "shell",
+  "boot.sh",
+  "#!/bin/bash\nsource './tool.sh'\nrun",
+  "tool.sh",
+  "run() { echo ok; }",
+  "run"
+ ],
+ [
+  "typescript",
+  "main.ts",
+  "import {run} from './tool'; run()",
+  "tool.ts",
+  "export function run():number {return 1}",
+  "run"
+ ],
+ [
+  "java",
+  "Job.java",
+  "package app; import tools.Calc; class Job {}",
+  "Calc.java",
+  "package tools; public class Calc {}",
+  "Calc"
+ ],
+ [
+  "csharp",
+  "Main.cs",
+  "using Tools; class App { Calc x = new Calc(); }",
+  "Calc.cs",
+  "namespace Tools; public class Calc {}",
+  "Calc"
+ ],
+ [
+  "powershell",
+  "app.ps1",
+  ". \"$PSScriptRoot\\tool.ps1\"\nGet-ItemName",
+  "tool.ps1",
+  "function Get-ItemName { return 1 }",
+  "Get-ItemName"
+ ],
+ [
+  "cpp",
+  "main.cpp",
+  "#include \"calc.hpp\"\nint main(){return run();}",
+  "calc.hpp",
+  "inline int run(){return 1;}",
+  "run"
+ ],
+ [
+  "c",
+  "main.c",
+  "#include \"calc.h\"\nint main(){return run();}",
+  "calc.h",
+  "int run(void);",
+  "run"
+ ],
+ [
+  "rust",
+  "main.rs",
+  "mod tool;\nfn main(){ tool::run(); }",
+  "tool.rs",
+  "pub fn run() {}",
+  "run"
+ ],
+ [
+  "php",
+  "index.php",
+  "<?php require_once __DIR__ . '/tool.php'; run();",
+  "tool.php",
+  "<?php function run(){ return 1; }",
+  "run"
+ ],
+ [
+  "go",
+  "app.go",
+  "package main\nimport \"example.org/sample/tool\"\nfunc main(){tool.Run()}",
+  "tool/run.go",
+  "package tool\nfunc Run(){}",
+  "Run",
+  {
+   "go.mod": "module example.org/sample\n"
+  }
+ ],
+ [
+  "kotlin",
+  "Main.kt",
+  "package app\nimport tools.run\nfun main() { run() }",
+  "Tool.kt",
+  "package tools\nfun run() = 1",
+  "run"
+ ],
+ [
+  "lua",
+  "main.lua",
+  "local tool = require(\"tool\")\ntool.run()",
+  "tool.lua",
+  "local M = {}\nfunction M.run() return 1 end\nreturn M",
+  "run"
+ ],
+ [
+  "assembly",
+  "main.asm",
+  "%include \"math.inc\"\nstart:\n call compute",
+  "math.inc",
+  "compute:\n ret",
+  "compute"
+ ],
+ [
+  "swift",
+  "main.swift",
+  "let job = Job()\njob.run()",
+  "Job.swift",
+  "public struct Job { func run() {} }",
+  "Job"
+ ],
+ [
+  "ruby",
+  "app.rb",
+  "require_relative 'tool'\nrun",
+  "tool.rb",
+  "def run\n  42\nend",
+  "run"
+ ],
+ [
+  "dart",
+  "main.dart",
+  "import 'tools.dart';\nvoid main() { run(); }",
+  "tools.dart",
+  "int run() => 1;",
+  "run"
+ ],
+ [
+  "r",
+  "main.R",
+  "source(\"tool.R\")\nrun(4)",
+  "tool.R",
+  "run <- function(x) x + 1",
+  "run"
+ ],
+ [
+  "nix",
+  "main.nix",
+  "let tool = import ./lib.nix; in tool.value",
+  "lib.nix",
+  "{ value = 5; }",
+  "value"
+ ],
+ [
+  "gdscript",
+  "main.gd",
+  "extends Node\nconst Tool = preload(\"tool.gd\")",
+  "tool.gd",
+  "class_name Tool\nfunc run():\n    return 42",
+  "Tool"
+ ],
+ [
+  "vbnet",
+  "Main.vb",
+  "Imports Widgets\nModule Program\nEnd Module",
+  "Tool.vb",
+  "Namespace Widgets\nPublic Class Widget\nEnd Class\nEnd Namespace",
+  "Widget"
+ ],
+ [
+  "vba",
+  "Main.bas",
+  "Sub Main()\n  Call Tools.Run\nEnd Sub",
+  "Tools.bas",
+  "Attribute VB_Name = \"Tools\"\nPublic Sub Run()\nEnd Sub",
+  "Run"
+ ],
+ [
+  "groovy",
+  "main.groovy",
+  "import widgets.Tool\nnew Tool()",
+  "Tool.groovy",
+  "package widgets\nclass Tool {}",
+  "Tool"
+ ],
+ [
+  "perl",
+  "app.pl",
+  "use strict;\nuse Tools;\nTools::run();",
+  "lib/Tools.pm",
+  "package Tools;\nsub run { return 1; }\n1;",
+  "run"
+ ],
+ [
+  "matlab",
+  "entry.m",
+  "answer = compute(7);",
+  "compute.m",
+  "function y = compute(x)\ny = x + 1;\nend",
+  "compute"
+ ],
+ [
+  "zig",
+  "main.zig",
+  "const tool = @import(\"tool.zig\");\npub fn main() void { tool.run(); }",
+  "tool.zig",
+  "pub fn run() void {}",
+  "run"
+ ],
+ [
+  "lisp",
+  "main.lisp",
+  "(load \"tool.lisp\")\n(run 4)",
+  "tool.lisp",
+  "(defun run (x) (+ x 1))",
+  "run"
+ ],
+ [
+  "elixir",
+  "job.ex",
+  "defmodule Job do\n  alias Shop.Tool\n  def run, do: Tool.open()\nend",
+  "tool.ex",
+  "defmodule Shop.Tool do\n  def open(), do: 1\nend",
+  "open"
+ ]
+]

@@ -1,41 +1,49 @@
-import { adapters } from "@/core/parsers/adapterRegistry";
+import { adapterFor } from "@/core/parsers/adapterRegistry";
+import { profiles } from "@/core/languages/catalog";
+import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faExclamationTriangle, faShieldAlt } from "@fortawesome/free-solid-svg-icons";
+import { faShieldAlt } from "@fortawesome/free-solid-svg-icons";
+import "./format-guide.css";
 
 export function FormatGuide() {
   return (
-    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-3">
-      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
-        <FontAwesomeIcon icon={faShieldAlt} className="text-[var(--accent-primary)]" />
-        Coverage & Static Analysis Scope
-      </div>
-      <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
-        {adapters.map((adapter) => (
-          <li key={adapter.id}>
-            <strong>{adapter.displayName}</strong> ({adapter.supportedLanguages.join(", ")}).
-            <p>{adapter.limitations}</p>
-            <p>
-              Capabilities:{" "}
-              {Object.entries(adapter.capabilities)
-                .filter(([, supported]) => supported)
-                .map(([name]) => name.replace(/[A-Z]/g, (m) => " " + m.toLowerCase()))
-                .join(", ")}
-              .
-            </p>
-          </li>
-        ))}
-        <li className="flex items-start gap-2">
-          <FontAwesomeIcon
-            icon={faExclamationTriangle}
-            className="text-[var(--status-warning)] mt-1 text-[10px] shrink-0"
-          />
-          <span>
-            <strong className="text-[var(--text-primary)]">Honest Limits:</strong> Runtime
-            reflection, dependency injection containers, and dynamic string expressions cannot be
-            proven statically and are flagged transparently as unresolved or candidates.
-          </span>
-        </li>
-      </ul>
+    <div className="format-guide">
+      <h3>
+        <FontAwesomeIcon icon={faShieldAlt} /> {profiles.length} languages in one map
+      </h3>
+      <p>
+        Open a single-language project or combine several. RepoGraph reads the files locally. It
+        never runs your code. Check inferred links against the source.
+      </p>
+      <ol>
+        {profiles.map((p) => {
+          const adapter = adapterFor(p.id)!;
+          const ext = [
+            ...p.extensions,
+            ...(p.id === "javascript" ? [".jsx"] : p.id === "typescript" ? [".tsx"] : []),
+          ];
+          return (
+            <li key={p.id}>
+              <strong>
+                <LanguageIcon id={p.id} />
+                {p.name}
+              </strong>
+              <code>{ext.join(" · ")}</code>
+              <p>{adapter.limitations}</p>
+              <small>
+                {Object.entries(adapter.capabilities)
+                  .filter(([, supported]) => supported)
+                  .map(([name]) => name.replace(/[A-Z]/g, (m) => " " + m.toLowerCase()))
+                  .join(" · ")}
+              </small>
+            </li>
+          );
+        })}
+      </ol>
+      <p>
+        HTML, CSS, JSON and Markdown also have syntax highlighting. Dynamic paths, build settings
+        and generated code can leave gaps. Check Diagnostics for details.
+      </p>
     </div>
   );
 }

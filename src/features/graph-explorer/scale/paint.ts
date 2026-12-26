@@ -1,3 +1,4 @@
+import { languageProfile } from "@/core/languages/catalog";
 import { isActive, type Trace, type Scene, type Focus } from "./scene";
 import type { extent } from "./camera";
 
@@ -204,9 +205,11 @@ export function overview(scene: Scene, box: Box, p: Palette, f: Focus, labels: b
     g.stroke();
     if (!micro) {
       g.fillStyle = active ? p.paper : p.ink;
+      const tag = languageProfile(c.file.language)?.badge;
       const name = c.file.name;
       g.fillText(
-        name.length > 18 ? name.slice(0, 14) + "…" + name.slice(-3) : name,
+        (tag ? tag + " · " : "") +
+          (name.length > 18 ? name.slice(0, 14) + "…" + name.slice(-3) : name),
         c.x + 118,
         c.y + c.height / 2 + 7,
         218,

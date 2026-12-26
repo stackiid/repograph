@@ -1,3 +1,4 @@
+import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { useMemo, useState, type KeyboardEvent, type CSSProperties } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -136,10 +137,15 @@ export function RepositoryTree({
                     />
                   </>
                 ) : (
-                  <FontAwesomeIcon
-                    className="tree-file"
-                    icon={CATEGORY_VISUAL_META[item.category].icon}
-                    style={{ color: CATEGORY_VISUAL_META[item.category].accentColorVar }}
+                  <LanguageIcon
+                    id={item.language}
+                    fallback={
+                      <FontAwesomeIcon
+                        className="tree-file"
+                        icon={CATEGORY_VISUAL_META[item.category].icon}
+                        style={{ color: CATEGORY_VISUAL_META[item.category].accentColorVar }}
+                      />
+                    }
                   />
                 )}
                 <span className="truncate">{item.name}</span>

@@ -1,0 +1,58 @@
+.language-mix {
+  padding: 0.75rem;
+  font-size: 0.78rem;
+}
+.lang-heading,
+.lang-row,
+.lang-rows > button {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.lang-heading {
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  color: var(--text-secondary);
+}
+.lang-rows {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+}
+.lang-rows > button,
+.lang-row {
+  padding: 0.35rem;
+  position: relative;
+  min-width: 0;
+  text-align: left;
+  justify-content: flex-start;
+}
+.lang-rows b {
+  margin-left: auto;
+  font: 600 0.78rem var(--code);
+}
+.lang-row small {
+  font: 500 0.72rem var(--code);
+  color: var(--text-secondary);
+  min-width: 3.4rem;
+  text-align: right;
+}
+.lang-rule {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--bg-raised);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.lang-rule span {
+  display: block;
+  background: var(--action);
+  height: 100%;
+}
+.lang-rows > button[aria-pressed="true"] {
+  color: var(--action);
+  background: var(--accent-primary-soft);
+}

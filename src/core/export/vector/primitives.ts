@@ -1,6 +1,7 @@
 import type { FileNode, RelationshipEdge } from "../../contracts/types";
 import type { ComputedLayout } from "../../graph/layoutEngine";
 import type { Presentation, Palette } from "../presentation";
+import { languageProfile } from "../../languages/catalog";
 import { clip } from "../limits";
 import { xml } from "./xml";
 import { w, h } from "./geometry";
@@ -20,11 +21,13 @@ export function card(n: FileNode, layout: ComputedLayout, p: Presentation, c: Pa
   const { x, y } = layout.positions[n.id],
     m = n.metrics;
   const color = m.inCycle ? c.cycle : m.isEntryCandidate ? c.entry : c.border;
+  const badge = languageProfile(n.language)?.badge;
   const title = p.labels === "paths" ? n.path : n.name;
   const tag = [m.isEntryCandidate ? "Entry" : "", m.inCycle ? "Cycle" : ""]
     .filter(Boolean)
     .join(" · ");
   const sub = p.labels === "details" ? clip(n.directory, 32) : tag;
+  const baseline = sub ? 26 : 43;
   const description =
     p.labels === "details"
       ? [
@@ -37,7 +40,8 @@ export function card(n: FileNode, layout: ComputedLayout, p: Presentation, c: Pa
       : "";
   return `<g transform="translate(${x} ${y})"><title>${xml(n.path)}</title>
  <rect width="${w}" height="${h}" rx="9" fill="${c.card}" stroke="${color}" stroke-width="2"/>
- ${label(clip(title, p.labels === "paths" ? 50 : 27), 13, sub ? 26 : 43, 13, c.ink, 208, true)}
+ ${badge ? `<rect x="12" y="${baseline - 14}" width="30" height="18" rx="4" fill="${c.ink}"/>${label(badge, 27 - badge.length * 3, baseline - 2, 10, c.card, 26, true)}` : ""}
+ ${label(clip(title, p.labels === "paths" ? 50 : 27), badge ? 47 : 13, baseline, 13, c.ink, badge ? 175 : 208, true)}
  ${label(sub, 13, description ? 44 : 54, 11, c.muted, 208)}
  ${label(description, 13, 64, 11, m.inCycle ? c.cycle : c.entry, 208)}</g>`;
 }

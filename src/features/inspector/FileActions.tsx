@@ -1,3 +1,4 @@
+import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { IconButton } from "@/shared/ui/controls/IconButton";
 import { Button } from "@/shared/ui/controls/Button";
 import { Select, Choice } from "@/shared/ui/controls/Select";
@@ -45,10 +46,15 @@ export function FileActions({
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-              <FontAwesomeIcon
-                icon={catMeta.icon}
-                style={{ color: catMeta.accentColorVar }}
-                className="text-[9px]"
+              <LanguageIcon
+                id={selectedNode.language}
+                fallback={
+                  <FontAwesomeIcon
+                    icon={catMeta.icon}
+                    style={{ color: catMeta.accentColorVar }}
+                    className="text-[9px]"
+                  />
+                }
               />
               {catMeta.label}
             </span>

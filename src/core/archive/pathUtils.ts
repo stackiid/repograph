@@ -163,28 +163,14 @@ export function isTestFilePath(filePath: string) {
   return !!testConvention(filePath);
 }
 
-export function classifyLanguage(filePath: string): LanguageId {
+import { detect, languageProfile } from "../languages/catalog";
+export function classifyLanguage(filePath: string, source?: string | null): LanguageId {
   const ext = getExtension(filePath);
+  if (ext === ".jsx") return "jsx";
+  if (ext === ".tsx") return "tsx";
+  const inferred = detect(filePath, ext, source);
+  if (inferred) return inferred;
   switch (ext) {
-    case ".ts":
-    case ".mts":
-    case ".cts":
-    case ".d.ts":
-      return "typescript";
-    case ".tsx":
-      return "tsx";
-    case ".js":
-    case ".mjs":
-    case ".cjs":
-      return "javascript";
-    case ".jsx":
-      return "jsx";
-    case ".go":
-      return "go";
-    case ".java":
-      return "java";
-    case ".py":
-      return "python";
     case ".json":
     case ".jsonc":
       return "json";
@@ -242,6 +228,8 @@ export function classifyInitialCategory(filePath: string, language: LanguageId):
     return "module";
   }
 
+  if (languageProfile(language))
+    return /^(?:main|app|index|program)\./i.test(base) ? "entry" : "module";
   return "asset";
 }
 

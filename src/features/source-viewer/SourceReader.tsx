@@ -1,3 +1,4 @@
+import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { maskText } from "@/core/security/secretScanner";
@@ -39,7 +40,9 @@ export function SourceReader({
     <>
       <div className="source-controls">
         <strong>{file.path}</strong>
-        <span>{file.language} · Read only · Pattern matches masked</span>
+        <span>
+          <LanguageIcon id={file.language} /> {file.language} · Read only · Pattern matches masked
+        </span>
         <Button data-initial-focus aria-label="Close source preview" onClick={onClose}>
           Close
         </Button>

@@ -1,5 +1,7 @@
 import { relationshipKinds } from "../contracts/relationships";
 import { rememberBindings, type ModuleBindings } from "../symbols/bindings";
+import { callBinder } from "../languages/callBindings";
+import { createResolver } from "../languages/resolver";
 import { goResolver } from "../resolution/go";
 import { javaResolver } from "../resolution/java";
 import { pythonStatements } from "../resolution/python";
@@ -41,6 +43,8 @@ export async function linkRelationships(
   });
 
   const bindings: ModuleBindings = new Map();
+  const bindCalls = callBinder(parsedByFile, bindings);
+  const resolve = createResolver(nodes, parsedByFile);
   const go = goResolver(parsedByFile, input.files);
   const java = javaResolver(parsedByFile);
   const fileSet = new Set(nodes.map((n) => n.id));
@@ -96,11 +100,13 @@ export async function linkRelationships(
     // Map local identifier -> resolved target file ID so JSX/hook/call usages trace accurately
     const localBindingToTargetFile = new Map<string, { targetId: string; specifier: string }>();
 
+    const linkedFiles = new Map<string, string>();
     const statements =
       node.language === "python" ? parsed.imports.flatMap(pythonStatements) : parsed.imports;
     statements.forEach((stmt, stmtIdx) => {
-      const outcome =
-        node.language === "go"
+      const outcome = stmt.referenceMode
+        ? resolve(node, stmt)
+        : node.language === "go"
           ? go(stmt)
           : node.language === "java"
             ? java(stmt)
@@ -113,8 +119,10 @@ export async function linkRelationships(
                 packages,
               );
 
+      if (!outcome) return;
       if (outcome.resolvedTargetId) {
         const targetId = outcome.resolvedTargetId;
+        if (stmt.referenceMode && stmt.kind === "import") linkedFiles.set(targetId, stmt.specifier);
         rememberBindings(bindings, node.id, targetId, stmt, node.language === "python");
         for (const sym of stmt.importedSymbols) {
           if (
@@ -185,6 +193,7 @@ export async function linkRelationships(
     });
 
     if (options.includeSymbolEdges) {
+      bindCalls(node.id, parsed, linkedFiles, localBindingToTargetFile);
       parsed.usages.forEach((usage, uIdx) => {
         const linked = localBindingToTargetFile.get(usage.localName);
         if (!linked) return;

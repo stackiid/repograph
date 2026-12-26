@@ -1,3 +1,4 @@
+import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
 import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { Button } from "@/shared/ui/controls/Button";
@@ -128,7 +129,7 @@ export function GraphTable({
                         onSelectNode(n.id);
                       }}
                     >
-                      {n.path}
+                      <LanguageIcon id={n.language} /> {n.path}
                     </Button>{" "}
                     {n.id === selectedNodeId && " Selected"} {pinned.has(n.id) && " Pinned"}{" "}
                     {path.has(n.id) && "#" + path.get(n.id)} {marks.get(n.id)}

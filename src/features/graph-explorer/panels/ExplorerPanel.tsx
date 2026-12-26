@@ -1,3 +1,4 @@
+import { LanguageMix } from "../LanguageMix";
 import { RepositoryTree } from "../tree/RepositoryTree";
 import { Checkbox } from "@/shared/ui/controls/Checkbox";
 import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
@@ -206,6 +207,7 @@ export function ExplorerPanel({
             filter.enabledRelationshipKinds.length !== ALL_RELATIONSHIP_KINDS.length) &&
             " (filtered)"}
         </summary>
+        <LanguageMix graph={graph} filter={filter} update={onUpdateFilter} />
         {/* Extension Chips */}
         <div className="p-3 space-y-1.5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">

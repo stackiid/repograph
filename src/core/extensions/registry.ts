@@ -1,19 +1,7 @@
 import { API_VERSION, type Extension } from "./contracts";
 import { record } from "../contracts/guards";
-const languages = new Set([
-  "typescript",
-  "tsx",
-  "javascript",
-  "jsx",
-  "python",
-  "java",
-  "go",
-  "json",
-  "css",
-  "markdown",
-  "html",
-  "other",
-]);
+import { languageIds } from "../contracts/languageIds";
+const languages = new Set(languageIds);
 export function registerExtensions(candidates: readonly Extension[]) {
   const installed: Extension[] = [],
     rejected: string[] = [],

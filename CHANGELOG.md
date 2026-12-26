@@ -1,6 +1,11 @@
 # Changelog
 
 All notable changes to RepoGraph are documented in this file.
+
+## Major-2 - 20 December 2026
+
+Add 25 language profiles to the five existing programming language families. Map single and mixed projects through the same worker and cache. Show icons, filter by language, compare language counts and identify files in diagrams. Keep computed or ambiguous references separate from resolved edges. See the [Major-2 notes](docs/release/MAJOR_2_REPORT.md).
+
 ## Major-1 - 20 December 2026
 
 Fit large projects to the canvas, plan connections in a worker and reuse the overview during navigation. Draw one outgoing stem with marked branches and separate arrival ports. Add direct access to Settings below Health, page long file tables and extend SVG and PNG capacity. See [Major-1](docs/release/MAJOR_1_REPORT.md).

@@ -1,8 +1,8 @@
 import { icon } from "../shared/icons.mjs";
 const answers = [
   [
-    "Can I preview other file types?",
-    "Yes. Source Preview also highlights HTML, CSS, JSON and Markdown. A file can appear in the tree even when the analyzer cannot trace its dependencies.",
+    "Which languages and file types can I explore?",
+    "JavaScript, SQL, Python, Bash and Shell, TypeScript, Java, C#, PowerShell, C++, C, Rust, PHP, Go, Kotlin, Lua, Assembly, Swift, Ruby, Dart, R, Nix, GDScript, Visual Basic .NET, VBA, Groovy, Perl, MATLAB, Zig, Lisp and Elixir. Source Preview also highlights HTML, CSS, JSON and Markdown. A file can appear in the tree even when the analyzer cannot trace its dependencies.",
   ],
   [
     "Can I explore a private repository?",
@@ -25,7 +25,7 @@ export function questions(link) {
   return (
     `<section class="wrap answers" aria-labelledby="answer-title"><div>
  <span class="kicker">Common questions</span><h2 id="answer-title">What you can map</h2>
- <p>Explore JavaScript, TypeScript, JSX, TSX, Python, Java and Go. Each language has its own analysis limits.</p>
+ <p>Explore 30 programming languages in one project. Trace a Python script from a shell command, follow a C++ include or see which SQL view reads a table. JSX and TSX are included.</p>
  <p>Open a ZIP for local analysis. RepoGraph only saves a copy when you choose Save.</p>
  <a class="quiet" href="` +
     link("privacy") +

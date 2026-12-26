@@ -10,6 +10,8 @@ import type { Parser } from "@lezer/common";
 import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";
 import type { LanguageId } from "@/core/contracts/types";
 
+import { rulesFor } from "@/core/languages/catalog";
+import { lexer } from "@/core/languages/lexer";
 const html = markup.configure({
   wrap: configureNesting([
     {
@@ -53,7 +55,8 @@ const plain = (text: string): Part[] => [{ text, kind: "plain" }];
 // Cap token spans separately to keep pathological minified files from creating an unbounded DOM.
 export function colorRows(lines: string[], language: LanguageId, first = 0): Part[][] {
   const parser = grammars[language];
-  if (!parser) return lines.slice(first).map(plain);
+  const rules = rulesFor(language);
+  if (!parser && !rules) return lines.slice(first).map(plain);
   const starts: number[] = [];
   let length = 0;
   const input = lines
@@ -69,32 +72,38 @@ export function colorRows(lines: string[], language: LanguageId, first = 0): Par
     budget = 4800;
   const ends = starts.slice();
   try {
-    highlightTree(
-      parser.parse(input),
-      palette,
-      (a, b, kind) => {
-        if (!budget) return;
-        while (row + 1 < starts.length && starts[row + 1] <= a) row++;
-        for (let i = row; i < lines.length && starts[i] < b && budget; i++) {
-          const base = starts[i],
-            text = lines[i],
-            parts = result[i];
-          const from = Math.max(ends[i], a) - base,
-            to = Math.min(text.length, b - base);
-          if (from >= to || text.length > 8192 || parts.length >= 144) continue;
-          if (from > ends[i] - base)
-            parts.push({ text: text.slice(ends[i] - base, from), kind: "plain" });
-          const value = text.slice(from, to);
-          const call =
-            (kind === "name" || kind === "property") && /^\s*\(/.test(text.slice(to, to + 10));
-          parts.push({ text: value, kind: call ? "call" : kind });
-          ends[i] = base + to;
-          budget--;
-        }
-      },
-      starts[first],
-      input.length,
-    );
+    const paint = (a: number, b: number, kind: string) => {
+      if (!budget) return;
+      while (row + 1 < starts.length && starts[row + 1] <= a) row++;
+      for (let i = row; i < lines.length && starts[i] < b && budget; i++) {
+        const base = starts[i],
+          text = lines[i],
+          parts = result[i];
+        const from = Math.max(ends[i], a) - base,
+          to = Math.min(text.length, b - base);
+        if (from >= to || text.length > 8192 || parts.length >= 144) continue;
+        if (from > ends[i] - base)
+          parts.push({ text: text.slice(ends[i] - base, from), kind: "plain" });
+        const value = text.slice(from, to);
+        const call =
+          (kind === "name" || kind === "property") && /^\s*\(/.test(text.slice(to, to + 10));
+        parts.push({ text: value, kind: call ? "call" : kind });
+        ends[i] = base + to;
+        budget--;
+      }
+    };
+    if (parser) highlightTree(parser.parse(input), palette, paint, starts[first], input.length);
+    else if (rules) {
+      const tokens = lexer(rules);
+      input
+        .split("\n")
+        .forEach((line, i) =>
+          tokens.line(
+            line,
+            i < first ? undefined : (a, b, kind) => paint(starts[i] + a, starts[i] + b, kind),
+          ),
+        );
+    }
   } catch {
     return lines.slice(first).map(plain);
   }

@@ -2,7 +2,7 @@
 
 Generated from package-lock.json by tests/dependencies.mjs. Includes optional platform variants and bundled entries. License expressions are package declarations. See [review policy](REVIEW.md).
 
-Normalized lock SHA-256 is 93560ff16ab50219246673b26b1eb4785f650523dac947247c20a9013f7d517b.
+Normalized lock SHA-256 is 7a3c48294f7bf634511b553f527a645059bef0d097cac31a3fbc24cbe072d003.
 
 | Lock entry | Version | License | Scope | Integrity | Install script |
 |---|---|---|---|---|---|
@@ -53,6 +53,7 @@ Normalized lock SHA-256 is 93560ff16ab50219246673b26b1eb4785f650523dac947247c20a
 | node_modules/@esbuild/win32-x64 | 0.28.2 | MIT | Development transitive, optional | SHA-512 | None declared |
 | node_modules/@fortawesome/fontawesome-common-types | 7.3.1 | MIT | Production transitive | SHA-512 | None declared |
 | node_modules/@fortawesome/fontawesome-svg-core | 7.3.1 | MIT | Production direct | SHA-512 | None declared |
+| node_modules/@fortawesome/free-brands-svg-icons | 7.3.1 | (CC-BY-4.0 AND MIT) | Production direct | SHA-512 | None declared |
 | node_modules/@fortawesome/free-solid-svg-icons | 7.3.1 | (CC-BY-4.0 AND MIT) | Production direct | SHA-512 | None declared |
 | node_modules/@fortawesome/react-fontawesome | 3.5.0 | MIT | Production direct | SHA-512 | None declared |
 | node_modules/@jridgewell/gen-mapping | 0.3.13 | MIT | Development transitive | SHA-512 | None declared |

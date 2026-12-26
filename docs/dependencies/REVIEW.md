@@ -1,5 +1,8 @@
 # Dependency review
 
+20 December 2026. Major-2 pins Font Awesome Free Brands 7.3.1 for the programming language icons. Its license file matches the existing solid icon notice byte for byte. The offline dependency inventory now includes 248 records. No additional install scripts are required.
+
+
 ## UI Phase 3 update
 
 18 December 2026. The [lock inventory](INVENTORY.md) covers 247 records. The new MIT-licensed Lezer JavaScript, HTML, CSS, JSON and Markdown grammar packages support local syntax colors. The previously transitive Lezer highlight and esbuild packages are now exact direct dependencies for the viewer and build respectively. The public bundle contains neither the grammars nor the analyzer. The private HTML includes grammar license notices. The analyzer contracts and user data formats have not changed.

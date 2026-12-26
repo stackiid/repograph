@@ -32,7 +32,7 @@ export async function parseInventory(
     }
 
     const file = sortedFiles[idx];
-    const language = classifyLanguage(file.path);
+    const language = classifyLanguage(file.path, file.content);
     languageBreakdown[language] = (languageBreakdown[language] ?? 0) + 1;
 
     const initialCategory = classifyInitialCategory(file.path, language);
