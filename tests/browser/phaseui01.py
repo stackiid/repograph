@@ -171,7 +171,7 @@ def stress(browser,url):
         p=browser.new_page(reduced_motion="reduce")
         p.goto(url)
         upload(p,layered(count,width))
-        expect(p.locator(".react-flow__node").first).to_be_attached(timeout=60000)
+        expect(p.locator('canvas.map-layer[data-ready=true]' if count>=700 else ".react-flow__node").first).to_be_attached(timeout=60000)
         p.get_by_role("searchbox").first.fill("n0.ts")
         expect(p.locator(".react-flow__node-fileNode")).to_have_count(1,timeout=30000)
         p.close()
@@ -184,6 +184,7 @@ def main():
         previous=Path(os.getenv("RG_UI_PREVIOUS",ROOT/"review-dist/legacy"))
         if os.getenv("RG_UI_PREVIOUS"):
             pairs = {
+                ("173227749a8106937f334920a0193f1c77055f24e8ada163a0d1af6881f51385", "52e47d82497d8e7fe8d9a9c831268a70ab7db4dcebf4a411077887edccf442ef"): "UI Phase 7",
                 ("f45f7ddac1db5a2300b025522f22d3ad8da7fb1bff65bf0d4768363410a7f3f2",
                  "90b98762332be535eb258f44dbca7f3b6aa74479425649ffa0b8b366c4ebb424"): "UI Phase 6",
                 ("39795f5b142521e360a365ab5d930fa3ee8ae953b8513b07869d649a4ecc2244",
@@ -202,6 +203,8 @@ def main():
             pair = tuple(hashlib.sha256((previous/file).read_bytes()).hexdigest()
                          for file in ("index.html","repograph-sw.js"))
             assert pair in pairs, pair
+            if pairs[pair]=="UI Phase 7":
+                assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="1eea33287cd2088e6efdd364fcf8ee8806a0a292d001dda0f9375f0cc5de19f2"
             if pairs[pair]=="UI Phase 6":
                 assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="815abb8ed15d1f455babcfc7f9ec6c94e0d9421a1c61aa61aa5124253d964734"
             if pairs[pair]=="UI Phase 5":

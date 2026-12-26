@@ -34,7 +34,7 @@ The shorter edge is rounded to a whole pixel. These presets specify the longer d
 
 ## Scope and limitations
 
-The diagram limits are 1,200 visible files, 3,600 visible links and 6 MiB of vector artwork. The PNG must fit within 64 MiB compressed. High resolution cannot separate every crossing or guarantee legible text in every graph. Use fewer files, a different layout or SVG for dense cases. If a browser cannot decode the artwork, allocate a strip or compress the image, try a smaller selection, lower resolution or a modern browser. There is no automatic reduction in size. Some viewers reject very large images or need substantial memory. The download contains no external font. Installed fonts affect glyph coverage.
+The diagram limits are 2,500 visible files, 9,000 visible links and 6 MiB of vector artwork. The PNG must fit within 64 MiB compressed. High resolution cannot separate every crossing or guarantee legible text in every graph. Use fewer files, a different layout or SVG for dense cases. If a browser cannot decode the artwork, allocate a strip or compress the image, try a smaller selection, lower resolution or a modern browser. There is no automatic reduction in size. Some viewers reject very large images or need substantial memory. The download contains no external font. Installed fonts affect glyph coverage.
 
 ## Implementation and verification
 

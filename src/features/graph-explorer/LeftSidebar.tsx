@@ -15,6 +15,7 @@ import type { PathDirectionMode, ShortestPathResult } from "../../core/graph/pat
 export type { LeftSidebarTab };
 
 interface LeftSidebarProps {
+  settings: () => void;
   session: {
     mode: SearchMode;
     choose: (v: SearchMode) => void;
@@ -51,6 +52,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   graph,
   session,
   wide,
+  settings,
   openArchitecture,
   activeTab,
   onChangeTab,
@@ -172,7 +174,13 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
   return (
     <aside aria-label="Project explorer and graph controls" className="explorer-layout">
-      <ActivityRail tab={activeTab} select={onChangeTab} issues={issueBadgeCount} wide={wide} />
+      <ActivityRail
+        settings={settings}
+        tab={activeTab}
+        select={onChangeTab}
+        issues={issueBadgeCount}
+        wide={wide}
+      />
       <div
         className="explorer-content"
         key={activeTab}

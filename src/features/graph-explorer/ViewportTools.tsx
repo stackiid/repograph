@@ -11,10 +11,14 @@ import {
 import { IconButton } from "@/shared/ui/controls/IconButton";
 
 export function ViewportTools({
+  fit,
+  large,
   reduced,
   playing,
   replay,
 }: {
+  fit: () => void;
+  large: boolean;
   reduced: boolean;
   playing: boolean;
   replay: () => void;
@@ -31,16 +35,28 @@ export function ViewportTools({
       role="group"
       aria-label="Zoom controls"
     >
-      <IconButton aria-label="Zoom in" disabled={atMax} onClick={() => void flow.zoomIn(options)}>
+      <IconButton
+        aria-label="Zoom in"
+        disabled={atMax}
+        onClick={() =>
+          void flow.zoomTo(Math.min(2.2, flow.getZoom() * (large ? 1.65 : 1.2)), options)
+        }
+      >
         <FontAwesomeIcon icon={faPlus} />
       </IconButton>
-      <IconButton aria-label="Zoom out" disabled={atMin} onClick={() => void flow.zoomOut(options)}>
+      <IconButton
+        aria-label="Zoom out"
+        disabled={atMin}
+        onClick={() =>
+          void flow.zoomTo(
+            Math.max(large ? 0.00001 : 0.055, flow.getZoom() / (large ? 1.65 : 1.2)),
+            options,
+          )
+        }
+      >
         <FontAwesomeIcon icon={faMinus} />
       </IconButton>
-      <IconButton
-        aria-label="Fit view"
-        onClick={() => void flow.fitView({ ...options, padding: 0.16 })}
-      >
+      <IconButton aria-label="Fit view" onClick={fit}>
         <FontAwesomeIcon icon={faExpand} />
       </IconButton>
       <IconButton

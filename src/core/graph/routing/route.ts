@@ -20,7 +20,7 @@ function compact(points: Point[]) {
   }
   return result;
 }
-function rounded(points: Point[], radius: number) {
+export function rounded(points: Point[], radius: number) {
   let d = "M " + xy(points[0]);
   for (let i = 1; i < points.length - 1; i++) {
     const p = points[i];
@@ -36,10 +36,9 @@ function rounded(points: Point[], radius: number) {
   }
   return d + " L " + xy(points[points.length - 1]);
 }
-// Both the canvas and report scene call this router. The report uses its own
-// dimensions. Movement, compact cards and manual positions use canvas bounds.
+// Free dragging on small maps permits arbitrary coordinates between grid lanes.
 export function makeRouter(cards: Card[]) {
-  const pad = 11;
+  const pad = 22;
   const grid = corridors(cards, pad);
   const cache = new Map<string, Point[]>();
   return function route(

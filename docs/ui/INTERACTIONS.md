@@ -1,6 +1,6 @@
 # Interaction guide
 
-UI Phase 5 adds the [editor workspace](WORKSPACE.md). UI Phase 4 routes the launch choices through a tab list. See [the import guide](GUIDED_IMPORT.md) for key bindings, return visits and layout. The UI 7 JSX audit counts 261 Button, 21 IconButton, 5 Link, 2 Tabs, 62 Notification, and 25 Disclosure consumers. The 283 button and drawer sites and 49 field sites are checked in `tests/ui/controls.mjs`. Font Awesome supplies all interface icons.
+UI Phase 5 adds the [editor workspace](WORKSPACE.md). UI Phase 4 routes the launch choices through a tab list. See [the import guide](GUIDED_IMPORT.md) for key bindings, return visits and layout. The Major-1 JSX audit counts 264 Button, 21 IconButton, 5 Link, 2 Tabs, 62 Notification, and 25 Disclosure consumers. The 286 button and drawer sites and 49 field sites are checked in `tests/ui/controls.mjs`. Font Awesome supplies all interface icons.
 
 ## Historical UI 3 inventory
 

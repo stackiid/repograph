@@ -43,25 +43,45 @@ export function SignalEdge(props: EdgeProps) {
   } = props;
   const route = routes[props.type as keyof typeof routes] ?? getBezierPath;
   const compute = useContext(Routing);
-  const line = compute?.(
+  const shape = props.type === "returnLink" ? "default" : (props.type as keyof typeof routes);
+  let caption = label;
+  let line = compute?.(
     id,
     props.source,
     props.target,
-    props.type === "returnLink" ? "default" : (props.type as keyof typeof routes),
+    shape,
     typeof label === "string" ? label : "",
   );
+  // Retain the state on short branches. Full evidence stays in the accessible
+  // edge name and inspector even when only the state fits on the canvas.
+  const state =
+    typeof label === "string" ? label.match(/^(PATH|SEL|Used by|Uses) /)?.[1] : undefined;
+  if (state && line && !line.label) {
+    caption = state;
+    line = compute?.(id, props.source, props.target, shape, state);
+  }
   const [path, labelX, labelY] = line
     ? ([line.d, line.label?.x, line.label?.y] as const)
     : route(props);
   return (
     <>
+      {line && (
+        <path
+          d={line.d}
+          fill="none"
+          stroke="var(--paper)"
+          strokeWidth={5}
+          pointerEvents="none"
+          aria-hidden="true"
+        />
+      )}
       <BaseEdge
         {...{
           id,
           style,
           path,
           markerEnd,
-          label: line && !line.label ? undefined : label,
+          label: line && !line.label ? undefined : caption,
           labelX,
           labelY,
           labelStyle,
@@ -70,6 +90,25 @@ export function SignalEdge(props: EdgeProps) {
           labelBgBorderRadius,
         }}
       />
+      {line?.stem && (
+        <path
+          className="pipe-stem"
+          d={line.stem}
+          fill="none"
+          stroke={style?.stroke}
+          strokeWidth={2.25}
+          pointerEvents="none"
+        />
+      )}
+      {line?.junction && (
+        <circle
+          cx={line.junction.x}
+          cy={line.junction.y}
+          r={3.7}
+          fill={style?.stroke}
+          pointerEvents="none"
+        />
+      )}
       <Signal path={path} data={data} />
     </>
   );

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useReactFlow, type Edge, type Node, type Viewport } from "@xyflow/react";
 import { revealDelay, revealOrder } from "./revealOrder";
 
-export function useReplay(layout: object, enabled: boolean) {
+export function useReplay(layout: object, enabled: boolean, large = false) {
   const flow = useReactFlow();
   const home = useRef<Viewport | null>(null);
   const generation = useRef(0);
@@ -40,6 +40,12 @@ export function useReplay(layout: object, enabled: boolean) {
     if (!el || !enabled || typeof el.animate !== "function") return;
     const run = ++generation.current;
     set(true);
+    if (large) {
+      window.setTimeout(() => {
+        if (generation.current === run) stop();
+      }, 2050);
+      return;
+    }
     const before = flow.getViewport();
     const bounds = el.getBoundingClientRect();
     const outside = nodes.some((n) => {

@@ -28,6 +28,12 @@ export function GraphTable({
   selectedNodeId,
 }: GraphTableProps) {
   const [count, more] = useState(0);
+  const size = visibleNodes.length > 500 ? 100 : 500;
+  const [page, changePage] = useState(() =>
+    Math.max(0, Math.floor(visibleNodes.findIndex((n) => n.id === selectedNodeId) / size)),
+  );
+  const start = Math.min(page, Math.floor((visibleNodes.length - 1) / size)) * size;
+  const end = Math.min(visibleNodes.length, start + size);
   return (
     <ScrollArea className="h-full w-full overflow-auto pt-4 px-4 pb-6">
       <div className="max-w-5xl mx-auto space-y-4">
@@ -51,6 +57,22 @@ export function GraphTable({
             <Button onClick={() => more(count + 100)}>Show more links</Button>
           )}
         </Disclosure>
+        {visibleNodes.length > size && (
+          <div className="flex gap-3 flex-wrap text-xs items-center">
+            <Button disabled={!start} onClick={() => changePage(start / size - 1)}>
+              Previous files
+            </Button>
+            <span role="status">
+              Files {start + 1} to {end} of {visibleNodes.length}
+            </span>
+            <Button
+              disabled={end >= visibleNodes.length}
+              onClick={() => changePage(start / size + 1)}
+            >
+              Next files
+            </Button>
+          </div>
+        )}
         <ScrollArea className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-x-auto">
           <Table className="w-full text-left border-collapse text-xs">
             <caption className="sr-only">
@@ -76,7 +98,7 @@ export function GraphTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
-              {visibleNodes.map((n) => (
+              {visibleNodes.slice(start, end).map((n) => (
                 <tr
                   key={n.id}
                   data-file={n.id}

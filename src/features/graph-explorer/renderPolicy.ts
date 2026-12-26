@@ -18,6 +18,7 @@ export function automaticFolders(
 ) {
   if (
     !f.autoGroup ||
+    graph.nodes.length >= 700 ||
     trace ||
     f.focusNodeId ||
     f.searchQuery ||

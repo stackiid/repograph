@@ -147,3 +147,63 @@
   translate: 0 -1px;
   scale: 1.08;
 }
+.workspace-rail {
+  display: flex;
+  flex: 0 0 49px;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.workspace-rail .activity-rail {
+  flex: none;
+}
+.workspace-rail .rail-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-height: 57px;
+  border-radius: 10px;
+  font: 550 0.66rem/1.2 var(--reading);
+  letter-spacing: -0.015em;
+  color: var(--subtext);
+  padding: 0;
+}
+.rail-settings svg {
+  font-size: 1rem;
+  transition: transform var(--panel-time) var(--ease);
+}
+.rail-settings:is(:hover, :focus-visible) {
+  color: var(--action);
+  background: var(--surface);
+}
+.rail-settings:is(:hover, :focus-visible) svg {
+  transform: rotate(36deg);
+}
+.editor-shell[data-wide="false"] .workspace-rail {
+  flex-direction: row;
+  align-items: center;
+  flex: 0 0 auto;
+  overflow: visible;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  gap: 0;
+  padding-right: 5px;
+}
+.editor-shell[data-wide="false"] .workspace-rail .activity-rail {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  padding: 5px 2px;
+  gap: 0;
+}
+.editor-shell[data-wide="false"] .workspace-rail .activity-rail [role="tab"] {
+  min-width: 0;
+  padding-inline: 0;
+  font-size: clamp(0.625rem, 3vw, 0.75rem);
+}
+.editor-shell[data-wide="false"] .workspace-rail .rail-settings {
+  flex: 0 0 52px;
+}

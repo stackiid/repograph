@@ -33,7 +33,7 @@ def measure(browser, url, count):
     payload = fixture(count)
     start = time.perf_counter()
     upload(page,payload)
-    expect(page.locator(".react-flow__node").first).to_be_attached(timeout=60000)
+    expect(page.locator('canvas.map-layer[data-ready=true]' if count>=200 else ".react-flow__node").first).to_be_attached(timeout=60000)
     page.evaluate("() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))")
     opened = elapsed(start)
     used = page.evaluate("performance.memory?.usedJSHeapSize ?? null")

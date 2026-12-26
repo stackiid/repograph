@@ -37,7 +37,7 @@ The cap is 32 MiB. CSV is a presentation of selected links and cannot recreate t
 
 | Format | Selection and limits |
 |---|---|
-| SVG | Ungrouped filtered records, 1,200 files, 3,600 links and 6 MiB maximum. Width 640 to 4096, height 420 to 3072. Title 80 and notes 160 units. |
+| SVG | Ungrouped filtered records, 2,500 files, 9,000 links and 6 MiB maximum. Width 640 to 4096, height 420 to 3072. Title 80 and notes 160 units. |
 | PNG | Branded map with filtered file records and whole-project summary, same file, link and artwork limits as SVG. 4,096, 8,192, 12,288 or 16,384 px long edge. 64 MiB maximum download. |
 | Mermaid | Filtered subset ordered by path. Up to 120 files, 320 links and under 48,000 text units. Quoted labels use hexadecimal punctuation escapes. Emits a comment describing omissions. |
 | Markdown | Whole-project evidence, 24 MiB output budget and 262,144 units per encoded input. Uses analysis time for reproducibility. |

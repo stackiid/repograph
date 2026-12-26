@@ -34,7 +34,7 @@ React controls use the existing application and browser file APIs. No new runtim
 
 ## Performance
 
-At most 1,200 files and 3,600 edges before layout. The output is capped at 6 MiB. Pixel dimensions stay between 640 by 420 and 4096 by 3072. The underlying vector geometry can be zoomed. See [production measurements](../testing/PERFORMANCE_BENCHMARKS.md).
+At most 2,500 files and 9,000 edges before layout. The output is capped at 6 MiB. Pixel dimensions stay between 640 by 420 and 4096 by 3072. The underlying vector geometry can be zoomed. See [production measurements](../testing/PERFORMANCE_BENCHMARKS.md).
 
 ## Implementation and test inventory
 

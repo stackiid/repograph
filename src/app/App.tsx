@@ -467,6 +467,10 @@ export default function App() {
     linked?.id === activeGraph.id && savedWorkspaces.some((r) => r.id === activeGraph.id);
   const sidebar = (
     <LeftSidebar
+      settings={() => {
+        if (!wide) setMobileDrawer("none");
+        setSettingsModalOpen(true);
+      }}
       session={{ query, setQuery, cases, setCases, mode, choose, folders, setFolders }}
       wide={wide}
       openArchitecture={openArchitecture}

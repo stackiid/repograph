@@ -27,7 +27,7 @@ def sample(browser, url, n):
     page.goto(url)
     start = time.perf_counter()
     upload(page, payload)
-    expect(page.locator(".react-flow__node").first).to_be_attached(timeout=60000)
+    expect(page.locator('canvas.map-layer[data-ready=true]' if n==200 or n>=700 else ".react-flow__node").first).to_be_attached(timeout=60000)
     page.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))")
     opened = round(1000*(time.perf_counter()-start),1)
     page.wait_for_timeout(400)

@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
-import { useReactFlow, useStore } from "@xyflow/react";
+import { useEffect, useRef, useMemo, useState } from "react";
+import { useReactFlow, useStore, useStoreApi } from "@xyflow/react";
 import type { ComputedLayout, NodePosition } from "@/core/graph/layoutEngine";
-// Fit new geometry or an explicit request. Keep the camera during pane and view changes.
-// Reading the latest selection at execution avoids replaying a previous jump on every click.
+import { extent, fitBounds } from "./scale/camera";
+
+// Fit the data extent, including when there are no mounted file components.
 export function useGraphViewport(
   layout: ComputedLayout,
   offsets: Record<string, NodePosition>,
@@ -10,60 +11,138 @@ export function useGraphViewport(
   request: number,
   canvas: boolean,
   reduced: boolean,
+  large: boolean,
 ) {
   const flow = useReactFlow(),
-    width = useStore((s) => s.width);
-  const applied = useRef<ComputedLayout | null>(null);
-  const previous = useRef(0),
-    current = useRef({ selected, offsets });
+    width = useStore((s) => s.width),
+    height = useStore((s) => s.height);
+  const store = useStoreApi();
+  const [target, setTarget] = useState<NodePosition>();
+  const box = useMemo(() => extent(layout, offsets), [layout, offsets]);
+  // Apply the change in pane width to the camera center. Resize events
+  // include the animated inspector opening and the phone rotating.
+  const size = useRef({ width, height });
   useEffect(() => {
-    current.current = { selected, offsets };
-  }, [selected, offsets]);
+    const before = size.current;
+    size.current = { width, height };
+    if (
+      target ||
+      !canvas ||
+      !large ||
+      !before.width ||
+      !before.height ||
+      !width ||
+      !height ||
+      applied.current !== layout
+    )
+      return;
+    const v = flow.getViewport();
+    const original = fitBounds(box, before.width, before.height);
+    const fitted =
+      Math.abs(v.zoom - original.zoom) < 1e-5 &&
+      Math.abs(v.x - original.x) < 2 &&
+      Math.abs(v.y - original.y) < 2;
+    if (width !== before.width || height !== before.height)
+      void flow.setViewport(
+        fitted
+          ? fitBounds(box, width, height)
+          : { ...v, x: v.x + (width - before.width) / 2, y: v.y + (height - before.height) / 2 },
+      );
+  }, [width, height, canvas, large, flow, box, layout, target]);
+  const applied = useRef<ComputedLayout | null>(null),
+    previous = useRef(0);
+  const current = useRef({ selected, offsets, box });
   useEffect(() => {
-    if (!canvas || !width || (layout === applied.current && request === previous.current)) return;
+    current.current = { selected, offsets, box };
+  }, [selected, offsets, box]);
+  function fit() {
+    if (large) void flow.setViewport(fitBounds(box, width, height), { duration: 0 });
+    else void flow.fitView({ padding: 0.16, duration: reduced ? 0 : 200 });
+  }
+  useEffect(() => {
+    if (
+      !canvas ||
+      !width ||
+      !height ||
+      (applied.current === layout && previous.current === request)
+    )
+      return;
     const timer = setTimeout(
       () => {
-        const { selected, offsets } = current.current;
+        const { selected, offsets, box } = current.current;
         const center = previous.current !== request && selected;
         previous.current = request;
         applied.current = layout;
         const pos = center && (offsets[center] ?? layout.positions[center]);
-        if (pos)
-          void flow.setCenter(pos.x + 118, pos.y + 44, {
+        if (pos) {
+          void flow.setCenter(pos.x + 118, pos.y + 38, {
             zoom: 1.05,
-            duration: reduced || flow.getNodes().length >= 100 ? 0 : 200,
+            duration: reduced || large ? 0 : 200,
           });
-        else {
-          // On phones open around the most connected file. Fit remains available for the whole map.
-          const nodes = flow.getNodes().filter((n) => n.type === "fileNode");
-          const phone = window.innerWidth < 768 && width < 560;
-          // An extremely long chain can collapse to a hairline at Fit scale.
-          // Open a usable neighborhood and keep the explicit Fit action intact.
-          const bounds = nodes.length >= 100 ? flow.getNodesBounds(nodes) : null;
-          const narrow =
-            bounds && (bounds.width > width * 5 || bounds.height > window.innerHeight * 4);
-          if ((phone || narrow) && nodes.length > 6) {
-            const scores = new Map<string, number>();
-            for (const edge of flow.getEdges()) {
-              for (const id of [edge.source, edge.target])
-                scores.set(id, (scores.get(id) ?? 0) + 1);
-            }
-            const hub = nodes.reduce((a, b) =>
-              (scores.get(b.id) ?? 0) > (scores.get(a.id) ?? 0) ? b : a,
-            );
-            void flow.setCenter(hub.position.x + 118, hub.position.y + 44, {
-              zoom: phone ? 0.64 : 0.72,
-              duration: reduced || flow.getNodes().length >= 100 ? 0 : 200,
-            });
-          } else
-            void flow.fitView({
-              padding: 0.12,
-              duration: reduced || flow.getNodes().length >= 100 ? 0 : 200,
-            });
+          return;
         }
+        if (large) {
+          void flow.setViewport(fitBounds(box, width, height));
+          return;
+        }
+        const nodes = flow.getNodes().filter((n) => n.type === "fileNode");
+        if (window.innerWidth < 768 && width < 560 && nodes.length > 6) {
+          const scores = new Map<string, number>();
+          for (const e of flow.getEdges())
+            for (const id of [e.source, e.target]) scores.set(id, (scores.get(id) ?? 0) + 1);
+          const hub = nodes.reduce((a, b) =>
+            (scores.get(b.id) ?? 0) > (scores.get(a.id) ?? 0) ? b : a,
+          );
+          void flow.setCenter(hub.position.x + 118, hub.position.y + 44, {
+            zoom: 0.64,
+            duration: reduced ? 0 : 200,
+          });
+        } else
+          void flow.fitView({ padding: 0.12, duration: reduced || nodes.length >= 100 ? 0 : 200 });
       },
-      !reduced && request !== previous.current ? 85 : 55,
+      large ? 0 : !reduced && request !== previous.current ? 85 : 55,
     );
     return () => clearTimeout(timer);
-  }, [layout, request, canvas, width, reduced, flow]);
+  }, [layout, request, canvas, width, height, reduced, large, flow]);
+  // One animation owns the camera during selection. Read the current pane
+  // size on every frame so an opening inspector cannot interrupt the zoom.
+  useEffect(() => {
+    if (!target || !large || !canvas) return;
+    const before = flow.getViewport();
+    const start = performance.now();
+    const { x, y } = target;
+    const initial = store.getState();
+    const originX = (initial.width / 2 - before.x) / before.zoom;
+    const originY = (initial.height / 2 - before.y) / before.zoom;
+    let frame = 0;
+    function tick(now: number) {
+      const { width, height } = store.getState();
+      const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / 220));
+      const f = 1 - (1 - t) ** 3;
+      const zoom = before.zoom * (0.87 / before.zoom) ** f;
+      // Interpolate screen coordinates to avoid a long sideways sweep
+      // when the selected file is near the edge of the overview.
+      const dx = (x + 118 - originX) * before.zoom * (1 - f);
+      const dy = (y + 32 - originY) * before.zoom * (1 - f);
+      void flow.setViewport({
+        x: width / 2 + dx - (x + 118) * zoom,
+        y: height / 2 + dy - (y + 32) * zoom,
+        zoom,
+      });
+      if (t === 1) setTarget(undefined);
+      else frame = requestAnimationFrame(tick);
+    }
+    const cancel = () => setTarget(undefined);
+    const el = initial.domNode;
+    el?.addEventListener("pointerdown", cancel);
+    el?.addEventListener("wheel", cancel);
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      el?.removeEventListener("pointerdown", cancel);
+      el?.removeEventListener("wheel", cancel);
+    };
+  }, [target, large, canvas, flow, store, reduced]);
+  useEffect(() => setTarget(undefined), [layout, canvas]);
+  return { box, fit, locate: setTarget };
 }

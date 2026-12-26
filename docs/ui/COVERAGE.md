@@ -1,5 +1,7 @@
 # UI compatibility ledger
 
+Major-1 adds [large map navigation, shared branches and settings access](../release/MAJOR_1_REPORT.md). See `tests/browser/phasemajor1.py`.
+
 UI 7 adds [card routing, navigation, opening sequence and release checks](../release/UI_07_REPORT.md). See `tests/browser/phaseui07.py` and `tests/release/site_audit.py`.
 
 UI 6 adds [review, safe recovery, animation and export scope](REVIEW.md). Run `tests/browser/phaseui06.py` for live streaming, movement, file selection, keyboard and mobile checks.

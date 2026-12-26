@@ -17,7 +17,7 @@ export function bounds({ positions, clusters }: ComputedLayout, files: FileNode[
   }
   for (const file of files) add(positions[file.id], w, h);
   for (const c of clusters) add(c, c.width, c.height);
-  const width = right - left + 96,
-    height = bottom - top + 96;
-  return { width, height, viewBox: [left - 48, top - 56, width, height].join(" ") };
+  const width = right - left + 144,
+    height = bottom - top + 144;
+  return { width, height, viewBox: [left - 72, top - 72, width, height].join(" ") };
 }

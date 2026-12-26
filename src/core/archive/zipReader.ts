@@ -1,5 +1,5 @@
 import { archiveFailure, inspectZip } from "./zipDirectory";
-import { readZipMember } from "./readZipMember";
+import { memberWindow } from "./memberWindow";
 import type {
   AnalysisOptions,
   AnalysisProgressEvent,
@@ -73,6 +73,8 @@ export async function extractZipArchive(
   const totalDiscoveredEntries = members.filter((member) => !member.directory).length;
   const commonPrefix = detectCommonRootPrefix(validRawEntries.map((item) => item.path));
   const files: ExtractedRawFile[] = [];
+  const read = memberWindow(rawArchiveBytes, validRawEntries, options, signal);
+  const decoder = new TextDecoder("utf-8", { fatal: false });
   let processedIndex = 0;
 
   onProgress?.({
@@ -141,7 +143,7 @@ export async function extractZipArchive(
       continue;
     }
 
-    const bytes = await readZipMember(rawArchiveBytes, item, signal);
+    const bytes = await read(processedIndex - 1, options.maxFileCount - files.length);
     if (hasBinaryNullBytes(bytes)) {
       excludedEntries.push({
         path: relativePath,
@@ -151,7 +153,6 @@ export async function extractZipArchive(
       continue;
     }
 
-    const decoder = new TextDecoder("utf-8", { fatal: false });
     const text = decoder.decode(bytes);
     files.push({
       path: relativePath,

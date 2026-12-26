@@ -17,16 +17,16 @@ it("handles empty selection and enforces bounds before layout", async () => {
   expect(() =>
     generateStandaloneSvg("", Array(svgLimits.files + 1).fill(g.nodes[0]), [], "radial"),
   ).toThrow(/limit/);
-  expect(() => generateStandaloneSvg("", g.nodes, Array(3601).fill(g.edges[0]), "tree")).toThrow(
-    /limit/,
-  );
+  expect(() =>
+    generateStandaloneSvg("", g.nodes, Array(svgLimits.edges + 1).fill(g.edges[0]), "tree"),
+  ).toThrow(/limit/);
   expect(() => generateStandaloneSvg("", g.nodes.slice(0, 1), g.edges, "tree")).toThrow(/endpoint/);
-  const files = Array.from({ length: 1200 }, (_, i) => ({
+  const files = Array.from({ length: svgLimits.files }, (_, i) => ({
     ...g.nodes[0],
     id: "f" + i,
     path: "f" + i,
   }));
   const out = generateStandaloneSvg("Large", files, [], "circular");
-  expect(out.match(/<g transform=/g)).toHaveLength(1200);
+  expect(out.match(/<g transform=/g)).toHaveLength(svgLimits.files);
   expect(out).not.toMatch(/NaN|Infinity/);
 });

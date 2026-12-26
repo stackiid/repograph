@@ -1,6 +1,10 @@
 # Changelog
 
 All notable changes to RepoGraph are documented in this file.
+## Major-1 - 20 December 2026
+
+Fit large projects to the canvas, plan connections in a worker and reuse the overview during navigation. Draw one outgoing stem with marked branches and separate arrival ports. Add direct access to Settings below Health, page long file tables and extend SVG and PNG capacity. See [Major-1](docs/release/MAJOR_1_REPORT.md).
+
 ## UI Phase 7 - 20 December 2026
 
 Route connections around file cards on the canvas and in reports. Add directional pan controls and a five-second introduction for ZIP, public repository and saved openings. Extend public privacy disclosures, disabled consent integration, link checks, release screening and rollback guidance. See [Phase 7](docs/release/UI_07_REPORT.md).

@@ -1,3 +1,4 @@
+import { svgLimits } from "../../core/export/limits";
 import { expect, it } from "vitest";
 import { project } from "../languages/project";
 import { planPoster } from "../../core/export/png/poster";
@@ -87,8 +88,12 @@ it("supports empty selection and rejects inconsistent or oversized selections", 
   const empty = { graph, files: [], edges: [], style: standard, layout: "directory" as const };
   expect(planPoster(empty).svg(date)).toContain("Empty graph selection");
   expect(() => planPoster({ ...empty, edges: graph.edges })).toThrow(/links/);
-  expect(() => planPoster({ ...empty, files: Array(1201).fill(graph.nodes[0]) })).toThrow(/limit/);
-  expect(() => planPoster({ ...empty, edges: Array(3601).fill(graph.edges[0]) })).toThrow(/limit/);
+  expect(() =>
+    planPoster({ ...empty, files: Array(svgLimits.files + 1).fill(graph.nodes[0]) }),
+  ).toThrow(/limit/);
+  expect(() =>
+    planPoster({ ...empty, edges: Array(svgLimits.edges + 1).fill(graph.edges[0]) }),
+  ).toThrow(/limit/);
   expect(() => planPoster({ ...empty, style: { ...standard, width: Infinity } })).toThrow(/width/);
 });
 it("wraps long flows and separates isolates without dropping a file or mutating the graph", async () => {

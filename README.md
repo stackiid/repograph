@@ -1,5 +1,15 @@
 # RepoGraph
 
+## Major-1
+
+Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and `npm run dev` with Node 24. Choose **Reveal my code map**, import a project and select any file in the fitted overview. Use **Fit** to return. The gear below Health opens the full settings dialog.
+
+- [Large projects, connection routing, settings and limits](docs/release/MAJOR_1_REPORT.md)
+- [Changes from UI Phase 7](docs/release/CHANGES_MAJOR_1.md)
+- [Verification setup](docs/testing/FINAL_ACCEPTANCE.md)
+
+Private review build. The earlier entries below are historical.
+
 ## UI Phase 7
 
 This is a private review build. Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` followed by `npm run dev`. Open Home, choose **Reveal my code map** and import a ZIP. After analysis, watch the five-second introduction. Open **Pan graph** beside the wand, then use the arrow buttons or your keyboard. Select a file to trace its direct relationships. **Fit** restores the full map. Use Table to navigate a large project by filename.

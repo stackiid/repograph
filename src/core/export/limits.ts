@@ -1,6 +1,6 @@
 export const MiB = 1024 * 1024;
 export const maxDownloadBytes = 64 * MiB;
-export const svgLimits = { files: 1200, edges: 3600, bytes: 6 * MiB };
+export const svgLimits = { files: 2500, edges: 9000, bytes: 6 * MiB };
 export function boundedText(content: string, max: number, format: string) {
   if (content.length > max || new Blob([content]).size > max)
     throw new Error(
