@@ -1,0 +1,53 @@
+# Build, distribution and rollback
+
+Major-3 is a private review build. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
+
+## Build outputs
+
+| Path | Required content |
+|---|---|
+| `dist/index.html` | Public Home document and the link to Import |
+| `dist/coverage/index.html` | Self-contained catalog with language and framework evidence |
+| `dist/import/index.html` | Bundled React importer and workspace with embedded application code, workers and notices |
+| `dist/404.html` and page directories | Static public routes, including policy drafts and simulated Contact |
+| `dist/assets`, `dist/notices` and favicons | Local fonts, social image, mark and redistribution notices |
+| `dist/sitemap.xml` and `dist/robots.txt` | Discovery for indexable public routes |
+| `dist/build-manifest.json` and `dist/repograph-sw.js` | Build file hashes and worker bound to the exact launch documents |
+
+`review-dist` is generated separately for UI verification. It contains additional test material. Keep it out of the production artifact. The source package also excludes dependency directories, cache folders, compiled outputs and private logs.
+
+## Prepare a candidate
+
+1. Review the change list, source rights and [dependency declarations](THIRD_PARTY_NOTICES.md). Confirm the intentionally changed paths before updating any generated records.
+2. Follow the [full environment procedure](TESTING.md). Run verification, release browser checks and the benchmark. Record browser versions, warnings, failed or skipped checks and the baseline used for upgrades.
+3. Inspect the [manifest allowlist](../tests/release/archive.py). The path inventory stores the number and SHA-256 of sorted relative file names joined by a single LF without a trailing LF. If a path was intentionally added, removed or renamed, run the command below from the root and review the result. The path digest detects membership changes. The final archive comparison checks file bytes independently.
+4. Use a new ZIP path. The packager refuses to replace an existing archive. Keep candidate checksums outside the package to avoid a self-reference.
+
+```sh
+python -B tests/release/update_paths.py
+npm run check:docs
+npm run package:source -- ../RepoGraph_Major_3.zip
+python -B tests/verify_release.py ../RepoGraph_Major_3.zip
+```
+
+Run the path update only for reviewed membership changes. For normal verification skip that first command. Extract the final ZIP to a clean directory and repeat the checks with the same lock. Repack under another name and compare the bytes. The top-level folder inside a source archive is `RepoGraph`.
+
+## Local site review
+
+Run `npm run build` and `npm run preview`. Check Home, Guide, Coverage, Import and an unknown path under the hosting prefix. Verify mobile navigation, a local archive, source evidence, an export and a saved project. Inspect the page title, canonical path, preview metadata and discoverability. Verify the worker digests against the matching HTML.
+
+For a portable preview include the complete contents of `dist` under a single folder. Extract before opening Home. File-based viewing supports the included page links. Service worker checks require a supported secure HTTP origin. Never include reviewer sessions, real project data, private screenshots or test logs in the public artifact.
+
+## Publication gate
+
+The [workflow](../.github/workflows/deploy.yml) verifies pushes and pull requests targeting `main` and allows manual dispatch. Both Pages upload and deployment require manual dispatch on `main` with the repository variable `REPOGRAPH_PUBLIC_RELEASE` set to `approved`. A passing review alone leaves publication pending.
+
+The configured site base is `https://stackiid.github.io/repograph/`. The static host owns HTTPS and redirects. Verify host-side settings before launch. A domain change requires a review of canonical links, nested routes, service worker scope, origin storage, tests and discovery files. Draft policy pages, contact delivery and analytics have independent approval requirements. Keep simulated delivery and analytics off until separately approved.
+
+## Recovery
+
+- Keep a complete previous source ZIP, lockfile, static output and manifest. Verify saved projects against a separate browser profile before changing any deployment.
+- Restore a matching full build after a failed deployment. Mixing an old HTML document and a new worker can prevent cache installation.
+- Test warm and cold navigation. An existing installation can continue using its last verified copy. Use the app's offline repair controls as appropriate.
+- Back up workspaces before clearing data or downgrading. Test schema compatibility independently of the site files. A rollback cannot recover deleted local source.
+- Record the decision, affected version, evidence and outcome in the release history.

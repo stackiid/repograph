@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, renameSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { buildSync, transformSync } from "esbuild";
@@ -6,6 +6,7 @@ import { buildSync, transformSync } from "esbuild";
 import { stageEntry } from "./entry.mjs";
 import { layout } from "./shared/layout.mjs";
 import { assets, entries, fileFor, identity, pathFor, drafts } from "./settings.mjs";
+import coverage from "./catalog/page.mjs";
 import home from "./pages/home.mjs";
 import guide from "./pages/guide.mjs";
 import about from "./pages/about.mjs";
@@ -17,6 +18,7 @@ import terms from "./pages/terms.mjs";
 import permissions from "./pages/permissions.mjs";
 import missing from "./pages/missing.mjs";
 const pages = {
+  coverage,
   home,
   guide,
   about,
@@ -29,6 +31,10 @@ const pages = {
   missing,
 };
 const read = (file) => readFileSync(file, "utf8");
+// Apply the project's punctuation convention to distributed notice text.
+export function readAsset(file) {
+  return file.endsWith(".txt") ? read(file).replaceAll("\u2014", "-") : readFileSync(file);
+}
 const data = (file) => readFileSync(file).toString("base64");
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export function script(file) {
@@ -54,12 +60,13 @@ export function common() {
     touch: "data:image/png;base64," + data(assets["assets/apple-touch-icon.png"]),
     theme: script("shared/theme"),
     behavior: script("shared/boot"),
+    filter: script("catalog/filter"),
     contact: script("contact/form"),
     icon: "data:image/svg+xml;base64," + data(assets["favicon.svg"]),
     css: css + read("site/styles/base.css") + read("site/styles/choices.css"),
     notices: Object.entries(assets)
       .filter(([k]) => k.startsWith("notices/"))
-      .map(([, file]) => read(file))
+      .map(([, file]) => readAsset(file))
       .join("\n")
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;"),
@@ -67,11 +74,13 @@ export function common() {
 }
 export function render(key, bundle) {
   const styles =
-    key === "home"
-      ? ["home", "discovery"]
-      : key === "contact"
-        ? ["article", "contact"]
-        : ["article"];
+    key === "coverage"
+      ? ["coverage"]
+      : key === "home"
+        ? ["home", "discovery"]
+        : key === "contact"
+          ? ["article", "contact"]
+          : ["article"];
   const css = transformSync(
     bundle.css + styles.map((n) => read("site/styles/" + n + ".css")).join("\n"),
     { loader: "css", minify: true, target: "es2020" },
@@ -91,7 +100,7 @@ export function generate(dir) {
   }
   for (const [name, path] of Object.entries(assets)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
-    copyFileSync(path, join(dir, name));
+    out(name, readAsset(path));
   }
   const urls = Object.keys(entries)
     .filter((key) => key !== "missing" && !drafts.has(key))

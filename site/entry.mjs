@@ -6,7 +6,8 @@ export function stageEntry(html, navigate, dev = false) {
   const j = dev ? i : html.indexOf("</head>", i);
   const root = '<div id="root"></div>';
   if (i < 0 || j < i || !html.includes(root)) throw Error("Missing application bootstrap");
-  const payload = html.slice(i, j);
+  // Keep HTML entity decoding exact in the embedded parser. Only the JS spelling changes.
+  const payload = html.slice(i, j).replaceAll("\u2014", "\\u2014");
   const shell = `${departure}<script>${navigate}</script><div id="root"><section id="rg-start">
  <div id="rg-wait" class="rg-curtain" role="status">${loader}<strong>RepoGraph</strong><p>Opening Import</p><div hidden><a href="./index.html">Retry</a> <a href="../index.html">Return Home</a></div>
  <noscript>Enable JavaScript to analyze a project. <a href="../index.html">Return Home</a></noscript></div></section>

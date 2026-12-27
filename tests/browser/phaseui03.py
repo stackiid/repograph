@@ -13,7 +13,7 @@ from phase01 import ROOT, ThreadingHTTPServer, sync_playwright, upload, expect, 
 from phase07 import ReleaseHandler
 from phaseui01 import WIDTHS, button
 
-PAGES = ["", "guide/", "how-it-works/", "story/", "about/", "contact/",
+PAGES = ["", "guide/", "coverage/", "how-it-works/", "story/", "about/", "contact/",
          "terms/", "permissions/", "privacy/", "unknown/old/path"]
 
 
@@ -79,6 +79,10 @@ def public(browser, url, scan):
                     item.press("Enter")
                     expect(item.locator("..").locator("p")).to_be_visible()
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            expect(p.locator('#main-navigation a[href$="coverage/"]')).to_have_count(1)
+            expect(p.locator('footer a[href$="coverage/"]')).to_have_count(1)
+            if route == "coverage/":
+                check_reference(p)
             if scan:
                 axe(p, mode+" "+(route or "home"))
             assert not p.evaluate("window.reads"), (full, p.evaluate("window.reads"))
@@ -97,6 +101,29 @@ def public(browser, url, scan):
                 assert p.request.get(dest).ok
         p.close()
     print("PASS both themes, navigation, isolation and responsive crawl",url, len(seen), sorted(external),flush=True)
+
+
+def check_reference(p):
+    field=p.get_by_role("textbox",name="Search coverage")
+    profiles=p.locator("#languages tbody tr")
+    expect(profiles).to_have_count(70)
+    expect(p.locator("#frameworks tbody tr")).to_have_count(10)
+    expect(p.locator("#formats tbody tr")).to_have_count(6)
+    assert len(set(profiles.locator("b").evaluate_all("els=>els.map(e=>e.innerHTML)")))==70
+    for term, count, token in [(".v",2,"lang:verilog"),(".h",3,"lang:cpp"),("CMakeLists.txt",1,"lang:cmake"),
+                               ("App.tsx",1,"lang:typescript"),("lang:python",1,"lang:python"),("Gemfile",1,"lang:ruby")]:
+        field.fill(term)
+        expect(p.locator("tbody tr:visible")).to_have_count(count)
+        expect(p.get_by_text(token,exact=True)).to_be_visible()
+    field.press("Escape")
+    p.locator('[data-scope="frameworks"]').click()
+    field.fill("configureStore")
+    expect(p.locator("tbody tr:visible")).to_have_count(1)
+    expect(p.locator("tbody tr:visible")).to_contain_text("Redux Toolkit")
+    field.fill("xyzzy")
+    p.locator("#reset").click()
+    expect(field).to_be_focused()
+    expect(p.locator("tbody tr:visible")).to_have_count(86)
 
 
 def contact(browser, url, scan):

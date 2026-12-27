@@ -11,7 +11,7 @@ import { findFormats } from "./formatGuideIndex";
 export function FormatGuide() {
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
-  const matches = findFormats(term);
+  const matches = findFormats(query);
   return (
     <div className="format-guide">
       <h3>

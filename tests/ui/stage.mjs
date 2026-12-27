@@ -21,7 +21,7 @@ const notices = [
   read(fonts + "inter-OFL.txt"),
   read(fonts + "jetbrains-mono-OFL.txt"),
   read("src/shared/brand/assets/Apache-2.0.txt"),
-  read("node_modules/@fortawesome/free-solid-svg-icons/LICENSE.txt"),
+  read("dist/notices/fontawesome.txt"),
 ]
   .join("\n")
   .replaceAll("<", "&lt;");

@@ -44,7 +44,7 @@ for (const [button, panel] of [
     }
   });
 }
-const narrow = matchMedia("(max-width: 800px)");
+const narrow = matchMedia("(max-width: 960px)");
 narrow.addEventListener("change", () => expand(trigger, false));
 // A nested 404 uses a deployment base. Keep its skip link on this document.
 if (document.body.dataset.page === "missing") {

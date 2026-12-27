@@ -1,15 +1,38 @@
-# Handling private projects
+# Security and responsible reporting
 
-Local imports run in the browser. Limit the archive to necessary files, omit credentials and use Strict Local-Only Mode to disable public imports. Saved workspaces can contain full source. Use a trusted browser profile and static host. Browser storage is not an encrypted vault. Review JSON, text and diagrams before sharing. Credential pattern matches are incomplete and can include examples.
+## Report privately
 
-For a suspected issue, use a private channel to the maintainers. Supply browser and version, the failing stage, a minimal synthetic reproduction and the unexpected behavior. Omit real project files, access tokens, raw snapshots and personal paths. The supplied repository lists no dedicated reporting address.
+Email [Ubaid Ahmad](mailto:iubaidahmad303@gmail.com) with a brief description of the affected release and the unexpected behavior. Use a subject such as `RepoGraph security report`. The Contact form in the review build simulates delivery. Do not send sensitive findings through a public issue, the simulated form or a public pull request.
 
-See [input validation, storage, network and limits](docs/architecture/SECURITY_AND_PRIVACY.md).
+Include the browser and operating system, how the build was opened, the import type, a minimal synthetic reproduction, expected behavior, actual behavior and what information might be affected. Specify whether the behavior requires a saved workspace, a connection or a particular setting. Ask for an appropriate private transfer method before sending additional material.
 
-Strict mode also blocks external links and manual offline downloads. Browser checks for an installed offline worker can still reach the static host. Clear its cache to unregister it. Prefer the reviewed diagnostics JSON for support. It contains aggregate counts, timings, capability flags and error categories. Review even those details before sharing them.
+Leave out credentials, live tokens, proprietary repositories, browser storage dumps, private paths, original screenshots and unsanitized diagnostics. If you exposed a real secret, revoke or rotate it with its provider. Deleting a saved project cannot invalidate a credential.
 
-Scanner exclusions affect the next analysis across projects. The parser processes a masked copy of scanned files. False matches can alter static evidence. Disabled, excluded or undetected cases may leave sensitive metadata. Remove credentials at the source. See the [dependency inventory and review policy](docs/dependencies/REVIEW.md).
+## Before analyzing a repository
 
-Build-time extensions are reviewed, privileged code. Avoid remote modules and runtime loading. Treat profile JSON and downloaded Markdown as private. Journal entries stay out of project, diagnostics and view downloads. A separate entry export can include paths, view names and private text. The [privacy guide](docs/architecture/SECURITY_AND_PRIVACY.md) covers removal and browser storage.
+- Use a build and browser profile you trust. The application and other scripts on the same origin can have access to origin storage. Host sensitive sessions on an isolated origin.
+- Prepare a ZIP without credentials, dependency trees or generated artifacts. Only analyze material you are authorized to inspect.
+- Use **Strict Local-Only Mode** to turn off public imports. For disconnected review, extract the static preview and disable network access independently. Normal page navigation, an installed worker and browser extensions have their own network behavior.
+- Keep default limits unless you have measured the need for higher values. A valid compressed archive can still exhaust browser resources.
 
-A valid graph shape cannot authenticate an export. The importer checks relationships against their evidence before migration. Recover a rejected record from trusted source or a known good export. If another tab changed a saved project, export unsaved work privately and review the latest copy before replacing it. See [current limitations](docs/release/KNOWN_LIMITATIONS.md).
+## What the implementation checks
+
+The ZIP reader validates paths, sizes, supported compression, structural metadata and checksums for read content. The analyzer uses data and syntax from the repository. It does not install dependencies or execute the supplied program. Snapshot readers validate versions, references and evidence relationships. Structural validation cannot establish the author's identity or the truth of a graph.
+
+The local pattern scanner recognizes selected credential shapes. False matches can affect analysis. Exclusions, unsupported formats and unknown patterns can leave sensitive text undetected. A masked preview does not remove the original retained text from a source-bearing save or download.
+
+## Storage and disclosure
+
+| Surface | Review before sharing or leaving a device |
+|---|---|
+| Save and recovery | IndexedDB can hold complete source. Use the project controls to remove copies and inspect other profiles or backups. |
+| JSON and .repograph | Source inclusion is a one-time choice. Even the default export can reveal symbols, internal paths, framework names and policies. |
+| Images and reports | Filenames, identifiers, timestamps, annotations and project names can disclose context. |
+| Decisions and profiles | Notes and paths can be private. Check dedicated exports separately. |
+| Support diagnostics | Prefer the allowlisted summary over a storage dump. Inspect its counts, timings and categories before sending. |
+
+## Maintain a safe build
+
+Review changes to the [dependency inventory](docs/DEPENDENCIES.md), importer, network allowlist, validators, workers, offline scope and rendering paths. Keep production secrets out of client files, build variables and URLs. Register only reviewed local extensions. Use synthetic fixtures for validation, output escaping and storage failure tests.
+
+For an incident, preserve a minimal private reproduction, stop sharing affected artifacts and verify the fix against the same scenario. Check the [data boundaries](docs/PRIVACY_AND_STORAGE.md), [test procedure](docs/TESTING.md) and [release recovery steps](docs/RELEASE.md). The project has no published guaranteed patch window.

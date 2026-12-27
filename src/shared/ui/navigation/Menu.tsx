@@ -2,7 +2,8 @@ import { type ReactNode, useCallback, useId, useLayoutEffect, useRef, useState }
 import { Button } from "../controls/Button";
 import { useFloating } from "../overlays/useFloating";
 
-type Action = { label: string; disabled?: boolean; run: () => void };
+import { Link } from "../controls/Link";
+type Action = { label: string; disabled?: boolean } & ({ run: () => void } | { href: string });
 export function Menu({ label, items, icon }: { icon?: ReactNode; label: string; items: Action[] }) {
   const anchor = useRef<HTMLButtonElement>(null),
     layer = useRef<HTMLDivElement>(null),
@@ -10,7 +11,7 @@ export function Menu({ label, items, icon }: { icon?: ReactNode; label: string; 
   const [open, show] = useState(false);
   const close = useCallback(() => show(false), []);
   const enabled = () =>
-    Array.from(layer.current?.querySelectorAll<HTMLButtonElement>("button:enabled") ?? []);
+    Array.from(layer.current?.querySelectorAll<HTMLElement>("button:enabled, a[href]") ?? []);
   useFloating(anchor, layer, open, close);
   useLayoutEffect(() => {
     if (open) enabled()[0]?.focus({ preventScroll: true });
@@ -74,21 +75,42 @@ export function Menu({ label, items, icon }: { icon?: ReactNode; label: string; 
             }
           }}
         >
-          {items.map((item) => (
-            <Button
-              variant="menu"
-              tabIndex={-1}
-              role="menuitem"
-              disabled={item.disabled}
-              key={item.label}
-              onClick={() => {
-                back();
-                item.run();
-              }}
-            >
-              {item.label}
-            </Button>
-          ))}
+          {items.map((item) =>
+            "href" in item ? (
+              <Link
+                key={item.label}
+                role="menuitem"
+                data-button="menu"
+                target="_blank"
+                tabIndex={-1}
+                href={item.disabled ? undefined : item.href}
+                aria-disabled={item.disabled || undefined}
+                onClick={back}
+                onKeyDown={(event) => {
+                  if (event.key === " ") {
+                    event.preventDefault();
+                    event.currentTarget.click();
+                  }
+                }}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <Button
+                variant="menu"
+                tabIndex={-1}
+                role="menuitem"
+                disabled={item.disabled}
+                key={item.label}
+                onClick={() => {
+                  back();
+                  item.run();
+                }}
+              >
+                {item.label}
+              </Button>
+            ),
+          )}
         </div>
       )}
     </>

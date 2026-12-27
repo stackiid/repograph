@@ -2,7 +2,11 @@ import { entries, identity, pathFor, drafts } from "../settings.mjs";
 import { curtainCSS, arrival, departure } from "./loading.mjs";
 import { header } from "./header.mjs";
 import { footer } from "./footer.mjs";
-export function layout(key, content, { css, icon, theme, behavior, contact, notices, touch }) {
+export function layout(
+  key,
+  content,
+  { css, icon, theme, behavior, filter, contact, notices, touch },
+) {
   const [title, summary] = entries[key];
   const base = key === "home" || key === "missing" ? "./" : "../";
   const link = (dest) => base + pathFor(dest);
@@ -33,5 +37,5 @@ export function layout(key, content, { css, icon, theme, behavior, contact, noti
  <script>${theme}</script><style>${curtainCSS}</style>
  </head><body data-page="${key}">${arrival}<style>${css}</style>${header(key, link)}
  <main id="main" tabindex="-1">${content(link)}</main>${departure}${footer(link)}<template>${notices}</template>
- <script>${behavior}</script>${key === "contact" ? `<script>${contact}</script>` : ""}</body></html>`;
+ <script>${behavior}</script>${key === "coverage" ? `<script>${filter}</script>` : ""}${key === "contact" ? `<script>${contact}</script>` : ""}</body></html>`;
 }

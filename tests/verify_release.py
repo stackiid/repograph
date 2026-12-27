@@ -2,7 +2,6 @@
 import argparse
 from hashlib import sha256
 import json
-import re
 from pathlib import Path
 
 from release.archive import ASSETS, ROOT, manifest, package, verify_zip
@@ -20,42 +19,40 @@ def verify_docs():
     print("PASS reviewed asset manifest and digests")
     check_registry(ROOT, files)
     check_links(ROOT, files)
-    for key in ("docs/release/MAJOR_2_2_REPORT.md","src/test/languages/major22.test.ts","src/test/languages/major22-ui.test.tsx","src/test/languages/major22-performance.test.ts","tests/browser/language_projects.py","docs/release/MAJOR_2_1_REPORT.md","src/test/languages/major21.test.ts","src/core/languages/catalog.ts","src/shared/ui/LanguageIcon.tsx","tests/browser/phasemajor2.py","docs/release/MAJOR_2_REPORT.md","docs/release/MAJOR_1_REPORT.md","src/features/graph-explorer/scale/MapLayer.tsx",
+    for key in ("src/test/languages/major22.test.ts","src/test/languages/major22-ui.test.tsx","src/test/languages/major22-performance.test.ts","tests/browser/language_projects.py","src/test/languages/major21.test.ts","src/core/languages/catalog.ts","src/shared/ui/LanguageIcon.tsx","tests/browser/phasemajor2.py","src/features/graph-explorer/scale/MapLayer.tsx",
                 "src/workers/lanes.worker.ts","tests/browser/phasemajor1.py","tests/browser/scale_map.py",
-                "src/core/graph/routing/pipelines.ts","docs/release/UI_07_REPORT.md","docs/release/DEPLOY_UI_07.md","docs/release/CHANGES_UI_07.md","tests/browser/phaseui07.py","tests/browser/map_fixture.py","tests/release/site_audit.py","src/core/graph/routing/route.ts","src/features/graph-explorer/PanPad.tsx","src/features/graph-explorer/motion/GraphCountdown.tsx","site/consent/choices.ts","docs/ui/REVIEW.md","docs/release/UI_06_REPORT.md",
-                "tests/browser/phaseui06.py","tests/browser/phase10_upgrade.py",
+                "src/core/graph/routing/pipelines.ts","tests/browser/phaseui07.py","tests/browser/map_fixture.py","tests/release/site_audit.py","src/core/graph/routing/route.ts","src/features/graph-explorer/PanPad.tsx","src/features/graph-explorer/motion/GraphCountdown.tsx","site/consent/choices.ts","tests/browser/phaseui06.py","tests/browser/phase10_upgrade.py",
                 "src/features/export/png/ScopePicker.tsx","src/features/export/png/scope.ts",
                 "src/features/graph-explorer/motion/SignalEdge.tsx",
                 "src/features/graph-explorer/motion/useReplay.ts",
                 "src/features/graph-explorer/motion/useSoftDrag.ts",
                 "src/features/insights/ReviewOverview.tsx","src/features/insights/ReviewRail.tsx",
                 "src/features/workspaces/ConflictRecovery.tsx","site/shared/curtain.css",
-                "docs/ui/WORKSPACE.md", "docs/release/UI_05_REPORT.md",
                 "tests/browser/phaseui05.py", "src/app/panes/SidePane.tsx",
                 "src/features/graph-explorer/tree/RepositoryTree.tsx",
                 "src/shared/ui/overlays/motion.ts", "src/shared/ui/feedback/GraphLoader.tsx",
                 "site/shared/transition.ts", "src/app/WorkspaceToolbar.tsx",
-                "docs/ui/GUIDED_IMPORT.md", "docs/release/UI_04_REPORT.md",
                 "tests/browser/phaseui04.py","tests/browser/import_network.py",
                 "src/features/project-import/SourceTabs.tsx","src/features/graph-explorer/ActivityRail.tsx",
                 "src/shared/theme/scrollbars.css","site/entry.mjs","site/build.mjs","site/settings.mjs", "tests/browser/phaseui03.py",
-                "docs/ui/PUBLIC_SITE.md","docs/release/UI_03_REPORT.md",
                 "src/features/source-viewer/syntax.ts","src/features/source-viewer/editor.css",
                 "tests/browser/phaseui02.py", "tests/ui/controls.mjs", "tests/ui/gallery.mjs",
-                "docs/ui/INTERACTIONS.md", "docs/release/UI_02_REPORT.md",
-                "tests/browser/phaseui01.py", "tests/ui/stage.mjs", "docs/ui/COVERAGE.md",
-                "docs/ui/ROUTES.md", "docs/ui/BRAND.md", "docs/release/UI_01_REPORT.md",
-                ".github/ISSUE_TEMPLATE/bug.md", ".github/ISSUE_TEMPLATE/proposal.md",
-                ".github/pull_request_template.md", ".github/workflows/deploy.yml",
+                "tests/browser/phaseui01.py", "tests/ui/stage.mjs", ".github/ISSUE_TEMPLATE/BUG.md", ".github/ISSUE_TEMPLATE/PROPOSAL.md",
+                ".github/PULL_REQUEST_TEMPLATE.md", ".github/workflows/deploy.yml",
                 "src/features/offline/shell.js", "tests/pages.mjs", "tests/lint.mjs",
                 "tests/dependencies.mjs", "tests/browser/phase08_benchmark.py",
                 "tests/browser/ci.py", "tests/browser/release_suite.py"):
         assert key in files, key
     for suite in [*(f"{n:02}" for n in range(1, 11)), "061"]:
         assert f"tests/browser/phase{suite}.py" in files
-    inventory = (ROOT / "docs/release/CHANGES_MAJOR_2_2.md").read_text(encoding="utf-8")
-    members = re.findall(r"^\| `([^`]+)` \| (?:Added|Changed|Preserved) \|$", inventory, re.M)
-    assert len(members) == len(files) and set(members) == files, files.symmetric_difference(members)
+    # Pin the exact path set without shipping repeated per-version path tables.
+    for key in ("site/catalog/records.ts", "site/catalog/page.mjs", "site/catalog/signals.mjs",
+                "site/catalog/filter.ts", "site/styles/coverage.css", "tests/release/catalog.py",
+                "src/shared/ui/languageGlyphs.ts","src/shared/brand/coverageURL.ts"):
+        assert key in files, key
+    listing = "\n".join(sorted(files)).encode()
+    recorded = json.loads((ROOT/"tests/release/paths.json").read_text())
+    assert recorded == {"files":len(files), "sha256":sha256(listing).hexdigest()}, "Review the source manifest change"
     print("PASS release inventory and required build, template and QA files")
 
 

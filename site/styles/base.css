@@ -352,7 +352,9 @@ footer {
     opacity: 0.3;
   }
 }
-@media (max-width: 800px) {
+.signature .reuse { font-size: .85rem; max-width: 16rem; }
+.signature .reuse a { display: inline; font-size: inherit; text-decoration: underline; }
+@media (max-width: 960px) {
   .toplinks {
     display: none;
   }

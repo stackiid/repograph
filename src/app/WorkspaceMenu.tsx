@@ -1,3 +1,4 @@
+import { coverageURL } from "@/shared/brand/coverageURL";
 import { Menu } from "@/shared/ui/navigation/Menu";
 import { Button } from "@/shared/ui/controls/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -36,6 +37,7 @@ export function WorkspaceMenu(p: Props) {
           label: "Switch to " + (p.theme === "dark" ? "light" : "dark") + " theme",
           run: p.toggleTheme,
         },
+        { label: "Coverage (new tab)", href: coverageURL() },
         ...(p.wide
           ? [{ label: "Reset pane layout", run: p.reset }]
           : Object.entries(layouts).map(([name, title]) => ({

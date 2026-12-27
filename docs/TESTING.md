@@ -1,0 +1,65 @@
+# Testing and verification
+
+Use an extracted source tree, Node 24 with npm 11, and Python 3.12 in an isolated environment. Run from RepoGraph on a Linux development host. The commands below match the checks before the Pages deployment job. Browser tools run only in test contexts. Choose a separate directory for their dependencies.
+
+```sh
+set -e
+npm run check:dependencies
+npm ci --legacy-peer-deps --ignore-scripts --no-audit
+npm ls --all
+python -m pip install playwright==1.62.0 pypdf==6.21.4 jsonschema==4.26.0 Pillow==13.0.0
+python -m playwright install --with-deps chromium
+qa="$(mktemp -d)"
+npm install --prefix "$qa" --ignore-scripts --no-audit --no-fund --save-exact axe-core@4.10.3 mermaid@11.17.2 marked@15.0.12 @guidepup/virtual-screen-reader@0.33.0
+node_modules/.bin/esbuild "$qa/node_modules/@guidepup/virtual-screen-reader" --bundle --format=iife --platform=browser --global-name=Guidepup --outfile="$qa/reader.js"
+export AXE_JS="$qa/node_modules/axe-core/axe.min.js"
+export RG_READER="$qa/reader.js"
+export MERMAID_JS="$qa/node_modules/mermaid/dist/mermaid.min.js"
+export MARKED_JS="$qa/node_modules/marked/lib/marked.umd.js"
+npm run ci
+npm run benchmark
+```
+
+If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path and skip browser installation. The install with system dependencies may require admin rights. For a prepared host the Playwright Chromium install alone is sufficient. Use normal Python assertions. The default runs suites sequentially. Optionally export `RG_QA_JOBS=3` to run three in parallel on a host with sufficient memory. Measure benchmarks separately.
+
+## What each command proves
+
+| Command | Check |
+|---|---|
+| `npm run check:dependencies` | Direct pins, sources, integrity metadata, install script and declared license policy against the lock |
+| `npm run typecheck` and `npm run lint` | Application and gallery TypeScript, then the repository's AST lint rules |
+| `npm test` | Vitest unit, integration, format, migration, resolver, graph and UI cases |
+| `npm run check:schema` | Drift between the graph contract and the structural schema |
+| `npm run check:architecture` | Local imports, layering and static cycles |
+| `npm run build` and `npm run check:pages` | Actual built routes, asset hashes, color pairs, shared controls, metadata, client screening and agreement with the language reference |
+| `npm run test:packaging` and `npm run check:docs` | Source allowlist, asset tests, command inventory, documentation names, local links, anchors, chart count and path membership |
+| `npm run verify` | All of the above in dependency order |
+| `npm run ci` | Verification, staged review and control gallery, README rendering, browser and automated accessibility checks |
+| `npm run benchmark` | Separate synthetic workloads at 20, 200 and 800 files. Run on an idle machine. |
+
+## Browser scope
+
+The [release runner](../tests/browser/release_suite.py) calls 20 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
+
+`npm run build:review` builds the site, stages a nested copy and prepares the component gallery. Use `npm run test:release` after staging to repeat browser checks without reinstalling. To test an upgrade from a real prior release, point `RG_UI_PREVIOUS` at its complete reviewed build directory. Unknown or mismatched digests fail the check. Without this value the suite uses its local compatibility fixture.
+
+Automated results are scoped to the tested environment. Check keyboard navigation, visible focus, contrast in both themes, large text, touch targets, reduced motion, actual screen-reader output and print previews on release devices. Synthetic project timings are regression checks. Capture device-specific results before making performance claims.
+
+## Manual checks
+
+1. Start with an empty browser profile. Visit Home at the root and under a nested prefix. Check the mobile menu, footer, unknown URL and keyboard skip link.
+2. Open Coverage. Check 70 ordered profiles and compare `.v`, `.h`, `BUILD`, `Gemfile`, `App.tsx` and `configureStore`. Filter to frameworks, enter an unknown value and reset. Confirm the clear action restores focus and that searching triggers no requests.
+3. Open Import. Tab from Home through Coverage to Limits and privacy. Check the independent tab on small and large screens. Turn on Strict Local-Only Mode and verify GitHub import is unavailable.
+4. Use Pulse Commerce. Select App.tsx, inspect its importer at line 3 and switch between Graph, Table and Source. Follow **More > Coverage**. Return to the same project and selection.
+5. Import a synthetic ZIP with a deliberately unresolved reference. Confirm that Diagnostics describes the uncertainty. Save, reopen, update with a complete new ZIP and recover from a stale save in another tab.
+6. Export a source-free JSON file, reopen it and inspect the source availability message. Separately check the one-time opt-in using synthetic files. Compare Entire and Selected part PNG previews. Review the PDF in the browser print dialog.
+7. In a supported secure browser, install the offline launch documents, simulate an offline reload, reconnect, repair and clear. Verify unrelated caches remain intact. Use the extracted preview to inspect every reference page offline.
+8. Exercise simulated Contact success and failures. Inspect requests and local storage. Keep real personal and project data out of the form.
+
+## Maintaining evidence
+
+- Refresh the command map with `python -B tests/ui/coverage.py --write` after changing a reviewed action or destination. Update the corresponding feature entry when ownership changes.
+- After a build, use `python -B tests/release/catalog.py --write` for an intentional change to the coverage matrix. Check the resulting diff against the adapter rules.
+- Before refreshing the release path digest, review every addition and removal. See [Release](RELEASE.md).
+- To compare a clean import against an update, place the previous and current archives beside the source folder and run `python -B tests/browser/archive_parity.py ../RepoGraph_Major_2.2.zip ../RepoGraph_Major_3.zip` after the current build. Use a previous approved archive only.
+- If a check fails, keep the failing fixture and the exact assertion. Reproduce the failure in isolation. Update a stale expected result only when the intended behavior has changed and the replacement still proves the original guarantee.

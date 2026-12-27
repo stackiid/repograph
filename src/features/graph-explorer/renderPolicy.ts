@@ -1,6 +1,6 @@
 import type { GraphFilterState, ProjectGraph } from "@/core/contracts/types";
 import type { Appearance } from "../settings/appearance";
-// See docs/testing/PERFORMANCE_BENCHMARKS.md for the repeatable renderer samples.
+// See docs/PERFORMANCE.md for the repeatable renderer samples.
 export function renderPolicy(n: number, e: number, a: Appearance) {
   const large = n >= 100 || e >= 160;
   return {

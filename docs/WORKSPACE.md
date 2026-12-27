@@ -1,0 +1,72 @@
+# RepoGraph workspace guide
+
+## Trace a change
+
+1. Open Import and choose **Try isolated demo**. Pulse Commerce starts on the map. On a phone, tap **Files**.
+2. In Explorer, expand **src** and hover or focus **App.tsx**. The graph highlights its direct connections. Press Enter or click to keep that file selected.
+3. In **Used by**, find **src/main.tsx**. Its import points to **App.tsx**. In the opposite direction, **Uses** lists the modules that App.tsx imports. The numbers count neighboring files. One neighbor may have several pieces of evidence.
+4. Open the import at line 3. Escape or Close returns to the same file evidence. For longer reading, choose **Source** above the canvas. The file stays selected when you switch to **Table** or **Graph**. A project saved without source can still show recorded evidence. Read the availability message if the text is missing.
+
+## Arrange the workspace
+
+- The desktop bar identifies the project, its mode and local save status. Layout, Jump, Save and Export stay in reach. Open **More** for additional commands, including Import Another and Reset pane layout. Ctrl K or Command K opens Jump when enabled. Saving a project stores a local copy in this browser.
+- Files, Search, Paths and Health share the left pane. The inspector opens when you select a file. Toggle either pane using the outer buttons. Drag a divider or focus it with Tab. Left and Right move it by 12 pixels, Shift increases the step to 40, Home and End move to the permitted limits, and Enter or a double click restores its default.
+- Each folder has its own disclosure. Up and Down move between rows, Right expands or enters a folder, Left closes it or goes to its parent, and Home and End jump to the first and last visible entries. Collapse folders changes the list. The adjacent grouping control changes the map. Typing a file filter reveals matches inside collapsed folders. Show more adds 150 files at a time. Indent guides stop growing at seven levels so a file name still fits. Full paths remain available in the row hint and inspector.
+- Hover and focus offer a temporary trace. Select a file to pin it. Use the inspector for evidence, focus depth, paths and source. Read the relationship type and evidence status before assuming a confirmed dependency. A missing or unsupported analysis can leave a file without recorded links.
+- Use Full screen graph to concentrate on the canvas. Escape restores the surrounding panels. Fit shows the visible graph. Center brings a selected node into view. Changing a graph layout or explicitly requesting a new view can move the camera. Changing reading surfaces preserves it.
+- Large projects open fitted to the graph. On phones, select a file to narrow your view. Use Files, Search, Inspect and More at the bottom. The map tools menu keeps Fit available. Browser Back closes the active sheet first. Within an evidence preview, use Close or Escape to return to the inspector. Table gives a structured way to browse the same files.
+
+
+## Follow a path
+
+Set the first file as A and the destination as B. If the dependency points the other way, reverse the endpoints. A path that exists only when you include inferred edges needs a closer source check. File and call paths answer different questions. Clear the focus and evidence filters before concluding that an intermediate file is absent.
+
+## Read a dense map
+
+Follow one stem from the right of an importer to its branches. A dot marks a split. Crossings without a dot are independent. The arrow points to the dependency. Select a file to emphasize related links and inspect the statements behind one pair. Use the arrows in the bottom navigation control to pan, Fit to recover the overview and the wand to replay file entry. Reduce motion from Settings if movement distracts from tracing.
+
+Choose **More > Coverage (new tab)** to look up a suffix, package or API while keeping the workspace open. The catalog contains public rules and examples. It receives no selected file, query or project identifier.
+
+## Search and keyboard use
+
+Open Jump with Ctrl K or Command K outside a typing field. Search by path, symbol or route. Try `lang:python` in Files, then clear it before switching languages. Use a command such as `/impact` in Jump. Escape returns focus to the opener. See the [command list](COMMANDS_AND_COVERAGE.md) for context and layout commands.
+
+The Settings gear below Health controls network access, archive limits, ignored folders, indexing, scanning, motion, theme, size, density, preferred layout and keyboard shortcuts. Display changes are immediate. Import limits affect subsequent analyses. The device theme applies until you choose an override.
+
+## Review findings
+
+Start with the Insights overview. Pick a change candidate, inspect its incoming chain and compare risky files with cycle evidence. An unresolved import can hide downstream consumers. Read the full context before modifying an API or removing a file. The [analysis guide](ANALYSIS.md) explains the formulas.
+
+## Save your place
+
+Save stores the project locally with available text. A view captures a perspective on the project. Before a destructive update or browser reset, export a portable snapshot and review the source switch. Keep the original repository separately. A screenshot, decision entry or named view cannot reconstruct source.
+
+## Control ownership
+
+New interactions use shared controls, links, dialogs and menus under `src/shared/ui`. The More menu supports arrow navigation, Home, End, Escape and links that open a separate tab. The [control inventory](../tests/ui/controls.mjs) counts feature consumers. Update it only after inspecting a real change to the call sites.
+
+## Profiles
+
+
+Under Insights, choose Profiles. Give a draft a unique name and set nonnegative integer ceilings. An empty folder selects the whole graph. A trailing slash restricts the profile to that exact project-relative directory prefix. For example, use src/ui/ and a maximum of five outgoing links. Six links raise a flag. Five do not.
+
+| Check | Evidence | Interpretation |
+|---|---|---|
+| Frontend | Number of indexed JSX sites per file | Includes unresolved indexed sites. The graph requires symbol indexing. |
+| Dependency | Per-file fan-out and optional cycle membership | Counts distinct resolved file links across the graph. A scoped file can point outside the selected folder. |
+| Maintainability | Line count and recorded branch decisions | Missing branch profiles are excluded. The panel reports coverage. |
+| Secret patterns | Existing candidates in selected scanner families | No additional scan. Exclusions, reporting limits and missed patterns remain possible. |
+
+Run profile evaluates the draft over the whole analysis independent of visual filters. Results sort by file ID, line and reason. Saving persists only the profile. Import accepts JSON as an unsaved draft. Export profile writes that draft after validation. Choose a saved preset to edit, rename or delete it. A stale revision or failed write leaves an error and permits exporting the draft. Reopen Profiles before retrying. Browser local storage is shared by tabs. Simultaneous writes cannot provide a transactional lock.
+
+## Decisions and notes
+
+Save the project explicitly before authoring entries. In Decisions choose the entry type and supply a title and Markdown. Use the optional module and view selectors to link, change or remove targets. A title, body, kind, path or view name can be searched. Link buttons open existing modules and named views. Renaming a view updates matching entries in the same transaction. Removing a view unlinks it while keeping the entry. A missing module after an update is marked and can be reassigned.
+
+The app keeps authored Markdown as text and never renders it as active HTML. A dedicated download exports one saved entry. Its title, timestamp and links are included. HTML, brackets and URL delimiters are escaped. Common headings, emphasis and lists remain readable. The file is for review and is not a lossless backup of the editor state. No source-derived decision or business intent is generated. Changing tabs discards unsaved drafts. Close and reopen after refreshing stale data. Export entries before deleting their project.
+
+## Design system
+
+Open Design system and select a candidate. The summary and counts use the complete graph. Reuse groups use symbol identity, even when several components share a display name. Consumers count distinct files, including the defining file if it uses the component. Site counts retain repeated calls in one file. JSX aliases and supported re-exports use the existing binding resolver. A matching framework finding adds supporting evidence. Inferred bindings can be incorrect when runtime dispatch, wrappers, lazy loading or framework conventions intervene.
+
+Unassigned JSX sites include unknown and indirect bindings. Other framework declarations appear separately. Template consumption outside JSX is unsupported. A declaration does not prove membership in an organization's design system. Inspect prop evidence reads explicit JSX attribute names at a specific line and column from available text. It never evaluates values. Spreads remain unknown. Additional syntax inspection is limited to 256 Ki characters per file and 40 names per site. Damaged syntax and missing source produce a reason. Reimport the original ZIP to recover source and index information.

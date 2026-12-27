@@ -1,27 +1,33 @@
 # Changelog
 
-All notable changes to RepoGraph are documented in this file.
+This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
+
+## Major-3 - 21 December 2026
+
+- Add a searchable Coverage page with 70 language profiles, 10 groups of framework and library signals and six other kinds of support. Share names, file patterns and language marks with Import. Link the page from public navigation, Import and the workspace.
+- Add explicit source-available terms for original materials, preserve existing rights and keep simulated Contact and disabled analytics.
+- Replace scattered phase inventories with 14 focused guides and six root documents. Keep feature IDs, acceptance criteria, commands, test references, schemas, historical measurements and bundled notices. Preserve the earlier documentation in a separate archive.
+- Check local links, section anchors, Markdown filenames, coverage searches, release contents and diagram rendering. Keep the existing project schema and storage model. Framework detection rules are unchanged.
 
 ## Major-2.2 - 21 December 2026
 
-Reach 70 programming languages with CoffeeScript, ReScript, PureScript, Racket, Raku, Standard ML, Starlark, CMake, GLSL and HLSL. Follow literal build inputs, module imports and supported JavaScript bindings. Search for build filenames and use language icons across the workspace. Keep partial parser caches under memory pressure and scan source lines incrementally. See [the coverage matrix and test commands](docs/release/MAJOR_2_2_REPORT.md).
+Reach 70 programming languages with CoffeeScript, ReScript, PureScript, Racket, Raku, Standard ML, Starlark, CMake, GLSL and HLSL. Follow literal build inputs, module imports and supported JavaScript bindings. Search for build filenames and use language icons across the workspace. Keep partial parser caches under memory pressure and scan source lines incrementally. See [the current language guide](docs/LANGUAGES.md).
 
 ## Major-2.1 - 21 December 2026
 
-Expand analysis to 60 languages, search the Import guide, recognize shared suffixes and trace local declared modules. Reuse parser adapters and index unique declaration owners. See [the coverage and verification notes](docs/release/MAJOR_2_1_REPORT.md).
+Expand analysis to 60 languages, search the Import guide, recognize shared suffixes and trace local declared modules. Reuse parser adapters and index unique declaration owners. See [the current language guide](docs/LANGUAGES.md).
 
 ## Major-2 - 20 December 2026
 
-Add 25 language profiles to the five existing programming language families. Map single and mixed projects through the same worker and cache. Show icons, filter by language, compare language counts and identify files in diagrams. Keep computed or ambiguous references separate from resolved edges. See the [Major-2 notes](docs/release/MAJOR_2_REPORT.md).
+Add 25 language profiles to the five existing programming language families. Map single and mixed projects through the same worker and cache. Show icons, filter by language, compare language counts and identify files in diagrams. Keep computed or ambiguous references separate from resolved edges. See [the current language guide](docs/LANGUAGES.md).
 
 ## Major-1 - 20 December 2026
 
-Fit large projects to the canvas, plan connections in a worker and reuse the overview during navigation. Draw one outgoing stem with marked branches and separate arrival ports. Add direct access to Settings below Health, page long file tables and extend SVG and PNG capacity. See [Major-1](docs/release/MAJOR_1_REPORT.md).
+Fit large projects to the canvas, plan connections in a worker and reuse the overview during navigation. Draw one outgoing stem with marked branches and separate arrival ports. Add direct access to Settings below Health, page long file tables and extend SVG and PNG capacity. See [performance and capacity](docs/PERFORMANCE.md).
 
 ## UI Phase 7 - 20 December 2026
 
-Route connections around file cards on the canvas and in reports. Add directional pan controls and a five-second introduction for ZIP, public repository and saved openings. Extend public privacy disclosures, disabled consent integration, link checks, release screening and rollback guidance. See [Phase 7](docs/release/UI_07_REPORT.md).
-
+Route connections around file cards on the canvas and in reports. Add directional pan controls and a five-second introduction for ZIP, public repository and saved openings. Extend public privacy disclosures, disabled consent integration, link checks, release screening and rollback guidance. See [map navigation](docs/WORKSPACE.md#read-a-dense-map).
 
 ## 2026-12-19 - UI Phase 6
 
@@ -50,26 +56,26 @@ Route connections around file cards on the canvas and in reports. Add directiona
 - Added the public site, sample code map and navigation into the existing analyzer. Contact is simulated and policies await review.
 - Added workspace history and preserved the root offline scope with two verified documents.
 - Aligned line numbers with compact source text and added language-aware colors in both themes.
-- Added public isolation, route, accessibility, performance and archive checks. See the [release report](docs/release/UI_03_REPORT.md).
+- Added public isolation, route, accessibility, performance and archive checks. See [the current test guide](docs/TESTING.md).
 
 ## 2026-12-16 - UI Phase 2
 
 - Applied golden highlights, orange-red actions and paths, warm charcoal panels and light ivory to the interface, icon family, diagrams and printable reports.
 - Replaced 33 native selects and 11 blocking confirmations. Added keyboard and touch controls, validation, motion preferences and an isolated component gallery.
-- Preserved the analyzer entry, storage, exports and offline scope. Added browser comparisons and release checks. See the [phase report](docs/release/UI_02_REPORT.md).
+- Preserved the analyzer entry, storage, exports and offline scope. Added browser comparisons and release checks. See [interaction controls](docs/WORKSPACE.md).
 
 ## 2026-12-16 - UI Phase 1
 
 - Introduced the seven-node mark, local typefaces, warm color roles, graph label and edge adjustments, a device-aware first run and a focusable saved-project bookmark.
 - Added a separately built journey preview and a same-origin upgrade rehearsal with a verified root worker. Production still opens the working app.
-- Mapped commands, features and recovery paths. Added browser, asset and release checks. See [the foundation report](docs/release/UI_01_REPORT.md).
+- Mapped commands, features and recovery paths. Added browser, asset and release checks. See [commands and destinations](docs/COMMANDS_AND_COVERAGE.md).
 
 ## 2026-12-14 - Phase 10, integrated acceptance
 
 - Protected local saves against stale writes from another tab, including after deletion. Clarified the source replacement prompt.
 - Rejected contradictory relationship metadata before snapshot migration. Disabled unavailable preview actions for source-free files with inherited object names.
 - Labeled local analysis measurements more clearly. Kept the portable graph, bundle and database versions unchanged.
-- Required all browser suites, independent readers, accessibility results, benchmark budgets and verified source packaging in the release workflow. See [release notes](docs/release/RELEASE_NOTES.md) and [known limits](docs/release/KNOWN_LIMITATIONS.md).
+- Required all browser suites, independent readers, accessibility results, benchmark budgets and verified source packaging in the release workflow. See [testing](docs/TESTING.md) and [release procedures](docs/RELEASE.md).
 
 ## 2026-12-14 - Phase 9, product workflows
 
@@ -95,48 +101,48 @@ Route connections around file cards on the canvas and in reports. Add directiona
 - Added storage estimates, confirmed cleanup, separate downloads and explicit write failure messages.
 - Added Update ZIP with session-scoped parser reuse and a full dependency rebuild.
 - Added optional offline launch with verified static assets, scoped update, repair and removal. Deploy both files in dist.
-- Preserved graph format 1.2.0, local projects and the existing high-resolution PNG exporter. See [Phase 7](docs/release/PHASE_07_REPORT.md).
+- Preserved graph format 1.2.0, local projects and the existing high-resolution PNG exporter. See [privacy and storage](docs/PRIVACY_AND_STORAGE.md).
 
 ## 2026-12-13 - Phase 6.1, high-resolution PNG
 
 - Export a local, branded dependency map with project details, analysis and creation times in UTC, project and selection counts, file types and a visual legend.
 - Preview and download at four sizes up to 16,384 pixels on the long edge with lossless compression, 300 ppi metadata and optional transparency.
-- Reuse the vector renderer, RepoGraph mark and CRC32 calculation. Add fit and ratio modes, cancellation, progress and small-label warnings. See [verification](docs/release/PHASE_06_1_REPORT.md).
+- Reuse the vector renderer, RepoGraph mark and CRC32 calculation. Add fit and ratio modes, cancellation, progress and small-label warnings. See [PNG artwork](docs/EXPORT_FORMATS.md#png-artwork).
 
 ## 2026-12-13 - Macro-phase 6, Features 043 through 049
 
 - Added an export dialog with a live SVG preview, presentation controls, zoom, Mermaid orientation and explicit scope and omission counts.
 - Added paginated architecture review with browser print and PDF, expanded deterministic Markdown and hardened CSV and JSON handling.
 - Added version 1 .repograph ZIP snapshots, opt-in retained text and validated import and comparison. Preserved JSON 1.2.0, earlier migrations and local workspace storage.
-- Added downloadable file, print, accessibility, hostile input and benchmark tests. Increased extension count contrast after an accessibility check. See the [Phase 6 report](docs/release/PHASE_06_REPORT.md).
+- Added downloadable file, print, accessibility, hostile input and benchmark tests. Increased extension count contrast after an accessibility check. See [export formats](docs/EXPORT_FORMATS.md).
 
 ## 2026-12-13 - Macro-phase 5, Features 035 through 042
 
 - Added paged source, syntax highlighting, outline navigation, linked references and explanations for unresolved sites.
 - Added cancellable project search with four modes, resource budgets and a restricted regex matcher.
 - Added Insights for change impact, two-project comparison, routes, component relationships and related test candidates.
-- Extended framework detection and unified test matching. Preserved the snapshot schema, dependencies and lockfile. See the [Phase 5 report](docs/release/PHASE_05_REPORT.md).
+- Extended framework detection and unified test matching. Preserved the snapshot schema, dependencies and lockfile. See [source review](docs/WORKSPACE.md#trace-a-change).
 
 ## 2026-12-12 - Macro-phase 4, Features 025 through 034
 
 - Added five deterministic layout options, directional focus, lossless nested grouping and edge-filtered shortest paths.
 - Combined file, language, metric, evidence and relationship searches. Added keyboard navigation, breadcrumbs, a semantic legend and a relationship list.
 - Added saved display preferences, measured adaptive rendering and opt-in workspace navigation through Save.
-- Preserved the graph snapshot schema and lockfile. See the [Phase 4 report](docs/release/PHASE_04_REPORT.md).
+- Preserved the graph snapshot schema and lockfile. See [workspace navigation](docs/WORKSPACE.md).
 
 ## 2026-12-12 - Macro-phase 3, Features 014 through 024
 
 - Replaced recursive cycle discovery with an iterative algorithm and added edge-specific closed paths.
 - Unified entry points, depth and unused candidate analysis. Added directory cohesion, normalized centrality, and file and function complexity indicators.
 - Added the Architecture health dialog, an inspectable dependency risk map, layer and ownership policies and a local JSON rule editor with preview, import and export.
-- Updated Markdown evidence and graph schema to 1.2.0. Older records are validated and migrated on read. No new dependencies. See the [release report](docs/release/PHASE_03_REPORT.md).
+- Updated Markdown evidence and graph schema to 1.2.0. Older records are validated and migrated on read. No new dependencies. See [analysis and rules](docs/ANALYSIS.md).
 
 ## 2026-12-12 - Macro-phase 2, Features 009 through 013
 
 - Replaced Python line matching with syntax-based analysis. Added Java package and Go module adapters with explicit uncertainty and syntax diagnostics.
 - Added framework evidence in the inspector, scoped symbol lookup, call tracing and limited static data flow in Code.
 - Added graph schema 1.1.0, read-time support for 1.0.0, validated reference and flow records, JSON round trips and Markdown evidence.
-- Fixed duplicate mobile sidebar controls. Added 26 tests, a browser suite, a [capability matrix](docs/architecture/LANGUAGE_CAPABILITIES.md) and the [verification report](docs/release/PHASE_02_REPORT.md).
+- Fixed duplicate mobile sidebar controls. Added 26 tests, a browser suite, a language matrix and acceptance records. See [current capabilities](docs/LANGUAGES.md).
 
 ## 2026-12-12 - Macro-phase 1, Features 001 through 008
 
@@ -146,7 +152,7 @@ Route connections around file cards on the canvas and in reports. Add directiona
 - Added evidence filters, state and location details, scoped aliases, local package resolution and a typed parser registry.
 - Removed external font loading. Added keyboard, browser, accessibility, architecture and release checks.
 
-The entry below records the original release history. Current acceptance evidence is in the [Phase 1 report](docs/release/PHASE_01_REPORT.md).
+The entry below records the original release history. Current acceptance evidence is in [the feature reference](docs/FEATURES.md).
 
 ## [0.3.0] - 2026-10-20
 

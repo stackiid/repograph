@@ -33,7 +33,7 @@ def discovery(dist):
     descriptions=set()
     external=set()
     files=sorted(dist.rglob("*.html"))
-    assert len(files)==11
+    assert len(files)==12
     for f in files:
         text=f.read_text(encoding="utf8")
         page=Page(text)
@@ -69,13 +69,13 @@ def discovery(dist):
             targetfile=dist/urlsplit(target).path.removeprefix('/repograph/')
             if targetfile.is_dir():targetfile=targetfile/"index.html"
             assert targetfile.is_file(),(path,link)
-    assert len(seen)==5
+    assert len(seen)==6
     locs=[item.text for item in ElementTree.parse(dist/"sitemap.xml").findall(".//{*}loc")]
     assert len(locs)==len(seen) and set(locs)==seen
     assert 'Sitemap: '+base+"sitemap.xml" in (dist/"robots.txt").read_text()
     social=(dist/"assets/social.png").read_bytes()
     assert len(social)<200000 and int.from_bytes(social[16:20],"big")==1200 and int.from_bytes(social[20:24],"big")==630
-    print("PASS 11 pages, 5 indexable routes, sitemap, canonical metadata, icons, preview and internal resources",len(external),"external destinations")
+    print("PASS 12 pages, 6 indexable routes, sitemap, canonical metadata, icons, preview and internal resources",len(external),"external destinations")
 
 # Screen common credentials without logging matches. Project fixtures also
 # contain intentional fake credentials for the in-app scanner tests.

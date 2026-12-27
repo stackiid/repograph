@@ -1,25 +1,44 @@
 # Contributing to RepoGraph
 
-## Clean checkout
+Start with the [reuse policy](LICENSE.md). Original code, UI and branding require written permission for copying and reuse subject to existing rights. Ask [Ubaid Ahmad](mailto:iubaidahmad303@gmail.com) before preparing or redistributing a change that needs permission. You can describe a defect with a synthetic example without sharing private project code.
 
-Use Node 24, npm 11 and Python 3.12. From the extracted RepoGraph directory, run the following commands. The lockfile uses legacy peer resolution. Install scripts are disabled.
+## Choose a channel
+
+- Use the [bug template](.github/ISSUE_TEMPLATE/BUG.md) for a reproducible error. Include build, browser, operating system, input method, smallest example and expected result.
+- Use the [proposal template](.github/ISSUE_TEMPLATE/PROPOSAL.md) for a design, analyzer, dependency or contract change. Identify edge cases, alternatives and rollback.
+- Send sensitive reports privately. Follow [Security](SECURITY.md). The review Contact page sends no message.
+
+## Prepare a local working copy
+
+Use an authorized source tree with Node 24, npm 11 and Python 3.12. From the directory containing `package.json`, run the dependency policy check before installing.
 
 ```sh
 npm run check:dependencies
-npm ci --ignore-scripts --legacy-peer-deps --no-audit
-npm run verify
+npm ci --legacy-peer-deps --ignore-scripts --no-audit
+npm ls --all
 npm run dev
 ```
 
-Open the URL shown by Vite. Stop the server with Ctrl+C. For the full CI check, set up [browser QA](docs/testing/FINAL_ACCEPTANCE.md) and run `npm run ci` followed by `npm run benchmark`. Keep [the inventory](docs/release/CHANGES_10.md) aligned with any file additions and removals. Production hosting uses the entire dist directory. Keep index.html and repograph-sw.js together.
+Open the local URL printed by Vite. Try Pulse Commerce and inspect the import from `src/main.tsx` to `src/App.tsx` before changing behavior. Keep the original archive and a separate browser profile for comparisons.
 
-## Preparing a change
+## Keep changes focused
 
-1. Read the [module map](docs/architecture/SYSTEM_OVERVIEW.md), [standards](docs/contributing/CONTRIBUTOR_GUIDE.md) and [governance](docs/community/GOVERNANCE.md). Use a proposal for changes affecting data formats, security, dependencies, accessibility or public interfaces.
-2. Work on a focused branch. Include a synthetic reproduction and tests covering valid input, missing information, errors and recovery. Keep parsing, domain logic, storage and React presentation separate.
-3. Review the [privacy boundaries](docs/architecture/SECURITY_AND_PRIVACY.md) and [extension contract](docs/architecture/EXTENSIONS.md). Never upload real repositories, credentials, private paths or user diagnostics to an issue.
-4. Run the checks above, update feature and architecture records and use the pull request template. List any skipped checks. Include rollback and compatibility information.
+| Change | Start here | Evidence to add |
+|---|---|---|
+| Language or resolver | [Catalog](src/core/languages/catalog.ts), [adapters](src/core/parsers/adapterRegistry.ts) | A positive pair, an isolated fixture, a decoy, mixed-project behavior and explicit limitations |
+| Framework or library signal | [Detection](src/core/frameworks/detect.ts), [reference rows](site/catalog/signals.mjs) | Value import, alias, type-only or shadowed negative case, location and confidence |
+| Explorer or menu | [Workspace](docs/WORKSPACE.md), shared controls | Keyboard, pointer, mobile, theme, reduced motion and focus return |
+| Snapshot or workspace | [Formats](docs/EXPORT_FORMATS.md), [storage](docs/PRIVACY_AND_STORAGE.md) | Prior-version read, malformed data, source opt-in, conflict and recovery |
+| Documentation | [README](README.md) and the relevant guide | Links, actual command, accessible diagram and matching UI text |
 
-## Ownership and licensing
+Keep analysis independent of React. Put presentation in the feature that owns it and generic controls under `src/shared/ui`. Split unrelated responsibilities into separate modules. Avoid new global state, untrusted markup, embedded credentials or runtime plugin loaders. Follow the local file's formatting and use existing theme tokens and icon assets.
 
-No project license has been selected by the owner. This repository supplies no grant of redistribution rights. Do not add license text or assume a license for contributions. Check permission with the owner before contributing or redistributing. Preserve third-party notices and review [dependency terms](docs/dependencies/REVIEW.md).
+## Verify the change
+
+Run `npm run verify` from the root. For a focused iteration, use `npm test -- src/test/languages` or the relevant test directory. Run the [browser checks](docs/TESTING.md) for user-facing behavior. Run the benchmark separately for changes affecting import, analysis, graph rendering or export.
+
+The repository checks filenames, local links, the ordered language table, feature references and release paths. Review the [release guide](docs/RELEASE.md) before refreshing generated data. When the project contract changes, review migrations and schemas before regenerating fixtures. Keep one uppercase name per Markdown file, underscores between words and a lowercase `.md` extension.
+
+## Submit for review
+
+Follow the [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). Explain the observable change, list commands and results, note what could not be verified and include recovery instructions. Attach only synthetic examples you can share. Keep dependency installations, build outputs, logs, review captures and private project exports outside the source ZIP. See [Governance](GOVERNANCE.md) for decisions and publication approval.

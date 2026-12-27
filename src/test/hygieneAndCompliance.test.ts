@@ -27,6 +27,8 @@ describe("RepoGraph Brand, Security & Copy Hygiene Gate", () => {
     path.join(projectRoot, "CONTRIBUTING.md"),
     path.join(projectRoot, "SECURITY.md"),
     path.join(projectRoot, "CHANGELOG.md"),
+    path.join(projectRoot, "GOVERNANCE.md"),
+    path.join(projectRoot, "LICENSE.md"),
     path.join(projectRoot, "index.html"),
   ].filter((f) => fs.existsSync(f));
 

@@ -3,6 +3,7 @@ export const brand = `<span class="brand">${mark}RepoGraph</span>`;
 export function header(key, link) {
   const nav = [
     ["guide", "Guide"],
+    ["coverage", "Coverage"],
     ["how-it-works", "How it works"],
     ["story", "Story"],
     ["about", "About"],

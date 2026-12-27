@@ -16,7 +16,7 @@ const licenses = new Set([
   "(MIT AND Zlib)",
 ]);
 const approvedScripts = new Set(["node_modules/esbuild", "node_modules/fsevents"]);
-const file = "docs/dependencies/INVENTORY.md";
+const file = "docs/DEPENDENCIES.md";
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const raw = readFileSync("package-lock.json", "utf8");
 const lock = JSON.parse(raw);
@@ -93,7 +93,7 @@ const digest = createHash("sha256").update(raw.replaceAll("\r\n", "\n")).digest(
 const doc = [
   "# Locked dependency inventory",
   "",
-  "Generated from package-lock.json by tests/dependencies.mjs. Includes optional platform variants and bundled entries. License expressions are package declarations. See [review policy](REVIEW.md).",
+  "Generated from package-lock.json by tests/dependencies.mjs. Includes optional platform variants and bundled entries. License expressions are package declarations. See [review policy](THIRD_PARTY_NOTICES.md#reviewing-changes).",
   "",
   "Normalized lock SHA-256 is " + digest + ".",
   "",

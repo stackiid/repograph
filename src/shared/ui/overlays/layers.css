@@ -23,6 +23,7 @@
 }
 .ui-popup [role="option"],
 .ui-popup [role="menuitem"] {
+  text-decoration: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -59,6 +60,7 @@
 }
 @media (hover: hover) {
   .ui-popup [role="option"]:not([aria-disabled]):hover,
+  .ui-popup a[role="menuitem"]:hover,
   .ui-popup [role="menuitem"]:enabled:hover {
     background: var(--highlight);
     color: var(--on-highlight);

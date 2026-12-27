@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[2]
 TOP = {"index.html", "package.json", "package-lock.json", "tsconfig.json",
-       "vite.config.ts", "CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md"}
+       "vite.config.ts", "CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md","GOVERNANCE.md","LICENSE.md"}
 FOLDERS = {"src", "tests", "docs", ".github", "site"}
 EXCLUDED = {"node_modules", ".git", "dist", "coverage", "__pycache__", ".cache", ".vite",
             ".pytest_cache", ".DS_Store", "Thumbs.db"}
@@ -87,7 +87,7 @@ def package(file):
     expected = manifest()
     with ZipFile(file, "x") as z:
         for name, path in sorted(expected.items()):
-            info = ZipInfo(name, date_time=(2026, 12, 16, 0, 0, 0))
+            info = ZipInfo(name, date_time=(2026, 12, 21, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             z.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)

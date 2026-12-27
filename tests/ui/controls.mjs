@@ -52,7 +52,7 @@ assert.deepEqual(obsolete, []);
 const targets = {
   Button: 265,
   IconButton: 21,
-  Link: 5,
+  Link: 6,
   Select: 33,
   Choice: 74,
   Checkbox: 16,
@@ -77,7 +77,7 @@ for (const [tag, total] of Object.entries(targets)) {
   assert.equal(
     totals[tag],
     total,
-    tag + " consumers changed. Reconcile the ledger in docs/ui/INTERACTIONS.md.",
+    tag + " consumers changed. Reconcile the ledger in docs/WORKSPACE.md.",
   );
 }
 assert.equal(totals.Button + totals.IconButton + totals.Drawer, 287);

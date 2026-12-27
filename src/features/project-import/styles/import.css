@@ -177,7 +177,10 @@
 .import-coverage summary {
   padding-block: 10px;
 }
-@media (max-width: 960px) {
+@media (max-width: 420px) {
+  .import-head .rg-home-link .rg-wordmark { font-size: 0; gap: 0; }
+}
+@media (max-width: 1050px) {
   .import-head kbd {
     display: none;
   }

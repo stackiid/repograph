@@ -1,7 +1,7 @@
 import type { Plugin } from "vite";
 import { readFileSync } from "node:fs";
 import { stageEntry } from "./entry.mjs";
-import { common, generate, render, script } from "./build.mjs";
+import { common, generate, render, script, readAsset } from "./build.mjs";
 import { assets, entries, fileFor } from "./settings.mjs";
 const routes = new Map<string, string>(
   Object.keys(entries).map((key) => ["/" + fileFor(key), key]),
@@ -49,7 +49,7 @@ export function publicSite(): Plugin {
                     ? "image/svg+xml"
                     : "application/octet-stream",
             );
-            res.end(readFileSync(assets[item]));
+            res.end(readAsset(assets[item]));
             return;
           }
           if (!path.endsWith("/") && routes.has(path + "/index.html")) {

@@ -3,7 +3,8 @@ import { IconButton } from "@/shared/ui/controls/IconButton";
 import { Link } from "@/shared/ui/controls/Link";
 import { Wordmark } from "@/shared/brand/Wordmark";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { coverageURL } from "@/shared/brand/coverageURL";
+import { faBookOpen, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { actions } from "@/shared/brand/actions";
 import { REPOGRAPH_GITHUB_REPO_URL } from "@/core/contracts/types";
 type Props = {
@@ -33,6 +34,16 @@ export function LandingHeader({
           <Wordmark />
         </Link>
         <nav aria-label="Import tools">
+          <Link
+            className="head-action"
+            href={coverageURL()}
+            target="_blank"
+            title="Language and framework coverage (new tab)"
+            aria-label="Coverage"
+          >
+            <FontAwesomeIcon icon={faBookOpen} />
+            <span>Coverage</span>
+          </Link>
           <Button
             className="head-action"
             onClick={onOpenSettings}

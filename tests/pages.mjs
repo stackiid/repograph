@@ -6,7 +6,7 @@ import { assets } from "../site/settings.mjs";
 const pages = [
   "index.html",
   "404.html",
-  ...["about", "contact", "guide", "how-it-works", "permissions", "privacy", "story", "terms"].map(
+  ...["about", "contact", "coverage", "guide", "how-it-works", "permissions", "privacy", "story", "terms"].map(
     (k) => k + "/index.html",
   ),
 ];
@@ -32,8 +32,16 @@ for (const name of files) assert(lstatSync("dist/" + name).isFile());
 const inventory = JSON.parse(at("build-manifest.json"));
 assert.equal(inventory.base, "https://stackiid.github.io/repograph/");
 assert.deepEqual(inventory.files, Object.fromEntries(expected.map((name) => [name, hash(name)])));
-for (const [name, path] of Object.entries(assets))
-  assert(readFileSync("dist/" + name).equals(readFileSync(path)));
+for (const [name, path] of Object.entries(assets)) {
+  const original = readFileSync(path);
+  const expected = name === "notices/fontawesome.txt"
+    ? Buffer.from(original.toString("utf8").replaceAll("\u2014", "-"))
+    : original;
+  assert(readFileSync("dist/" + name).equals(expected), name);
+}
+for (const name of files.filter((file) => !/\.(woff2|ico|png)$/.test(file))) {
+  assert(!/\u2014|&(?:mdash|#8212|#x2014);/i.test(at(name)), "Unexpected dash in " + name);
+}
 for (const page of pages) {
   const source = at(page);
   for (const phrase of [

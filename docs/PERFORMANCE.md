@@ -1,0 +1,35 @@
+# Performance and capacity
+
+Performance depends on graph shape, source size, link density, available memory and the browser. A single large generated file can cost more to inspect than hundreds of short modules. Always record file and link counts, the layout, viewport, zoom, browser and whether the cache was warm.
+
+## Graph and ZIP implementation
+
+- The ZIP reader prefetches at most six eligible small deflate members with a 128 KiB per-member ceiling. It preserves order, checksums, exclusions, cancellation and file limits.
+- Layouts reserve routing space. Layered flow wraps extreme aspect ratios into ordered columns for large projects. For 700 or more original files the default automatic folder fold is bypassed. Manual grouping, saved filters and search are available. The earlier automatic folder summary still applies to medium maps where useful.
+- A map with at least 200 visible nodes or 500 visible links uses the scalable renderer. An inline worker receives anonymous endpoints and rectangles. Stale work is discarded and worker failure falls back to the same local planner.
+- A bounded overview image and camera replace document elements for every edge. The file cards remain interactive through coordinate picking. At 37% zoom the detail view mounts just the visible area and a small margin. It caches paths, skips off-screen segments, and limits animated signals. This reduces rendering work without removing relationships from analysis, navigation or downloads.
+- The planner assigns horizontal and vertical tracks across the complete view. Only non-overlapping intervals reuse a lane. The center line stays clear of incoming branches from other rows. SVG and PNG use the same planner with their own card heights. After manual placement, large maps settle on a vacant grid cell. Small maps allow free dragging and use obstacle routing for arbitrary positions.
+- Table shows 100 files per page for lists above 500. The inspector and individual relationship controls remain available. The detail view restores the selected file's page on entry.
+
+
+## Reading a slow session
+
+1. Check stage progress. Public download time and parsing time measure different work. Import a local ZIP to isolate file analysis.
+2. Compare retained, excluded and metadata-only counts. Inspect Health for parser warnings and unresolved names. A smaller graph after a limit change may represent less coverage.
+3. Switch from the overview to one neighborhood. Test Fit, center, selection, drag when unlocked and table pagination. Record any control that blocks input separately from the five-second opening sequence.
+4. Compare a fresh import with Update ZIP. Unchanged parser records can be reused, but graph-wide resolution or configuration changes can invalidate work.
+5. For export pressure choose a smaller selection or raster size. Pixel count grows with both image dimensions. A small compressed download can still require substantial memory to prepare.
+
+## Boundaries
+
+The [resource table](PRIVACY_AND_STORAGE.md#input-and-output-boundaries) covers archive and graph limits. Static scanners stop on unusually long lines or after the file budget. Inspect warnings before assuming complete coverage. Default view policy switches to compact details at 100 nodes or 160 edges and limits automatic labels on dense maps. View filtering leaves the full project intact.
+
+## Repeat the measurement
+
+Use the [test environment](TESTING.md) and run `npm run benchmark` on an idle machine. Inspect [the benchmark driver](../tests/browser/phase08_benchmark.py) for exact workloads and limits. [Large project checks](../tests/browser/phasemajor1.py) exercise a synthetic archive with 1,500 files and 5,040 links. [Routing tests](../src/test/exploration/pipelines.test.ts) exercise lane separation and cycles.
+
+The following JSON files are historical observations, each tied to a different earlier build. Use the same fixture and browser before comparing results. They give no guarantee for another device.
+
+- [Phase 8](testing/phase08-measurements.json)
+- [Phase 9](testing/phase09-measurements.json)
+- [Phase 10](testing/phase10-measurements.json)

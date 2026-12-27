@@ -1,5 +1,5 @@
 from ui_controls import pick_choice
-"""Phase 6 desktop and mobile release tests. See docs/testing/TEST_STRATEGY.md."""
+"""Phase 6 desktop and mobile release tests. See docs/TESTING.md."""
 import functools
 import io
 import json

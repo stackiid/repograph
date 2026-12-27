@@ -1,53 +1,77 @@
-"""Cross-check each feature's implementation, test inventory and historical phase."""
+"""Verify documentation layout, historical acceptance criteria and live source references."""
 from pathlib import Path
+from functools import lru_cache
 import re
 
 END = (8, 13, 24, 34, 42, 49, 54, 60, 69, 70)
+ROOT_DOCS = set("README SECURITY CONTRIBUTING CHANGELOG GOVERNANCE LICENSE".split())
+GUIDES = set(("GETTING_STARTED WORKSPACE LANGUAGES ARCHITECTURE ANALYSIS EXPORT_FORMATS "
+              "PRIVACY_AND_STORAGE PERFORMANCE TESTING RELEASE DEPENDENCIES "
+              "THIRD_PARTY_NOTICES FEATURES COMMANDS_AND_COVERAGE").split())
 
 
 def check_registry(root, files):
-    docs = root / "docs/features"
-    index = (docs / "FEATURE_INDEX.md").read_text(encoding="utf-8")
-    registry = (docs / "PHASE_STATUS.md").read_text(encoding="utf-8")
+    assert {p.name for p in root.glob("*.md")} == {n+".md" for n in ROOT_DOCS}
+    assert {p.relative_to(root/"docs").as_posix() for p in (root/"docs").rglob("*.md")} == {
+        n+".md" for n in GUIDES}
+    readme = (root/"README.md").read_text(encoding="utf8")
+    charts = re.findall(r"^```mermaid\n(.*?)^```$", readme, re.M | re.S)
+    assert 6 <= len(charts) <= 8 and len(set(charts)) == len(charts)
+    assert all(chart.startswith("flowchart LR\n") for chart in charts)
+    assert all(f"(docs/{n}.md)" in readme for n in GUIDES)
+    assert all(f"({n}.md)" in readme for n in ROOT_DOCS - {"README"})
+    registry = (root/"docs/FEATURES.md").read_text(encoding="utf8")
     rows = [line.split("|")[1:-1] for line in registry.splitlines() if re.match(r"^\| \d{3} ", line)]
-    assert len(rows) == len(list(docs.glob("feature-*.md"))) == 70
-    assert len(re.findall(r"\(feature-\d{3}-", index)) == 70
+    sections = re.split(r"^## Feature \d{3}\n", registry, flags=re.M)[1:]
+    assert len(rows) == len(sections) == 70
     references = set()
-    for n, row in enumerate(rows, 1):
+    for n, (row, section) in enumerate(zip(rows, sections), 1):
         feature = f"{n:03}"
         number, label, phase, status, implementation, tests, evidence, gap, artifact = map(str.strip, row)
         assert number == feature and int(phase) == next(i for i, end in enumerate(END, 1) if n <= end)
-        doc, = docs.glob(f"feature-{feature}-*.md")
         title = label.split("]")[0][1:]
-        text = doc.read_text(encoding="utf-8")
-        assert f"({doc.name})" in label and f"- {feature} {label}" in index, feature
-        assert title in text.splitlines()[0] and feature in text.splitlines()[0], feature
-        assert status in {"COMPLETE", "EXISTING-VERIFIED"} and status in text[:300], feature
-        assert "- [ ]" not in text and text.count("- [x]") >= 2, feature
+        assert f"(#feature-{feature})" in label and f"**{title}**" in section[:300], feature
+        assert status in {"COMPLETE", "EXISTING-VERIFIED"} and status in section[:300], feature
+        assert "- [ ]" not in section and section.count("- [x]") >= 2, feature
         assert "Verified" in evidence and gap.startswith("None") and artifact.endswith(".zip"), feature
         for path in re.split(r", | and ", implementation + ", " + tests):
-            assert path in files and path in text, (feature, path)
+            assert path in files and f"](../{path})" in section, (feature, path)
             references.add(path)
-        for path in re.findall(r"^- `([^\s`]+)`", text, re.M):
-            assert path in files, (feature, path)
         assert any(p in tests for p in ("tests/", "src/test/")), feature
-    assert "(PNG_EXPORT.md)" in index and "(PNG_EXPORT.md)" in registry
-    assert "COMPLETE" in (docs / "PNG_EXPORT.md").read_text(encoding="utf-8")
-    for phase in [*(f"{n:02}" for n in range(1, 11)), "06_1"]:
-        report = root / "docs/release" / f"PHASE_{phase}_REPORT.md"
-        headings = re.findall(r"^## (\d+)\. ", report.read_text(encoding="utf-8"), re.M)
-        assert headings == list("123456789"), report
-        assert report.with_name(f"PHASE_{phase}_PLAN.md").is_file(), phase
-    print("PASS 70 feature records and", len(references), "distinct evidence paths, PNG and 11 phase reports")
+    assert "Phase 6.1 · COMPLETE" in registry.split("## PNG export")[1]
+    print("PASS 6 root documents, 14 guides,", len(charts), "charts, 70 features, PNG and",
+          len(references), "distinct primary evidence paths")
+
+
+@lru_cache(maxsize=None)
+def anchors(doc: Path):
+    result = set()
+    for heading in re.findall(r"^#+ (.+)$", doc.read_text(encoding="utf8"), re.M):
+        slug = re.sub(r"[^\w -]", "", heading.lower()).replace(" ", "-")
+        result.add(slug)
+    return result
 
 
 def check_links(root, files):
+    total = 0
     for name in files:
-        if not name.endswith(".md"):
+        doc = root/name
+        if doc.suffix.lower() in {".woff2", ".png", ".ico"}:
             continue
-        doc = root / name
-        for link in re.findall(r"\[[^\]\n]+\]\(([^)\n]+)\)", doc.read_text(encoding="utf-8")):
-            if not link.startswith(("http:", "https:", "#")):
-                target = (doc.parent / link.split("#")[0]).resolve().relative_to(root)
-                assert target.as_posix() in files, (doc, link)
-    print("PASS local Markdown links point to packaged files")
+        text = doc.read_text(encoding="utf8")
+        assert "\u2014" not in text, name
+        if doc.suffix.lower() != ".md":
+            continue
+        assert re.fullmatch("[A-Z0-9_]+[.]md", doc.name), name
+        assert text.count("```") % 2 == 0, name
+        for link in re.findall(r"\[[^\]\n]+\]\(([^)\n]+)\)", text):
+            if link.startswith(("https:", "mailto:")):
+                continue
+            path, _, fragment = link.partition("#")
+            target = (doc.parent / path).resolve() if path else doc
+            assert target.relative_to(root).as_posix() in files, (name, link)
+            if fragment:
+                assert fragment in anchors(target), (name, link)
+            total += 1
+    print("PASS local Markdown links and anchors", total, "and source punctuation")
+

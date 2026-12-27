@@ -7,7 +7,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 MIN_SCANS = {"01": 2, "02": 2, "03": 3, "04": 4, "05": 6, "06": 5,
-             "061": 3, "07": 6, "08": 6, "09": 8, "10": 3, "ui01": 13, "ui02": 12, "ui03": 23, "ui04": 10, "ui05": 9, "ui06": 6, "ui07": 5, "major1": 2,"major2": 3}
+             "061": 3, "07": 6, "08": 6, "09": 8, "10": 3, "ui01": 13, "ui02": 12, "ui03": 25, "ui04": 10, "ui05": 9, "ui06": 6, "ui07": 5, "major1": 2,"major2": 3}
 
 
 def check_environment():
@@ -15,7 +15,7 @@ def check_environment():
         raise SystemExit("Run with Python assertions enabled.")
     for name in ("AXE_JS", "RG_READER", "MERMAID_JS", "MARKED_JS"):
         if not Path(os.environ.get(name, "")).is_file():
-            raise SystemExit(f"{name} is required. See docs/testing/FINAL_ACCEPTANCE.md.")
+            raise SystemExit(f"{name} is required. See docs/TESTING.md.")
     for name in ("playwright", "PIL", "jsonschema", "pypdf"):
         __import__(name)
 
@@ -36,6 +36,8 @@ def suite(n):
 
 if __name__ == "__main__":
     check_environment()
+    from readme import check_readme
+    check_readme()
     workers = int(os.getenv("RG_QA_JOBS", "1"))
     if not 1 <= workers <= 3:
         raise SystemExit("Choose one to three browser processes.")

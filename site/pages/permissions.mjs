@@ -4,7 +4,7 @@ export default (link) =>
   article(
     "Permissions / Draft for review",
     "Using RepoGraph materials",
-    "Ask Ubaid Ahmad for written permission before reusing original RepoGraph code, interface designs, artwork, branding or the logo, except where an existing right already allows your use.",
+    "RepoGraph is source-available. Copying or duplicating original RepoGraph code, interface designs, artwork, branding or the logo without prior written permission from Ubaid Ahmad is strictly prohibited, except where existing rights or applicable law permit it.",
     [
       [
         "scope",

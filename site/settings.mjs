@@ -9,6 +9,10 @@ export const entries = {
     "RepoGraph | Interactive codebase maps",
     "Map code dependencies, inspect imports and trace the source line behind a connection. Analyze local ZIP files in your browser.",
   ],
+  coverage: [
+    "Language, framework and library coverage | RepoGraph",
+    "Search the 70 languages RepoGraph can map. Look up file extensions, framework and library evidence, supported imports and analysis limits.",
+  ],
   guide: [
     "Start a code map | RepoGraph guide",
     "Open a local ZIP, a public GitHub repository or a saved RepoGraph snapshot. Find files, follow imports and recover from errors.",
