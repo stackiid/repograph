@@ -1,11 +1,13 @@
 import type { FileNode, RawImportStatement, ResolutionOutcome } from "../contracts/types";
 import type { ParsedFileResult } from "../parsers/adapterContract";
+import { unitIndex } from "./units";
 import { rulesFor, languageProfile } from "./catalog";
-type Index = Map<string, Set<string>>;
+// Only a unique owner can resolve. The empty string is never a legal file ID.
+// Preserve ambiguity even through later fallback checks without a Set per name.
+type Index = Map<string, string>;
 function add(index: Index, key: string, path: string) {
-  const paths = index.get(key) ?? new Set<string>();
-  paths.add(path);
-  index.set(key, paths);
+  const previous = index.get(key);
+  index.set(key, previous === undefined || previous === path ? path : "");
 }
 function normalize(folder: string, relative: string) {
   const out = folder === "." || !folder ? [] : folder.split("/");
@@ -36,12 +38,14 @@ function result(
 // All indices are scoped to one analysis. No filesystem lookups or evaluation.
 export function createResolver(nodes: FileNode[], parsed: Map<string, ParsedFileResult>) {
   const byPath = new Map(nodes.map((n) => [n.path, n]));
+  const units = unitIndex();
   const symbols: Index = new Map(),
     modules: Index = new Map(),
     namespaces: Index = new Map();
   for (const n of nodes) {
     if (!rulesFor(n.language)) continue;
     const ns = parsed.get(n.id)?.packageName;
+    units.add(n, ns);
     if (ns) add(namespaces, key(n, ns), n.id);
     const stem = n.name.slice(0, n.name.length - n.extension.length);
     add(modules, key(n, stem), n.id);
@@ -77,6 +81,12 @@ export function createResolver(nodes: FileNode[], parsed: Map<string, ParsedFile
           : "Unique local candidate for " + spec + ". Runtime and build settings may differ.",
       };
     };
+    if (mode === "unit" || mode === "optional-unit") {
+      const candidate = units.resolve(n, spec);
+      if (candidate === null) return ambiguous();
+      if (candidate) return found(candidate);
+      return mode === "optional-unit" ? null : external();
+    }
     if (["symbol", "namespace", "implicit", "module"].includes(mode)) {
       const namespace = parsed.get(n.id)?.packageName;
       const qualified =
@@ -87,9 +97,8 @@ export function createResolver(nodes: FileNode[], parsed: Map<string, ParsedFile
           : (qualified ??
             symbols.get(key(n, spec)) ??
             (mode === "module" || n.language === "vba" ? modules.get(key(n, spec)) : undefined));
-      if (hits?.has(n.id)) return null;
-      if (hits?.size === 1) return found(hits.values().next().value!);
-      if (hits?.size) return ambiguous();
+      if (hits === "") return ambiguous();
+      if (hits) return found(hits);
       if (mode === "implicit") return null;
       if (mode !== "symbol") return external();
     } else {
@@ -105,7 +114,7 @@ export function createResolver(nodes: FileNode[], parsed: Map<string, ParsedFile
         }
       }
       const roots = mode === "root" ? [project] : [n.directory];
-      const cHeader = ["cpp", "c"].includes(n.language);
+      const cHeader = ["cpp", "c", "objectivec"].includes(n.language);
       if (cHeader || (["ruby", "perl"].includes(n.language) && mode === "library")) {
         const dirs = n.directory === "." ? [] : n.directory.split("/");
         while (true) {
@@ -133,7 +142,11 @@ export function createResolver(nodes: FileNode[], parsed: Map<string, ParsedFile
           const file = byPath.get(target)!;
           if (
             file.language !== (s.scriptLanguage ?? n.language) &&
-            !(["c", "cpp"].includes(n.language) && ["c", "cpp"].includes(file.language))
+            !(
+              cHeader &&
+              ["c", "cpp", "objectivec"].includes(file.language) &&
+              /\.h(?:h|pp|xx)?$/i.test(file.name)
+            )
           )
             continue;
           if (v === value) return found(target, !s.scriptLanguage && root === n.directory);

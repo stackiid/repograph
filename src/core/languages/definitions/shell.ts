@@ -24,9 +24,9 @@ export const shellProfile: Profile = {
     comments: ["#"],
     keywords:
       "source if fi then else case esac in for done do while function local return echo set export exit cd test",
-    scan({ code, literal, define, link }) {
+    scan({ code, literal, define, link, interpreter }) {
       for (const m of code.matchAll(/(?:^|[;|&])\s*(?:exec\s+)?(\w+)\s+("|[^\s;|&]+)/g)) {
-        const language = interpreters.get(m[1]);
+        const language = interpreters.get(m[1]) ?? interpreter(m[1]);
         if (!language) continue;
         const target = m[2] === '"' ? literal(m.index! + m[0].indexOf('"')) : m[2];
         if (!target || target.startsWith("-") || /[$\x60*]/.test(target)) continue;

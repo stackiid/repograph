@@ -56,7 +56,7 @@ const targets = {
   Select: 33,
   Choice: 74,
   Checkbox: 16,
-  SearchField: 12,
+  SearchField: 13,
   NumberField: 6,
   Input: 15,
   FileInput: 1,
@@ -83,6 +83,6 @@ for (const [tag, total] of Object.entries(targets)) {
 assert.equal(totals.Button + totals.IconButton + totals.Drawer, 287);
 assert.equal(
   totals.Input + totals.FileInput + totals.NumberField + totals.SearchField + totals.Checkbox - 1,
-  49,
+  50,
 );
 console.log("PASS shared consumers", JSON.stringify(targets), "confirmation modules", dialogs.size);

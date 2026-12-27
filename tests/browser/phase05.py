@@ -130,8 +130,16 @@ def check(browser,url):
     expect(search.get_by_role("alert")).to_contain_text("Unsupported")
     field.fill("^export\\s+function")
     expect(search.get_by_role("status")).to_contain_text("3 matching lines")
+    # A short query can finish during Playwright's actionability polling.
+    # Click the actual cancel control as soon as the pending state is painted.
+    search.evaluate("""root=>{
+        const observer=new MutationObserver(()=>{
+            const cancel=[...root.querySelectorAll("button")].find(b=>b.textContent.trim()==="Cancel search")
+            if(cancel){observer.disconnect();cancel.click()}
+        })
+        observer.observe(root,{childList:true,subtree:true})
+    }""")
     field.fill("LOOK_FOR_ME")
-    search.get_by_role("button",name="Cancel search").click()
     expect(search).to_contain_text("Search cancelled")
     search.get_by_role("button",name="Search again").click()
     expect(search).to_contain_text("0 matching lines")

@@ -1,5 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faErlang,
+  faJulia,
   faSwift,
   faRProject,
   faRust,
@@ -17,6 +19,8 @@ import { languageProfile } from "@/core/languages/catalog";
 import type { ReactNode } from "react";
 import "./language-icon.css";
 const glyphs: Partial<Record<LanguageId, IconDefinition>> = {
+  erlang: faErlang,
+  julia: faJulia,
   swift: faSwift,
   r: faRProject,
   rust: faRust,

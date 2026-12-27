@@ -57,6 +57,8 @@ export type ReferenceMode =
   | "root"
   | "library"
   | "module"
+  | "unit"
+  | "optional-unit"
   | "namespace"
   | "symbol"
   | "implicit"

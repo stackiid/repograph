@@ -5,6 +5,7 @@ const words = new WeakMap<Rules, Set<string>>();
 // Consumers may read a literal only by its exact starting position.
 export function lexer(rules: Rules) {
   let block = "";
+  const token = /[a-zA-Z_$][\w$-]*|\d+(?:\.\d+)?|[=><*+()[\]{}:;,./!&|%-]/y;
   const keywords = words.get(rules) ?? new Set(rules.keywords.toLowerCase().split(/\s+/));
   words.set(rules, keywords);
   return {
@@ -20,6 +21,10 @@ export function lexer(rules: Rules) {
         start = b;
         if (value !== undefined) values.set(a, value);
         paint?.(a, b, value === undefined ? "comment" : "literal");
+      }
+      if (!block && rules.lineComment?.test(text)) {
+        mask(0, text.length);
+        i = text.length;
       }
       while (i < text.length) {
         const ch = text[i];
@@ -41,6 +46,10 @@ export function lexer(rules: Rules) {
         if (rules.comments.some((mark) => text.startsWith(mark, i))) {
           mask(i, text.length);
           break;
+        }
+        if (rules.identifierQuote && ch === "'" && /[\w']/.test(text[i - 1] ?? "")) {
+          i++;
+          continue;
         }
         if ((rules.quotes ?? "'\"").includes(ch)) {
           const a = i++;
@@ -64,7 +73,6 @@ export function lexer(rules: Rules) {
           continue;
         }
         if (paint) {
-          const token = /[a-zA-Z_$][\w$-]*|\d+(?:\.\d+)?|[=><*+()[\]{}:;,./!&|%-]/y;
           token.lastIndex = i;
           const m = token.exec(text);
           if (m) {

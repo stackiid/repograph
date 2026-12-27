@@ -2,7 +2,7 @@ import type { Profile } from "../profile";
 export const dartProfile: Profile = {
   id: "dart",
   name: "Dart",
-  badge: "D",
+  badge: "DRT",
   extensions: [".dart"],
   notes:
     "Local Dart imports, exports and parts. SDK and unconfigured package references stay external.",

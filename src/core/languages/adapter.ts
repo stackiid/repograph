@@ -1,7 +1,7 @@
 import type { ParserAdapter, ParsedFileResult } from "../parsers/adapterContract";
 import type { Profile, Rules } from "./profile";
 import { lexer } from "./lexer";
-import { profiles, rulesFor } from "./catalog";
+import { profiles, rulesFor, interpreterLanguage } from "./catalog";
 
 function scan(file: string, source: string, rules: Rules): ParsedFileResult {
   const result: ParsedFileResult = {
@@ -14,6 +14,7 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
     hadFatalSyntaxError: false,
   };
   const tokens = lexer(rules);
+  const state = new Map<string, string>();
   let line = 0;
   const warn = (message: string) => {
     if (result.diagnostics.length >= 8) return;
@@ -44,7 +45,11 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
     if (!code.trim()) continue;
     const codeSnippet = raw.trim().slice(0, 220);
     const defined = new Set<number>();
+    const seen = new Set<string>();
     rules.scan({
+      state,
+      line,
+      interpreter: interpreterLanguage,
       code,
       file,
       literal,
@@ -72,6 +77,9 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
           warn("Missing or oversized dependency name.");
           return;
         }
+        const key = JSON.stringify([specifier, mode, at, kind, scriptLanguage]);
+        if (seen.has(key)) return;
+        seen.add(key);
         result.imports.push({
           specifier,
           kind,

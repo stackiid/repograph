@@ -6,8 +6,11 @@ export type { ParserAdapter, ParsedFileResult } from "./adapterContract";
 export const adapters: readonly ParserAdapter[] = extensions.installed.flatMap((e) =>
   e.kind === "parser" ? [e.adapter] : [],
 );
+const byLanguage = new Map(
+  adapters.flatMap((adapter) => adapter.supportedLanguages.map((id) => [id, adapter] as const)),
+);
 export function adapterFor(language: LanguageId) {
-  return adapters.find((adapter) => adapter.supportedLanguages.includes(language));
+  return byLanguage.get(language);
 }
 export function parseWithRecovery(
   adapter: ParserAdapter,

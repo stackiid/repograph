@@ -2,6 +2,10 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## Major-2.1 - 21 December 2026
+
+Expand analysis to 60 languages, search the Import guide, recognize shared suffixes and trace local declared modules. Reuse parser adapters and index unique declaration owners. See [the coverage and verification notes](docs/release/MAJOR_2_1_REPORT.md).
+
 ## Major-2 - 20 December 2026
 
 Add 25 language profiles to the five existing programming language families. Map single and mixed projects through the same worker and cache. Show icons, filter by language, compare language counts and identify files in diagrams. Keep computed or ambiguous references separate from resolved edges. See the [Major-2 notes](docs/release/MAJOR_2_REPORT.md).
