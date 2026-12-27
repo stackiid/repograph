@@ -7,23 +7,11 @@ import "./format-guide.css";
 
 import { useState } from "react";
 import { SearchField } from "@/shared/ui/controls/SearchField";
-const entries = profiles.map((p) => ({
-  p,
-  ext: [
-    ...p.extensions,
-    ...Object.keys(p.claims ?? {}),
-    ...(p.id === "javascript" ? [".jsx"] : p.id === "typescript" ? [".tsx"] : []),
-  ],
-}));
+import { findFormats } from "./formatGuideIndex";
 export function FormatGuide() {
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
-  const matches = entries.filter(({ p, ext }) =>
-    term.startsWith(".")
-      ? ext.includes(term)
-      : [p.name, p.id, p.badge, ...ext].some((v) => v.toLowerCase().includes(term)),
-  );
-
+  const matches = findFormats(term);
   return (
     <div className="format-guide">
       <h3>
@@ -31,17 +19,18 @@ export function FormatGuide() {
       </h3>
       <p>
         Open a single-language project or combine several. RepoGraph reads the files locally. It
-        never runs your code. Check inferred links against the source.
+        never runs your code. Check inferred links against the source. Search by language, filename
+        or extension.
       </p>
       <div className="format-search">
         <SearchField
           aria-label="Find a language or extension"
-          placeholder="Language or extension"
+          placeholder="Try CMakeLists.txt, .frag or Raku"
           value={query}
           onChange={(e) => setQuery(e.currentTarget.value)}
         />
         <span role="status">
-          {matches.length} of {entries.length}
+          {matches.length} of {profiles.length}
         </span>
       </div>
       {term.startsWith(".") && matches.length > 1 && (
@@ -54,15 +43,16 @@ export function FormatGuide() {
         <p>No language found. Try a file extension such as .m or a shorter name.</p>
       )}
       <ol>
-        {matches.map(({ p, ext }) => {
+        {matches.map(({ p, ext, names }) => {
           const adapter = adapterFor(p.id)!;
           return (
             <li key={p.id}>
               <strong>
                 <LanguageIcon id={p.id} />
                 {p.name}
+                <span className="format-filter" title="Explorer search">{`lang:${p.id}`}</span>
               </strong>
-              <code>{ext.join(" · ")}</code>
+              <code>{[...names, ...ext].join(" · ")}</code>
               <p>{adapter.limitations}</p>
               <small>
                 {Object.entries(adapter.capabilities)

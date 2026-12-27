@@ -73,7 +73,10 @@ export class ParserSession {
   private committed?: CacheState;
   private next?: CacheState;
   private budget = 0;
-  constructor(previous?: CacheState) {
+  constructor(
+    previous?: CacheState,
+    private readonly maxUnits = units,
+  ) {
     this.committed = previous;
   }
   begin(files: ExtractedRawFile[], options: AnalysisOptions, signal?: AbortSignal) {
@@ -81,17 +84,15 @@ export class ParserSession {
     const reason = rejection(this.committed, env, signal);
     if (reason) this.committed = undefined;
     this.stats = { parsed: 0, reused: 0, reason };
-    this.budget = units - env.length;
+    this.budget = Math.min(units, this.maxUnits) - env.length;
     this.next = this.budget > 0 ? { version: 1, environment: env, entries: new Map() } : undefined;
   }
   parse(adapter: ParserAdapter, path: string, source: string, language: LanguageId) {
     const entry = this.committed?.entries.get(path);
-    const digest = fingerprint(source);
     if (
       entry &&
       entry.adapter === adapter.id &&
       entry.language === language &&
-      entry.fingerprint === digest &&
       entry.source === source
     ) {
       this.remember(entry);
@@ -100,15 +101,18 @@ export class ParserSession {
     }
     const parsed = parseWithRecovery(adapter, path, source, language);
     this.stats.parsed++;
-    if (this.next && !parsed.hadFatalSyntaxError) {
+    // Skip a large file without losing other valid entries. Defer cloning
+    // and checksum work until the retained entry will fit.
+    if (this.next && !parsed.hadFatalSyntaxError && source.length + path.length < this.budget) {
+      const serialized = JSON.stringify(parsed);
+      if (source.length + path.length + serialized.length > this.budget) return parsed;
       const copy = structuredClone(parsed);
-      const serialized = JSON.stringify(copy);
       this.remember({
         path,
         language,
         adapter: adapter.id,
         source,
-        fingerprint: digest,
+        fingerprint: fingerprint(source),
         parsed: copy,
         seal: fingerprint(serialized),
         size: serialized.length,
@@ -118,11 +122,9 @@ export class ParserSession {
   }
   private remember(entry: Entry) {
     if (!this.next) return;
-    this.budget -= entry.source.length + entry.path.length + entry.size;
-    if (this.budget < 0) {
-      this.next = undefined;
-      return;
-    }
+    const cost = entry.source.length + entry.path.length + entry.size;
+    if (cost > this.budget) return;
+    this.budget -= cost;
     this.next.entries.set(entry.path, entry);
   }
   commit() {

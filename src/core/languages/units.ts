@@ -24,7 +24,7 @@ export function unitIndex() {
       const profile = languageProfile(file.language);
       if (!profile?.modulePaths) return;
       const name = file.name.slice(0, file.name.length - file.extension.length);
-      if ([".ads", ".mli", ".fsi", ".di"].includes(file.extension))
+      if ([".ads", ".mli", ".fsi", ".di", ".resi"].includes(file.extension))
         record(specifications, normalized(file, namespace || name), file.id);
       if (namespace) record(declared, normalized(file, namespace), file.id);
       record(stems, normalized(file, name), file.id);

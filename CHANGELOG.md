@@ -2,6 +2,10 @@
 
 All notable changes to RepoGraph are documented in this file.
 
+## Major-2.2 - 21 December 2026
+
+Reach 70 programming languages with CoffeeScript, ReScript, PureScript, Racket, Raku, Standard ML, Starlark, CMake, GLSL and HLSL. Follow literal build inputs, module imports and supported JavaScript bindings. Search for build filenames and use language icons across the workspace. Keep partial parser caches under memory pressure and scan source lines incrementally. See [the coverage matrix and test commands](docs/release/MAJOR_2_2_REPORT.md).
+
 ## Major-2.1 - 21 December 2026
 
 Expand analysis to 60 languages, search the Import guide, recognize shared suffixes and trace local declared modules. Reuse parser adapters and index unique declaration owners. See [the coverage and verification notes](docs/release/MAJOR_2_1_REPORT.md).

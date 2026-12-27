@@ -35,40 +35,47 @@ def desktop(p,url):
     p.goto(url)
     coverage=p.get_by_text("Supported languages and analysis limits",exact=True)
     coverage.click()
-    expect(p.locator(".format-guide .language-icon")).to_have_count(60)
+    expect(p.locator(".format-guide .language-icon")).to_have_count(70)
     field=p.get_by_label("Find a language or extension")
-    for ext in (".m",".v",".pl",".cls"):
+    for ext in (".m",".v",".pl",".cls",".ml",".vsh",".scm"):
         field.fill(ext)
         expect(p.locator(".format-guide .language-icon")).to_have_count(2)
-    field.fill("VHDL")
-    expect(p.locator(".format-guide .language-icon")).to_have_count(1)
+    for name,language in [("VHDL","vhdl"),("BUILD","starlark"),("CMakeLists.txt","cmake"),("D","d"),("Standard ML","sml"),(".rkt","racket")]:
+        field.fill(name)
+        expect(p.locator(".format-guide .language-icon")).to_have_count(1)
+        expect(p.locator(".format-guide .language-icon")).to_have_attribute("data-language",language)
+        expect(p.locator(".format-guide .format-filter")).to_have_text("lang:"+language)
     field.fill("")
+    styles=p.locator(".format-guide .language-icon").evaluate_all("els=>els.map(el=>el.querySelector('svg')?.dataset.icon||el.textContent)")
+    assert len(styles)==len(set(styles))==70
     coverage.click()
     upload(p,payload())
     expect(p.locator(".ui-workbar")).to_be_visible(timeout=60000)
     expect(p.locator(".graph-countdown")).to_have_count(0,timeout=30000)
     button(p,"Table View").click()
     icons=p.locator("table .language-icon")
-    expect(icons).to_have_count(120)
+    expect(icons).to_have_count(140)
     assert set(icons.evaluate_all("els=>els.map(el=>el.dataset.language)"))=={x[0] for x in samples}
     axe(p,"mixed-language table")
     p.get_by_text("File types and connections",exact=False).first.click()
     options=p.locator(".explorer-filters .lang-rows button")
-    expect(options).to_have_count(60)
+    expect(options).to_have_count(70)
     choice=options.filter(has_text="SQL").first
     choice.click()
     expect(icons).to_have_count(2)
     expect(p.get_by_role("searchbox").first).to_have_value("lang:sql")
     axe(p,"language filters")
     choice.click()
-    expect(icons).to_have_count(120)
+    expect(icons).to_have_count(140)
     button(p,"Export").click()
     button(p,"Export PNG").click()
     expect(button(p,"Download PNG")).to_be_enabled(timeout=30000)
     scene=p.get_by_role("dialog").get_by_role("img").evaluate("async img=>(await fetch(img.src)).text()")
-    assert scene.count("<title>")==181, scene.count("<title>")
+    assert scene.count("<title>")==211, scene.count("<title>")
     assert ">SQL</text>" in scene and ">C++</text>" in scene
-    print("PASS mixed archive, 120 language icons, 60 filters, 121 files including go.mod, 60 edges and export scene",flush=True)
+    for mark in ["COF","RES","PUR","RKT","RAK","SML","BZL","CMK","GLS","HLS"]:
+        assert ">"+mark+"</text>" in scene,mark
+    print("PASS mixed archive, 140 language icons, 70 filters, 141 files including go.mod, 70 edges and export scene",flush=True)
 
 
 def stress(p,url):
@@ -112,7 +119,7 @@ if __name__=="__main__":
             phone=b.new_page(viewport=dict(width=320,height=780),has_touch=True,reduced_motion="reduce",color_scheme="dark")
             phone.goto(url)
             phone.get_by_text("Supported languages and analysis limits",exact=True).tap()
-            expect(phone.locator(".format-guide .language-icon")).to_have_count(60)
+            expect(phone.locator(".format-guide .language-icon")).to_have_count(70)
             assert phone.locator(".format-guide").evaluate("el=>el.clientWidth+1>=el.scrollWidth")
             axe(phone,"phone language guide")
             phone.close()

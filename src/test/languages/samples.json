@@ -481,5 +481,85 @@
     "tax.vhdl",
     "package Tax is\n  constant rate : integer := 3;\nend package Tax;",
     "Tax"
+  ],
+  [
+    "coffeescript",
+    "index.coffee",
+    "math = require './math'\nconsole.log math.double(4)",
+    "math.coffee",
+    "exports.double = (n) -> n * 2",
+    "double"
+  ],
+  [
+    "rescript",
+    "Main.res",
+    "let result = MathUtils.double(4)",
+    "MathUtils.res",
+    "let double = n => n * 2",
+    "double"
+  ],
+  [
+    "purescript",
+    "src/Main.purs",
+    "module Main where\nimport Shop.Price (total)\nvalue = total 4",
+    "src/Shop/Price.purs",
+    "module Shop.Price where\nimport Prelude\ntotal :: Int -> Int\ntotal n = n + 1",
+    "total"
+  ],
+  [
+    "racket",
+    "main.rkt",
+    "#lang racket\n(require (only-in \"price.rkt\" total))\n(total 4)",
+    "price.rkt",
+    "#lang racket\n(provide total)\n(define (total n) (+ n 1))",
+    "total"
+  ],
+  [
+    "raku",
+    "main.raku",
+    "use lib 'lib';\nuse Shop::Tax;\nsay total(1);",
+    "lib/Shop/Tax.rakumod",
+    "unit module Shop::Tax;\nsub total($n) is export { $n + 1 }",
+    "total"
+  ],
+  [
+    "sml",
+    "main.sml",
+    "use \"cost.sml\";\nval amount = Cost.total 3;",
+    "cost.sml",
+    "structure Cost = struct\n  fun total n = n + 1\nend;",
+    "total"
+  ],
+  [
+    "starlark",
+    "BUILD",
+    "load(\":pricing.bzl\", \"price\")\nCOST = price(12)",
+    "pricing.bzl",
+    "def price(n):\n    return n + 1",
+    "price"
+  ],
+  [
+    "cmake",
+    "CMakeLists.txt",
+    "cmake_minimum_required(VERSION 3.20)\nproject(Checkout)\ninclude(\"cmake/Pricing.cmake\")\nprice(3)",
+    "cmake/Pricing.cmake",
+    "function(price n)\n  message(STATUS \"price\")\nendfunction()",
+    "price"
+  ],
+  [
+    "glsl",
+    "main.frag",
+    "#version 450\n#extension GL_GOOGLE_include_directive : require\n#include \"light.glsl\"\nlayout(location = 0) out vec4 pixel;\nvoid main() { pixel = vec4(gain(0.25)); }",
+    "light.glsl",
+    "float gain(float n) { return n * 2.0; }",
+    "gain"
+  ],
+  [
+    "hlsl",
+    "main.hlsl",
+    "#include \"light.hlsli\"\nfloat4 main() : SV_Target { return tint(); }",
+    "light.hlsli",
+    "float4 tint() { return float4(1,0,0,1); }",
+    "tint"
   ]
 ]

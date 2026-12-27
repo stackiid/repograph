@@ -1,3 +1,4 @@
+import { languageName } from "@/core/languages/catalog";
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { IconButton } from "@/shared/ui/controls/IconButton";
 import { Button } from "@/shared/ui/controls/Button";
@@ -87,7 +88,7 @@ export function FileActions({
         <span>|</span>
         <span>{selectedNode.lineCount} lines</span>
         <span>|</span>
-        <span>{selectedNode.language}</span>
+        <span>{languageName(selectedNode.language)}</span>
       </div>
 
       {/* Interactive Action Bar */}

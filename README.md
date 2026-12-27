@@ -1,11 +1,11 @@
 # RepoGraph
 
-## Major-2.1
+## Major-2.2
 
-Open a single language or all 60 in one archive. Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and `npm run dev` with Node 24. Check **Supported languages and analysis limits** on Import. In Explorer, use **File types and connections** to focus on a language. In Insights, see the language mix. For projects saved in earlier versions, import the original source again to get new evidence.
+Open a single language or all 70 in one archive. Run `npm ci --ignore-scripts --legacy-peer-deps --no-audit` and `npm run dev` with Node 24. Check **Supported languages and analysis limits** on Import. In Explorer, use **File types and connections** to focus on a language. In Insights, see the language mix. For projects saved in earlier versions, import the original source again to get new evidence.
 
-- [Language matrix, icons, design limits and verification](docs/release/MAJOR_2_1_REPORT.md)
-- [Changes from Major-2](docs/release/CHANGES_MAJOR_2_1.md)
+- [Language matrix, icons, design limits and verification](docs/release/MAJOR_2_2_REPORT.md)
+- [Changes from Major-2.1](docs/release/CHANGES_MAJOR_2_2.md)
 
 ## Major-1
 
@@ -155,7 +155,7 @@ In Rules, choose a layer or package preset and edit the paths. Use the entry pic
 
 ## Scope
 
-Babel parses JavaScript, JSX, TypeScript and TSX. Lezer parses Python, Java and Go. Static scanners cover 55 additional languages. See the [capability matrix](docs/architecture/LANGUAGE_CAPABILITIES.md) for supported constructs, framework APIs and limitations. Other formats may contribute metadata, source text or configuration. Static references do not establish runtime execution. Package conditions, custom loaders and runtime-generated paths can prevent resolution. The scanner finds selected credential patterns only.
+Babel parses JavaScript, JSX, TypeScript and TSX. Lezer parses Python, Java and Go. Static scanners cover 65 additional languages. See the [capability matrix](docs/architecture/LANGUAGE_CAPABILITIES.md) for supported constructs, framework APIs and limitations. Other formats may contribute metadata, source text or configuration. Static references do not establish runtime execution. Package conditions, custom loaders and runtime-generated paths can prevent resolution. The scanner finds selected credential patterns only.
 
 Use a modern browser supporting streams and raw DEFLATE for compressed ZIPs. IndexedDB is needed to save. Built-in samples are isolated from imported projects. Public import sends repository identifiers and requested public file paths to GitHub and may fail due to request limits or CORS. For private repositories, use a local ZIP.
 

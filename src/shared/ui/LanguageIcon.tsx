@@ -12,7 +12,20 @@ import {
   faPython,
   faTypescript,
 } from "@fortawesome/free-brands-svg-icons";
-import { faDatabase, faTerminal } from "@fortawesome/free-solid-svg-icons";
+import {
+  faMugHot,
+  faFeatherPointed,
+  faWaveSquare,
+  faCircleHalfStroke,
+  faFan,
+  faShapes,
+  faStar,
+  faCube,
+  faPalette,
+  faLayerGroup,
+  faDatabase,
+  faTerminal,
+} from "@fortawesome/free-solid-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import type { LanguageId } from "@/core/contracts/types";
 import { languageProfile } from "@/core/languages/catalog";
@@ -32,6 +45,17 @@ const glyphs: Partial<Record<LanguageId, IconDefinition>> = {
   typescript: faTypescript,
   sql: faDatabase,
   shell: faTerminal,
+  // Semantic marks for languages without brand glyphs in the installed icon set.
+  coffeescript: faMugHot,
+  rescript: faFeatherPointed,
+  purescript: faWaveSquare,
+  racket: faCircleHalfStroke,
+  raku: faFan,
+  sml: faShapes,
+  starlark: faStar,
+  cmake: faCube,
+  glsl: faPalette,
+  hlsl: faLayerGroup,
 };
 export function LanguageIcon({ id, fallback = null }: { id: LanguageId; fallback?: ReactNode }) {
   const p = languageProfile(id);

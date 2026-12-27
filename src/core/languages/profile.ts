@@ -33,6 +33,7 @@ export type Profile = {
   name: string;
   badge: string;
   extensions: string[];
+  filenames?: string[];
   rules?: () => Rules;
   notes?: string;
   /** Strong source signatures for shared suffixes, checked before fallback. */

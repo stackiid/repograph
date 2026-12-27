@@ -1,3 +1,4 @@
+import { countSourceLines } from "../source/lines";
 import { type DiagnosticItem, type FileNode } from "../contracts/types";
 import {
   classifyInitialCategory,
@@ -26,7 +27,19 @@ export async function parseInventory(
 
   const sortedFiles = [...input.files].sort((a, b) => a.path.localeCompare(b.path));
 
+  let lastYield = parseStart;
   for (let idx = 0; idx < sortedFiles.length; idx++) {
+    // Keep cancellation and progress alive even through metadata-only folders.
+    if (idx > 0 && (idx % 60 === 0 || performance.now() - lastYield >= 20)) {
+      input.onProgress?.({
+        stage: "parsing-source",
+        message: "Parsing files and symbols (" + idx + " / " + sortedFiles.length + ")...",
+        completed: idx,
+        total: sortedFiles.length,
+      });
+      await yieldToBrowser();
+      lastYield = performance.now();
+    }
     if (input.signal?.aborted) {
       throw new DOMException("Analysis cancelled by user.", "AbortError");
     }
@@ -36,8 +49,7 @@ export async function parseInventory(
     languageBreakdown[language] = (languageBreakdown[language] ?? 0) + 1;
 
     const initialCategory = classifyInitialCategory(file.path, language);
-    const lineCount =
-      file.content !== null ? file.content.split(/\r\n|[\n\r\u2028\u2029]/).length : 0;
+    const lineCount = file.content !== null ? countSourceLines(file.content) : 0;
 
     const adapter = adapterFor(language);
 
@@ -88,18 +100,17 @@ export async function parseInventory(
       branches: parsed.branches,
       routesDetected: parsed.routesDetected,
     });
-
-    if (idx % 60 === 0) {
-      input.onProgress?.({
-        stage: "parsing-source",
-        message: `Parsing AST & symbols (${idx + 1} / ${sortedFiles.length})...`,
-        completed: idx + 1,
-        total: sortedFiles.length,
-      });
-      await yieldToBrowser();
-    }
   }
 
+  if (sortedFiles.length) {
+    input.onProgress?.({
+      stage: "parsing-source",
+      message: "Parsed files and symbols",
+      completed: sortedFiles.length,
+      total: sortedFiles.length,
+    });
+    if (input.signal?.aborted) throw new DOMException("Analysis cancelled by user.", "AbortError");
+  }
   const parsingMs = Number((performance.now() - parseStart).toFixed(1));
 
   return {

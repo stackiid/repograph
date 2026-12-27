@@ -106,7 +106,11 @@ export function createResolver(nodes: FileNode[], parsed: Map<string, ParsedFile
       if (mode === "root") {
         const dirs = n.directory === "." ? [] : n.directory.split("/");
         while (dirs.length) {
-          if (byPath.has(dirs.join("/") + "/project.godot")) {
+          const markers =
+            n.language === "starlark"
+              ? ["MODULE.bazel", "WORKSPACE.bazel", "WORKSPACE"]
+              : ["project.godot"];
+          if (markers.some((name) => byPath.has(dirs.join("/") + "/" + name))) {
             project = dirs.join("/");
             break;
           }
@@ -128,6 +132,8 @@ export function createResolver(nodes: FileNode[], parsed: Map<string, ParsedFile
       if (value.startsWith("/") || /^[a-z]:\//i.test(value))
         return miss("missing-local-target", "Absolute paths are not mapped to the repository.");
       const variants = [value];
+      if (n.language === "coffeescript" && !s.scriptLanguage && !/\.[^./]+$/.test(value))
+        variants.push(value + "/index.coffee");
       if (n.language === "nix") variants.push(value + "/default.nix");
       if (n.language === "rust") variants.push(value + "/mod.rs");
       if (n.language === "lua") variants.push(value + "/init.lua");

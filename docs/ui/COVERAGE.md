@@ -1,5 +1,7 @@
 # UI compatibility ledger
 
+Major-2.2 includes [70 languages](../release/MAJOR_2_2_REPORT.md), filename search and additional mixed-project checks.
+
 Major-2.1 expands [coverage to 60 languages](../release/MAJOR_2_1_REPORT.md) and adds a searchable Import guide.
 
 Major-2 adds [30 languages and mixed-project verification](../release/MAJOR_2_REPORT.md). See `tests/browser/phasemajor2.py`.

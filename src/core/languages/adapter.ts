@@ -1,3 +1,4 @@
+import { sourceLines } from "../source/lines";
 import type { ParserAdapter, ParsedFileResult } from "../parsers/adapterContract";
 import type { Profile, Rules } from "./profile";
 import { lexer } from "./lexer";
@@ -27,7 +28,9 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
       filePath: file,
     });
   };
-  for (const raw of source.split(/\r\n|[\n\r\u2028\u2029]/)) {
+  const defined = new Set<number>();
+  const seen = new Set<string>();
+  for (const raw of sourceLines(source)) {
     line++;
     if (
       result.symbols.length + result.imports.length + (result.observations?.length ?? 0) >=
@@ -44,8 +47,8 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
     if (broken) warn("Incomplete or multiline literal. Some references may be unavailable.");
     if (!code.trim()) continue;
     const codeSnippet = raw.trim().slice(0, 220);
-    const defined = new Set<number>();
-    const seen = new Set<string>();
+    defined.clear();
+    seen.clear();
     rules.scan({
       state,
       line,
@@ -92,6 +95,7 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
         });
       },
     });
+    if (!code.includes("(")) continue;
     for (const call of code.matchAll(/\b([A-Za-z_]\w*)\s*\(/g)) {
       const name = call[1],
         at = call.index!;

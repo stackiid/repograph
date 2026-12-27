@@ -1,3 +1,4 @@
+import { sourceLines } from "./lines";
 import { isBinaryExtension } from "../archive/pathUtils";
 import type { FileNode, ProjectGraph } from "../contracts/types";
 export const MAX_SOURCE_UNITS = 4 * 1024 * 1024;
@@ -16,16 +17,7 @@ export function sourceProblem(file: Pick<FileNode, "extension">, source: string 
   if (source.includes("\0")) return "Binary data detected. Text preview is disabled.";
   return "";
 }
-export function* sourceLines(source: string) {
-  const breaks = /\r\n|[\n\r\u2028\u2029]/g;
-  let start = 0,
-    m: RegExpExecArray | null;
-  while ((m = breaks.exec(source)) !== null) {
-    yield source.slice(start, m.index);
-    start = breaks.lastIndex;
-  }
-  yield source.slice(start);
-}
+export { sourceLines } from "./lines";
 // Index page boundaries only. The memory cost is independent of individual line lengths.
 export function indexDocument(source: string) {
   const starts = [0];

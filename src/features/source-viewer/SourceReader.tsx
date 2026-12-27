@@ -1,3 +1,4 @@
+import { languageName } from "@/core/languages/catalog";
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
@@ -41,7 +42,8 @@ export function SourceReader({
       <div className="source-controls">
         <strong>{file.path}</strong>
         <span>
-          <LanguageIcon id={file.language} /> {file.language} · Read only · Pattern matches masked
+          <LanguageIcon id={file.language} /> {languageName(file.language)} · Read only · Pattern
+          matches masked
         </span>
         <Button data-initial-focus aria-label="Close source preview" onClick={onClose}>
           Close

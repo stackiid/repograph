@@ -11,7 +11,7 @@ export function lexer(rules: Rules) {
   return {
     pending: () => block,
     line(text: string, paint?: Paint) {
-      const values = new Map<number, string>();
+      let values: Map<number, string> | undefined;
       let code = "",
         start = 0,
         i = 0,
@@ -19,7 +19,7 @@ export function lexer(rules: Rules) {
       function mask(a: number, b: number, value?: string) {
         code += text.slice(start, a) + (value === undefined ? "" : '"').padEnd(b - a);
         start = b;
-        if (value !== undefined) values.set(a, value);
+        if (value !== undefined) (values ??= new Map<number, string>()).set(a, value);
         paint?.(a, b, value === undefined ? "comment" : "literal");
       }
       if (!block && rules.lineComment?.test(text)) {
@@ -100,7 +100,7 @@ export function lexer(rules: Rules) {
       }
       return {
         code: code + text.slice(start),
-        literal: (at: number) => values.get(at) ?? "",
+        literal: (at: number) => values?.get(at) ?? "",
         broken,
       };
     },

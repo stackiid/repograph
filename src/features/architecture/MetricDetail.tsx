@@ -1,3 +1,4 @@
+import { languageName } from "@/core/languages/catalog";
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { Button } from "@/shared/ui/controls/Button";
 import { Disclosure } from "@/shared/ui/navigation/Disclosure";
@@ -25,8 +26,8 @@ export function MetricDetail({ nav, node }: { nav: Navigation; node: FileNode })
     <section>
       <h3>{id}</h3>
       <p>
-        <LanguageIcon id={node.language} /> {node.language} · {node.sizeBytes.toLocaleString()}{" "}
-        bytes ·{" "}
+        <LanguageIcon id={node.language} /> {languageName(node.language)} ·{" "}
+        {node.sizeBytes.toLocaleString()} bytes ·{" "}
         {node.analysisStatus === "analyzed" ? node.lineCount + " lines" : node.analysisStatus}
       </p>
       {available ? (

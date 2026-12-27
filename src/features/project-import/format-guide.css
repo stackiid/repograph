@@ -76,3 +76,13 @@
   font: 500 0.8rem var(--code);
   color: var(--text-secondary);
 }
+.format-guide strong {
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
+.format-filter {
+  margin-inline-start: auto;
+  min-width: 0;
+  font: 500 0.7rem/1.55 var(--code);
+  color: var(--text-secondary);
+}

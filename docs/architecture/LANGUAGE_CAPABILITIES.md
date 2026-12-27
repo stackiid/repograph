@@ -1,6 +1,6 @@
 # Language and framework capabilities
 
-See the [current 60-language matrix](../release/MAJOR_2_1_REPORT.md) for the full list of suffixes, analyzers and limitations. The following sections describe the original tree-based parsers and framework rules. The format guide is derived from the adapter registry. A file being listed, searchable or readable as text does not imply syntax analysis. No interpreter, compiler, build tool, class loader or package installer runs on imported code.
+See the [current 70-language matrix](../release/MAJOR_2_2_REPORT.md) for the full list of suffixes, analyzers and limitations. The following sections describe the original tree-based parsers and framework rules. The format guide is derived from the adapter registry. A file being listed, searchable or readable as text does not imply syntax analysis. No interpreter, compiler, build tool, class loader or package installer runs on imported code.
 
 ## Language matrix
 
