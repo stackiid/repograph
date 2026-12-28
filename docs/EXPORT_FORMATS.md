@@ -2,13 +2,19 @@
 
 All exports are local user actions. Treat generated files as private until reviewed. Version numbers below refer to distinct contracts.
 
-## Graph JSON 1.2.0
+## Graph JSON 1.3.0
 
-The project snapshot is one UTF-8 JSON object. See [structural JSON Schema](contracts/graph-1.2.0.schema.json) and the executable guards in src/core/contracts/validateGraph.ts. The schema describes data shape. The reader additionally checks positive and bounded integer fields, relative paths, membership, unique identities, measured totals, closed cycle witnesses, rule semantics, references and source locations. Use the reader for untrusted inputs. Versions 1.0.0 and 1.1.0 migrate in memory. Unknown versions fail. The open project records snapshot-import as its origin kind.
+The project snapshot is one UTF-8 JSON object. See [structural JSON Schema](contracts/graph-1.3.0.schema.json) and the executable guards in src/core/contracts/validateGraph.ts. The schema describes data shape. The reader additionally checks positive and bounded integer fields, relative paths, membership, unique identities, measured totals, closed cycle witnesses, rule semantics, references and source locations. Use the reader for untrusted inputs. Versions 1.0.0, 1.1.0 and 1.2.0 migrate in memory. Unknown versions fail. The open project records snapshot-import as its origin kind.
 
 Run `node tests/graph_schema.mjs` to check drift. Use `node tests/graph_schema.mjs --write` only after an intentional contract change, then review the generated diff. The file size ceiling is 64 MiB. UTF-8 decoding is strict, duplicate object keys are rejected and nesting is limited to 64. The validator allows up to 20,000 nodes and 200,000 evidence statements. Retained text must reference a matching canonical file and have its recorded number of lines. Limits use binary MiB for bytes and UTF-16 units for JavaScript string lengths.
 
 By default sourceContents is empty and statement snippets are blank. Explicit source inclusion concerns the next JSON or .repograph request only. At most 8 Mi text units are accepted per retained source. Binary, skipped and unavailable files are outside the retained text set. Masked diagnostics, symbols, configuration and project names can still identify a project. Personal bookmarks are outside the contract.
+
+### Technology evidence
+
+New analyses use `technologyVersion` 1. Each finding belongs to a file and records a registry ID, scope relative to the project, rule, one-based line and column, and sometimes a bounded version expression. The rule determines the evidence type. A root scope is the empty string. Project summaries group these facts without adding nodes or edges. A source-free snapshot still identifies packages, versions, paths and locations. Review these before sharing.
+
+Prior graphs have no technology pass. Reimport the original ZIP to scan them. The [previous schema](contracts/graph-1.2.0.schema.json) stays available to readers. Current readers reject unsupported technology versions and unknown identifiers.
 
 ## .repograph container 1
 
@@ -55,7 +61,7 @@ The PNG does not include source text. Paths, notes, timestamps and the project n
 
 ## Local views and recovery
 
-IndexedDB repograph_local_db remains version 1. In workspaces a project uses its existing string id and validated graph schema 1.2.0. A companion object has id equal to the array ["repograph.views", projectId] and a book. The book has version 2, a nonnegative revision, views and a nullable draft. No companion is equivalent to an empty book. Version 1 defaults missing annotations to empty strings and lists, missing edge to null, revision to zero and draft to null. The next committed edit writes version 2. Unknown or malformed books are isolated.
+IndexedDB repograph_local_db remains version 1. In workspaces a project uses its existing string id and validated graph schema 1.3.0. A companion object has id equal to the array ["repograph.views", projectId] and a book. The book has version 2, a nonnegative revision, views and a nullable draft. No companion is equivalent to an empty book. Version 1 defaults missing annotations to empty strings and lists, missing edge to null, revision to zero and draft to null. The next committed edit writes version 2. Unknown or malformed books are isolated.
 
 Each view has a unique trimmed name of 1 to 80 characters, notes up to 4,096 characters, up to 12 distinct tags of 1 to 40 characters, updatedAt, filter, layout and nullable selected and edge IDs. A file and edge cannot both be selected. See src/core/persistence/views/schema.ts for exact nested limits. The book supports 100 named views and at most 2 MiB of serialized UTF-8.
 
@@ -65,7 +71,7 @@ The analysis protocol remains version 1. The optional incremental request and re
 
 ## Support file
 
-repograph-diagnostics.json is a UTF-8 JSON support document, independent of graph schema 1.2.0. It cannot be opened as a project. The string in Review diagnostics is frozen until that review ends.
+repograph-diagnostics.json is a UTF-8 JSON support document, independent of graph schema 1.3.0. It cannot be opened as a project. The string in Review diagnostics is frozen until that review ends.
 
 | Field | Allowed content |
 |---|---|
@@ -102,7 +108,7 @@ repograph_profiles stores a version 1 collection with a revision and up to 24 pr
 
 Version 2 view books accept an optional journal of version 1. Existing books without the field remain valid and the prior version 1 view migration is preserved. A journal holds up to 100 entries, subject to the 2 MiB book limit. Each entry has a unique revision-derived ID, kind Decision or Note, title up to 120 characters, Markdown body up to 16384 characters, nullable module and view links, and update timestamp. The module is a canonical project-relative path. Missing modules are handled in the UI. View names must exist in the book.
 
-Old app versions can reject books containing a journal. Export entries before downgrading. The Markdown download is independent of project and view serialization. Graph version 1.2.0 and the IndexedDB database version are unchanged.
+Old app versions can reject books containing a journal. Export entries before downgrading. The Markdown download is independent of project and view serialization. Graph version 1.3.0 and the IndexedDB database version are unchanged.
 
 ## Consistency checks
 

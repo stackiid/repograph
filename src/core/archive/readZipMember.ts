@@ -3,19 +3,26 @@ import { archiveFailure, type ZipMember } from "./zipDirectory";
 import { checkCancellation, OperationError } from "../diagnostics/operationError";
 
 export async function readZipMember(
-  bytes: Uint8Array,
+  bytes: Uint8Array | Blob,
   member: ZipMember,
   signal?: AbortSignal,
 ): Promise<Uint8Array> {
   checkCancellation(signal);
-  const input = bytes.subarray(member.offset, member.offset + member.compressed);
-  let output: Uint8Array = input;
+  const end = member.offset + member.compressed;
+  const input =
+    bytes instanceof Blob ? bytes.slice(member.offset, end) : bytes.subarray(member.offset, end);
+  let output: Uint8Array =
+    member.method === 8
+      ? new Uint8Array(member.size)
+      : input instanceof Blob
+        ? new Uint8Array(await input.arrayBuffer())
+        : input;
+  checkCancellation(signal);
   if (member.method === 8) {
-    output = new Uint8Array(member.size);
     let written = 0;
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     try {
-      const stream = new Blob([new Uint8Array(input)])
+      const stream = (input instanceof Blob ? input : new Blob([new Uint8Array(input)]))
         .stream()
         .pipeThrough(new DecompressionStream("deflate-raw"));
       reader = stream.getReader();

@@ -60,7 +60,7 @@ def legacy_roundtrip(page, url):
     command(page, "/export")
     raw = download(page, "Download JSON")
     graph = json.loads(raw)
-    assert graph["schemaVersion"] == "1.2.0" and graph["sourceContents"] == {}
+    assert graph["schemaVersion"] == "1.3.0" and graph["sourceContents"] == {}
     assert len(graph["nodes"]) == 2 and len(graph["edges"]) == 1
     assert all(not ev["codeSnippet"] for ev in graph["edges"][0]["evidence"])
     snapshot = download(page, "Download .repograph")

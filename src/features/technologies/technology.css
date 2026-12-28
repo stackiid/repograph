@@ -1,0 +1,213 @@
+.tech-icon[data-technology] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 6px;
+  color: var(--action);
+  background: var(--accent-primary-soft);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.tech-icon[data-kind="library"] {
+  border-radius: 48%;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.tech-mini {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  vertical-align: middle;
+  color: var(--text-secondary);
+  font: 600 10px var(--code);
+}
+.tech-mini .tech-icon[data-technology] {
+  font-size: 10px;
+}
+.map-tags .tech-mini {
+  margin-inline-start: auto;
+}
+.tech-chips,
+.tech-file {
+  padding: 12px 14px;
+  line-height: 1.4;
+  font-size: 13px;
+}
+.tech-chips > div,
+.tech-choices,
+.tech-search,
+.tech-scope > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tech-chips > div {
+  margin-top: 9px;
+  max-height: 230px;
+  overflow: auto;
+  padding: 3px;
+}
+.tech-chips > div > span,
+.tech-chips > div > button[data-button] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  font-size: 12px;
+}
+.tech-chips [aria-pressed="true"],
+.tech-choices [aria-pressed="true"] {
+  background: var(--accent-primary-soft);
+  color: var(--action);
+}
+.tech-panel small,
+.tech-chips small,
+.tech-file small,
+.tech-file code,
+.tech-proof > span,
+.tech-search > span {
+  font: 500 12px/1.5 var(--code);
+  color: var(--text-secondary);
+}
+.tech-search {
+  justify-content: space-between;
+  gap: 12px;
+}
+.tech-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.tech-choices {
+  margin: 12px 0 16px;
+}
+.tech-panel .tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.tech-tile {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  min-width: 0;
+  background: var(--bg-surface);
+}
+.tech-tile[data-expanded="true"] {
+  grid-column: 1/-1;
+  border-color: var(--action);
+}
+.tech-tile .tech-toggle[data-button],
+.tech-file button[data-button="row"] {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  justify-content: start;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 12px;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tech-tile .tech-toggle .tech-icon[data-technology] {
+  font-size: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.tech-toggle[data-button] > small,
+.tech-file code {
+  margin-inline-start: auto;
+}
+.tech-file button[data-button="row"] {
+  padding: 7px 2px;
+}
+.tech-file h3 {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.tech-file button small,
+.tech-toggle span small {
+  display: block;
+  text-transform: capitalize;
+}
+.tech-detail {
+  padding: 0 14px 12px;
+}
+.tech-scope {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0 0;
+  margin-top: 12px;
+}
+.tech-scope > div {
+  justify-content: space-between;
+  margin: 6px 0;
+}
+.tech-proof > button:first-child {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.tech-proof > span {
+  margin-inline-start: auto;
+}
+@media (max-width: 500px) {
+  .tech-tile .tech-toggle[data-button] {
+    gap: 8px;
+    padding: 11px 8px;
+    flex-wrap: wrap;
+  }
+  .tech-panel .tech-search input {
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+  .tech-proof > button:first-child {
+    width: 100%;
+    justify-content: start;
+  }
+  .tech-choices {
+    gap: 3px;
+  }
+}
+.ins-dialog .tech-choices button[data-button]:not([aria-pressed="true"]),
+.ins-dialog .tech-proof > button[data-button]:first-child,
+.ins-dialog .tech-tile .tech-toggle[data-button] {
+  color: var(--text-primary);
+  background: transparent;
+  border-color: transparent;
+}
+.ins-dialog .tech-choices button[data-button]:hover,
+.ins-dialog .tech-proof > button[data-button]:first-child:hover,
+.ins-dialog .tech-tile .tech-toggle[data-button]:hover {
+  color: var(--action);
+  background: var(--accent-primary-soft);
+}
+.ins-dialog .tech-choices button[data-button][aria-pressed="true"] {
+  color: var(--on-action);
+  background: var(--action);
+  border-color: var(--action);
+}
+.ins-dialog .tech-proof > button[data-button]:first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+  font-family: var(--code);
+}
+.ins-dialog .tech-detail > p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.tech-panel .tech-tile[data-expanded="true"] {
+  background: var(--bg-canvas);
+}

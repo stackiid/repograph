@@ -36,7 +36,7 @@ function fingerprint(text: string) {
 function environment(files: ExtractedRawFile[], options: AnalysisOptions) {
   const configs = files
     .filter((f) =>
-      /(^|\/)([jt]sconfig[^/]*\.json|package\.json|go\.mod|pyproject\.toml|pom\.xml)$/i.test(
+      /(^|\/)([jt]sconfig[^/]*\.json|package\.json|go\.mod|pyproject\.toml|requirements[^/]*|pipfile(?:\.lock)?|setup\.cfg|poetry\.lock|uv\.lock|pom\.xml)$/i.test(
         f.path,
       ),
     )

@@ -11,7 +11,7 @@ export default (link) =>
         `<ol><li>Compress the project folder. Leave out generated builds, dependencies and anything you do not want to inspect.</li>
  <li>Open Import, select Local ZIP and choose <strong>Choose ZIP file</strong>, or drop the ZIP on the import area.</li>
  <li>Let RepoGraph read the files. When the graph opens, check Diagnostics for skipped or unresolved items.</li></ol>
- <p>The default limits are 60 MiB compressed, 150 MiB expanded, 2,500 retained files and 1.5 MiB per text file. Check Limits and Privacy before importing if you need different settings.</p>`,
+ <p>The default limits are 1 GB local ZIP, 4 GiB declared, 150 MiB of source, 2,500 retained files and 1.5 MiB per text file. Check Limits and Privacy before importing if you need different settings.</p>`,
       ],
       [
         "github",

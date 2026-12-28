@@ -13,11 +13,12 @@ import type {
   AnalysisOptions,
 } from "./analysis";
 
-export const REPOGRAPH_SCHEMA_VERSION = "1.2.0" as const;
+export const REPOGRAPH_SCHEMA_VERSION = "1.3.0" as const;
 
 export const REPOGRAPH_GITHUB_REPO_URL = "https://github.com/stackiid/repograph";
 
 export interface ProjectGraph {
+  technologyVersion?: 1;
   rules: import("./rules").RuleSet;
   schemaVersion: typeof REPOGRAPH_SCHEMA_VERSION;
   id: string;

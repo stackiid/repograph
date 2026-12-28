@@ -27,12 +27,14 @@ In Chromium a fresh local import and Save made no request after the document. In
 
 | Input | Default | Enforcement |
 |---|---|---|
-| ZIP bytes | 60 MiB | Checked before the input buffer is read. Maximum 128 MiB. |
-| Expanded bytes | 150 MiB | Directory sum includes skipped entries. Maximum 256 MiB. Deflate output cannot overrun its declared member size. |
+| Local ZIP and Update ZIP | 1 GB | 1,000,000,000 bytes checked before directory or member reads. Saved lower limits remain in effect. Select **Use 1 GB for local ZIPs** to adopt the new maximum. |
+| Public GitHub | 60 MiB | Transfer is capped independently and honors a smaller configured limit. |
+| Declared expanded ZIP | 4 GiB | Includes entries skipped during analysis. The reader uses bounded ranges of the original file. |
+| Retained input | 150 MiB | Separate analysis budget for eligible members. Maximum 256 MiB. Deflate output cannot overrun its declared member size. |
 | Files | 2,500 retained | Settings allow 100 to 10,000. Directory cap is 20,000 records including directories. Extra files are listed as exclusions. |
 | Single file | 1.5 MiB | Metadata only above the configured threshold. Hard ceiling 8 MiB. |
 | Paths | Relative UTF-8 | Up to 4,096 characters and 65 slash-separated segments. Reject drive, absolute, parent, null, reserved and special-file entries. Reject a duplicate normalized name for the entire archive. |
-| Graph | Schema 1.2.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
+| Graph | Schema 1.3.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
 | Snapshot or download | 64 MiB | Check input size and serialized download bytes. Creating a large string can require additional memory. |
 
 Only single-volume, standard stored and raw DEFLATE ZIP members are supported. Unsupported encoding, encryption, ZIP64 and invalid headers can require repacking. Check central and local metadata, member ranges, data descriptors and checksums for read content. Skipped paths and Unix links never become executable files. No files are written to disk during analysis. Nested archives are binary assets. Text is decoded as UTF-8 with replacement for malformed bytes and rendered through React text nodes. No repository scripts, dependencies, plugins or configuration code run.

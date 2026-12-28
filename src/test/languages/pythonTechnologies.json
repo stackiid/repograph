@@ -1,0 +1,242 @@
+[
+  {
+    "id": "fastapi",
+    "module": "fastapi",
+    "dependency": "fastapi",
+    "source": "from fastapi import FastAPI as API\napp = API()\n@app.get(\"/orders\")\ndef orders():\n    return []\n"
+  },
+  {
+    "id": "django",
+    "module": "django",
+    "dependency": "django",
+    "source": "from django.db import models\nclass Order(models.Model):\n    code = models.CharField(max_length=32)\n"
+  },
+  {
+    "id": "flask",
+    "module": "flask",
+    "dependency": "flask",
+    "source": "from flask import Flask\napp = Flask(__name__)\n@app.route(\"/\")\ndef home():\n    return \"Ready\"\n"
+  },
+  {
+    "id": "django-rest-framework",
+    "module": "rest_framework",
+    "dependency": "djangorestframework",
+    "source": "from rest_framework.views import APIView\nclass Orders(APIView):\n    pass\n"
+  },
+  {
+    "id": "starlette",
+    "module": "starlette",
+    "dependency": "starlette",
+    "source": "from starlette.applications import Starlette\napp = Starlette()\n"
+  },
+  {
+    "id": "aiohttp",
+    "module": "aiohttp",
+    "dependency": "aiohttp",
+    "source": "from aiohttp import web\napp = web.Application()\n"
+  },
+  {
+    "id": "tornado",
+    "module": "tornado",
+    "dependency": "tornado",
+    "source": "from tornado.web import RequestHandler\nclass Index(RequestHandler):\n    pass\n"
+  },
+  {
+    "id": "streamlit",
+    "module": "streamlit",
+    "dependency": "streamlit",
+    "source": "import streamlit as st\nst.title(\"Overview\")\n"
+  },
+  {
+    "id": "dash",
+    "module": "dash",
+    "dependency": "dash",
+    "source": "from dash import Dash\napp = Dash(__name__)\n"
+  },
+  {
+    "id": "scrapy",
+    "module": "scrapy",
+    "dependency": "scrapy",
+    "source": "import scrapy\nclass Pages(scrapy.Spider):\n    name = \"pages\"\n"
+  },
+  {
+    "id": "pytest",
+    "module": "pytest",
+    "dependency": "pytest",
+    "source": "import pytest\n@pytest.fixture\ndef sample():\n    return 3\n"
+  },
+  {
+    "id": "celery",
+    "module": "celery",
+    "dependency": "celery",
+    "source": "from celery import Celery\nqueue = Celery(\"shipping\")\n@queue.task\ndef send():\n    pass\n"
+  },
+  {
+    "id": "airflow",
+    "module": "airflow",
+    "dependency": "apache-airflow",
+    "source": "from airflow.sdk import DAG\npipeline = DAG(\"nightly\")\n"
+  },
+  {
+    "id": "langchain",
+    "module": "langchain",
+    "dependency": "langchain",
+    "source": "from langchain.agents import create_agent\nassistant = create_agent(model=\"demo\", tools=[])\n"
+  },
+  {
+    "id": "ray",
+    "module": "ray",
+    "dependency": "ray",
+    "source": "import ray\n@ray.remote\ndef calculate(x):\n    return x * 2\n"
+  },
+  {
+    "id": "pytorch",
+    "module": "torch",
+    "dependency": "torch",
+    "source": "import torch.nn as nn\nclass Classifier(nn.Module):\n    pass\n"
+  },
+  {
+    "id": "tensorflow",
+    "module": "tensorflow",
+    "dependency": "tensorflow",
+    "source": "import tensorflow as tf\nmatrix = tf.constant([[1, 2]])\n"
+  },
+  {
+    "id": "lightning",
+    "module": "lightning",
+    "dependency": "lightning",
+    "source": "from lightning.pytorch import LightningModule\nclass Model(LightningModule):\n    pass\n"
+  },
+  {
+    "id": "sanic",
+    "module": "sanic",
+    "dependency": "sanic",
+    "source": "from sanic import Sanic\napp = Sanic(\"catalog\")\n"
+  },
+  {
+    "id": "typer",
+    "module": "typer",
+    "dependency": "typer",
+    "source": "import typer\ncli = typer.Typer()\n@cli.command()\ndef run():\n    pass\n"
+  },
+  {
+    "id": "numpy",
+    "module": "numpy",
+    "dependency": "numpy",
+    "source": "import numpy as np\na = np.array([2, 3])\n"
+  },
+  {
+    "id": "pandas",
+    "module": "pandas",
+    "dependency": "pandas",
+    "source": "import pandas as pd\ntable = pd.DataFrame({\"x\": [1]})\n"
+  },
+  {
+    "id": "scipy",
+    "module": "scipy",
+    "dependency": "scipy",
+    "source": "from scipy.optimize import minimize\nresult = minimize(abs, [1])\n"
+  },
+  {
+    "id": "scikit-learn",
+    "module": "sklearn",
+    "dependency": "scikit-learn",
+    "source": "from sklearn.linear_model import LinearRegression\nestimator = LinearRegression()\n"
+  },
+  {
+    "id": "matplotlib",
+    "module": "matplotlib",
+    "dependency": "matplotlib",
+    "source": "import matplotlib.pyplot as plt\nplt.plot([1, 2])\n"
+  },
+  {
+    "id": "seaborn",
+    "module": "seaborn",
+    "dependency": "seaborn",
+    "source": "import seaborn as sns\nsns.heatmap([[1, 2]])\n"
+  },
+  {
+    "id": "plotly",
+    "module": "plotly",
+    "dependency": "plotly",
+    "source": "import plotly.express as px\nchart = px.bar(x=[1], y=[3])\n"
+  },
+  {
+    "id": "polars",
+    "module": "polars",
+    "dependency": "polars",
+    "source": "import polars as pl\ndata = pl.scan_csv(\"orders.csv\")\n"
+  },
+  {
+    "id": "boto3",
+    "module": "boto3",
+    "dependency": "boto3",
+    "source": "import boto3\nstore = boto3.client(\"s3\")\n"
+  },
+  {
+    "id": "pillow",
+    "module": "PIL",
+    "dependency": "pillow",
+    "source": "from PIL import Image\nicon = Image.new(\"RGB\", (16, 16))\n"
+  },
+  {
+    "id": "requests",
+    "module": "requests",
+    "dependency": "requests",
+    "source": "import requests as client\nsession = client.Session()\n"
+  },
+  {
+    "id": "httpx",
+    "module": "httpx",
+    "dependency": "httpx",
+    "source": "import httpx\nclient = httpx.AsyncClient()\n"
+  },
+  {
+    "id": "sqlalchemy",
+    "module": "sqlalchemy",
+    "dependency": "sqlalchemy",
+    "source": "from sqlalchemy import create_engine\nengine = create_engine(\"sqlite://\")\n"
+  },
+  {
+    "id": "pydantic",
+    "module": "pydantic",
+    "dependency": "pydantic",
+    "source": "from pydantic import BaseModel\nclass Order(BaseModel):\n    count: int\n"
+  },
+  {
+    "id": "beautifulsoup",
+    "module": "bs4",
+    "dependency": "beautifulsoup4",
+    "source": "from bs4 import BeautifulSoup\ndoc = BeautifulSoup(\"<p>Hi</p>\", \"html.parser\")\n"
+  },
+  {
+    "id": "transformers",
+    "module": "transformers",
+    "dependency": "transformers",
+    "source": "from transformers import pipeline\nmodel = pipeline(\"sentiment-analysis\")\n"
+  },
+  {
+    "id": "opencv",
+    "module": "cv2",
+    "dependency": "opencv-python",
+    "source": "import cv2\nimage = cv2.imread(\"image.png\")\n"
+  },
+  {
+    "id": "pyyaml",
+    "module": "yaml",
+    "dependency": "pyyaml",
+    "source": "import yaml\ndoc = yaml.safe_load(\"count: 3\")\n"
+  },
+  {
+    "id": "keras",
+    "module": "keras",
+    "dependency": "keras",
+    "source": "import keras\nnetwork = keras.Sequential()\n"
+  },
+  {
+    "id": "openai",
+    "module": "openai",
+    "dependency": "openai",
+    "source": "from openai import OpenAI\nclient = OpenAI()\n"
+  }
+]

@@ -747,6 +747,12 @@ export default function App() {
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
       {insight && (
         <InsightsDialog
+          showFiles={(term) => {
+            setInsight(null);
+            explorer.reset();
+            setFilter((prev) => ({ ...prev, searchQuery: term }));
+            setMobileDrawer("none");
+          }}
           health={(screen) => {
             setInsight(null);
             setArchitecture(screen);

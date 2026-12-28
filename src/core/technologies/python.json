@@ -1,0 +1,531 @@
+[
+  {
+    "id": "fastapi",
+    "name": "FastAPI",
+    "mark": "Fst",
+    "kind": "framework",
+    "distributions": [
+      "fastapi"
+    ],
+    "modules": [
+      "fastapi"
+    ],
+    "hint": "FastAPI or APIRouter and a route decorator"
+  },
+  {
+    "id": "django",
+    "name": "Django",
+    "mark": "Dj",
+    "kind": "framework",
+    "distributions": [
+      "django"
+    ],
+    "modules": [
+      "django"
+    ],
+    "hint": "URL patterns, Django models or settings bindings"
+  },
+  {
+    "id": "flask",
+    "name": "Flask",
+    "mark": "Fl",
+    "kind": "framework",
+    "distributions": [
+      "flask"
+    ],
+    "modules": [
+      "flask"
+    ],
+    "hint": "Flask or Blueprint with a route"
+  },
+  {
+    "id": "django-rest-framework",
+    "name": "Django REST Framework",
+    "mark": "DRF",
+    "kind": "framework",
+    "distributions": [
+      "djangorestframework"
+    ],
+    "modules": [
+      "rest_framework"
+    ],
+    "hint": "APIView, ViewSet or serializer subclass"
+  },
+  {
+    "id": "starlette",
+    "name": "Starlette",
+    "mark": "St",
+    "kind": "framework",
+    "distributions": [
+      "starlette"
+    ],
+    "modules": [
+      "starlette"
+    ],
+    "hint": "Starlette application or Route entry"
+  },
+  {
+    "id": "aiohttp",
+    "name": "aiohttp",
+    "mark": "Aio",
+    "kind": "framework",
+    "distributions": [
+      "aiohttp"
+    ],
+    "modules": [
+      "aiohttp"
+    ],
+    "hint": "web.Application or ClientSession, with the role identified"
+  },
+  {
+    "id": "tornado",
+    "name": "Tornado",
+    "mark": "Tor",
+    "kind": "framework",
+    "distributions": [
+      "tornado"
+    ],
+    "modules": [
+      "tornado"
+    ],
+    "hint": "RequestHandler or web.Application"
+  },
+  {
+    "id": "streamlit",
+    "name": "Streamlit",
+    "mark": "StL",
+    "kind": "framework",
+    "distributions": [
+      "streamlit"
+    ],
+    "modules": [
+      "streamlit"
+    ],
+    "hint": "Page configuration or a bound widget call"
+  },
+  {
+    "id": "dash",
+    "name": "Dash",
+    "mark": "Da",
+    "kind": "framework",
+    "distributions": [
+      "dash"
+    ],
+    "modules": [
+      "dash"
+    ],
+    "hint": "Dash application or a callback registration"
+  },
+  {
+    "id": "scrapy",
+    "name": "Scrapy",
+    "mark": "Scp",
+    "kind": "framework",
+    "distributions": [
+      "scrapy"
+    ],
+    "modules": [
+      "scrapy"
+    ],
+    "hint": "Spider subclass and its entry method"
+  },
+  {
+    "id": "pytest",
+    "name": "pytest",
+    "mark": "PyT",
+    "kind": "framework",
+    "distributions": [
+      "pytest"
+    ],
+    "modules": [
+      "pytest"
+    ],
+    "hint": "Fixture decorator or parameterized test"
+  },
+  {
+    "id": "celery",
+    "name": "Celery",
+    "mark": "Ce",
+    "kind": "framework",
+    "distributions": [
+      "celery"
+    ],
+    "modules": [
+      "celery"
+    ],
+    "hint": "Celery application or task registration"
+  },
+  {
+    "id": "airflow",
+    "name": "Apache Airflow",
+    "mark": "Af",
+    "kind": "framework",
+    "distributions": [
+      "apache-airflow",
+      "apache-airflow-core"
+    ],
+    "modules": [
+      "airflow"
+    ],
+    "hint": "DAG context or task decorator"
+  },
+  {
+    "id": "langchain",
+    "name": "LangChain",
+    "mark": "LC",
+    "kind": "framework",
+    "distributions": [
+      "langchain"
+    ],
+    "modules": [
+      "langchain"
+    ],
+    "hint": "Agent factory or chain construction"
+  },
+  {
+    "id": "ray",
+    "name": "Ray",
+    "mark": "Ry",
+    "kind": "framework",
+    "distributions": [
+      "ray"
+    ],
+    "modules": [
+      "ray"
+    ],
+    "hint": "Remote task or actor registration"
+  },
+  {
+    "id": "pytorch",
+    "name": "PyTorch",
+    "mark": "PT",
+    "kind": "framework",
+    "distributions": [
+      "torch"
+    ],
+    "modules": [
+      "torch"
+    ],
+    "hint": "nn.Module subclass or tensor creation"
+  },
+  {
+    "id": "tensorflow",
+    "name": "TensorFlow",
+    "mark": "TF",
+    "kind": "framework",
+    "distributions": [
+      "tensorflow",
+      "tensorflow-cpu",
+      "tensorflow-intel",
+      "tensorflow-macos"
+    ],
+    "modules": [
+      "tensorflow"
+    ],
+    "hint": "Tensor operation or model defined through TensorFlow"
+  },
+  {
+    "id": "lightning",
+    "name": "Lightning",
+    "mark": "Li",
+    "kind": "framework",
+    "distributions": [
+      "lightning",
+      "pytorch-lightning"
+    ],
+    "modules": [
+      "lightning",
+      "pytorch_lightning"
+    ],
+    "hint": "LightningModule or Trainer"
+  },
+  {
+    "id": "sanic",
+    "name": "Sanic",
+    "mark": "Sa",
+    "kind": "framework",
+    "distributions": [
+      "sanic"
+    ],
+    "modules": [
+      "sanic"
+    ],
+    "hint": "Sanic application and route"
+  },
+  {
+    "id": "typer",
+    "name": "Typer",
+    "mark": "Ty",
+    "kind": "framework",
+    "distributions": [
+      "typer"
+    ],
+    "modules": [
+      "typer"
+    ],
+    "hint": "CLI group or command decorator"
+  },
+  {
+    "id": "numpy",
+    "name": "NumPy",
+    "mark": "Np",
+    "kind": "library",
+    "distributions": [
+      "numpy"
+    ],
+    "modules": [
+      "numpy"
+    ],
+    "hint": "Array or matrix creation through a bound alias"
+  },
+  {
+    "id": "pandas",
+    "name": "pandas",
+    "mark": "Pd",
+    "kind": "library",
+    "distributions": [
+      "pandas"
+    ],
+    "modules": [
+      "pandas"
+    ],
+    "hint": "DataFrame construction or read_csv"
+  },
+  {
+    "id": "scipy",
+    "name": "SciPy",
+    "mark": "Sci",
+    "kind": "library",
+    "distributions": [
+      "scipy"
+    ],
+    "modules": [
+      "scipy"
+    ],
+    "hint": "Optimization or statistics call"
+  },
+  {
+    "id": "scikit-learn",
+    "name": "scikit-learn",
+    "mark": "Sk",
+    "kind": "library",
+    "distributions": [
+      "scikit-learn"
+    ],
+    "modules": [
+      "sklearn"
+    ],
+    "hint": "Estimator, pipeline or model selection"
+  },
+  {
+    "id": "matplotlib",
+    "name": "Matplotlib",
+    "mark": "Mpl",
+    "kind": "library",
+    "distributions": [
+      "matplotlib"
+    ],
+    "modules": [
+      "matplotlib"
+    ],
+    "hint": "pyplot figure or plot call"
+  },
+  {
+    "id": "seaborn",
+    "name": "Seaborn",
+    "mark": "Sns",
+    "kind": "library",
+    "distributions": [
+      "seaborn"
+    ],
+    "modules": [
+      "seaborn"
+    ],
+    "hint": "Statistical plot such as heatmap"
+  },
+  {
+    "id": "plotly",
+    "name": "Plotly",
+    "mark": "Ply",
+    "kind": "library",
+    "distributions": [
+      "plotly"
+    ],
+    "modules": [
+      "plotly"
+    ],
+    "hint": "Express chart or graph object"
+  },
+  {
+    "id": "polars",
+    "name": "Polars",
+    "mark": "Pl",
+    "kind": "library",
+    "distributions": [
+      "polars"
+    ],
+    "modules": [
+      "polars"
+    ],
+    "hint": "DataFrame or lazy scan"
+  },
+  {
+    "id": "boto3",
+    "name": "Boto3",
+    "mark": "B3",
+    "kind": "library",
+    "distributions": [
+      "boto3"
+    ],
+    "modules": [
+      "boto3"
+    ],
+    "hint": "Service client or resource creation"
+  },
+  {
+    "id": "pillow",
+    "name": "Pillow",
+    "mark": "Pil",
+    "kind": "library",
+    "distributions": [
+      "pillow"
+    ],
+    "modules": [
+      "PIL"
+    ],
+    "hint": "Image.open or image creation"
+  },
+  {
+    "id": "requests",
+    "name": "Requests",
+    "mark": "Rq",
+    "kind": "library",
+    "distributions": [
+      "requests"
+    ],
+    "modules": [
+      "requests"
+    ],
+    "hint": "Session or HTTP request"
+  },
+  {
+    "id": "httpx",
+    "name": "HTTPX",
+    "mark": "Hx",
+    "kind": "library",
+    "distributions": [
+      "httpx"
+    ],
+    "modules": [
+      "httpx"
+    ],
+    "hint": "Client or AsyncClient"
+  },
+  {
+    "id": "sqlalchemy",
+    "name": "SQLAlchemy",
+    "mark": "SqA",
+    "kind": "library",
+    "distributions": [
+      "sqlalchemy"
+    ],
+    "modules": [
+      "sqlalchemy"
+    ],
+    "hint": "Engine, session or mapped model"
+  },
+  {
+    "id": "pydantic",
+    "name": "Pydantic",
+    "mark": "Pyd",
+    "kind": "library",
+    "distributions": [
+      "pydantic"
+    ],
+    "modules": [
+      "pydantic"
+    ],
+    "hint": "BaseModel subclass or field validator"
+  },
+  {
+    "id": "beautifulsoup",
+    "name": "Beautiful Soup",
+    "mark": "BS4",
+    "kind": "library",
+    "distributions": [
+      "beautifulsoup4"
+    ],
+    "modules": [
+      "bs4"
+    ],
+    "hint": "BeautifulSoup parser construction"
+  },
+  {
+    "id": "transformers",
+    "name": "Hugging Face Transformers",
+    "mark": "HFT",
+    "kind": "library",
+    "distributions": [
+      "transformers"
+    ],
+    "modules": [
+      "transformers"
+    ],
+    "hint": "AutoModel or pipeline"
+  },
+  {
+    "id": "opencv",
+    "name": "OpenCV for Python",
+    "mark": "CV",
+    "kind": "library",
+    "distributions": [
+      "opencv-python",
+      "opencv-contrib-python",
+      "opencv-python-headless",
+      "opencv-contrib-python-headless"
+    ],
+    "modules": [
+      "cv2"
+    ],
+    "hint": "Image read or image transform"
+  },
+  {
+    "id": "pyyaml",
+    "name": "PyYAML",
+    "mark": "Yml",
+    "kind": "library",
+    "distributions": [
+      "pyyaml"
+    ],
+    "modules": [
+      "yaml"
+    ],
+    "hint": "YAML load or dump"
+  },
+  {
+    "id": "keras",
+    "name": "Keras",
+    "mark": "Ke",
+    "kind": "library",
+    "distributions": [
+      "keras"
+    ],
+    "modules": [
+      "keras"
+    ],
+    "hint": "Standalone model or layer"
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI Python SDK",
+    "mark": "OAI",
+    "kind": "library",
+    "distributions": [
+      "openai"
+    ],
+    "modules": [
+      "openai"
+    ],
+    "hint": "OpenAI or AsyncOpenAI client construction"
+  }
+]

@@ -19,8 +19,8 @@ export function FormatGuide() {
       </h3>
       <p>
         Open a single-language project or combine several. RepoGraph reads the files locally. It
-        never runs your code. Check inferred links against the source. Search by language, filename
-        or extension.
+        never runs your code. Inspect 40 Python technologies in Insights after analysis. Check
+        inferred links against the source. Search by language, filename or extension.
       </p>
       <div className="format-search">
         <SearchField

@@ -77,8 +77,8 @@ export const DEFAULT_ANALYSIS_OPTIONS: AnalysisOptions = {
     "vendor",
     "target",
   ],
-  maxArchiveBytes: 60 * 1024 * 1024, // 60 MB archive limit
-  maxDecompressedBytes: 150 * 1024 * 1024, // 150 MB zip-bomb guard
+  maxArchiveBytes: 1_000_000_000, // decimal GB, local ZIP only
+  maxDecompressedBytes: 150 * 1024 * 1024, // retained source budget
   maxFileCount: 2500,
   maxSingleFileBytes: 1.5 * 1024 * 1024, // 1.5 MB per source file
   includeSymbolEdges: true,

@@ -36,14 +36,22 @@ def matrix():
     reader = Records()
     reader.feed((ROOT/"dist/coverage/index.html").read_text(encoding="utf8"))
     samples = json.loads((ROOT/"src/test/languages/samples.json").read_text(encoding="utf8"))
-    assert len(samples) == 70 and len(reader.data) == 86
+    assert len(samples) == 70 and len(reader.data) == 126
     lines = ["| No. | Language | Explorer | Filename or suffix | Method | Evidence and limits |",
              "|---|---|---|---|---|---|"]
     for i, (prefix, name, token, files, method, detail) in enumerate(reader.data[:70], 1):
         assert prefix.startswith(f"{i:02d}") and token == "lang:" + samples[i-1][0], (i, token)
         detail = detail.replace("|", "&#124;")
         lines.append(f"| {i:02d} | {name} | `{token}` | {files} | {method} | {detail} |")
-    for title, rows in [("Frameworks and libraries", reader.data[70:80]), ("Other support", reader.data[80:])]:
+    registry=json.loads((ROOT/"src/core/technologies/python.json").read_text(encoding="utf8"))
+    assert len(registry)==40
+    for title,start in [("Python frameworks",70),("Python libraries",90)]:
+        lines+=["", "## "+title, "", "| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |", "|---|---|---|---|---|---|"]
+        for i,(prefix,name,token,packages,version,detail) in enumerate(reader.data[start:start+20]):
+            profile=registry[start+i-70]
+            assert token=="tech:"+profile["id"] and profile["name"]==name and int(prefix)==i+1
+            lines.append(f"| {prefix} | {name} | `{token}` | {packages} | {version} | {detail} |")
+    for title, rows in [("Frameworks and libraries", reader.data[110:120]), ("Other support", reader.data[120:])]:
         lines += ["", "## " + title, "", "| No. | Name | Look for | Interpretation |", "|---|---|---|---|"]
         for i, (number, name, examples, detail) in enumerate(rows, 1):
             assert int(number) == i
@@ -57,5 +65,5 @@ if __name__ == "__main__":
     if "--write" in sys.argv:
         DEST.write_text(content, encoding="utf8")
     assert DEST.read_text(encoding="utf8") == content, "Review Coverage and refresh the language tables"
-    print("PASS 70 ordered language profiles, 10 framework and library groups, 6 other entries")
+    print("PASS 70 ordered language profiles, 40 Python profiles, 10 JS and TS evidence groups, 6 other entries")
 

@@ -1,3 +1,4 @@
+import { sourceCeiling } from "./zipScope";
 import { archiveFailure, inspectZip } from "./zipDirectory";
 import { memberWindow } from "./memberWindow";
 import type {
@@ -35,10 +36,6 @@ export async function extractZipArchive(
   onProgress?: (event: AnalysisProgressEvent) => void,
   signal?: AbortSignal,
 ): Promise<ArchiveExtractionOutput> {
-  const byteLength = input instanceof Blob ? input.size : input.byteLength;
-  if (byteLength > Math.min(options.maxArchiveBytes, 128 * 1024 * 1024))
-    archiveFailure("Archive exceeds its compressed size limit.");
-
   if (signal?.aborted) {
     throw new DOMException("Analysis cancelled by user.", "AbortError");
   }
@@ -48,14 +45,10 @@ export async function extractZipArchive(
     message: "Reading archive central directory locally...",
   });
 
-  const rawArchiveBytes =
-    input instanceof Uint8Array
-      ? input
-      : input instanceof Blob
-        ? new Uint8Array(await input.arrayBuffer())
-        : new Uint8Array(input);
-
-  const members = inspectZip(rawArchiveBytes, options);
+  const rawArchiveBytes = input instanceof ArrayBuffer ? new Uint8Array(input) : input;
+  const members = await inspectZip(rawArchiveBytes, options, signal);
+  let remaining = sourceCeiling(options);
+  const fileLimit = Math.min(10000, options.maxFileCount);
   const diagnostics: DiagnosticItem[] = [];
   const excludedEntries: ExcludedEntryRecord[] = [];
   const validRawEntries = members.filter((member) => !member.directory && !member.exclusion);
@@ -107,7 +100,7 @@ export async function extractZipArchive(
       continue;
     }
 
-    if (files.length >= options.maxFileCount) {
+    if (files.length >= fileLimit) {
       excludedEntries.push({
         path: relativePath,
         reason: "file-limit-reached",
@@ -143,7 +136,16 @@ export async function extractZipArchive(
       continue;
     }
 
-    const bytes = await read(processedIndex - 1, options.maxFileCount - files.length);
+    if (item.size > remaining) {
+      excludedEntries.push({
+        path: relativePath,
+        reason: "file-limit-reached",
+        detail: "Source byte budget reached. Use a smaller project scope.",
+      });
+      continue;
+    }
+    const bytes = await read(processedIndex - 1, fileLimit - files.length, remaining);
+    remaining -= item.size;
     if (hasBinaryNullBytes(bytes)) {
       excludedEntries.push({
         path: relativePath,
@@ -171,6 +173,22 @@ export async function extractZipArchive(
     }
   }
 
+  if (!files.length && excludedEntries.some((e) => e.reason === "file-limit-reached"))
+    archiveFailure("ZIP exceeds the source byte limit.");
+  const skipped = excludedEntries.filter((e) => e.reason === "file-limit-reached").length;
+  if (skipped)
+    diagnostics.push({
+      id: "partial-zip",
+      severity: "warning",
+      stage: "archive",
+      message: `Limited analysis. ${skipped} files outside the import budget were not examined.`,
+    });
+  onProgress?.({
+    stage: "filtering-files",
+    message: `Retained ${files.length} files. ${skipped} outside the import budget.`,
+    completed: validRawEntries.length,
+    total: validRawEntries.length,
+  });
   return {
     totalDiscoveredEntries,
     strippedRootFolder: commonPrefix ? commonPrefix.slice(0, -1) : null,

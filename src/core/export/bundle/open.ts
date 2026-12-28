@@ -16,10 +16,15 @@ function utf8(bytes: Uint8Array) {
 export async function openBundle(bytes: Uint8Array, signal?: AbortSignal) {
   checkCancellation(signal);
   if (bytes.length > MAX_SNAPSHOT_BYTES) throw new Error("Snapshot archive exceeds 64 MiB.");
-  const members = inspectZip(bytes, {
-    ...DEFAULT_ANALYSIS_OPTIONS,
-    maxDecompressedBytes: MAX_SNAPSHOT_BYTES,
-  });
+  const members = await inspectZip(
+    bytes,
+    {
+      ...DEFAULT_ANALYSIS_OPTIONS,
+      maxDecompressedBytes: MAX_SNAPSHOT_BYTES,
+    },
+    signal,
+    MAX_SNAPSHOT_BYTES,
+  );
   const header = members.find((m) => m.name === "manifest.json"),
     body = members.find((m) => m.name === "graph.json");
   if (

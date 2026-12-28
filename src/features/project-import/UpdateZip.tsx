@@ -1,3 +1,5 @@
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
+import { reviewZip } from "./reviewZip";
 import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Button } from "@/shared/ui/controls/Button";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
@@ -23,6 +25,7 @@ export function UpdateZip({ graph, options, replace }: Props) {
     [progress, report] = useState(""),
     [error, warn] = useState(""),
     [summary, say] = useState("");
+  const ask = useConfirmation();
   const job = useRef<AbortController | null>(null);
   function close() {
     show(false);
@@ -37,6 +40,10 @@ export function UpdateZip({ graph, options, replace }: Props) {
     say("");
     let stats: ReuseStats = { reused: 0, parsed: 0, reason: "No parser cache" };
     try {
+      if (!(await reviewZip(file, options, current.signal, ask))) {
+        say("Update cancelled. The previous analysis is still open.");
+        return;
+      }
       const next = await analyzeInBrowser(
         file,
         {

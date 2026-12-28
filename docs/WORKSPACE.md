@@ -70,3 +70,13 @@ The app keeps authored Markdown as text and never renders it as active HTML. A d
 Open Design system and select a candidate. The summary and counts use the complete graph. Reuse groups use symbol identity, even when several components share a display name. Consumers count distinct files, including the defining file if it uses the component. Site counts retain repeated calls in one file. JSX aliases and supported re-exports use the existing binding resolver. A matching framework finding adds supporting evidence. Inferred bindings can be incorrect when runtime dispatch, wrappers, lazy loading or framework conventions intervene.
 
 Unassigned JSX sites include unknown and indirect bindings. Other framework declarations appear separately. Template consumption outside JSX is unsupported. A declaration does not prove membership in an organization's design system. Inspect prop evidence reads explicit JSX attribute names at a specific line and column from available text. It never evaluates values. Spreads remain unknown. Additional syntax inspection is limited to 256 Ki characters per file and 40 names per site. Damaged syntax and missing source produce a reason. Reimport the original ZIP to recover source and index information.
+
+## Inspect Python technologies
+
+In **Insights > Technologies**, filter the project inventory by framework, library or strongest evidence. Enter a distribution, module, package name or service folder. Open an entry to compare scopes and available version expressions. Choose **Show files on map** for a service. Use a file link to inspect it, or the line button to open the matching source if retained. Check the project-wide view by clearing the filter in Explorer.
+
+For example, `tech:pandas evidence:usage` selects files with a known pandas API match. `tech:pandas evidence:declared` shows declarations. `scope:"tools"` adds a project-folder constraint. Available evidence filters are `declared`, `locked`, `imported`, `usage` and `inferred`. Language identity remains separate. An isolated Python file can still carry a technology mark.
+
+### Shared control counts
+
+The [component inventory](../tests/ui/controls.mjs) checks 276 standard buttons, 21 icon buttons and one drawer. The 51 input consumers include 16 Input uses, 13 SearchField uses, six NumberField uses, 16 Checkbox uses and a FileInput with one shared use counted once. Thirteen confirmation calls across ten modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.

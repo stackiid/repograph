@@ -1,3 +1,4 @@
+import { TechChips } from "../technologies/Chips";
 import { LanguageMix } from "../graph-explorer/LanguageMix";
 import { useMemo } from "react";
 import { Button } from "@/shared/ui/controls/Button";
@@ -85,6 +86,7 @@ export function ReviewOverview({
         <p>No closed paths were resolved. Runtime dependencies may still be missing.</p>
       )}
       <LanguageMix graph={graph} />
+      <TechChips graph={graph} />
     </div>
   );
 }

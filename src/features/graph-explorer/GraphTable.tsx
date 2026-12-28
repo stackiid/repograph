@@ -1,3 +1,4 @@
+import { TechnologyMark } from "../technologies/Icon";
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
 import { Disclosure } from "@/shared/ui/navigation/Disclosure";
@@ -130,9 +131,10 @@ export function GraphTable({
                       }}
                     >
                       <LanguageIcon id={n.language} /> {n.path}
-                    </Button>{" "}
-                    {n.id === selectedNodeId && " Selected"} {pinned.has(n.id) && " Pinned"}{" "}
-                    {path.has(n.id) && "#" + path.get(n.id)} {marks.get(n.id)}
+                    </Button>
+                    <TechnologyMark file={n} /> {n.id === selectedNodeId && " Selected"}{" "}
+                    {pinned.has(n.id) && " Pinned"} {path.has(n.id) && "#" + path.get(n.id)}{" "}
+                    {marks.get(n.id)}
                   </td>
                   <td className="py-2 px-3 font-mono text-[var(--text-secondary)]">
                     {CATEGORY_VISUAL_META[n.category]?.label ?? n.category}

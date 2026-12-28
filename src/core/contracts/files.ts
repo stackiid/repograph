@@ -25,6 +25,7 @@ export interface BranchProfile {
   lines: number[];
 }
 export interface FileNode {
+  technologies?: import("./technologies").TechnologyFinding[];
   branches?: BranchProfile;
   id: string;
   path: string;

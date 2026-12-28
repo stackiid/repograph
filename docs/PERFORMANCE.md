@@ -2,6 +2,12 @@
 
 Performance depends on graph shape, source size, link density, available memory and the browser. A single large generated file can cost more to inspect than hundreds of short modules. Always record file and link counts, the layout, viewport, zoom, browser and whether the cache was warm.
 
+## Local ZIP resource limits
+
+Local ZIP import and Update ZIP read the end record, directory and headers in bounded ranges. Stored source is read per member and DEFLATE output is checked against the declared size and checksum. Ignored assets are skipped after header checks. The 1 GB local compressed maximum and 4 GiB total declared limit are independent of the 150 MiB default input budget for analysis. Remaining capacity on the device can be lower. A large source-heavy ZIP can require limited analysis even if its compressed size fits. See [browser checks](TESTING.md#major-41-acceptance-checks) and [privacy and storage](PRIVACY_AND_STORAGE.md).
+
+Python syntax recognition shares the existing tree traversal. The package index is recomputed on revisions so local modules and dependency changes can affect previously unchanged files. Technology evidence is bounded at 4,096 findings per file and 200,000 per graph. Diagnostics identify truncation.
+
 ## Graph and ZIP implementation
 
 - The ZIP reader prefetches at most six eligible small deflate members with a 128 KiB per-member ceiling. It preserves order, checksums, exclusions, cancellation and file limits.

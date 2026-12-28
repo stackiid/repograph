@@ -1,3 +1,6 @@
+import { githubLimit } from "@/core/archive/ranges";
+import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
+import { reviewZip } from "./reviewZip";
 import { downloadPublic } from "./downloadPublic";
 import { failureStage } from "@/core/diagnostics/issues";
 import type { OperationStage } from "@/core/diagnostics/operationError";
@@ -66,9 +69,11 @@ export function useProjectImport(
       }
     }
   }
+  const ask = useConfirmation();
   const handleUploadZipFile = (file: File) =>
-    run("Reading local ZIP...", (update, signal) =>
-      analyzeInBrowser(
+    run("Reading local ZIP...", async (update, signal) => {
+      if (!(await reviewZip(file, options, signal, ask))) return;
+      return analyzeInBrowser(
         file,
         {
           name: file.name.replace(/\.zip$/i, "") || "uploaded-project",
@@ -78,8 +83,8 @@ export function useProjectImport(
         options,
         update,
         signal,
-      ),
-    );
+      );
+    });
 
   const handleImportSnapshotFile = (file: File) =>
     run(
@@ -108,7 +113,12 @@ export function useProjectImport(
       if (navigator.onLine === false)
         throw new Error("Offline. Reconnect to GitHub or use a local ZIP.");
       remote.current = signal;
-      const result = await downloadPublic(parsed, options.maxArchiveBytes, update, signal);
+      const result = await downloadPublic(
+        parsed,
+        Math.min(githubLimit, options.maxArchiveBytes),
+        update,
+        signal,
+      );
       if (remote.current === signal) remote.current = null;
       checkCancellation(signal);
       if (!result.ok) {

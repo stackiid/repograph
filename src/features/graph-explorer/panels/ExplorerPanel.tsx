@@ -1,3 +1,4 @@
+import { TechChips } from "../../technologies/Chips";
 import { LanguageMix } from "../LanguageMix";
 import { RepositoryTree } from "../tree/RepositoryTree";
 import { Checkbox } from "@/shared/ui/controls/Checkbox";
@@ -103,6 +104,8 @@ export function ExplorerPanel({
         <Disclosure className="text-xs text-[var(--text-secondary)]">
           <summary className="cursor-pointer">Search help</summary>
           <p className="my-1">Combine up to 12 conditions with spaces. Quote phrases. Example</p>
+          <code>lang:python tech:fastapi evidence:usage</code>
+          <p>Try declared, imported, usage, inferred or locked. Use scope:api for a subproject.</p>
           <code>lang:typescript name:api in:&gt;=1</code>
           <p>
             Use path, name, lang, symbol, route, edge or state. Compare in, out, lines, bytes,
@@ -207,6 +210,7 @@ export function ExplorerPanel({
             filter.enabledRelationshipKinds.length !== ALL_RELATIONSHIP_KINDS.length) &&
             " (filtered)"}
         </summary>
+        <TechChips graph={graph} filter={filter} update={onUpdateFilter} />
         <LanguageMix graph={graph} filter={filter} update={onUpdateFilter} />
         {/* Extension Chips */}
         <div className="p-3 space-y-1.5">

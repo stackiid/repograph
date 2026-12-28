@@ -117,10 +117,13 @@ def check(browser, url):
     expect(dialog).to_contain_text("Internal links (1)")
     expect(dialog).to_contain_text("Boundary links (4)")
     press("Escape")
+    expect(dialog).to_have_count(0)
     expect(nodes).to_have_count(5)
     expect(edges).to_have_count(3)
     edge=edges.filter(has_text="x2").first
+    expect(page.locator(".graph-countdown")).to_have_count(0,timeout=15000)
     edge.focus()
+    expect(edge).to_be_focused()
     press("Enter")
     expect(dialog).to_contain_text("Contributing links (2)")
     dialog.get_by_role("button").filter(has_text="b.ts to src/db").click()

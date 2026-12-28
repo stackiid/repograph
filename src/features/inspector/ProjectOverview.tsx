@@ -1,3 +1,4 @@
+import { TechChips } from "../technologies/Chips";
 import { AnalysisCoverage } from "./AnalysisCoverage";
 import { Button } from "@/shared/ui/controls/Button";
 import type { ProjectGraph } from "@/core/contracts/types";
@@ -23,6 +24,7 @@ export function ProjectOverview({ graph, entryNodes, onSelectNode }: ProjectOver
         </p>
       </div>
       <AnalysisCoverage graph={graph} />
+      <TechChips graph={graph} />
       <div className="p-4 space-y-2.5 text-xs">
         <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
           Local analysis summary

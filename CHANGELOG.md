@@ -2,6 +2,13 @@
 
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
+## Major-4.1 - 22 December 2026
+
+- Introduced 20 Python framework and 20 library profiles with separate local icons, scope-aware evidence, file navigation and searchable Coverage.
+- Added ZIP range reads, preflight review and a decimal 1 GB local ceiling. Public imports and snapshots keep independent limits.
+- Added validated technology evidence to graph schema 1.3.0 with support for earlier snapshots. Technology summaries are available in reports. Python packages do not inflate dependency graph counts.
+- Added individual, mixed-language, browser and real-size ZIP test fixtures.
+
 ## Major-3 - 21 December 2026
 
 - Add a searchable Coverage page with 70 language profiles, 10 groups of framework and library signals and six other kinds of support. Share names, file patterns and language marks with Import. Link the page from public navigation, Import and the workspace.

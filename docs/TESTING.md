@@ -39,7 +39,7 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 
 ## Browser scope
 
-The [release runner](../tests/browser/release_suite.py) calls 20 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
+The [release runner](../tests/browser/release_suite.py) calls 21 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
 
 `npm run build:review` builds the site, stages a nested copy and prepares the component gallery. Use `npm run test:release` after staging to repeat browser checks without reinstalling. To test an upgrade from a real prior release, point `RG_UI_PREVIOUS` at its complete reviewed build directory. Unknown or mismatched digests fail the check. Without this value the suite uses its local compatibility fixture.
 
@@ -63,3 +63,17 @@ Automated results are scoped to the tested environment. Check keyboard navigatio
 - Before refreshing the release path digest, review every addition and removal. See [Release](RELEASE.md).
 - To compare a clean import against an update, place the previous and current archives beside the source folder and run `python -B tests/browser/archive_parity.py ../RepoGraph_Major_2.2.zip ../RepoGraph_Major_3.zip` after the current build. Use a previous approved archive only.
 - If a check fails, keep the failing fixture and the exact assertion. Reproduce the failure in isolation. Update a stale expected result only when the intended behavior has changed and the replacement still proves the original guarantee.
+
+## Major-4.1 acceptance checks
+
+After building the production app, run the browser checks with the local test dependencies above. The release runner includes desktop and phone tests for Coverage and Insights. The following checks add detailed mixed-project round trips and high-volume inputs.
+
+```sh
+python -B tests/browser/major41_mixed.py
+python -B tests/browser/major41_zip.py
+RG_MIXED_STRESS=1 python -B tests/browser/phasemajor2.py
+```
+
+For a real upgrade check, set `RG_MAJOR3_DIST` to the previous build's `dist` directory before running the mixed test. The browser saves a workspace in that version and reopens it in the current app. Other fixtures exercise source-free JSON and bundle reopening with exact evidence comparison. The mixed archive has 184 files, 70 languages, 70 file links and 40 Python technology IDs.
+
+The ZIP test writes real temporary files one at a time. Reserve at least 1 GB of free temporary disk space plus adequate memory for Chromium, analysis and the OS. The test records the largest sampled renderer RSS on Linux, which can differ from total browser memory. To manually verify a large archive run `python -B tests/browser/large_zip_fixture.py /tmp/example.zip` with an unused path. Add `--heavy` to exercise the preflight budget. Delete the fixture after review.

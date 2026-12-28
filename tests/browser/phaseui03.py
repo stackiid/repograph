@@ -108,6 +108,12 @@ def check_reference(p):
     profiles=p.locator("#languages tbody tr")
     expect(profiles).to_have_count(70)
     expect(p.locator("#frameworks tbody tr")).to_have_count(10)
+    icons=p.locator('[id^="py-"] tbody b svg')
+    expect(icons).to_have_count(40)
+    assert len(set(icons.evaluate_all("els=>els.map(e=>e.innerHTML)")))==40
+    field.fill("sklearn")
+    expect(p.locator("tbody tr:visible")).to_contain_text("scikit-learn")
+    field.fill("")
     expect(p.locator("#formats tbody tr")).to_have_count(6)
     assert len(set(profiles.locator("b").evaluate_all("els=>els.map(e=>e.innerHTML)")))==70
     for term, count, token in [(".v",2,"lang:verilog"),(".h",3,"lang:cpp"),("CMakeLists.txt",1,"lang:cmake"),
@@ -123,7 +129,7 @@ def check_reference(p):
     field.fill("xyzzy")
     p.locator("#reset").click()
     expect(field).to_be_focused()
-    expect(p.locator("tbody tr:visible")).to_have_count(86)
+    expect(p.locator("tbody tr:visible")).to_have_count(126)
 
 
 def contact(browser, url, scan):

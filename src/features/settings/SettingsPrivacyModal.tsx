@@ -130,24 +130,37 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
                 htmlFor="max-archive-mb"
                 className="block font-mono text-[11px] text-[var(--text-secondary)] mb-1"
               >
-                Max Archive Size (MiB)
+                Local ZIP limit (MB, up to 1 GB)
               </label>
               <NumberField
+                key={options.maxArchiveBytes}
                 id="max-archive-mb"
                 type="number"
                 min={5}
-                max={128}
-                defaultValue={Math.round(options.maxArchiveBytes / 1048576)}
+                max={1000}
+                defaultValue={Math.round(options.maxArchiveBytes / 1_000_000)}
                 onBlur={(event) => {
+                  if (
+                    event.currentTarget.valueAsNumber ===
+                    Math.round(options.maxArchiveBytes / 1_000_000)
+                  )
+                    return;
                   const value = Math.min(
-                    128,
-                    Math.max(5, Math.round(event.currentTarget.valueAsNumber) || 60),
+                    1000,
+                    Math.max(5, Math.round(event.currentTarget.valueAsNumber) || 1000),
                   );
                   event.currentTarget.value = String(value);
-                  onChangeOptions({ ...options, maxArchiveBytes: value * 1048576 });
+                  onChangeOptions({ ...options, maxArchiveBytes: value * 1_000_000 });
                 }}
                 className="w-full px-2.5 py-1.5 rounded-md font-mono bg-[var(--bg-canvas)] border border-[var(--border-default)] text-[var(--text-primary)]"
               />
+              {options.maxArchiveBytes < 1_000_000_000 && (
+                <Button
+                  onClick={() => onChangeOptions({ ...options, maxArchiveBytes: 1_000_000_000 })}
+                >
+                  Use 1 GB for local ZIPs
+                </Button>
+              )}
             </div>
 
             <div>
@@ -179,7 +192,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
 
           <p className="text-xs text-[var(--text-secondary)]">
             ZIP limits apply on the next import. Up to 20,000 entries,{" "}
-            {options.maxDecompressedBytes / 1048576} MiB expanded and{" "}
+            {options.maxDecompressedBytes / 1048576} MiB of source, 4 GiB declared and{" "}
             {options.maxSingleFileBytes / 1048576} MiB per text file. Larger files retain metadata
             only. JSON snapshots are limited to 64 MiB.
           </p>

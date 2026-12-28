@@ -24,7 +24,9 @@ The three-step guide follows the chosen method. Skip it or restart it when usefu
 
 ## Check the scope
 
-Import defaults are 60 MiB compressed, 150 MiB expanded, 2,500 retained files and 1.5 MiB per text file. These are different limits. An oversized file can appear with metadata only. Ignored directories, binary content and unsupported syntax can remove evidence from the graph. Review Diagnostics and the project overview before interpreting isolated files.
+Select **Use 1 GB for local ZIPs** in Settings if your saved local limit is smaller. Local import and Update ZIP show a review before analyzing large archives. Check eligible files and skipped paths. If the estimate is over budget, cancel and prepare a smaller ZIP or choose **Analyze limited scope**. The latter can leave some files unexamined.
+
+Import defaults are 1 GB compressed, 150 MiB of retained input, 2,500 retained files and 1.5 MiB per text file. These are different limits. An oversized file can appear with metadata only. Ignored directories, binary content and unsupported syntax can remove evidence from the graph. Review Diagnostics and the project overview before interpreting isolated files.
 
 Use **Coverage** for the [complete language list](LANGUAGES.md). Search by extension or API. A recognized suffix does not guarantee that a generated import can be resolved. In Files, clear filters and expand collapsed folders when a path seems missing.
 

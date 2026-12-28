@@ -1,6 +1,7 @@
 import { Button } from "@/shared/ui/controls/Button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faCubes,
   faLayerGroup,
   faDiagramProject,
   faCode,
@@ -23,6 +24,7 @@ import type { Screen } from "../architecture/navigation";
 const views = {
   Review: { Overview: faLayerGroup, Impact: faDiagramProject, Compare: faCodeCompare },
   Evidence: {
+    Technologies: faCubes,
     Symbols: faCode,
     "Calls & flow": faPhone,
     Routes: faRoute,

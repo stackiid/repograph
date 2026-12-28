@@ -1,3 +1,4 @@
+import { techSummary } from "../../technologies/inventory";
 import { fitLayers } from "./fitLayers";
 import type { FileNode, LayoutMode, ProjectGraph, RelationshipEdge } from "../../contracts/types";
 import { layouts } from "../../graph/layoutEngine";
@@ -51,7 +52,8 @@ export function planPoster({ graph, files, edges, layout, style, scope }: Poster
         : "Selected part"),
   ].join("   /   ");
   const notes = p.notes.trim();
-  const top = notes ? 218 : 188;
+  const tech = techSummary(files);
+  const top = (notes ? 218 : 188) + (tech ? 30 : 0);
   const panelHeight = fit
     ? Math.min(
         1560,
@@ -78,6 +80,7 @@ export function planPoster({ graph, files, edges, layout, style, scope }: Poster
     <g font-family="monospace">
     ${label(caption, 40, 159, 14, c.muted, 680)}
     ${notes ? label(notes, 40, 193, 14, c.ink, 1200) : ""}
+    ${tech ? label("Python technologies · " + tech, 40, top - 24, 14, c.ink, 1200) : ""}
     </g>
     ${stat(750, ratio(files.length, graph.nodes.length), "Files shown", c)}
     ${stat(918, ratio(edges.length, graph.edges.length), "Links shown", c)}

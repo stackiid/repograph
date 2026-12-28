@@ -30,8 +30,19 @@ for (const dir of ["src/app", "src/features", "src/shared", "src/core"]) {
           obsolete.push(path);
         if (n.expression.getText(source) === "ask") {
           count("ask");
-          const title = n.arguments[0].getText(source).match(/title:\s*"([^"]+)"/);
-          assert(title, path);
+          const checkTitle = (node) => {
+            if (ts.isConditionalExpression(node)) {
+              checkTitle(node.whenTrue);
+              checkTitle(node.whenFalse);
+            } else if (ts.isObjectLiteralExpression(node)) {
+              const prop = node.properties.find(
+                (p) => ts.isPropertyAssignment(p) && p.name.getText(source) === "title",
+              );
+              assert(prop, path);
+              checkTitle(prop.initializer);
+            } else assert(ts.isStringLiteral(node) && node.text.trim(), path);
+          };
+          checkTitle(n.arguments[0]);
           dialogs.add(path);
         }
       }
@@ -50,7 +61,7 @@ for (const dir of ["src/app", "src/features", "src/shared", "src/core"]) {
 }
 assert.deepEqual(obsolete, []);
 const targets = {
-  Button: 265,
+  Button: 276,
   IconButton: 21,
   Link: 6,
   Select: 33,
@@ -58,7 +69,7 @@ const targets = {
   Checkbox: 16,
   SearchField: 13,
   NumberField: 6,
-  Input: 15,
+  Input: 16,
   FileInput: 1,
   TextArea: 5,
   FileDrop: 1,
@@ -71,7 +82,7 @@ const targets = {
   Notification: 62,
   ScrollArea: 9,
   Disclosure: 25,
-  ask: 12,
+  ask: 13,
 };
 for (const [tag, total] of Object.entries(targets)) {
   assert.equal(
@@ -80,9 +91,9 @@ for (const [tag, total] of Object.entries(targets)) {
     tag + " consumers changed. Reconcile the ledger in docs/WORKSPACE.md.",
   );
 }
-assert.equal(totals.Button + totals.IconButton + totals.Drawer, 287);
+assert.equal(totals.Button + totals.IconButton + totals.Drawer, 298);
 assert.equal(
   totals.Input + totals.FileInput + totals.NumberField + totals.SearchField + totals.Checkbox - 1,
-  50,
+  51,
 );
 console.log("PASS shared consumers", JSON.stringify(targets), "confirmation modules", dialogs.size);

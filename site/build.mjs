@@ -81,8 +81,14 @@ export function render(key, bundle) {
         : key === "contact"
           ? ["article", "contact"]
           : ["article"];
+  // The 126-entry reference only uses monospace for short search terms.
+  // Keep Inter embedded and use the local --code stack for these labels.
+  const base =
+    key === "coverage"
+      ? bundle.css.replace(/@font-face\s*\{\s*font-family:\s*"JetBrains Mono";[^}]*\}/, "")
+      : bundle.css;
   const css = transformSync(
-    bundle.css + styles.map((n) => read("site/styles/" + n + ".css")).join("\n"),
+    base + styles.map((n) => read("site/styles/" + n + ".css")).join("\n"),
     { loader: "css", minify: true, target: "es2020" },
   ).code;
   return layout(key, pages[key], { ...bundle, css });

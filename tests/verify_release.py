@@ -19,7 +19,12 @@ def verify_docs():
     print("PASS reviewed asset manifest and digests")
     check_registry(ROOT, files)
     check_links(ROOT, files)
-    for key in ("src/test/languages/major22.test.ts","src/test/languages/major22-ui.test.tsx","src/test/languages/major22-performance.test.ts","tests/browser/language_projects.py","src/test/languages/major21.test.ts","src/core/languages/catalog.ts","src/shared/ui/LanguageIcon.tsx","tests/browser/phasemajor2.py","src/features/graph-explorer/scale/MapLayer.tsx",
+    for key in ("src/core/technologies/python.json", "src/core/technologies/registry.ts",
+                "src/test/languages/major41.test.ts", "src/test/languages/major41Archives.test.ts",
+                "src/test/languages/major41-ui.test.tsx", "src/shared/ui/technologyGlyphs.ts",
+                "tests/browser/phasemajor41.py", "tests/browser/major41_mixed.py",
+                "tests/browser/large_zip_fixture.py", "tests/browser/major41_zip.py",
+                "src/test/languages/major22.test.ts","src/test/languages/major22-ui.test.tsx","src/test/languages/major22-performance.test.ts","tests/browser/language_projects.py","src/test/languages/major21.test.ts","src/core/languages/catalog.ts","src/shared/ui/LanguageIcon.tsx","tests/browser/phasemajor2.py","src/features/graph-explorer/scale/MapLayer.tsx",
                 "src/workers/lanes.worker.ts","tests/browser/phasemajor1.py","tests/browser/scale_map.py",
                 "src/core/graph/routing/pipelines.ts","tests/browser/phaseui07.py","tests/browser/map_fixture.py","tests/release/site_audit.py","src/core/graph/routing/route.ts","src/features/graph-explorer/PanPad.tsx","src/features/graph-explorer/motion/GraphCountdown.tsx","site/consent/choices.ts","tests/browser/phaseui06.py","tests/browser/phase10_upgrade.py",
                 "src/features/export/png/ScopePicker.tsx","src/features/export/png/scope.ts",

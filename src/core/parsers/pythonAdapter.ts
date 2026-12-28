@@ -1,3 +1,4 @@
+import { technologyVisitor } from "../technologies/python/syntax";
 import { parser } from "@lezer/python";
 import type { ParserAdapter } from "./adapterContract";
 import { children, simpleName, treeSource } from "./tree/source";
@@ -21,8 +22,10 @@ export const pythonAdapter: ParserAdapter = {
   parseFile(file, source) {
     const ctx = treeSource(file, source, parser),
       { text, owner } = ctx;
+    const visitTechnology = technologyVisitor(ctx);
     const result = ctx.walk((n) => {
       if (n.name === "ImportStatement") pythonImports(n, ctx);
+      visitTechnology(n);
       if (n.name === "FunctionDefinition" || n.name === "ClassDefinition") {
         const name = text(n.getChild("VariableName"));
         const kind =

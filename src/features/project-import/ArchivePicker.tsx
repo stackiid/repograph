@@ -109,8 +109,11 @@ export function ArchivePicker({
       ) : (
         <div className="limit-list" aria-label="Active ZIP limits">
           {[
-            [mib(options.maxArchiveBytes), "ZIP"],
-            [mib(options.maxDecompressedBytes), "expanded"],
+            [
+              options.maxArchiveBytes === 1_000_000_000 ? "1 GB" : mib(options.maxArchiveBytes),
+              "ZIP",
+            ],
+            [mib(options.maxDecompressedBytes), "source budget"],
             [options.maxFileCount.toLocaleString("en-US"), "files"],
             [mib(options.maxSingleFileBytes), "per text file"],
           ].map(([value, label]) => (

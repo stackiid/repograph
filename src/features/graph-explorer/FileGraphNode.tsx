@@ -1,3 +1,4 @@
+import { TechnologyMark } from "../technologies/Icon";
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { memo } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
@@ -101,6 +102,7 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
           />
         )}
         {tags}
+        <TechnologyMark file={file} />
       </div>
       <div className="map-filename truncate text-[length:var(--file-label)] leading-5 font-semibold">
         {file.name}

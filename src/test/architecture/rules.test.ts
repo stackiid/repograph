@@ -103,6 +103,7 @@ it("previews without mutating, persists overrides, rejects forged policies and r
   ).toThrow();
   const old = { ...base, schemaVersion: "1.1.0" };
   Reflect.deleteProperty(old, "rules");
+  Reflect.deleteProperty(old, "technologyVersion");
   expect(
     validateWorkspace({ ...workspace, schemaVersion: "1.1.0", graph: old }).graph.rules,
   ).toEqual(emptyRules());

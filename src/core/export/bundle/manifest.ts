@@ -3,14 +3,14 @@ import { count, fields, oneOf } from "../../contracts/guards";
 export interface Manifest {
   format: "RepoGraph";
   version: 1;
-  schemaVersion: "1.0.0" | "1.1.0" | "1.2.0";
+  schemaVersion: "1.0.0" | "1.1.0" | "1.2.0" | "1.3.0";
   mode: "analysis" | "source";
   sourceCount: number;
 }
 export const validManifest = fields<Manifest>({
   format: oneOf("RepoGraph"),
   version: (v): v is 1 => v === 1,
-  schemaVersion: oneOf("1.0.0", "1.1.0", "1.2.0"),
+  schemaVersion: oneOf("1.0.0", "1.1.0", "1.2.0", "1.3.0"),
   mode: oneOf("analysis", "source"),
   sourceCount: count,
 });

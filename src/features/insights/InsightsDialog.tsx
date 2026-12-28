@@ -1,3 +1,4 @@
+import { TechnologyPanel } from "../technologies/TechnologyPanel";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
 import { Select, Choice } from "@/shared/ui/controls/Select";
@@ -22,6 +23,7 @@ import { evidence } from "./evidence";
 import "./review.css";
 export type { InsightTab } from "./ReviewRail";
 interface Props {
+  showFiles: (term: string) => void;
   health: Health;
   decisions: DecisionContext;
   mark: (ids: Map<string, string>) => void;
@@ -34,6 +36,7 @@ interface Props {
   source: (id: string, line: number) => void;
 }
 export function InsightsDialog({
+  showFiles,
   health,
   decisions,
   mark,
@@ -45,7 +48,7 @@ export function InsightsDialog({
   select,
   source,
 }: Props) {
-  const { ref, dismiss } = useDialogFocus(true, close);
+  const { ref, dismiss } = useDialogFocus(true, close, undefined, undefined, ".editor-body");
   const [tab, setTab] = useState(initial),
     [fileId, choose] = useState(
       graph.nodes.find((n) => n.id === selected)?.id ?? graph.nodes[0]?.id ?? "",
@@ -104,6 +107,7 @@ export function InsightsDialog({
                 health={health}
               />
             )}
+            {nav && tab === "Technologies" && <TechnologyPanel nav={nav} showFiles={showFiles} />}
             {nav && tab === "Symbols" && (
               <SymbolPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
             )}

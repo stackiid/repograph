@@ -1,3 +1,4 @@
+import { attachTechnologies } from "../technologies/analyze";
 import { sample } from "../performance/session";
 import { emptyRules } from "../contracts/rules";
 import { deriveFlows } from "../calls/dataFlow";
@@ -150,6 +151,7 @@ export async function analyzeExtractedFiles(
     diagnostics,
   );
   const indexStart = performance.now();
+  attachTechnologies(preliminaryNodes, parsedByFile, analysisText, diagnostics);
   const index = options.includeSymbolEdges
     ? await indexReferences(preliminaryNodes, parsedByFile, bindings, input.signal)
     : undefined;
@@ -189,6 +191,7 @@ export async function analyzeExtractedFiles(
   checkCancellation(input.signal);
   const graph: ProjectGraph = {
     schemaVersion: REPOGRAPH_SCHEMA_VERSION,
+    technologyVersion: 1,
     rules: emptyRules(),
     id: `proj-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     name: input.name,

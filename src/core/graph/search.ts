@@ -1,3 +1,5 @@
+import { technologyByName } from "../technologies/registry";
+import { rulesForTech } from "../contracts/technologies";
 import { languageProfile } from "../languages/catalog";
 import { evidenceSearch, evidenceStates } from "../analysis/evidence";
 import type { FileNode, ProjectGraph } from "../contracts/types";
@@ -52,6 +54,9 @@ export function compileSearch(graph: ProjectGraph, raw: string) {
   if (!term && raw.trim()) return fail("Enter a search term.");
   if (terms.length > 12) return fail("Use at most 12 conditions.");
   const tests: Test[] = [];
+  let technology = "",
+    evidence = "",
+    scope: string | undefined;
   for (const t of new Set(terms)) {
     const split = t.indexOf(":"),
       field = split < 0 ? "" : t.slice(0, split),
@@ -69,6 +74,20 @@ export function compileSearch(graph: ProjectGraph, raw: string) {
         tests.push(
           (f) => has(f.path) || f.symbols.some((s) => has(s.name)) || f.routesDetected.some(has),
         );
+        break;
+      case "tech": {
+        const profile = technologyByName(value);
+        if (!profile) return fail("Unknown Python technology. See Coverage.");
+        technology = profile.id;
+        break;
+      }
+      case "scope":
+        scope = value;
+        break;
+      case "evidence":
+        if (!["usage", "imported", "declared", "locked", "inferred"].includes(value))
+          return fail("Use declared, imported, usage, inferred or locked.");
+        evidence = value;
         break;
       case "path":
         tests.push((f) => has(f.path));
@@ -119,5 +138,15 @@ export function compileSearch(graph: ProjectGraph, raw: string) {
         return fail("Unknown field. See Search help.");
     }
   }
+  if (technology || evidence || scope !== undefined)
+    tests.push(
+      (f) =>
+        !!f.technologies?.some(
+          (t) =>
+            (!technology || technology === t.id) &&
+            (!evidence || evidence === rulesForTech[t.rule]) &&
+            (scope === undefined || (t.scope || ".").toLowerCase() === scope),
+        ),
+    );
   return { error: "", matches: (f: FileNode) => tests.every((test) => test(f)) };
 }

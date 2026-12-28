@@ -1,3 +1,4 @@
+import { inventory } from "../../technologies/inventory";
 import type { ProjectGraph } from "../../contracts/types";
 import { ordered } from "../../graph/cycleDetector";
 import { routeIndex } from "../../frameworks/routeIndex";
@@ -11,6 +12,29 @@ export function overview(graph: ProjectGraph, plain: (s: string) => string) {
     ordered(a, b),
   ))
     lines.push("| " + plain(lang) + " | " + count + " |");
+  const groups = inventory(graph.nodes);
+  if (groups.length) {
+    lines.push(
+      "",
+      "### Python technologies",
+      "",
+      "Direct declarations, static references and lock-only records are listed separately by scope.",
+      "",
+    );
+    for (const g of groups)
+      lines.push(
+        "- " +
+          g.profile.name +
+          " · " +
+          plain(g.scope || "Repository root") +
+          " · " +
+          [...g.levels].join(", ") +
+          " · " +
+          g.files.size +
+          " files " +
+          plain([...g.versions].join(", ")),
+      );
+  }
   if (!graph.nodes.length) lines.push("| No files | 0 |");
   lines.push(
     "",

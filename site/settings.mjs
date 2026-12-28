@@ -11,7 +11,7 @@ export const entries = {
   ],
   coverage: [
     "Language, framework and library coverage | RepoGraph",
-    "Search the 70 languages RepoGraph can map. Look up file extensions, framework and library evidence, supported imports and analysis limits.",
+    "Explore 70 languages, 40 Python technologies and JavaScript evidence. Check supported imports, file extensions and analysis limits.",
   ],
   guide: [
     "Start a code map | RepoGraph guide",

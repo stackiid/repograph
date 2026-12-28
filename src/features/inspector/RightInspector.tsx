@@ -1,3 +1,4 @@
+import { FileEvidence } from "../technologies/FileEvidence";
 import { Button } from "@/shared/ui/controls/Button";
 import { Connections, FileCallers, Confidence } from "./Connections";
 import { FrameworkFindings } from "@/features/frameworks/FrameworkFindings";
@@ -126,6 +127,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         <FileCallers file={selectedNode} graph={graph} open={onOpenSourceAtLine} />
         {/* Coupling & Impact Metrics */}
         <ParserCoverage file={selectedNode} />
+        <FileEvidence
+          key={selectedNode.id}
+          file={selectedNode}
+          available={hasSource}
+          onOpen={onOpenSourceAtLine}
+        />
         <FrameworkFindings file={selectedNode} available={hasSource} onOpen={onOpenSourceAtLine} />
         <FileMetrics
           selectedNode={selectedNode}

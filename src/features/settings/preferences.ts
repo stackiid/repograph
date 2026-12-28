@@ -54,7 +54,10 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
         options: valid
           ? {
               ...options,
-              maxArchiveBytes: Math.min(128 * 1024 * 1024, options.maxArchiveBytes),
+              maxArchiveBytes: Math.min(
+                DEFAULT_ANALYSIS_OPTIONS.maxArchiveBytes,
+                options.maxArchiveBytes,
+              ),
               maxFileCount: Math.min(10000, options.maxFileCount),
             }
           : DEFAULT_ANALYSIS_OPTIONS,

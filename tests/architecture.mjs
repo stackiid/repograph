@@ -38,7 +38,7 @@ for (const entry of readdirSync("src", { recursive: true })) {
     const stem = spec.startsWith("@/")
       ? "src/" + spec.slice(2)
       : path.posix.join(path.posix.dirname(file), spec);
-    const dep = [".ts", ".tsx", "/index.ts", "/index.tsx"]
+    const dep = (stem.endsWith(".json") ? [""] : [".ts", ".tsx", "/index.ts", "/index.tsx"])
       .map((s) => stem + s)
       .find((f) => existsSync(f));
     assert(dep, file + " could not resolve " + spec);
@@ -46,6 +46,10 @@ for (const entry of readdirSync("src", { recursive: true })) {
     if (file.startsWith("src/workers/"))
       assert(/^src\/(core|workers)\//.test(dep), file + " -> " + dep);
     if (file.startsWith("src/features/")) assert(!dep.startsWith("src/app/"), file + " -> " + dep);
+    if (dep.endsWith(".json")) {
+      JSON.parse(readFileSync(dep, "utf8"));
+      graph.set(dep, new Set());
+    }
     deps.add(dep);
   }
   graph.set(file, deps);

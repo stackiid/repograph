@@ -7,6 +7,7 @@ export function useDialogFocus(
   close: () => void,
   back?: () => void,
   beforeExit?: () => void,
+  backgroundSelector?: string,
 ) {
   const dialog = useRef<HTMLDivElement>(null);
   const currentClose = useRef(close);
@@ -34,6 +35,13 @@ export function useDialogFocus(
       );
     const first = panel.querySelector<HTMLElement>("[data-initial-focus]") ?? controls()[0];
     first?.focus();
+    // Capture the trigger first. Removing it from the focus order any earlier
+    // loses the target for keyboard users when the panel closes.
+    const background = backgroundSelector
+      ? document.querySelector<HTMLElement>(backgroundSelector)
+      : null;
+    const restoreBackground = background && !background.inert && !background.contains(panel);
+    if (restoreBackground) background.inert = true;
     function handle(event: KeyboardEvent) {
       if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
@@ -67,6 +75,13 @@ export function useDialogFocus(
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
         first?.focus();
+        // Capture the trigger first. Removing it from the focus order any earlier
+        // loses the target for keyboard users when the panel closes.
+        const background = backgroundSelector
+          ? document.querySelector<HTMLElement>(backgroundSelector)
+          : null;
+        const restoreBackground = background && !background.inert && !background.contains(panel);
+        if (restoreBackground) background.inert = true;
       }
     }
     // A disabled control can still be active at mutation time, before the browser
@@ -94,8 +109,9 @@ export function useDialogFocus(
       stop();
       recovery.disconnect();
       panel.removeEventListener("keydown", handle);
+      if (restoreBackground) background.inert = false;
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
-  }, [open]);
+  }, [open, backgroundSelector]);
   return { ref: dialog, dismiss };
 }

@@ -2,7 +2,7 @@
 
 Open **Coverage** in the site navigation, the book icon on Import or **More > Coverage** in the workspace. The catalog opens in a separate tab from the app so it leaves the active graph untouched. Its filter works locally. Search a language, suffix, filename, API or package. Use Escape to clear the query. With scripts disabled the page still contains all rows.
 
-[Languages](#language-profiles) · [Frameworks and libraries](#frameworks-and-libraries) · [Other support](#other-support)
+[Languages](#language-profiles) · [Python frameworks](#python-frameworks) · [Python libraries](#python-libraries) · [Frameworks and libraries](#frameworks-and-libraries) · [Other support](#other-support)
 
 ## How to interpret a result
 
@@ -17,6 +17,15 @@ Open **Coverage** in the site navigation, the book icon on Import or **More > Co
 2. Try `CMakeLists.txt`, `BUILD` or `Gemfile`. The [detector](../src/core/languages/catalog.ts) also handles selected shebangs and case-specific names. Check the file inspector after importing.
 3. Use `lang:python` in Explorer, select a file and open its evidence. A visible file with no outgoing edges can reflect an unsupported format, an empty module, a scan limit or a failed lookup. Consult Diagnostics.
 4. Try `configureStore` in Coverage. An imported Toolkit call can yield a store finding in a script. A matching package in a manifest alone does not establish that any API was called.
+
+## Check a Python dependency
+
+Select **Insights > Technologies**, open a result, compare scopes, and use **Show files on map** to filter the graph. Choose the file in Table or Explorer to inspect evidence. An example search is `lang:python tech:fastapi evidence:usage`. Switch to `tech:fastapi evidence:declared` to include declarations in manifests. Combining a language filter with a manifest query may hide those files.
+
+- A dependency declaration can appear in requirements, project, optional or development groups. A lock entry alone can represent a transitive dependency.
+- An import identifies a source reference. Selected calls, base classes, decorators and members supply stronger evidence of use. Configuration can suggest a technology. None of these checks establish that a service ran.
+- Imports through aliases such as `import numpy as np` and package names such as `PIL` for Pillow are supported. Local modules can hide external package names. Computed imports, unusual packaging syntax and unrecognized bindings can leave gaps.
+- Service scopes keep competing versions separate. The catalog reads supported static declarations without installing packages or running configuration files. Inspect [the profiles](../src/core/technologies/python.json) and [their examples](../src/test/languages/pythonTechnologies.json) for the specific names covered.
 
 ## Evidence sources
 
@@ -100,6 +109,56 @@ After an approved change, build the site, inspect its entries, run `python -B te
 | 68 | CMake | `lang:cmake` | CMakeLists.txt · .cmake | Static rules | CMakeLists.txt, local includes, subdirectories, literal target sources, macros and functions. Generated arguments and custom module paths may stay unresolved. |
 | 69 | GLSL | `lang:glsl` | .glsl · .vert · .frag · .geom · .comp · .tesc · .tese · .rgen · .rmiss · .rchit · .vsh | Static rules | Shader functions, uniforms, structures and literal includes. Includes depend on toolchain support. Macros and conditional compilation can change results. |
 | 70 | HLSL | `lang:hlsl` | .hlsl · .hlsli · .fx · .fxh | Static rules | Shader functions, structures, constant buffers and literal includes. Compiler search directories and macro expansion may change resolution. |
+
+## Python frameworks
+
+| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |
+|---|---|---|---|---|---|
+| 01 | FastAPI | `tech:fastapi` | fastapi | Python · 4.1 | FastAPI or APIRouter and a route decorator. |
+| 02 | Django | `tech:django` | django | Python · 4.1 | URL patterns, Django models or settings bindings. |
+| 03 | Flask | `tech:flask` | flask | Python · 4.1 | Flask or Blueprint with a route. |
+| 04 | Django REST Framework | `tech:django-rest-framework` | djangorestframework · rest_framework | Python · 4.1 | APIView, ViewSet or serializer subclass. |
+| 05 | Starlette | `tech:starlette` | starlette | Python · 4.1 | Starlette application or Route entry. |
+| 06 | aiohttp | `tech:aiohttp` | aiohttp | Python · 4.1 | web.Application or ClientSession, with the role identified. |
+| 07 | Tornado | `tech:tornado` | tornado | Python · 4.1 | RequestHandler or web.Application. |
+| 08 | Streamlit | `tech:streamlit` | streamlit | Python · 4.1 | Page configuration or a bound widget call. |
+| 09 | Dash | `tech:dash` | dash | Python · 4.1 | Dash application or a callback registration. |
+| 10 | Scrapy | `tech:scrapy` | scrapy | Python · 4.1 | Spider subclass and its entry method. |
+| 11 | pytest | `tech:pytest` | pytest | Python · 4.1 | Fixture decorator or parameterized test. |
+| 12 | Celery | `tech:celery` | celery | Python · 4.1 | Celery application or task registration. |
+| 13 | Apache Airflow | `tech:airflow` | apache-airflow · apache-airflow-core · airflow | Python · 4.1 | DAG context or task decorator. |
+| 14 | LangChain | `tech:langchain` | langchain | Python · 4.1 | Agent factory or chain construction. |
+| 15 | Ray | `tech:ray` | ray | Python · 4.1 | Remote task or actor registration. |
+| 16 | PyTorch | `tech:pytorch` | torch | Python · 4.1 | nn.Module subclass or tensor creation. |
+| 17 | TensorFlow | `tech:tensorflow` | tensorflow · tensorflow-cpu · tensorflow-intel · tensorflow-macos | Python · 4.1 | Tensor operation or model defined through TensorFlow. |
+| 18 | Lightning | `tech:lightning` | lightning · pytorch-lightning · pytorch_lightning | Python · 4.1 | LightningModule or Trainer. |
+| 19 | Sanic | `tech:sanic` | sanic | Python · 4.1 | Sanic application and route. |
+| 20 | Typer | `tech:typer` | typer | Python · 4.1 | CLI group or command decorator. |
+
+## Python libraries
+
+| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |
+|---|---|---|---|---|---|
+| 01 | NumPy | `tech:numpy` | numpy | Python · 4.1 | Array or matrix creation through a bound alias. |
+| 02 | pandas | `tech:pandas` | pandas | Python · 4.1 | DataFrame construction or read_csv. |
+| 03 | SciPy | `tech:scipy` | scipy | Python · 4.1 | Optimization or statistics call. |
+| 04 | scikit-learn | `tech:scikit-learn` | scikit-learn · sklearn | Python · 4.1 | Estimator, pipeline or model selection. |
+| 05 | Matplotlib | `tech:matplotlib` | matplotlib | Python · 4.1 | pyplot figure or plot call. |
+| 06 | Seaborn | `tech:seaborn` | seaborn | Python · 4.1 | Statistical plot such as heatmap. |
+| 07 | Plotly | `tech:plotly` | plotly | Python · 4.1 | Express chart or graph object. |
+| 08 | Polars | `tech:polars` | polars | Python · 4.1 | DataFrame or lazy scan. |
+| 09 | Boto3 | `tech:boto3` | boto3 | Python · 4.1 | Service client or resource creation. |
+| 10 | Pillow | `tech:pillow` | pillow · PIL | Python · 4.1 | Image.open or image creation. |
+| 11 | Requests | `tech:requests` | requests | Python · 4.1 | Session or HTTP request. |
+| 12 | HTTPX | `tech:httpx` | httpx | Python · 4.1 | Client or AsyncClient. |
+| 13 | SQLAlchemy | `tech:sqlalchemy` | sqlalchemy | Python · 4.1 | Engine, session or mapped model. |
+| 14 | Pydantic | `tech:pydantic` | pydantic | Python · 4.1 | BaseModel subclass or field validator. |
+| 15 | Beautiful Soup | `tech:beautifulsoup` | beautifulsoup4 · bs4 | Python · 4.1 | BeautifulSoup parser construction. |
+| 16 | Hugging Face Transformers | `tech:transformers` | transformers | Python · 4.1 | AutoModel or pipeline. |
+| 17 | OpenCV for Python | `tech:opencv` | opencv-python · opencv-contrib-python · opencv-python-headless · opencv-contrib-python-headless · cv2 | Python · 4.1 | Image read or image transform. |
+| 18 | PyYAML | `tech:pyyaml` | pyyaml · yaml | Python · 4.1 | YAML load or dump. |
+| 19 | Keras | `tech:keras` | keras | Python · 4.1 | Standalone model or layer. |
+| 20 | OpenAI Python SDK | `tech:openai` | openai | Python · 4.1 | OpenAI or AsyncOpenAI client construction. |
 
 ## Frameworks and libraries
 

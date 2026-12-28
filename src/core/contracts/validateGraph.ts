@@ -1,3 +1,4 @@
+import { techShape, consistentTech } from "./technologies";
 import { languageIds } from "./languageIds";
 import { consistentRelationships } from "./relationshipIntegrity";
 import { emptyRules, type RuleSet } from "./rules";
@@ -140,6 +141,7 @@ const node = fields<FileNode>({
   lineCount: count,
   analysisStatus: oneOf("analyzed", "metadata-only", "skipped-limit", "parse-error"),
   symbols: list(symbol),
+  technologies: optional(list(techShape, 4096)),
   frameworks: optional(list(framework)),
   branches: optional(fields({ decisions: count, nesting: count, lines: list(positive) })),
   routesDetected: strings,
@@ -252,6 +254,7 @@ const summary = fields<AnalysisSummary>({
   }),
 });
 const graphShape = fields<ProjectGraph>({
+  technologyVersion: optional((v): v is 1 => v === 1),
   rules: (v): v is RuleSet => {
     try {
       validateRules(v);
@@ -291,6 +294,15 @@ function invalid(detail: string): never {
 }
 
 export function validateGraph(value: unknown): ProjectGraph {
+  if (record(value) && ["1.0.0", "1.1.0", "1.2.0"].includes(String(value.schemaVersion))) {
+    if (
+      "technologyVersion" in value ||
+      (Array.isArray(value.nodes) && value.nodes.some((n) => record(n) && "technologies" in n))
+    )
+      invalid("unexpected technology data in old schema.");
+    if (value.schemaVersion === "1.2.0")
+      value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION };
+  }
   const legacy =
     record(value) && (value.schemaVersion === "1.0.0" || value.schemaVersion === "1.1.0");
   if (legacy && record(value)) {
@@ -308,7 +320,15 @@ export function validateGraph(value: unknown): ProjectGraph {
   const edges = new Set(value.edges.map((e) => e.id));
   if (nodes.size !== value.nodes.length || edges.size !== value.edges.length)
     invalid("duplicate graph identity.");
+  let techCount = 0;
   for (const n of nodes.values()) {
+    techCount += n.technologies?.length ?? 0;
+    if (
+      techCount > 200000 ||
+      (n.technologies && !value.technologyVersion) ||
+      !consistentTech(n, value.sourceContents[n.id])
+    )
+      invalid("invalid technology evidence.");
     if (
       n.branches &&
       (n.analysisStatus !== "analyzed" ||
@@ -458,7 +478,7 @@ export function validateWorkspace(v: unknown): SavedWorkspaceRecord {
   if (
     record(v) &&
     record(v.graph) &&
-    (v.schemaVersion === "1.0.0" || v.schemaVersion === "1.1.0") &&
+    (v.schemaVersion === "1.0.0" || v.schemaVersion === "1.1.0" || v.schemaVersion === "1.2.0") &&
     v.graph.schemaVersion === v.schemaVersion
   )
     v = { ...v, schemaVersion: REPOGRAPH_SCHEMA_VERSION, graph: validateGraph(v.graph) };

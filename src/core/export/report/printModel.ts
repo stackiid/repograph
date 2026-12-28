@@ -1,3 +1,4 @@
+import { inventory } from "../../technologies/inventory";
 import type { ProjectGraph } from "../../contracts/types";
 import { dashboard } from "../../architecture/dashboard";
 import { riskMap } from "../../architecture/risk";
@@ -101,6 +102,13 @@ export function printModel(graph: ProjectGraph) {
       };
     },
   );
+  const groups = inventory(graph.nodes);
+  if (groups.length)
+    add("Python technologies", "Evidence grouped by package and project.", groups, (g) => ({
+      heading: g.profile.name + " · " + (g.scope || "Repository root"),
+      detail:
+        [...g.levels].join(", ") + " · " + g.files.size + " files · " + [...g.versions].join(", "),
+    }));
   return {
     pages,
     languages: d.languages.map(([lang, n]) => lang + " " + n).join(" · ") || "No files",

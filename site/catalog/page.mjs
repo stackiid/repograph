@@ -1,4 +1,4 @@
-import { languages } from "./records.ts";
+import { languages, python } from "./records.ts";
 import { signals, formats } from "./signals.mjs";
 import { icon } from "../shared/icons.mjs";
 const escape = (value) =>
@@ -21,8 +21,22 @@ const groups = [
     languages,
   ],
   [
+    "py-frameworks",
+    "Python frameworks",
+    "Match imports and supported calls, decorators or classes. Use the tech filter in Explorer to find matching files. Declared dependencies are shown separately from API use.",
+    "Package or module",
+    python.filter((p) => p.kind === "framework"),
+  ],
+  [
+    "py-libraries",
+    "Python libraries",
+    "Search by distribution or module, including Pillow and PIL. A local module can take precedence over an external package. Dynamic loads may have no static evidence.",
+    "Package or module",
+    python.filter((p) => p.kind === "library"),
+  ],
+  [
     "frameworks",
-    "Frameworks and libraries",
+    "JavaScript and TypeScript",
     "These checks look for particular JavaScript and TypeScript patterns. A package name alone cannot establish how a project uses a library.",
     "Package or entry point",
     signals,
@@ -40,7 +54,7 @@ function row(entry, i) {
   const [name, files, note] = lang
     ? [entry.name, entry.formats.join(" · "), entry.description]
     : entry;
-  return `<tr role="row"><th role="rowheader" scope="row"><div><small>${String(i + 1).padStart(2, "0")}</small>${lang ? `<b aria-hidden="true">${mark(entry)}</b>` : ""}<span>${escape(name)}${lang ? `<code>lang:${entry.id}</code>` : ""}</span></div></th><td role="cell">${escape(files)}</td><td role="cell">${lang ? `<strong>${entry.engine}</strong> ` : ""}${escape(note)}</td></tr>`;
+  return `<tr role="row"><th role="rowheader" scope="row"><div><small>${String(i + 1).padStart(2, "0")}</small>${lang ? `<b aria-hidden="true">${mark(entry)}</b>` : ""}<span>${escape(name)}${lang ? `<code>${entry.kind ? "tech" : "lang"}:${entry.id}</code>` : ""}</span></div></th><td role="cell">${escape(files)}</td><td role="cell">${lang ? `<strong>${entry.engine}</strong> ` : ""}${escape(note)}</td></tr>`;
 }
 function table([id, title, info, heading, items]) {
   return `<section id="${id}" aria-labelledby="name-${id}"><h2 id="name-${id}">${title} <small>${items.length}</small></h2><p>${info}</p><table role="table" aria-labelledby="name-${id}"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Name</th><th role="columnheader" scope="col">${heading}</th><th role="columnheader" scope="col">What to expect</th></tr></thead><tbody role="rowgroup">${items.map(row).join("")}</tbody></table><a class="back-top" href="#catalog-search">${icon("ArrowUp")} Back to search</a></section>`;
@@ -51,7 +65,7 @@ export default (link) => `<div class="wrap catalog">
  <aside><h2>${icon("CodeBranch")} One extension, two languages</h2><p>Try <code>.v</code>. A module declaration can point to Verilog. Without that evidence, the file defaults to V.</p></aside></div>
  <div class="find" id="catalog-search" tabindex="-1" hidden>
  <div class="field">${icon("MagnifyingGlass")}<input id="lookup" aria-label="Search coverage" placeholder="Search names, extensions or APIs" autocomplete="off" spellcheck="false"><button type="button" id="erase" aria-label="Clear search" hidden>${icon("Xmark")}</button></div>
- <div class="categories" role="group" aria-label="Filter coverage"><button type="button" aria-pressed="true" data-scope="all">All</button>${groups.map(([id, title, , , items]) => `<button type="button" aria-pressed="false" data-scope="${id}">${id === "frameworks" ? '<span class="wide-label">Frameworks and libraries</span><span class="short-label">Frameworks<br> &amp; libraries</span>' : title} <small>${items.length}</small></button>`).join("")}</div>
+ <div class="categories" role="group" aria-label="Filter coverage"><button type="button" aria-pressed="true" data-scope="all">All</button>${groups.map(([id, title, , , items]) => `<button type="button" aria-pressed="false" data-scope="${id}">${id === "frameworks" ? '<span class="wide-label">JS and TS</span><span class="short-label">JS and TS</span>' : title} <small>${items.length}</small></button>`).join("")}</div>
  <span role="status" id="matches"></span></div>
  <div id="no-match" hidden><h2>No matching entries</h2><p>Try a filename such as CMakeLists.txt or a package such as pinia.</p><button type="button" id="reset">Reset search and filters</button></div>
  ${groups.map(table).join("")}

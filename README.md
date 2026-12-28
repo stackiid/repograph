@@ -6,7 +6,11 @@ RepoGraph turns a repository into a searchable file graph in your browser. Befor
 
 [Repository](https://github.com/stackiid/repograph) · [Project website](https://stackiid.github.io/repograph/) · [Language reference](docs/LANGUAGES.md) · [Release history](CHANGELOG.md)
 
-**Major-3** is a private review build. The website link identifies the configured project site. Use the supplied build to review these changes locally. RepoGraph is [source-available](LICENSE.md). Written permission is required for reuse of original material, subject to existing rights.
+**Major-4.1** adds [20 Python frameworks](docs/LANGUAGES.md#python-frameworks) and [20 Python libraries](docs/LANGUAGES.md#python-libraries) alongside 70 languages. In **Insights > Technologies**, choose a package and service. Search `lang:python tech:fastapi evidence:usage` to find files with direct API evidence. Open a finding to inspect its line when the source is available.
+
+Local ZIP import and Update ZIP accept up to **1,000,000,000 bytes**. A saved lower limit still applies until you select **Use 1 GB for local ZIPs** in Settings. [Check the separate analysis budgets](docs/PRIVACY_AND_STORAGE.md) before reviewing a partial project.
+
+RepoGraph is a private review build. The website link identifies the configured project site. Use the supplied build to review these changes locally. RepoGraph is [source-available](LICENSE.md). Written permission is required for reuse of original material, subject to existing rights.
 
 ## Contents
 
@@ -81,7 +85,7 @@ Preview serves the generated `dist` directory. Opening the source tree's unbuilt
 
 | Source | What happens | Useful boundary |
 |---|---|---|
-| Local ZIP | RepoGraph validates the archive and analyzes eligible files locally. | Default limits are 60 MiB compressed, 150 MiB expanded, 2,500 retained files and 1.5 MiB per text file. |
+| Local ZIP | RepoGraph validates the archive and analyzes eligible files locally. | Default limits are 1 GB compressed, 150 MiB of retained input, 2,500 retained files and 1.5 MiB per text file. |
 | Public GitHub | Enter `owner/repo` or a public GitHub URL. The browser reads metadata, the file tree and eligible raw files. | Truncated trees or more than 260 candidate files require a ZIP. Private repository authentication is outside the importer. |
 | Snapshot | Open a graph JSON file or a `.repograph` bundle. | A source-free snapshot can display stored evidence but cannot restore missing text. |
 | Saved | Reopen a validated workspace in this browser profile. | Bookmarks point to the local project list. Other devices do not receive a copy. |
@@ -112,7 +116,9 @@ Use **Coverage** in the public navigation or footer, the book icon on Import, or
 
 The **70 profiles** can coexist in the same project. Try `.v` to compare V with Verilog, `.h` to inspect C, C++ and Objective-C candidates, or `CMakeLists.txt` for a build file. A suffix alone can be ambiguous. The detector also uses selected filenames, source signatures and interpreter headers.
 
-The framework and library table describes current evidence for React, React Router, Next.js, Vue, Vue Router, Pinia, Angular, Svelte stores, Redux Toolkit and React Redux. For example, `configureStore` imported from `@reduxjs/toolkit` can identify a store declaration. A dependency listed in a manifest alone does not prove use of that API. Vue and Svelte single-file templates do not have dedicated parsers in this release.
+Each Python technology has a distinct bundled icon. Try a project with `from fastapi import FastAPI` and a separate service with `import pandas as pd`. Look for the correct scope, API location, distribution name and import alias. A dependency with only a lock entry is labeled separately.
+
+The JavaScript framework and library table describes current evidence for React, React Router, Next.js, Vue, Vue Router, Pinia, Angular, Svelte stores, Redux Toolkit and React Redux. For example, `configureStore` imported from `@reduxjs/toolkit` can identify a store declaration. A dependency listed in a manifest alone does not prove use of that API. Vue and Svelte single-file templates do not have dedicated parsers in this release.
 
 ```mermaid
 flowchart LR
@@ -193,7 +199,7 @@ flowchart LR
 - **CSV** exposes relationship data. **Markdown** provides an architecture report. Review their paths, symbols and notes before sharing.
 - **JSON** and **.repograph** support reopening. Source is excluded by default. Enabling source applies to a single snapshot request. Files are unencrypted.
 
-See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.2.0, bundle version 1, historical migrations and per-format limits.
+See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.3.0, bundle version 1, historical migrations and per-format limits.
 
 ## Architecture
 
@@ -253,7 +259,7 @@ This checks locked packages, TypeScript, lint rules, Vitest, graph schemas, modu
 | `npm run check:pages` | Check the built site and its coverage tables |
 | `npm run check:docs` | Validate command coverage, source paths, links and documentation structure |
 | `npm run test:release` | Render README diagrams and exercise the staged browser suites |
-| `npm run package:source -- ../RepoGraph_Major_3.zip` | Create a verified source archive at an unused path |
+| `npm run package:source -- ../RepoGraph_Major_4.1.zip` | Create a verified source archive at an unused path |
 
 ## Deployment
 
