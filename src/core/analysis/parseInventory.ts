@@ -1,3 +1,4 @@
+import { sectionLanguage } from "../languages/scriptSections";
 import { countSourceLines } from "../source/lines";
 import { type DiagnosticItem, type FileNode } from "../contracts/types";
 import {
@@ -45,7 +46,8 @@ export async function parseInventory(
     }
 
     const file = sortedFiles[idx];
-    const language = classifyLanguage(file.path, file.content);
+    const language =
+      sectionLanguage(file.path, file.content) ?? classifyLanguage(file.path, file.content);
     languageBreakdown[language] = (languageBreakdown[language] ?? 0) + 1;
 
     const initialCategory = classifyInitialCategory(file.path, language);

@@ -2,6 +2,13 @@
 
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
+## Major-4.2 - 26 December 2026
+
+- Added 25 JavaScript and TypeScript frameworks and 25 libraries with distinct local icons. Coverage and Insights now share 90 technology profiles.
+- Recorded workspace-specific declarations, supported lock entries, npm package aliases, type-only imports and selected API calls. Preserved source locations in supported Vue, Svelte and Astro scripts.
+- Updated graph snapshots to 1.4.0. Existing Python findings survive migration from 1.3.0. Source-free snapshots retain evidence for review.
+- Added independent examples for all 50 profiles, a mixed 235-file project, and browser checks for accessibility, navigation and earlier saves.
+
 ## Major-4.1 - 22 December 2026
 
 - Introduced 20 Python framework and 20 library profiles with separate local icons, scope-aware evidence, file navigation and searchable Coverage.

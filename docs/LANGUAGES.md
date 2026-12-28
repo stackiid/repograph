@@ -2,7 +2,7 @@
 
 Open **Coverage** in the site navigation, the book icon on Import or **More > Coverage** in the workspace. The catalog opens in a separate tab from the app so it leaves the active graph untouched. Its filter works locally. Search a language, suffix, filename, API or package. Use Escape to clear the query. With scripts disabled the page still contains all rows.
 
-[Languages](#language-profiles) · [Python frameworks](#python-frameworks) · [Python libraries](#python-libraries) · [Frameworks and libraries](#frameworks-and-libraries) · [Other support](#other-support)
+[Languages](#language-profiles) · [Python frameworks](#python-frameworks) · [Python libraries](#python-libraries) · [JavaScript frameworks](#javascript-frameworks) · [JavaScript libraries](#javascript-libraries) · [Frameworks and libraries](#frameworks-and-libraries) · [Other support](#other-support)
 
 ## How to interpret a result
 
@@ -26,6 +26,13 @@ Select **Insights > Technologies**, open a result, compare scopes, and use **Sho
 - An import identifies a source reference. Selected calls, base classes, decorators and members supply stronger evidence of use. Configuration can suggest a technology. None of these checks establish that a service ran.
 - Imports through aliases such as `import numpy as np` and package names such as `PIL` for Pillow are supported. Local modules can hide external package names. Computed imports, unusual packaging syntax and unrecognized bindings can leave gaps.
 - Service scopes keep competing versions separate. The catalog reads supported static declarations without installing packages or running configuration files. Inspect [the profiles](../src/core/technologies/python.json) and [their examples](../src/test/languages/pythonTechnologies.json) for the specific names covered.
+
+## Check a JavaScript or TypeScript dependency
+
+1. Open **Insights > Technologies** and choose **JS and TS**. Expand a technology to compare the files and versions across workspaces. Each of the [50 profiles](../src/core/technologies/javascript.json) has an [isolated example](../src/test/languages/javascriptTechnologies.json). The ten original API groups below describe additional evidence within this catalog.
+2. Compare `tech:axios evidence:declared` with `tech:axios evidence:usage`. An entry in `package.json` records a dependency role. A lockfile can include a transitive package. An import names a reference. A supported call such as `http.get()` through an Axios alias gives more specific evidence. Type-only imports remain distinct from runtime API usage.
+3. Check `scope:"web"` for a particular package root. The analyzer uses nearby package manifests, recognized npm aliases and supported npm, pnpm and Yarn lock entries. Local packages and resolved TypeScript path mappings take precedence over external imports. Unusual workspace protocols, generated manifests and computed paths may be missed.
+4. Use the line link to inspect JS, JSX, TS or TSX. Vue and Svelte script sections and Astro frontmatter keep file-relative line numbers. The analyzer does not compile templates. Treat configuration and file-route hints as inferred. A test function named `describe` on its own is insufficient to identify a runner.
 
 ## Evidence sources
 
@@ -159,6 +166,66 @@ After an approved change, build the site, inspect its entries, run `python -B te
 | 18 | PyYAML | `tech:pyyaml` | pyyaml · yaml | Python · 4.1 | YAML load or dump. |
 | 19 | Keras | `tech:keras` | keras | Python · 4.1 | Standalone model or layer. |
 | 20 | OpenAI Python SDK | `tech:openai` | openai | Python · 4.1 | OpenAI or AsyncOpenAI client construction. |
+
+## JavaScript frameworks
+
+| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |
+|---|---|---|---|---|---|
+| 01 | Next.js | `tech:next` | next | JS and TS · 4.2 | File routes with Next context or navigation imports. |
+| 02 | Vue | `tech:vue` | vue | JS and TS · 4.2 | createApp, defineComponent or a Vue script block. |
+| 03 | Angular | `tech:angular` | @angular/core · @angular/router · @angular/common · @angular/forms · @angular/platform-browser · @angular/platform-browser-dynamic | JS and TS · 4.2 | Component, Injectable or router configuration. |
+| 04 | Svelte | `tech:svelte` | svelte | JS and TS · 4.2 | Component script, lifecycle or store binding. |
+| 05 | Express | `tech:express` | express | JS and TS · 4.2 | Application or Router and registered methods. |
+| 06 | NestJS | `tech:nestjs` | @nestjs/common · @nestjs/core · @nestjs/microservices · @nestjs/graphql · @nestjs/platform-express | JS and TS · 4.2 | Module or Controller decorator. |
+| 07 | Nuxt | `tech:nuxt` | nuxt · @nuxt/kit · nuxt3 | JS and TS · 4.2 | Framework configuration or a supported file route. |
+| 08 | SvelteKit | `tech:sveltekit` | @sveltejs/kit | JS and TS · 4.2 | Route handler or load function in a verified app. |
+| 09 | Astro | `tech:astro` | astro | JS and TS · 4.2 | Configuration or frontmatter in an Astro component. |
+| 10 | Remix | `tech:remix` | @remix-run/react · @remix-run/node · @remix-run/server-runtime · @remix-run/dev | JS and TS · 4.2 | Remix import or a contextual loader. |
+| 11 | React Native | `tech:react-native` | react-native | JS and TS · 4.2 | Native component or AppRegistry. |
+| 12 | Expo | `tech:expo` | expo · expo-router · expo-constants · expo-splash-screen | JS and TS · 4.2 | Expo root registration or app configuration. |
+| 13 | Electron | `tech:electron` | electron | JS and TS · 4.2 | BrowserWindow or app lifecycle. |
+| 14 | Ionic Framework | `tech:ionic` | @ionic/angular · @ionic/react · @ionic/vue · @ionic/core · @ionic/react-router | JS and TS · 4.2 | Ionic application shell or navigation. |
+| 15 | Gatsby | `tech:gatsby` | gatsby | JS and TS · 4.2 | Page or build API with Gatsby evidence. |
+| 16 | Fastify | `tech:fastify` | fastify | JS and TS · 4.2 | Server creation or route registration. |
+| 17 | Hono | `tech:hono` | hono | JS and TS · 4.2 | Hono app and route methods. |
+| 18 | Koa | `tech:koa` | koa | JS and TS · 4.2 | Koa app and middleware registration. |
+| 19 | AngularJS | `tech:angularjs` | angular | JS and TS · 4.2 | Legacy angular.module in an AngularJS context. |
+| 20 | Ember.js | `tech:ember` | ember-source · @ember/routing · @ember/service · @ember/component · @ember/application · @ember/object · @ember/controller · @ember/runloop · ember | JS and TS · 4.2 | Router definition or Ember service. |
+| 21 | Jest | `tech:jest` | jest · @jest/globals · jest-mock | JS and TS · 4.2 | Test or mock with verified runner context. |
+| 22 | Vitest | `tech:vitest` | vitest | JS and TS · 4.2 | Imported test, suite or mock. |
+| 23 | Mocha | `tech:mocha` | mocha | JS and TS · 4.2 | Test suite with Mocha configuration or import. |
+| 24 | Cypress | `tech:cypress` | cypress · @cypress/react | JS and TS · 4.2 | Test configuration or bound Cypress commands. |
+| 25 | Playwright Test | `tech:playwright` | @playwright/test · playwright/test · playwright | JS and TS · 4.2 | Test declaration or test configuration. |
+
+## JavaScript libraries
+
+| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |
+|---|---|---|---|---|---|
+| 01 | React | `tech:react` | react · react-dom | JS and TS · 4.2 | Imported hook, component, context or provider. |
+| 02 | React Router | `tech:react-router` | react-router · react-router-dom | JS and TS · 4.2 | Router creation or Route element. |
+| 03 | Vue Router | `tech:vue-router` | vue-router | JS and TS · 4.2 | createRouter or route record. |
+| 04 | Pinia | `tech:pinia` | pinia | JS and TS · 4.2 | defineStore or createPinia. |
+| 05 | Redux Toolkit | `tech:redux-toolkit` | @reduxjs/toolkit | JS and TS · 4.2 | configureStore or createSlice. |
+| 06 | React Redux | `tech:react-redux` | react-redux | JS and TS · 4.2 | Provider, useSelector or useDispatch. |
+| 07 | Redux | `tech:redux` | redux | JS and TS · 4.2 | Direct Redux import and store or reducer helper. |
+| 08 | Zustand | `tech:zustand` | zustand | JS and TS · 4.2 | Store creation. |
+| 09 | TanStack Query | `tech:tanstack-query` | @tanstack/react-query · @tanstack/vue-query · @tanstack/query-core · @tanstack/svelte-query | JS and TS · 4.2 | Query client or query hook. |
+| 10 | RxJS | `tech:rxjs` | rxjs | JS and TS · 4.2 | Observable, Subject or operator chain. |
+| 11 | Axios | `tech:axios` | axios | JS and TS · 4.2 | Client creation or request. |
+| 12 | jQuery | `tech:jquery` | jquery | JS and TS · 4.2 | Imported selector or event binding. |
+| 13 | Lodash | `tech:lodash` | lodash · lodash-es | JS and TS · 4.2 | Utility import including a subpath. |
+| 14 | Zod | `tech:zod` | zod | JS and TS · 4.2 | Schema construction or parse. |
+| 15 | Socket.IO | `tech:socket-io` | socket.io · socket.io-client | JS and TS · 4.2 | Server or client role and event binding. |
+| 16 | D3 | `tech:d3` | d3 · d3-selection · d3-scale · d3-array · d3-shape | JS and TS · 4.2 | Selection or scale construction. |
+| 17 | Three.js | `tech:three` | three | JS and TS · 4.2 | Scene, camera or renderer. |
+| 18 | Chart.js | `tech:chart-js` | chart.js | JS and TS · 4.2 | Chart construction or registration. |
+| 19 | date-fns | `tech:date-fns` | date-fns | JS and TS · 4.2 | Date formatting or parsing helper. |
+| 20 | Motion for React | `tech:motion` | motion/react · framer-motion · motion | JS and TS · 4.2 | Motion element or animation hook. |
+| 21 | Material UI | `tech:material-ui` | @mui/material | JS and TS · 4.2 | Component or theme creation. |
+| 22 | Apollo Client | `tech:apollo-client` | @apollo/client | JS and TS · 4.2 | Client initialization or query hook. |
+| 23 | Mongoose | `tech:mongoose` | mongoose | JS and TS · 4.2 | Schema construction or model registration. |
+| 24 | Prisma Client | `tech:prisma-client` | @prisma/client | JS and TS · 4.2 | PrismaClient construction. |
+| 25 | React Hook Form | `tech:react-hook-form` | react-hook-form | JS and TS · 4.2 | useForm or Controller. |
 
 ## Frameworks and libraries
 

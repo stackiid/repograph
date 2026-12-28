@@ -104,7 +104,7 @@ export function printModel(graph: ProjectGraph) {
   );
   const groups = inventory(graph.nodes);
   if (groups.length)
-    add("Python technologies", "Evidence grouped by package and project.", groups, (g) => ({
+    add("Technologies", "Evidence grouped by package and project.", groups, (g) => ({
       heading: g.profile.name + " · " + (g.scope || "Repository root"),
       detail:
         [...g.levels].join(", ") + " · " + g.files.size + " files · " + [...g.versions].join(", "),

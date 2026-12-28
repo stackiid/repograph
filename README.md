@@ -6,7 +6,9 @@ RepoGraph turns a repository into a searchable file graph in your browser. Befor
 
 [Repository](https://github.com/stackiid/repograph) · [Project website](https://stackiid.github.io/repograph/) · [Language reference](docs/LANGUAGES.md) · [Release history](CHANGELOG.md)
 
-**Major-4.1** adds [20 Python frameworks](docs/LANGUAGES.md#python-frameworks) and [20 Python libraries](docs/LANGUAGES.md#python-libraries) alongside 70 languages. In **Insights > Technologies**, choose a package and service. Search `lang:python tech:fastapi evidence:usage` to find files with direct API evidence. Open a finding to inspect its line when the source is available.
+**Major-4.2** adds [25 JavaScript frameworks](docs/LANGUAGES.md#javascript-frameworks) and [25 libraries](docs/LANGUAGES.md#javascript-libraries). The same profiles work in TypeScript. Together with [20 Python frameworks](docs/LANGUAGES.md#python-frameworks) and [20 Python libraries](docs/LANGUAGES.md#python-libraries), RepoGraph now recognizes 90 technologies across projects with 70 supported languages.
+
+To trace a request, open **Insights > Technologies** and choose **JS and TS**. Search for Axios, expand the client scope and choose **Show files on map**. In Explorer, try `tech:axios evidence:usage` to find requests. Switch to `lang:python tech:fastapi evidence:usage` to find API handlers. Inspect the line in each file. Sharing a repository does not establish a network connection between the services.
 
 Local ZIP import and Update ZIP accept up to **1,000,000,000 bytes**. A saved lower limit still applies until you select **Use 1 GB for local ZIPs** in Settings. [Check the separate analysis budgets](docs/PRIVACY_AND_STORAGE.md) before reviewing a partial project.
 
@@ -116,9 +118,9 @@ Use **Coverage** in the public navigation or footer, the book icon on Import, or
 
 The **70 profiles** can coexist in the same project. Try `.v` to compare V with Verilog, `.h` to inspect C, C++ and Objective-C candidates, or `CMakeLists.txt` for a build file. A suffix alone can be ambiguous. The detector also uses selected filenames, source signatures and interpreter headers.
 
-Each Python technology has a distinct bundled icon. Try a project with `from fastapi import FastAPI` and a separate service with `import pandas as pd`. Look for the correct scope, API location, distribution name and import alias. A dependency with only a lock entry is labeled separately.
+Each technology has a distinct bundled icon. Try a project with `from fastapi import FastAPI` and a separate service with `import pandas as pd`. Look for the correct scope, API location, distribution name and import alias. A dependency with only a lock entry is labeled separately.
 
-The JavaScript framework and library table describes current evidence for React, React Router, Next.js, Vue, Vue Router, Pinia, Angular, Svelte stores, Redux Toolkit and React Redux. For example, `configureStore` imported from `@reduxjs/toolkit` can identify a store declaration. A dependency listed in a manifest alone does not prove use of that API. Vue and Svelte single-file templates do not have dedicated parsers in this release.
+The Babel adapter follows supported imports, aliases, requires, re-exports, type references and API calls in JavaScript and TypeScript. It reads supported Vue and Svelte script blocks and Astro frontmatter. Full templates, generated modules and arbitrary runtime resolution remain outside its scope. The original ten JavaScript evidence groups still show routes, hooks, services and stores. A declared dependency alone cannot prove that its API was used.
 
 ```mermaid
 flowchart LR
@@ -199,7 +201,7 @@ flowchart LR
 - **CSV** exposes relationship data. **Markdown** provides an architecture report. Review their paths, symbols and notes before sharing.
 - **JSON** and **.repograph** support reopening. Source is excluded by default. Enabling source applies to a single snapshot request. Files are unencrypted.
 
-See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.3.0, bundle version 1, historical migrations and per-format limits.
+See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.4.0, bundle version 1, historical migrations and per-format limits.
 
 ## Architecture
 
@@ -259,7 +261,7 @@ This checks locked packages, TypeScript, lint rules, Vitest, graph schemas, modu
 | `npm run check:pages` | Check the built site and its coverage tables |
 | `npm run check:docs` | Validate command coverage, source paths, links and documentation structure |
 | `npm run test:release` | Render README diagrams and exercise the staged browser suites |
-| `npm run package:source -- ../RepoGraph_Major_4.1.zip` | Create a verified source archive at an unused path |
+| `npm run package:source -- ../RepoGraph_Major_4.2.zip` | Create a verified source archive at an unused path |
 
 ## Deployment
 

@@ -1,6 +1,8 @@
+import jsData from "./javascript.json";
 import python from "./python.json";
 
 export interface TechnologyProfile {
+  ecosystem: "Python" | "JavaScript";
   id: string;
   name: string;
   mark: string;
@@ -9,11 +11,19 @@ export interface TechnologyProfile {
   modules: string[];
   hint: string;
 }
-export const technologies: TechnologyProfile[] = python.map((row) => {
-  if (row.kind !== "framework" && row.kind !== "library")
-    throw new Error("Invalid technology kind");
-  return { ...row, kind: row.kind };
-});
+function profiles(
+  rows: typeof python,
+  ecosystem: TechnologyProfile["ecosystem"],
+): TechnologyProfile[] {
+  return rows.map((row) => {
+    if (row.kind !== "framework" && row.kind !== "library")
+      throw new Error("Invalid technology kind");
+    return { ...row, kind: row.kind, ecosystem };
+  });
+}
+export const javascript = profiles(jsData, "JavaScript");
+export const pythonProfiles = profiles(python, "Python");
+export const technologies = [...pythonProfiles, ...javascript];
 export function packageKey(value: string) {
   return value.toLowerCase().replace(/[-_.]+/g, "-");
 }
@@ -27,8 +37,10 @@ const index = (values: (t: TechnologyProfile) => string[]) => {
   return result;
 };
 export const byId = index((t) => [t.id]);
-export const byModule = index((t) => t.modules);
-export const byDistribution = index((t) => t.distributions.map(packageKey));
+export const byModule = index((t) => (t.ecosystem === "Python" ? t.modules : []));
+export const byDistribution = index((t) =>
+  t.ecosystem === "Python" ? t.distributions.map(packageKey) : [],
+);
 export function technologyByName(raw: string) {
   const k = packageKey(raw);
   return (
@@ -37,7 +49,7 @@ export function technologyByName(raw: string) {
     technologies.find(
       (t) =>
         t.name.toLowerCase() === raw.toLowerCase() ||
-        t.modules.some((m) => m.toLowerCase() === raw.toLowerCase()),
+        [...t.modules, ...t.distributions].some((m) => m.toLowerCase() === raw.toLowerCase()),
     )
   );
 }

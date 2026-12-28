@@ -19,7 +19,11 @@ def verify_docs():
     print("PASS reviewed asset manifest and digests")
     check_registry(ROOT, files)
     check_links(ROOT, files)
-    for key in ("src/core/technologies/python.json", "src/core/technologies/registry.ts",
+    for key in ("src/core/technologies/javascript.json", "src/core/technologies/javascript/syntax.ts",
+                "tests/browser/phasemajor42.py", "tests/browser/major42_mixed.py",
+                "src/test/languages/javascriptTechnologies.json","src/test/languages/major42.test.ts",
+                "docs/contracts/graph-1.4.0.schema.json",
+                "src/core/technologies/python.json", "src/core/technologies/registry.ts",
                 "src/test/languages/major41.test.ts", "src/test/languages/major41Archives.test.ts",
                 "src/test/languages/major41-ui.test.tsx", "src/shared/ui/technologyGlyphs.ts",
                 "tests/browser/phasemajor41.py", "tests/browser/major41_mixed.py",

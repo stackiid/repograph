@@ -50,6 +50,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## Python technology symbols
+## Technology symbols
 
-RepoGraph uses 40 different locally bundled Font Awesome Free symbols to distinguish the Python profiles. See the [glyph mapping](../src/shared/ui/technologyGlyphs.ts). Each symbol is paired with a product name or a text alternative. These illustrations imply no endorsement by the corresponding package authors. The Font Awesome notices above apply.
+RepoGraph uses 90 different locally bundled Font Awesome Free symbols for 40 Python and 50 JavaScript and TypeScript profiles. These include brand glyphs where available and representative symbols for other profiles. See the [glyph mapping](../src/shared/ui/technologyGlyphs.ts). Each symbol is paired with a product name or a text alternative. These illustrations imply no endorsement by the corresponding package authors. The Font Awesome notices above apply.

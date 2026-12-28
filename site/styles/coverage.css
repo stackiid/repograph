@@ -81,6 +81,7 @@
 }
 .categories {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   border-radius: 13px;
   background: var(--quiet);

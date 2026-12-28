@@ -3,6 +3,16 @@ import { byId } from "../technologies/registry";
 import type { FileNode } from "./files";
 
 export const rulesForTech = {
+  peer: "declared",
+  type: "imported",
+  reexport: "imported",
+  alias: "imported",
+  require: "imported",
+  dynamic: "imported",
+  component: "usage",
+  construct: "usage",
+  container: "inferred",
+  fileRoute: "inferred",
   manifest: "declared",
   optional: "declared",
   development: "declared",
@@ -24,6 +34,8 @@ export interface TechnologyFinding {
   line: number;
   column: number;
   version?: string;
+  alias?: string;
+  side?: "client" | "server";
 }
 export const versionPattern = /^(?=.{1,64}$)[vV\d.*<>=~!, ^+-]+(?:a|b|rc|\.post|\.dev)?\d*$/;
 export const techShape = fields<TechnologyFinding>({
@@ -32,9 +44,11 @@ export const techShape = fields<TechnologyFinding>({
   rule: oneOf(...(Object.keys(rulesForTech) as (keyof typeof rulesForTech)[])),
   line: positive,
   column: positive,
+  alias: optional((v): v is string => text(v) && /^[\w@.$/-]{1,100}$/.test(v)),
+  side: optional(oneOf("client", "server")),
   version: optional((v): v is string => text(v) && versionPattern.test(v)),
 });
-export function consistentTech(node: FileNode, source?: string) {
+export function consistentTech(node: FileNode, source?: string, pass?: 1 | 2) {
   if (!node.technologies?.length) return true;
   const seen = new Set<string>();
   let lines: string[] | undefined;
@@ -43,7 +57,33 @@ export function consistentTech(node: FileNode, source?: string) {
       return false;
     if (t.line > node.lineCount || t.column > node.sizeBytes + 1) return false;
     const kind = rulesForTech[t.rule];
-    if ((kind === "usage" || kind === "imported") && node.language !== "python") return false;
+    const js = byId.get(t.id)?.ecosystem === "JavaScript";
+    if ((js && pass !== 2) || (t.side && t.id !== "socket-io")) return false;
+    if (
+      !js &&
+      (t.alias ||
+        [
+          "peer",
+          "type",
+          "reexport",
+          "alias",
+          "require",
+          "dynamic",
+          "component",
+          "construct",
+          "container",
+          "fileRoute",
+        ].includes(t.rule))
+    )
+      return false;
+    if (kind === "usage" || kind === "imported") {
+      if (
+        js
+          ? !["javascript", "jsx", "tsx", "typescript"].includes(node.language)
+          : node.language !== "python"
+      )
+        return false;
+    }
     if (t.version && kind !== "declared" && kind !== "locked") return false;
     if (source !== undefined) {
       lines ??= source.split(/\r\n|[\n\r\u2028\u2029]/);

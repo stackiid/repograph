@@ -105,6 +105,8 @@ export function ExplorerPanel({
           <summary className="cursor-pointer">Search help</summary>
           <p className="my-1">Combine up to 12 conditions with spaces. Quote phrases. Example</p>
           <code>lang:python tech:fastapi evidence:usage</code>
+          <code>tech:react evidence:imported</code>
+          <code>tech:axios scope:"client"</code>
           <p>Try declared, imported, usage, inferred or locked. Use scope:api for a subproject.</p>
           <code>lang:typescript name:api in:&gt;=1</code>
           <p>

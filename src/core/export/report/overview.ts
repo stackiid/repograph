@@ -16,7 +16,7 @@ export function overview(graph: ProjectGraph, plain: (s: string) => string) {
   if (groups.length) {
     lines.push(
       "",
-      "### Python technologies",
+      "### Technologies",
       "",
       "Direct declarations, static references and lock-only records are listed separately by scope.",
       "",

@@ -39,7 +39,7 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 
 ## Browser scope
 
-The [release runner](../tests/browser/release_suite.py) calls 21 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
+The [release runner](../tests/browser/release_suite.py) calls 22 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
 
 `npm run build:review` builds the site, stages a nested copy and prepares the component gallery. Use `npm run test:release` after staging to repeat browser checks without reinstalling. To test an upgrade from a real prior release, point `RG_UI_PREVIOUS` at its complete reviewed build directory. Unknown or mismatched digests fail the check. Without this value the suite uses its local compatibility fixture.
 
@@ -63,6 +63,16 @@ Automated results are scoped to the tested environment. Check keyboard navigatio
 - Before refreshing the release path digest, review every addition and removal. See [Release](RELEASE.md).
 - To compare a clean import against an update, place the previous and current archives beside the source folder and run `python -B tests/browser/archive_parity.py ../RepoGraph_Major_2.2.zip ../RepoGraph_Major_3.zip` after the current build. Use a previous approved archive only.
 - If a check fails, keep the failing fixture and the exact assertion. Reproduce the failure in isolation. Update a stale expected result only when the intended behavior has changed and the replacement still proves the original guarantee.
+
+## Major-4.2 acceptance checks
+
+Run `npm run verify`, then `npm run build:review` and `npm run test:release` with the browser dependencies above. The release suite covers the JS and TS filter, all 90 icons, keyboard and touch, source jumps and theme variations. For cross-version checks use a local extracted copy of the previous preview or its built dist directory.
+
+```sh
+RG_MAJOR41_DIST=/path/to/previous/dist python -B tests/browser/major42_mixed.py
+```
+
+The first ZIP has 51 files with 50 technologies. The second contains 235 files with 70 language fixtures, 70 exact local edges and 90 technologies. The browser compares each technology, scope, declaration and source location. It tests saved projects, JSON and .repograph. Setting the variable also tests an actual Major-4.1 save. Repeat the ZIP and stress checks below on the extracted release.
 
 ## Major-4.1 acceptance checks
 

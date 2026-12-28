@@ -1,0 +1,302 @@
+[
+  {
+    "id": "next",
+    "dependency": "next",
+    "file": "ex_next.js",
+    "source": "import { useRouter } from \"next/navigation\"\nconst r=useRouter()\n"
+  },
+  {
+    "id": "vue",
+    "dependency": "vue",
+    "file": "ex_vue.ts",
+    "source": "import { createApp } from \"vue\"\ncreateApp({}).mount(\"#app\")\n"
+  },
+  {
+    "id": "angular",
+    "dependency": "@angular/core",
+    "file": "ex_angular.ts",
+    "source": "import { Component } from \"@angular/core\"\n@Component({selector:\"sample\"}) export class App {}\n"
+  },
+  {
+    "id": "svelte",
+    "dependency": "svelte",
+    "file": "ex_svelte.ts",
+    "source": "import {writable} from \"svelte/store\"\nexport const value=writable(1)\n"
+  },
+  {
+    "id": "express",
+    "dependency": "express",
+    "file": "ex_express.js",
+    "source": "const express = require(\"express\")\nconst app = express(); app.get(\"/\", handler)\n"
+  },
+  {
+    "id": "nestjs",
+    "dependency": "@nestjs/common",
+    "file": "ex_nestjs.ts",
+    "source": "import { Controller } from \"@nestjs/common\"\n@Controller(\"api\") export class Api {}\n"
+  },
+  {
+    "id": "nuxt",
+    "dependency": "nuxt",
+    "file": "ex_nuxt.ts",
+    "source": "import {defineNuxtConfig} from \"nuxt/config\"\nexport default defineNuxtConfig({})\n"
+  },
+  {
+    "id": "sveltekit",
+    "dependency": "@sveltejs/kit",
+    "file": "ex_sveltekit.ts",
+    "source": "import { json } from \"@sveltejs/kit\"\nexport const GET=()=>json({ok:true})\n"
+  },
+  {
+    "id": "astro",
+    "dependency": "astro",
+    "file": "ex_astro.js",
+    "source": "import {defineConfig} from \"astro/config\"\nexport default defineConfig({})\n"
+  },
+  {
+    "id": "remix",
+    "dependency": "@remix-run/react",
+    "file": "ex_remix.tsx",
+    "source": "import {useLoaderData} from \"@remix-run/react\"\nexport function Screen(){return useLoaderData()}\n"
+  },
+  {
+    "id": "react-native",
+    "dependency": "react-native",
+    "file": "ex_react-native.tsx",
+    "source": "import {View} from \"react-native\"\nexport const Screen=()=> <View/>\n"
+  },
+  {
+    "id": "expo",
+    "dependency": "expo",
+    "file": "ex_expo.js",
+    "source": "import {registerRootComponent} from \"expo\"\nregisterRootComponent(App)\n"
+  },
+  {
+    "id": "electron",
+    "dependency": "electron",
+    "file": "ex_electron.js",
+    "source": "const { BrowserWindow } = require(\"electron\")\nconst win=new BrowserWindow()\n"
+  },
+  {
+    "id": "ionic",
+    "dependency": "@ionic/react",
+    "file": "ex_ionic.tsx",
+    "source": "import { IonApp as Shell } from \"@ionic/react\"\nexport const App=()=> <Shell/>\n"
+  },
+  {
+    "id": "gatsby",
+    "dependency": "gatsby",
+    "file": "ex_gatsby.jsx",
+    "source": "import { Link } from \"gatsby\"\nexport const Page=()=> <Link to=\"/\" />\n"
+  },
+  {
+    "id": "fastify",
+    "dependency": "fastify",
+    "file": "ex_fastify.js",
+    "source": "import Fastify from \"fastify\"\nconst app=Fastify();app.post(\"/cart\", h)\n"
+  },
+  {
+    "id": "hono",
+    "dependency": "hono",
+    "file": "ex_hono.ts",
+    "source": "import {Hono} from \"hono\"\nconst app=new Hono();app.get(\"/a\", h)\n"
+  },
+  {
+    "id": "koa",
+    "dependency": "koa",
+    "file": "ex_koa.js",
+    "source": "const Koa=require(\"koa\")\nnew Koa().use(handler)\n"
+  },
+  {
+    "id": "angularjs",
+    "dependency": "angular",
+    "file": "ex_angularjs.js",
+    "source": "import angular from \"angular\"\nangular.module(\"app\",[])\n"
+  },
+  {
+    "id": "ember",
+    "dependency": "ember-source",
+    "file": "ex_ember.js",
+    "source": "import Router from \"@ember/routing/router\"\nexport default class Site extends Router {}\n"
+  },
+  {
+    "id": "jest",
+    "dependency": "@jest/globals",
+    "file": "ex_jest.ts",
+    "source": "import {jest} from \"@jest/globals\"\nconst mock=jest.fn()\n"
+  },
+  {
+    "id": "vitest",
+    "dependency": "vitest",
+    "file": "ex_vitest.ts",
+    "source": "import { test as spec } from \"vitest\"\nspec(\"adds\",()=>{})\n"
+  },
+  {
+    "id": "mocha",
+    "dependency": "mocha",
+    "file": "ex_mocha.js",
+    "source": "const { describe }=require(\"mocha\")\ndescribe(\"Suite\",()=>{})\n"
+  },
+  {
+    "id": "cypress",
+    "dependency": "cypress",
+    "file": "ex_cypress.ts",
+    "source": "import { defineConfig } from \"cypress\"\nexport default defineConfig({e2e:{}})\n"
+  },
+  {
+    "id": "playwright",
+    "dependency": "@playwright/test",
+    "file": "ex_playwright.ts",
+    "source": "import { test } from \"@playwright/test\"\ntest(\"home\",async()=>{})\n"
+  },
+  {
+    "id": "react",
+    "dependency": "react",
+    "file": "ex_react.tsx",
+    "source": "import {useState as useCount} from \"react\"\nexport function App(){const [n]=useCount(1);return <p>{n}</p>}\n"
+  },
+  {
+    "id": "react-router",
+    "dependency": "react-router-dom",
+    "file": "ex_react-router.tsx",
+    "source": "import { Route } from \"react-router-dom\"\nexport const page = <Route path=\"/orders\" />\n"
+  },
+  {
+    "id": "vue-router",
+    "dependency": "vue-router",
+    "file": "ex_vue-router.ts",
+    "source": "import {createRouter} from \"vue-router\"\nexport const router=createRouter({routes:[]})\n"
+  },
+  {
+    "id": "pinia",
+    "dependency": "pinia",
+    "file": "ex_pinia.js",
+    "source": "import {defineStore} from \"pinia\"\nexport const cart=defineStore(\"cart\",{})\n"
+  },
+  {
+    "id": "redux-toolkit",
+    "dependency": "@reduxjs/toolkit",
+    "file": "ex_redux-toolkit.ts",
+    "source": "import {configureStore} from \"@reduxjs/toolkit\"\nexport const store=configureStore({})\n"
+  },
+  {
+    "id": "react-redux",
+    "dependency": "react-redux",
+    "file": "ex_react-redux.jsx",
+    "source": "import {Provider} from \"react-redux\"\nexport const Root=()=> <Provider store={store}/>\n"
+  },
+  {
+    "id": "redux",
+    "dependency": "redux",
+    "file": "ex_redux.js",
+    "source": "import { combineReducers } from \"redux\"\nexport default combineReducers({})\n"
+  },
+  {
+    "id": "zustand",
+    "dependency": "zustand",
+    "file": "ex_zustand.js",
+    "source": "import {create} from \"zustand\"\nexport const useCart=create(()=>({}))\n"
+  },
+  {
+    "id": "tanstack-query",
+    "dependency": "@tanstack/react-query",
+    "file": "ex_tanstack-query.tsx",
+    "source": "import {QueryClient} from \"@tanstack/react-query\"\nexport const client=new QueryClient()\n"
+  },
+  {
+    "id": "rxjs",
+    "dependency": "rxjs",
+    "file": "ex_rxjs.ts",
+    "source": "import {Observable} from \"rxjs\"\nconst events=new Observable()\n"
+  },
+  {
+    "id": "axios",
+    "dependency": "axios",
+    "file": "ex_axios.js",
+    "source": "import http from \"axios\"\nhttp.get(\"/orders\")\n"
+  },
+  {
+    "id": "jquery",
+    "dependency": "jquery",
+    "file": "ex_jquery.js",
+    "source": "const $=require(\"jquery\")\n$(\".items\").on(\"click\",openItem)\n"
+  },
+  {
+    "id": "lodash",
+    "dependency": "lodash",
+    "file": "ex_lodash.js",
+    "source": "import clone from \"lodash/cloneDeep\"\nexport const copy=clone({})\n"
+  },
+  {
+    "id": "zod",
+    "dependency": "zod",
+    "file": "ex_zod.ts",
+    "source": "import {z} from \"zod\"\nexport const order=z.object({name:z.string()})\n"
+  },
+  {
+    "id": "socket-io",
+    "dependency": "socket.io",
+    "file": "ex_socket-io.js",
+    "source": "import {Server} from \"socket.io\"\nnew Server().on(\"connection\",handler)\n"
+  },
+  {
+    "id": "d3",
+    "dependency": "d3",
+    "file": "ex_d3.js",
+    "source": "import * as d3 from \"d3\"\nconst scale = d3.scaleLinear()\n"
+  },
+  {
+    "id": "three",
+    "dependency": "three",
+    "file": "ex_three.ts",
+    "source": "import * as THREE from \"three\"\nconst scene = new THREE.Scene()\n"
+  },
+  {
+    "id": "chart-js",
+    "dependency": "chart.js",
+    "file": "ex_chart-js.js",
+    "source": "import Chart from \"chart.js/auto\"\nconst chart=new Chart(canvas,{})\n"
+  },
+  {
+    "id": "date-fns",
+    "dependency": "date-fns",
+    "file": "ex_date-fns.ts",
+    "source": "import {format} from \"date-fns\"\nexport const label=format(new Date(),\"yyyy\")\n"
+  },
+  {
+    "id": "motion",
+    "dependency": "motion",
+    "file": "ex_motion.tsx",
+    "source": "import {motion} from \"motion/react\"\nexport const Panel=()=> <motion.div />\n"
+  },
+  {
+    "id": "material-ui",
+    "dependency": "@mui/material",
+    "file": "ex_material-ui.jsx",
+    "source": "import Button from \"@mui/material/Button\"\nexport const Buy=()=> <Button>Buy</Button>\n"
+  },
+  {
+    "id": "apollo-client",
+    "dependency": "@apollo/client",
+    "file": "ex_apollo-client.ts",
+    "source": "import {ApolloClient} from \"@apollo/client\"\nconst client=new ApolloClient({})\n"
+  },
+  {
+    "id": "mongoose",
+    "dependency": "mongoose",
+    "file": "ex_mongoose.js",
+    "source": "const mongoose=await import(\"mongoose\")\nconst schema = new mongoose.Schema({})\n"
+  },
+  {
+    "id": "prisma-client",
+    "dependency": "@prisma/client",
+    "file": "ex_prisma-client.ts",
+    "source": "import {PrismaClient} from \"@prisma/client\"\nexport const db=new PrismaClient()\n"
+  },
+  {
+    "id": "react-hook-form",
+    "dependency": "react-hook-form",
+    "file": "ex_react-hook-form.tsx",
+    "source": "import {useForm} from \"react-hook-form\"\nexport function Form(){return useForm()}\n"
+  }
+]

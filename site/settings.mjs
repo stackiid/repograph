@@ -11,7 +11,7 @@ export const entries = {
   ],
   coverage: [
     "Language, framework and library coverage | RepoGraph",
-    "Explore 70 languages, 40 Python technologies and JavaScript evidence. Check supported imports, file extensions and analysis limits.",
+    "Explore 70 languages, 40 Python and 50 JavaScript and TypeScript technologies. Check package names, supported imports and analysis limits.",
   ],
   guide: [
     "Start a code map | RepoGraph guide",

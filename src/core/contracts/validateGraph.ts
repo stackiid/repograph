@@ -254,7 +254,7 @@ const summary = fields<AnalysisSummary>({
   }),
 });
 const graphShape = fields<ProjectGraph>({
-  technologyVersion: optional((v): v is 1 => v === 1),
+  technologyVersion: optional((v): v is 1 | 2 => v === 1 || v === 2),
   rules: (v): v is RuleSet => {
     try {
       validateRules(v);
@@ -294,6 +294,11 @@ function invalid(detail: string): never {
 }
 
 export function validateGraph(value: unknown): ProjectGraph {
+  if (record(value) && value.schemaVersion === "1.3.0") {
+    if (value.technologyVersion !== undefined && value.technologyVersion !== 1)
+      invalid("Unsupported previous technology version.");
+    value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION };
+  }
   if (record(value) && ["1.0.0", "1.1.0", "1.2.0"].includes(String(value.schemaVersion))) {
     if (
       "technologyVersion" in value ||
@@ -326,7 +331,7 @@ export function validateGraph(value: unknown): ProjectGraph {
     if (
       techCount > 200000 ||
       (n.technologies && !value.technologyVersion) ||
-      !consistentTech(n, value.sourceContents[n.id])
+      !consistentTech(n, value.sourceContents[n.id], value.technologyVersion)
     )
       invalid("invalid technology evidence.");
     if (
@@ -478,7 +483,10 @@ export function validateWorkspace(v: unknown): SavedWorkspaceRecord {
   if (
     record(v) &&
     record(v.graph) &&
-    (v.schemaVersion === "1.0.0" || v.schemaVersion === "1.1.0" || v.schemaVersion === "1.2.0") &&
+    (v.schemaVersion === "1.0.0" ||
+      v.schemaVersion === "1.1.0" ||
+      v.schemaVersion === "1.2.0" ||
+      v.schemaVersion === "1.3.0") &&
     v.graph.schemaVersion === v.schemaVersion
   )
     v = { ...v, schemaVersion: REPOGRAPH_SCHEMA_VERSION, graph: validateGraph(v.graph) };

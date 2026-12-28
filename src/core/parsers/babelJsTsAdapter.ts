@@ -1,3 +1,4 @@
+import { scriptSource } from "../languages/scriptSections";
 import { measureBranches } from "../architecture/complexity";
 import { detectFrameworks } from "../frameworks/detect";
 import { jsImports } from "./javascript/imports";
@@ -28,7 +29,7 @@ export const babelJsTsAdapter: ParserAdapter = {
 
     let ast: ReturnType<typeof syntaxTree>;
     try {
-      ast = syntaxTree(source, language);
+      ast = syntaxTree(scriptSource(filePath, source), language);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Syntax error during AST parse";
       diagnostics.push({
@@ -65,7 +66,18 @@ export const babelJsTsAdapter: ParserAdapter = {
       });
     }
 
-    const imports = jsImports(ast.program, lines);
+    const javascriptSignals: NonNullable<ParsedFileResult["javascriptSignals"]> = [];
+    const imports = jsImports(ast.program, lines, javascriptSignals);
+    if (javascriptSignals.length > 4096) {
+      javascriptSignals.length = 4096;
+      diagnostics.push({
+        id: "js-limit:" + filePath,
+        stage: "parser",
+        severity: "warning",
+        filePath,
+        message: "JavaScript technology scan limit reached. Additional references omitted.",
+      });
+    }
     const frameworks = detectFrameworks(ast.program, imports, (n, reason) => {
       if (n.loc)
         diagnostics.push({
@@ -93,6 +105,7 @@ export const babelJsTsAdapter: ParserAdapter = {
 
     return {
       imports,
+      javascriptSignals,
       symbols,
       usages,
       frameworks,

@@ -23,6 +23,7 @@ export interface Observation {
   returns?: boolean;
 }
 export interface ParsedFileResult {
+  javascriptSignals?: import("../technologies/javascript/syntax").JsSignal[];
   technologyCandidates?: import("../contracts/technologies").TechnologyCandidate[];
   branches?: import("../contracts/files").BranchProfile;
   observations?: Observation[];

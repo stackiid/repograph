@@ -111,6 +111,11 @@ def check_reference(p):
     icons=p.locator('[id^="py-"] tbody b svg')
     expect(icons).to_have_count(40)
     assert len(set(icons.evaluate_all("els=>els.map(e=>e.innerHTML)")))==40
+    js=p.locator('[id^="js-"] tbody b svg')
+    expect(js).to_have_count(50)
+    assert len(set(js.evaluate_all("els=>els.map(e=>e.innerHTML)")+icons.evaluate_all("els=>els.map(e=>e.innerHTML)")))==90
+    field.fill("tech:redux-toolkit")
+    expect(p.locator("tbody tr:visible")).to_contain_text("Redux Toolkit")
     field.fill("sklearn")
     expect(p.locator("tbody tr:visible")).to_contain_text("scikit-learn")
     field.fill("")
@@ -129,7 +134,7 @@ def check_reference(p):
     field.fill("xyzzy")
     p.locator("#reset").click()
     expect(field).to_be_focused()
-    expect(p.locator("tbody tr:visible")).to_have_count(126)
+    expect(p.locator("tbody tr:visible")).to_have_count(176)
 
 
 def contact(browser, url, scan):

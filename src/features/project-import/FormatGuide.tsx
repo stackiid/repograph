@@ -1,4 +1,5 @@
 import { adapterFor } from "@/core/parsers/adapterRegistry";
+import { javascript, pythonProfiles } from "@/core/technologies/registry";
 import { profiles } from "@/core/languages/catalog";
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -19,8 +20,10 @@ export function FormatGuide() {
       </h3>
       <p>
         Open a single-language project or combine several. RepoGraph reads the files locally. It
-        never runs your code. Inspect 40 Python technologies in Insights after analysis. Check
-        inferred links against the source. Search by language, filename or extension.
+        never runs your code. Open Insights after analysis to explore matches across{" "}
+        {pythonProfiles.length} Python and {javascript.length} JavaScript and TypeScript
+        technologies. Check inferred links against the source. Search by language, filename or
+        extension.
       </p>
       <div className="format-search">
         <SearchField

@@ -1,4 +1,4 @@
-import { technologies } from "../../src/core/technologies/registry";
+import { pythonProfiles, javascript } from "../../src/core/technologies/registry";
 import { technologyGlyphs } from "../../src/shared/ui/technologyGlyphs";
 import { findFormats } from "../../src/features/project-import/formatGuideIndex";
 import { adapterFor } from "../../src/core/parsers/adapterRegistry";
@@ -20,10 +20,18 @@ export const languages = findFormats("").map(({ p, ext, names }) => {
   };
 });
 
-export const python = technologies.map((t) => ({
+export const python = pythonProfiles.map((t) => ({
   ...t,
   formats: [...new Set([...t.distributions, ...t.modules])],
   engine: "Python · 4.1",
+  description: t.hint + ".",
+  glyph: technologyGlyphs[t.id].icon,
+}));
+
+export const scriptProfiles = javascript.map((t) => ({
+  ...t,
+  formats: [...new Set([...t.modules, ...t.distributions])],
+  engine: "JS and TS · 4.2",
   description: t.hint + ".",
   glyph: technologyGlyphs[t.id].icon,
 }));

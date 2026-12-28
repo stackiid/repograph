@@ -34,7 +34,11 @@ function Evidence({ group, nav, showFiles }: { group: TechnologyGroup } & PanelP
           <Button variant="quiet" onClick={() => nav.select(node.id)}>
             {node.id}
           </Button>
-          <span>{describeRule(fact.rule)}</span>
+          <span>
+            {describeRule(fact.rule)}
+            {fact.alias ? " · " + fact.alias : ""}
+            {fact.side ? " · " + fact.side : ""}
+          </span>
           <Button
             disabled={nav.graph.sourceContents[node.id] === undefined}
             onClick={() => nav.source(node.id, fact.line)}
@@ -51,6 +55,8 @@ function Evidence({ group, nav, showFiles }: { group: TechnologyGroup } & PanelP
 }
 const filters = [
   "All",
+  "JS and TS",
+  "Python",
   "Frameworks",
   "Libraries",
   "API use",
@@ -82,20 +88,28 @@ export function TechnologyPanel({ nav, showFiles }: PanelProps) {
             : levels.has("inferred")
               ? "Inferred"
               : "Lockfile only";
-      const keys = [p.name, p.id, ...p.modules, ...p.distributions, ...groups.map((g) => g.scope)]
+      const keys = [
+        p.ecosystem,
+        p.name,
+        ...groups.flatMap((g) => g.evidence.map((e) => e.fact.alias ?? "")),
+        p.id,
+        ...p.modules,
+        ...p.distributions,
+        ...groups.map((g) => g.scope),
+      ]
         .join(" ")
         .toLowerCase();
       return { p, groups, keys, status, count: groups.reduce((n, g) => n + g.files.size, 0) };
     });
   }, [nav.graph]);
   if (!nav.graph.technologyVersion)
-    return (
-      <p>This map predates Python technology detection. Use Update ZIP to analyze it again.</p>
-    );
+    return <p>This map predates technology detection. Use Update ZIP to analyze it again.</p>;
+  if (!entries.length && nav.graph.technologyVersion === 1)
+    return <p>No Python results on this earlier map. Use Update ZIP to scan all technologies.</p>;
   if (!entries.length)
     return (
       <p>
-        No supported Python technology evidence in the analyzed files. Check Diagnostics for skipped
+        No supported technology evidence in the analyzed files. Check Diagnostics for skipped
         sources.
       </p>
     );
@@ -103,11 +117,15 @@ export function TechnologyPanel({ nav, showFiles }: PanelProps) {
     (e) =>
       e.keys.includes(q.trim().toLowerCase()) &&
       (tab === "All" ||
+        tab === (e.p.ecosystem === "Python" ? "Python" : "JS and TS") ||
         (e.p.kind === "framework" ? "Frameworks" : "Libraries") === tab ||
         tab === e.status),
   );
   return (
     <div className="tech-panel">
+      {nav.graph.technologyVersion === 1 && (
+        <p>This saved map covers Python. Use Update ZIP to scan JavaScript and TypeScript too.</p>
+      )}
       {!Object.keys(nav.graph.sourceContents).length && (
         <p>Evidence is stored with this map. Import the original ZIP to open source lines.</p>
       )}
@@ -156,7 +174,8 @@ export function TechnologyPanel({ nav, showFiles }: PanelProps) {
               <span>
                 <strong>{p.name}</strong>
                 <small>
-                  {p.kind} · {count} {count === 1 ? "file" : "files"}
+                  {p.ecosystem === "Python" ? "Python" : "JS/TS"} · {p.kind} · {count}{" "}
+                  {count === 1 ? "file" : "files"}
                 </small>
               </span>
               <small>{status}</small>

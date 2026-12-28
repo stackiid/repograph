@@ -96,7 +96,7 @@ def check(b,width):
             button(p,"Export PNG").click()
             expect(button(p,"Download PNG")).to_be_enabled(timeout=30000)
             svg=p.get_by_role("dialog").get_by_role("img").evaluate("async img=>(await fetch(img.src)).text()")
-            assert "Python technologies" in svg
+            assert "Technologies" in svg
         assert not errors,errors
         print("PASS technology controls, evidence and offline journey",width,flush=True)
     except Exception:

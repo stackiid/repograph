@@ -1,8 +1,9 @@
 import type { Node, Program } from "@babel/types";
 import type { RawImportStatement } from "../../contracts/types";
+import { javascriptVisitor, type JsSignal } from "../../technologies/javascript/syntax";
 import { jsSpan, visitTree } from "./visit";
 
-export function jsImports(program: Program, lines: string[]) {
+export function jsImports(program: Program, lines: string[], signals: JsSignal[] = []) {
   const imports: RawImportStatement[] = [];
   function add(
     node: Node,
@@ -56,7 +57,9 @@ export function jsImports(program: Program, lines: string[]) {
         { local: "*", imported: "*", isTypeOnly: stmt.exportKind === "type" },
       ]);
   }
+  const collect = javascriptVisitor(program, signals);
   visitTree(program, (node, parents) => {
+    collect(node, parents);
     if (node.type !== "CallExpression") return;
     const dynamic = node.callee.type === "Import";
     if (!dynamic && !(node.callee.type === "Identifier" && node.callee.name === "require")) return;

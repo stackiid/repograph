@@ -77,7 +77,7 @@ export function compileSearch(graph: ProjectGraph, raw: string) {
         break;
       case "tech": {
         const profile = technologyByName(value);
-        if (!profile) return fail("Unknown Python technology. See Coverage.");
+        if (!profile) return fail("Unknown technology. See Coverage.");
         technology = profile.id;
         break;
       }

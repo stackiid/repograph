@@ -17,9 +17,9 @@ export function FileEvidence({
   const facts = file.technologies;
   if (!facts?.length) return null;
   return (
-    <section className="tech-file" aria-label="Python technology evidence">
+    <section className="tech-file" aria-label="Technology evidence">
       <h3>
-        Python technologies <small>{new Set(facts.map((f) => f.id)).size}</small>
+        Technologies <small>{new Set(facts.map((f) => f.id)).size}</small>
       </h3>
       {facts.slice(0, limit).map((f, i) => (
         <Button variant="row" key={i} disabled={!available} onClick={() => onOpen(file.id, f.line)}>
@@ -27,7 +27,7 @@ export function FileEvidence({
           <span>
             {byId.get(f.id)?.name}
             <small>
-              {describeRule(f.rule)} {f.version}
+              {describeRule(f.rule)} {f.alias} {f.side} {f.version}
             </small>
           </span>
           <code>L{f.line}</code>

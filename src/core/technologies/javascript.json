@@ -1,0 +1,742 @@
+[
+  {
+    "id": "next",
+    "name": "Next.js",
+    "mark": "Nx",
+    "kind": "framework",
+    "modules": [
+      "next"
+    ],
+    "distributions": [
+      "next"
+    ],
+    "hint": "File routes with Next context or navigation imports"
+  },
+  {
+    "id": "vue",
+    "name": "Vue",
+    "mark": "Vu",
+    "kind": "framework",
+    "modules": [
+      "vue"
+    ],
+    "distributions": [
+      "vue"
+    ],
+    "hint": "createApp, defineComponent or a Vue script block"
+  },
+  {
+    "id": "angular",
+    "name": "Angular",
+    "mark": "Ng",
+    "kind": "framework",
+    "modules": [
+      "@angular/core",
+      "@angular/router",
+      "@angular/common",
+      "@angular/forms",
+      "@angular/platform-browser",
+      "@angular/platform-browser-dynamic"
+    ],
+    "distributions": [
+      "@angular/core",
+      "@angular/router",
+      "@angular/common",
+      "@angular/forms",
+      "@angular/platform-browser",
+      "@angular/platform-browser-dynamic"
+    ],
+    "hint": "Component, Injectable or router configuration"
+  },
+  {
+    "id": "svelte",
+    "name": "Svelte",
+    "mark": "Sv",
+    "kind": "framework",
+    "modules": [
+      "svelte"
+    ],
+    "distributions": [
+      "svelte"
+    ],
+    "hint": "Component script, lifecycle or store binding"
+  },
+  {
+    "id": "express",
+    "name": "Express",
+    "mark": "Ex",
+    "kind": "framework",
+    "modules": [
+      "express"
+    ],
+    "distributions": [
+      "express"
+    ],
+    "hint": "Application or Router and registered methods"
+  },
+  {
+    "id": "nestjs",
+    "name": "NestJS",
+    "mark": "Ns",
+    "kind": "framework",
+    "modules": [
+      "@nestjs/common",
+      "@nestjs/core",
+      "@nestjs/microservices",
+      "@nestjs/graphql",
+      "@nestjs/platform-express"
+    ],
+    "distributions": [
+      "@nestjs/common",
+      "@nestjs/core",
+      "@nestjs/microservices",
+      "@nestjs/graphql",
+      "@nestjs/platform-express"
+    ],
+    "hint": "Module or Controller decorator"
+  },
+  {
+    "id": "nuxt",
+    "name": "Nuxt",
+    "mark": "Nu",
+    "kind": "framework",
+    "modules": [
+      "nuxt",
+      "@nuxt/kit",
+      "nuxt3"
+    ],
+    "distributions": [
+      "nuxt",
+      "@nuxt/kit",
+      "nuxt3"
+    ],
+    "hint": "Framework configuration or a supported file route"
+  },
+  {
+    "id": "sveltekit",
+    "name": "SvelteKit",
+    "mark": "SvK",
+    "kind": "framework",
+    "modules": [
+      "@sveltejs/kit"
+    ],
+    "distributions": [
+      "@sveltejs/kit"
+    ],
+    "hint": "Route handler or load function in a verified app"
+  },
+  {
+    "id": "astro",
+    "name": "Astro",
+    "mark": "As",
+    "kind": "framework",
+    "modules": [
+      "astro"
+    ],
+    "distributions": [
+      "astro"
+    ],
+    "hint": "Configuration or frontmatter in an Astro component"
+  },
+  {
+    "id": "remix",
+    "name": "Remix",
+    "mark": "Rmx",
+    "kind": "framework",
+    "modules": [
+      "@remix-run/react",
+      "@remix-run/node",
+      "@remix-run/server-runtime",
+      "@remix-run/dev"
+    ],
+    "distributions": [
+      "@remix-run/react",
+      "@remix-run/node",
+      "@remix-run/server-runtime",
+      "@remix-run/dev"
+    ],
+    "hint": "Remix import or a contextual loader"
+  },
+  {
+    "id": "react-native",
+    "name": "React Native",
+    "mark": "RN",
+    "kind": "framework",
+    "modules": [
+      "react-native"
+    ],
+    "distributions": [
+      "react-native"
+    ],
+    "hint": "Native component or AppRegistry"
+  },
+  {
+    "id": "expo",
+    "name": "Expo",
+    "mark": "Xp",
+    "kind": "framework",
+    "modules": [
+      "expo",
+      "expo-router",
+      "expo-constants",
+      "expo-splash-screen"
+    ],
+    "distributions": [
+      "expo",
+      "expo-router",
+      "expo-constants",
+      "expo-splash-screen"
+    ],
+    "hint": "Expo root registration or app configuration"
+  },
+  {
+    "id": "electron",
+    "name": "Electron",
+    "mark": "El",
+    "kind": "framework",
+    "modules": [
+      "electron"
+    ],
+    "distributions": [
+      "electron"
+    ],
+    "hint": "BrowserWindow or app lifecycle"
+  },
+  {
+    "id": "ionic",
+    "name": "Ionic Framework",
+    "mark": "Ion",
+    "kind": "framework",
+    "modules": [
+      "@ionic/angular",
+      "@ionic/react",
+      "@ionic/vue",
+      "@ionic/core",
+      "@ionic/react-router"
+    ],
+    "distributions": [
+      "@ionic/angular",
+      "@ionic/react",
+      "@ionic/vue",
+      "@ionic/core",
+      "@ionic/react-router"
+    ],
+    "hint": "Ionic application shell or navigation"
+  },
+  {
+    "id": "gatsby",
+    "name": "Gatsby",
+    "mark": "Ga",
+    "kind": "framework",
+    "modules": [
+      "gatsby"
+    ],
+    "distributions": [
+      "gatsby"
+    ],
+    "hint": "Page or build API with Gatsby evidence"
+  },
+  {
+    "id": "fastify",
+    "name": "Fastify",
+    "mark": "Ffy",
+    "kind": "framework",
+    "modules": [
+      "fastify"
+    ],
+    "distributions": [
+      "fastify"
+    ],
+    "hint": "Server creation or route registration"
+  },
+  {
+    "id": "hono",
+    "name": "Hono",
+    "mark": "Ho",
+    "kind": "framework",
+    "modules": [
+      "hono"
+    ],
+    "distributions": [
+      "hono"
+    ],
+    "hint": "Hono app and route methods"
+  },
+  {
+    "id": "koa",
+    "name": "Koa",
+    "mark": "Ko",
+    "kind": "framework",
+    "modules": [
+      "koa"
+    ],
+    "distributions": [
+      "koa"
+    ],
+    "hint": "Koa app and middleware registration"
+  },
+  {
+    "id": "angularjs",
+    "name": "AngularJS",
+    "mark": "Ng1",
+    "kind": "framework",
+    "modules": [
+      "angular"
+    ],
+    "distributions": [
+      "angular"
+    ],
+    "hint": "Legacy angular.module in an AngularJS context"
+  },
+  {
+    "id": "ember",
+    "name": "Ember.js",
+    "mark": "Em",
+    "kind": "framework",
+    "modules": [
+      "ember-source",
+      "@ember/routing",
+      "@ember/service",
+      "@ember/component",
+      "@ember/application",
+      "@ember/object",
+      "@ember/controller",
+      "@ember/runloop",
+      "ember"
+    ],
+    "distributions": [
+      "ember-source",
+      "@ember/routing",
+      "@ember/service",
+      "@ember/component",
+      "@ember/application",
+      "@ember/object",
+      "@ember/controller",
+      "@ember/runloop",
+      "ember"
+    ],
+    "hint": "Router definition or Ember service"
+  },
+  {
+    "id": "jest",
+    "name": "Jest",
+    "mark": "Je",
+    "kind": "framework",
+    "modules": [
+      "jest",
+      "@jest/globals",
+      "jest-mock"
+    ],
+    "distributions": [
+      "jest",
+      "@jest/globals",
+      "jest-mock"
+    ],
+    "hint": "Test or mock with verified runner context"
+  },
+  {
+    "id": "vitest",
+    "name": "Vitest",
+    "mark": "Vit",
+    "kind": "framework",
+    "modules": [
+      "vitest"
+    ],
+    "distributions": [
+      "vitest"
+    ],
+    "hint": "Imported test, suite or mock"
+  },
+  {
+    "id": "mocha",
+    "name": "Mocha",
+    "mark": "Mo",
+    "kind": "framework",
+    "modules": [
+      "mocha"
+    ],
+    "distributions": [
+      "mocha"
+    ],
+    "hint": "Test suite with Mocha configuration or import"
+  },
+  {
+    "id": "cypress",
+    "name": "Cypress",
+    "mark": "Cy",
+    "kind": "framework",
+    "modules": [
+      "cypress",
+      "@cypress/react"
+    ],
+    "distributions": [
+      "cypress",
+      "@cypress/react"
+    ],
+    "hint": "Test configuration or bound Cypress commands"
+  },
+  {
+    "id": "playwright",
+    "name": "Playwright Test",
+    "mark": "PwT",
+    "kind": "framework",
+    "modules": [
+      "@playwright/test",
+      "playwright/test"
+    ],
+    "distributions": [
+      "@playwright/test",
+      "playwright"
+    ],
+    "hint": "Test declaration or test configuration"
+  },
+  {
+    "id": "react",
+    "name": "React",
+    "mark": "Re",
+    "kind": "library",
+    "modules": [
+      "react",
+      "react-dom"
+    ],
+    "distributions": [
+      "react",
+      "react-dom"
+    ],
+    "hint": "Imported hook, component, context or provider"
+  },
+  {
+    "id": "react-router",
+    "name": "React Router",
+    "mark": "RR",
+    "kind": "library",
+    "modules": [
+      "react-router",
+      "react-router-dom"
+    ],
+    "distributions": [
+      "react-router",
+      "react-router-dom"
+    ],
+    "hint": "Router creation or Route element"
+  },
+  {
+    "id": "vue-router",
+    "name": "Vue Router",
+    "mark": "VR",
+    "kind": "library",
+    "modules": [
+      "vue-router"
+    ],
+    "distributions": [
+      "vue-router"
+    ],
+    "hint": "createRouter or route record"
+  },
+  {
+    "id": "pinia",
+    "name": "Pinia",
+    "mark": "Pi",
+    "kind": "library",
+    "modules": [
+      "pinia"
+    ],
+    "distributions": [
+      "pinia"
+    ],
+    "hint": "defineStore or createPinia"
+  },
+  {
+    "id": "redux-toolkit",
+    "name": "Redux Toolkit",
+    "mark": "RTK",
+    "kind": "library",
+    "modules": [
+      "@reduxjs/toolkit"
+    ],
+    "distributions": [
+      "@reduxjs/toolkit"
+    ],
+    "hint": "configureStore or createSlice"
+  },
+  {
+    "id": "react-redux",
+    "name": "React Redux",
+    "mark": "RRx",
+    "kind": "library",
+    "modules": [
+      "react-redux"
+    ],
+    "distributions": [
+      "react-redux"
+    ],
+    "hint": "Provider, useSelector or useDispatch"
+  },
+  {
+    "id": "redux",
+    "name": "Redux",
+    "mark": "Rdx",
+    "kind": "library",
+    "modules": [
+      "redux"
+    ],
+    "distributions": [
+      "redux"
+    ],
+    "hint": "Direct Redux import and store or reducer helper"
+  },
+  {
+    "id": "zustand",
+    "name": "Zustand",
+    "mark": "Zu",
+    "kind": "library",
+    "modules": [
+      "zustand"
+    ],
+    "distributions": [
+      "zustand"
+    ],
+    "hint": "Store creation"
+  },
+  {
+    "id": "tanstack-query",
+    "name": "TanStack Query",
+    "mark": "TQ",
+    "kind": "library",
+    "modules": [
+      "@tanstack/react-query",
+      "@tanstack/vue-query",
+      "@tanstack/query-core",
+      "@tanstack/svelte-query"
+    ],
+    "distributions": [
+      "@tanstack/react-query",
+      "@tanstack/vue-query",
+      "@tanstack/query-core",
+      "@tanstack/svelte-query"
+    ],
+    "hint": "Query client or query hook"
+  },
+  {
+    "id": "rxjs",
+    "name": "RxJS",
+    "mark": "Rx",
+    "kind": "library",
+    "modules": [
+      "rxjs"
+    ],
+    "distributions": [
+      "rxjs"
+    ],
+    "hint": "Observable, Subject or operator chain"
+  },
+  {
+    "id": "axios",
+    "name": "Axios",
+    "mark": "Ax",
+    "kind": "library",
+    "modules": [
+      "axios"
+    ],
+    "distributions": [
+      "axios"
+    ],
+    "hint": "Client creation or request"
+  },
+  {
+    "id": "jquery",
+    "name": "jQuery",
+    "mark": "Jq",
+    "kind": "library",
+    "modules": [
+      "jquery"
+    ],
+    "distributions": [
+      "jquery"
+    ],
+    "hint": "Imported selector or event binding"
+  },
+  {
+    "id": "lodash",
+    "name": "Lodash",
+    "mark": "Lo",
+    "kind": "library",
+    "modules": [
+      "lodash",
+      "lodash-es"
+    ],
+    "distributions": [
+      "lodash",
+      "lodash-es"
+    ],
+    "hint": "Utility import including a subpath"
+  },
+  {
+    "id": "zod",
+    "name": "Zod",
+    "mark": "Zo",
+    "kind": "library",
+    "modules": [
+      "zod"
+    ],
+    "distributions": [
+      "zod"
+    ],
+    "hint": "Schema construction or parse"
+  },
+  {
+    "id": "socket-io",
+    "name": "Socket.IO",
+    "mark": "Sio",
+    "kind": "library",
+    "modules": [
+      "socket.io",
+      "socket.io-client"
+    ],
+    "distributions": [
+      "socket.io",
+      "socket.io-client"
+    ],
+    "hint": "Server or client role and event binding"
+  },
+  {
+    "id": "d3",
+    "name": "D3",
+    "mark": "D3",
+    "kind": "library",
+    "modules": [
+      "d3",
+      "d3-selection",
+      "d3-scale",
+      "d3-array",
+      "d3-shape"
+    ],
+    "distributions": [
+      "d3",
+      "d3-selection",
+      "d3-scale",
+      "d3-array",
+      "d3-shape"
+    ],
+    "hint": "Selection or scale construction"
+  },
+  {
+    "id": "three",
+    "name": "Three.js",
+    "mark": "3D",
+    "kind": "library",
+    "modules": [
+      "three"
+    ],
+    "distributions": [
+      "three"
+    ],
+    "hint": "Scene, camera or renderer"
+  },
+  {
+    "id": "chart-js",
+    "name": "Chart.js",
+    "mark": "Ch",
+    "kind": "library",
+    "modules": [
+      "chart.js"
+    ],
+    "distributions": [
+      "chart.js"
+    ],
+    "hint": "Chart construction or registration"
+  },
+  {
+    "id": "date-fns",
+    "name": "date-fns",
+    "mark": "DF",
+    "kind": "library",
+    "modules": [
+      "date-fns"
+    ],
+    "distributions": [
+      "date-fns"
+    ],
+    "hint": "Date formatting or parsing helper"
+  },
+  {
+    "id": "motion",
+    "name": "Motion for React",
+    "mark": "Mot",
+    "kind": "library",
+    "modules": [
+      "motion/react",
+      "framer-motion"
+    ],
+    "distributions": [
+      "motion",
+      "framer-motion"
+    ],
+    "hint": "Motion element or animation hook"
+  },
+  {
+    "id": "material-ui",
+    "name": "Material UI",
+    "mark": "MUI",
+    "kind": "library",
+    "modules": [
+      "@mui/material"
+    ],
+    "distributions": [
+      "@mui/material"
+    ],
+    "hint": "Component or theme creation"
+  },
+  {
+    "id": "apollo-client",
+    "name": "Apollo Client",
+    "mark": "Apo",
+    "kind": "library",
+    "modules": [
+      "@apollo/client"
+    ],
+    "distributions": [
+      "@apollo/client"
+    ],
+    "hint": "Client initialization or query hook"
+  },
+  {
+    "id": "mongoose",
+    "name": "Mongoose",
+    "mark": "Mgo",
+    "kind": "library",
+    "modules": [
+      "mongoose"
+    ],
+    "distributions": [
+      "mongoose"
+    ],
+    "hint": "Schema construction or model registration"
+  },
+  {
+    "id": "prisma-client",
+    "name": "Prisma Client",
+    "mark": "Pr",
+    "kind": "library",
+    "modules": [
+      "@prisma/client"
+    ],
+    "distributions": [
+      "@prisma/client"
+    ],
+    "hint": "PrismaClient construction"
+  },
+  {
+    "id": "react-hook-form",
+    "name": "React Hook Form",
+    "mark": "RHF",
+    "kind": "library",
+    "modules": [
+      "react-hook-form"
+    ],
+    "distributions": [
+      "react-hook-form"
+    ],
+    "hint": "useForm or Controller"
+  }
+]

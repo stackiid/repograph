@@ -8,7 +8,7 @@ import { generateArchitectureMarkdownReport } from "../../core/export/markdown";
 import { printModel } from "../../core/export/report/printModel";
 import { project } from "./project";
 it("ships a distinct local vector symbol and filter for each entry", () => {
-  expect(new Set(technologies.map((t) => technologyGlyphs[t.id].icon[4])).size).toBe(40);
+  expect(new Set(technologies.map((t) => technologyGlyphs[t.id].icon[4])).size).toBe(90);
   for (const p of technologies) {
     const html = renderToStaticMarkup(<TechnologyIcon id={p.id} />);
     expect(html).toContain("<svg");
@@ -32,7 +32,5 @@ it("filters evidence on the same technology and scopes both summaries and detail
   const md = generateArchitectureMarkdownReport(g);
   expect(md).toContain("NumPy");
   expect(md).not.toContain("private-text");
-  expect(printModel(g).pages.find((p) => p.heading === "Python technologies")?.rows).toHaveLength(
-    4,
-  );
+  expect(printModel(g).pages.find((p) => p.heading === "Technologies")?.rows).toHaveLength(4);
 });

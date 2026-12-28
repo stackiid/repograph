@@ -71,11 +71,11 @@ Open Design system and select a candidate. The summary and counts use the comple
 
 Unassigned JSX sites include unknown and indirect bindings. Other framework declarations appear separately. Template consumption outside JSX is unsupported. A declaration does not prove membership in an organization's design system. Inspect prop evidence reads explicit JSX attribute names at a specific line and column from available text. It never evaluates values. Spreads remain unknown. Additional syntax inspection is limited to 256 Ki characters per file and 40 names per site. Damaged syntax and missing source produce a reason. Reimport the original ZIP to recover source and index information.
 
-## Inspect Python technologies
+## Inspect technologies
 
-In **Insights > Technologies**, filter the project inventory by framework, library or strongest evidence. Enter a distribution, module, package name or service folder. Open an entry to compare scopes and available version expressions. Choose **Show files on map** for a service. Use a file link to inspect it, or the line button to open the matching source if retained. Check the project-wide view by clearing the filter in Explorer.
+In **Insights > Technologies**, choose **Python** or **JS and TS**, or filter the project inventory by framework, library or strongest evidence. Enter a distribution, module, package name or service folder. Open an entry to compare scopes and available version expressions. Choose **Show files on map** for a service. Use a file link to inspect it, or the line button to open the matching source if retained. Check the project-wide view by clearing the filter in Explorer.
 
-For example, `tech:pandas evidence:usage` selects files with a known pandas API match. `tech:pandas evidence:declared` shows declarations. `scope:"tools"` adds a project-folder constraint. Available evidence filters are `declared`, `locked`, `imported`, `usage` and `inferred`. Language identity remains separate. An isolated Python file can still carry a technology mark.
+For example, `tech:pandas evidence:usage` selects files with a known pandas API match. `tech:pandas evidence:declared` shows declarations. `scope:"tools"` adds a project-folder constraint. Available evidence filters are `declared`, `locked`, `imported`, `usage` and `inferred`. Language identity remains separate. An isolated file can still carry a technology mark. Try `tech:axios scope:"web"` to see evidence from one client package, then add `evidence:usage` to narrow the results to API uses. Older projects require a fresh import to collect new evidence.
 
 ### Shared control counts
 

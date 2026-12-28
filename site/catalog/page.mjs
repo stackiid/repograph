@@ -1,4 +1,4 @@
-import { languages, python } from "./records.ts";
+import { languages, python, scriptProfiles } from "./records.ts";
 import { signals, formats } from "./signals.mjs";
 import { icon } from "../shared/icons.mjs";
 const escape = (value) =>
@@ -35,8 +35,22 @@ const groups = [
     python.filter((p) => p.kind === "library"),
   ],
   [
+    "js-frameworks",
+    "JS frameworks",
+    "JavaScript and TypeScript share these profiles. Vue and Svelte script blocks and Astro frontmatter preserve line numbers. Template expressions and generated code can be missed.",
+    "npm package or import",
+    scriptProfiles.filter((p) => p.kind === "framework"),
+  ],
+  [
+    "js-libraries",
+    "JS libraries",
+    "Find a library by package, product or filter. Declarations, type-only references and API use are distinct. A lock entry alone can be transitive.",
+    "npm package or import",
+    scriptProfiles.filter((p) => p.kind === "library"),
+  ],
+  [
     "frameworks",
-    "JavaScript and TypeScript",
+    "API patterns",
     "These checks look for particular JavaScript and TypeScript patterns. A package name alone cannot establish how a project uses a library.",
     "Package or entry point",
     signals,
@@ -61,11 +75,11 @@ function table([id, title, info, heading, items]) {
 }
 export default (link) => `<div class="wrap catalog">
  <div class="catalog-intro"><div><span class="kicker">Analysis reference</span><h1>What RepoGraph can read</h1>
- <p>Look up a language, check a library or see how RepoGraph interprets the files in your project.</p></div>
+ <p>Explore 70 languages and 90 technologies. Search for a file extension, package or API, then use the matching filter in Explorer.</p></div>
  <aside><h2>${icon("CodeBranch")} One extension, two languages</h2><p>Try <code>.v</code>. A module declaration can point to Verilog. Without that evidence, the file defaults to V.</p></aside></div>
  <div class="find" id="catalog-search" tabindex="-1" hidden>
  <div class="field">${icon("MagnifyingGlass")}<input id="lookup" aria-label="Search coverage" placeholder="Search names, extensions or APIs" autocomplete="off" spellcheck="false"><button type="button" id="erase" aria-label="Clear search" hidden>${icon("Xmark")}</button></div>
- <div class="categories" role="group" aria-label="Filter coverage"><button type="button" aria-pressed="true" data-scope="all">All</button>${groups.map(([id, title, , , items]) => `<button type="button" aria-pressed="false" data-scope="${id}">${id === "frameworks" ? '<span class="wide-label">JS and TS</span><span class="short-label">JS and TS</span>' : title} <small>${items.length}</small></button>`).join("")}</div>
+ <div class="categories" role="group" aria-label="Filter coverage"><button type="button" aria-pressed="true" data-scope="all">All</button>${groups.map(([id, title, , , items]) => `<button type="button" aria-pressed="false" data-scope="${id}">${id === "frameworks" ? '<span class="wide-label">API patterns</span><span class="short-label">API patterns</span>' : title} <small>${items.length}</small></button>`).join("")}</div>
  <span role="status" id="matches"></span></div>
  <div id="no-match" hidden><h2>No matching entries</h2><p>Try a filename such as CMakeLists.txt or a package such as pinia.</p><button type="button" id="reset">Reset search and filters</button></div>
  ${groups.map(table).join("")}

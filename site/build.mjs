@@ -81,11 +81,14 @@ export function render(key, bundle) {
         : key === "contact"
           ? ["article", "contact"]
           : ["article"];
-  // The 126-entry reference only uses monospace for short search terms.
-  // Keep Inter embedded and use the local --code stack for these labels.
+  // The offline catalog embeds the complete icon set and no external styles.
+  // Prefer locally installed Inter and JetBrains Mono with the system fallbacks.
   const base =
     key === "coverage"
-      ? bundle.css.replace(/@font-face\s*\{\s*font-family:\s*"JetBrains Mono";[^}]*\}/, "")
+      ? bundle.css.replace(
+          /@font-face\s*\{\s*font-family:\s*(?:"JetBrains Mono"|Inter);[^}]*\}/g,
+          "",
+        )
       : bundle.css;
   const css = transformSync(
     base + styles.map((n) => read("site/styles/" + n + ".css")).join("\n"),

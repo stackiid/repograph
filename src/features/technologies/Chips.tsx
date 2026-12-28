@@ -25,7 +25,7 @@ export function TechChips({
   if (!chips.length) return null;
   return (
     <div className="tech-chips">
-      <strong>Python technologies · {chips.length}</strong>
+      <strong>Technologies · {chips.length}</strong>
       <div>
         {chips.map(({ id, name, count }) => {
           const term = "tech:" + id,

@@ -1,4 +1,6 @@
-import type { FileNode, DiagnosticItem } from "../contracts/types";
+import { javascriptIndex } from "./javascript/workspaces";
+import { javascriptFacts } from "./javascript/analyze";
+import type { UnresolvedImportRecord, FileNode, DiagnosticItem } from "../contracts/types";
 import type { TechnologyFinding } from "../contracts/technologies";
 import type { ParsedFileResult } from "../parsers/adapterContract";
 import { packageIndex, isDependencyFile } from "./packages";
@@ -25,14 +27,22 @@ export function attachTechnologies(
   parsed: Map<string, ParsedFileResult>,
   text: Record<string, string>,
   diagnostics: DiagnosticItem[],
+  unresolved: UnresolvedImportRecord[],
+  local: Set<string>,
 ) {
   const index = packageIndex(nodes),
     manifests = dependencyPaths(nodes, text);
+  const js = javascriptIndex(text, unresolved, local, diagnostics);
   let total = 0;
   for (const node of nodes) {
     const candidates = parsed.get(node.path)?.technologyCandidates;
     const manifest = manifests.has(node.path);
-    if (!manifest && !candidates?.length) continue;
+    const signals = parsed.get(node.path)?.javascriptSignals;
+    const isJS =
+      signals !== undefined ||
+      js.evidence.has(node.path) ||
+      /\.(vue|astro|svelte)$/i.test(node.path);
+    if (!manifest && !candidates?.length && !isJS) continue;
     const scope = index.scopeFor(node.path);
     const seen = new Set<string>();
     const warned = new Set<string>();
@@ -58,6 +68,7 @@ export function attachTechnologies(
       total++;
       (node.technologies ??= []).push(fact);
     };
+    if (isJS) javascriptFacts(js, node, signals ?? [], text[node.path] ?? "", emit);
     if (manifest && text[node.path]) manifestFacts(node.name, text[node.path], scope, emit, warn);
     for (const { module, ...fact } of candidates ?? []) {
       if (index.shadows(node, scope, module)) {

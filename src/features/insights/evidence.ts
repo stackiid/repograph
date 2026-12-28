@@ -1,7 +1,7 @@
 import type { InsightTab } from "./ReviewRail";
 export const evidence: Record<InsightTab, string> = {
   Technologies:
-    "Inspect Python packages by project and jump to their source. A declaration or lock entry alone does not prove API use.",
+    "Inspect Python, JavaScript and TypeScript packages by project and jump to their source. A declaration or lock entry alone does not prove API use.",
   Overview:
     "Choose a focus file to trace incoming dependencies. Risk signals and cycles cover the whole project.",
   Impact: "Open a path to check the calls and references behind each potential change.",

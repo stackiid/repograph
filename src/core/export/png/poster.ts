@@ -80,7 +80,7 @@ export function planPoster({ graph, files, edges, layout, style, scope }: Poster
     <g font-family="monospace">
     ${label(caption, 40, 159, 14, c.muted, 680)}
     ${notes ? label(notes, 40, 193, 14, c.ink, 1200) : ""}
-    ${tech ? label("Python technologies · " + tech, 40, top - 24, 14, c.ink, 1200) : ""}
+    ${tech ? label("Technologies · " + tech, 40, top - 24, 14, c.ink, 1200) : ""}
     </g>
     ${stat(750, ratio(files.length, graph.nodes.length), "Files shown", c)}
     ${stat(918, ratio(edges.length, graph.edges.length), "Links shown", c)}
