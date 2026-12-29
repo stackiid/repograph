@@ -1,6 +1,6 @@
 # RepoGraph license and reuse policy
 
-**Source-available · Major-4.2**  
+**Source-available · Major-4.3**  
 Copyright 2026 Ubaid Ahmad. All rights reserved in original RepoGraph material, subject to existing rights.
 
 ## Permission required

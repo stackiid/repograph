@@ -5,7 +5,7 @@ export const describeRule = (rule: TechnologyFinding["rule"]) =>
     type: "Type only",
     reexport: "Re-export",
     alias: "Aliased import",
-    require: "CommonJS import",
+    require: "Require",
     dynamic: "Dynamic import",
     component: "JSX component",
     construct: "Constructor",

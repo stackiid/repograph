@@ -1,0 +1,242 @@
+[
+  {
+    "order": 91,
+    "id": "spring-boot",
+    "file": "Api.java",
+    "source": "import org.springframework.boot.autoconfigure.SpringBootApplication;\n@SpringBootApplication public class Api {}\n",
+    "manifest": "pom.xml",
+    "content": "<project><dependencies><dependency>\n<groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId><version>3.4.0</version>\n</dependency></dependencies></project>\n"
+  },
+  {
+    "order": 92,
+    "id": "junit",
+    "file": "ApiTest.java",
+    "source": "import org.junit.jupiter.api.Test;\nclass ApiTest { @Test void works() {} }\n",
+    "manifest": "pom.xml",
+    "content": "<project><dependencies><dependency>\n<groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.0</version>\n</dependency></dependencies></project>\n"
+  },
+  {
+    "order": 93,
+    "id": "hibernate",
+    "file": "Store.java",
+    "source": "import org.hibernate.SessionFactory;\nclass Store { SessionFactory sessions; }\n",
+    "manifest": "pom.xml",
+    "content": "<project><dependencies><dependency>\n<groupId>org.hibernate.orm</groupId><artifactId>hibernate-core</artifactId><version>6.6.0</version>\n</dependency></dependencies></project>\n"
+  },
+  {
+    "order": 94,
+    "id": "jackson",
+    "file": "Codec.java",
+    "source": "import com.fasterxml.jackson.databind.ObjectMapper;\nclass Codec { ObjectMapper codec = new ObjectMapper(); }\n",
+    "manifest": "pom.xml",
+    "content": "<project><dependencies><dependency>\n<groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId><version>2.17.0</version>\n</dependency></dependencies></project>\n"
+  },
+  {
+    "order": 95,
+    "id": "aspnet-core",
+    "file": "Api.cs",
+    "source": "using Microsoft.AspNetCore.Builder;\nvar builder = WebApplication.CreateBuilder(args);\n",
+    "manifest": "App.csproj",
+    "content": "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>\n<PackageReference Include=\"Microsoft.AspNetCore.App\" Version=\"2.2.8\" />\n</ItemGroup></Project>\n"
+  },
+  {
+    "order": 96,
+    "id": "ef-core",
+    "file": "Api.cs",
+    "source": "using Microsoft.EntityFrameworkCore;\nclass Store : DbContext { }\n",
+    "manifest": "App.csproj",
+    "content": "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>\n<PackageReference Include=\"Microsoft.EntityFrameworkCore\" Version=\"8.0.0\" />\n</ItemGroup></Project>\n"
+  },
+  {
+    "order": 97,
+    "id": "json-net",
+    "file": "Api.cs",
+    "source": "using Newtonsoft.Json;\nvar text = JsonConvert.SerializeObject(new { ok = true });\n",
+    "manifest": "App.csproj",
+    "content": "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>\n<PackageReference Include=\"Newtonsoft.Json\" Version=\"13.0.3\" />\n</ItemGroup></Project>\n"
+  },
+  {
+    "order": 98,
+    "id": "xunit",
+    "file": "Api.cs",
+    "source": "using Xunit;\npublic class Tests { [Fact] public void Works() {} }\n",
+    "manifest": "App.csproj",
+    "content": "<Project Sdk=\"Microsoft.NET.Sdk\"><ItemGroup>\n<PackageReference Include=\"xunit\" Version=\"2.9.2\" />\n</ItemGroup></Project>\n"
+  },
+  {
+    "order": 99,
+    "id": "laravel",
+    "file": "routes.php",
+    "source": "<?php use Illuminate\\Support\\Facades\\Route;\nRoute::get('/cart', 'CartController');\n",
+    "manifest": "composer.json",
+    "content": "{\"require\":{\n \"laravel/framework\":\"^11.0\"\n}}\n"
+  },
+  {
+    "order": 100,
+    "id": "symfony",
+    "file": "Home.php",
+    "source": "<?php use Symfony\\Bundle\\FrameworkBundle\\Controller\\AbstractController;\nclass Home extends AbstractController {}\n",
+    "manifest": "composer.json",
+    "content": "{\"require\":{\n \"symfony/framework-bundle\":\"^7.0\"\n}}\n"
+  },
+  {
+    "order": 101,
+    "id": "phpunit",
+    "file": "Test.php",
+    "source": "<?php use PHPUnit\\Framework\\TestCase;\nclass CartTest extends TestCase {}\n",
+    "manifest": "composer.json",
+    "content": "{\"require-dev\":{\n \"phpunit/phpunit\":\"^11.1\"\n}}\n"
+  },
+  {
+    "order": 102,
+    "id": "gin",
+    "file": "main.go",
+    "source": "package main; import web \"github.com/gin-gonic/gin\"\nfunc main() { router := web.Default(); router.GET(\"/\", nil) }\n",
+    "manifest": "go.mod",
+    "content": "module example.org/shop\nrequire github.com/gin-gonic/gin v1.10.0\n"
+  },
+  {
+    "order": 103,
+    "id": "gorm",
+    "file": "main.go",
+    "source": "package main; import \"gorm.io/gorm\"\nfunc main() { _, _ = gorm.Open(nil) }\n",
+    "manifest": "go.mod",
+    "content": "module example.org/store\nrequire gorm.io/gorm v1.25.0\n"
+  },
+  {
+    "order": 104,
+    "id": "cobra",
+    "file": "main.go",
+    "source": "package main; import \"github.com/spf13/cobra\"\nfunc main() { root := &cobra.Command{}; root.AddCommand(&cobra.Command{}) }\n",
+    "manifest": "go.mod",
+    "content": "module example.org/cli\nrequire github.com/spf13/cobra v1.8.0\n"
+  },
+  {
+    "order": 105,
+    "id": "tokio",
+    "file": "main.rs",
+    "source": "use tokio::task;\n#[tokio::main] async fn main() { task::spawn(async {}); }\n",
+    "manifest": "Cargo.toml",
+    "content": "[dependencies]\ntokio = { version = \"1\", features = [\"full\"] }\n"
+  },
+  {
+    "order": 106,
+    "id": "serde",
+    "file": "lib.rs",
+    "source": "use serde::{Serialize, Deserialize};\n#[derive(Serialize, Deserialize)] pub struct Cart {}\n",
+    "manifest": "Cargo.toml",
+    "content": "[dependencies]\nserde = { version = \"1\", features = [\"derive\"] }\n"
+  },
+  {
+    "order": 107,
+    "id": "axum",
+    "file": "main.rs",
+    "source": "use axum::Router;\nfn main() { let _app: Router = Router::new(); }\n",
+    "manifest": "Cargo.toml",
+    "content": "[dependencies]\naxum = \"0.8\"\n"
+  },
+  {
+    "order": 108,
+    "id": "rails",
+    "file": "routes.rb",
+    "source": "require \"rails/all\"\nRails.application.routes.draw do\nend\n",
+    "manifest": "Gemfile",
+    "content": "source \"https://rubygems.org\"\ngem \"rails\", \"~> 7.0\"\n"
+  },
+  {
+    "order": 109,
+    "id": "rspec",
+    "file": "spec.rb",
+    "source": "require 'rspec'\nRSpec.describe Cart do\nend\n",
+    "manifest": "Gemfile",
+    "content": "group :test do\n  gem 'rspec', '~> 3.0'\nend\n"
+  },
+  {
+    "order": 110,
+    "id": "jetpack-compose",
+    "file": "Card.kt",
+    "source": "import androidx.compose.runtime.Composable\n@Composable fun Card() {}\n",
+    "manifest": "build.gradle.kts",
+    "content": "dependencies {\n  implementation(\"androidx.compose.runtime:runtime:1.7.0\")\n}\n"
+  },
+  {
+    "order": 111,
+    "id": "ktor",
+    "file": "Client.kt",
+    "source": "import io.ktor.client.HttpClient\nval client = HttpClient()\n",
+    "manifest": "build.gradle.kts",
+    "content": "dependencies {\n  implementation(\"io.ktor:ktor-client-core:3.0.0\")\n}\n"
+  },
+  {
+    "order": 112,
+    "id": "swiftui",
+    "file": "Main.swift",
+    "source": "import SwiftUI\nstruct Home: View { var body: some View { Text(\"Cart\") } }\n",
+    "manifest": "",
+    "content": "\n"
+  },
+  {
+    "order": 113,
+    "id": "alamofire",
+    "file": "Client.swift",
+    "source": "import Alamofire\nlet request = AF.request(\"https://example.org\")\n",
+    "manifest": "Package.swift",
+    "content": "import PackageDescription\nlet package = Package(name: \"Shop\", dependencies: [.package(url: \"https://github.com/Alamofire/Alamofire.git\", from: \"5.8.0\")])\n"
+  },
+  {
+    "order": 114,
+    "id": "flutter",
+    "file": "app.dart",
+    "source": "import 'package:flutter/material.dart';\nvoid main() { runApp(const MaterialApp()); }\n",
+    "manifest": "pubspec.yaml",
+    "content": "name: shop\ndependencies:\n  flutter:\n    sdk: flutter\n"
+  },
+  {
+    "order": 115,
+    "id": "riverpod",
+    "file": "state.dart",
+    "source": "import 'package:flutter_riverpod/flutter_riverpod.dart';\nfinal count = Provider<int>((ref) => 0);\n",
+    "manifest": "pubspec.yaml",
+    "content": "name: shop\ndependencies:\n  flutter_riverpod: ^2.5.1\n"
+  },
+  {
+    "order": 116,
+    "id": "qt",
+    "file": "main.cpp",
+    "source": "#include <QtWidgets/QApplication>\nint main(int argc, char** argv) { QApplication app(argc,argv); return app.exec(); }\n",
+    "manifest": "CMakeLists.txt",
+    "content": "project(Shop)\nfind_package(Qt6 REQUIRED COMPONENTS Widgets)\n"
+  },
+  {
+    "order": 117,
+    "id": "boost",
+    "file": "main.cpp",
+    "source": "#include <boost/asio.hpp>\nint main() { boost::asio::io_context ctx; }\n",
+    "manifest": "CMakeLists.txt",
+    "content": "project(Server)\nfind_package(Boost 1.82 REQUIRED)\n"
+  },
+  {
+    "order": 118,
+    "id": "sdl",
+    "file": "main.c",
+    "source": "#include <SDL2/SDL.h>\nint main(void) { return SDL_Init(SDL_INIT_VIDEO); }\n",
+    "manifest": "CMakeLists.txt",
+    "content": "project(App)\nfind_package(SDL2 REQUIRED)\n"
+  },
+  {
+    "order": 119,
+    "id": "ggplot2",
+    "file": "plot.R",
+    "source": "library(ggplot2)\nchart <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()\n",
+    "manifest": "DESCRIPTION",
+    "content": "Package: chart\nImports: ggplot2 (>= 3.0.0)\n"
+  },
+  {
+    "order": 120,
+    "id": "dplyr",
+    "file": "clean.R",
+    "source": "library(\"dplyr\")\nresult <- dplyr::filter(mtcars, cyl == 6)\n",
+    "manifest": "DESCRIPTION",
+    "content": "Package: clean\nImports: dplyr (>= 1.1.0)\n"
+  }
+]

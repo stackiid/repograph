@@ -1,3 +1,4 @@
+import { multiIndex } from "./multi/index";
 import { javascriptIndex } from "./javascript/workspaces";
 import { javascriptFacts } from "./javascript/analyze";
 import type { UnresolvedImportRecord, FileNode, DiagnosticItem } from "../contracts/types";
@@ -32,6 +33,7 @@ export function attachTechnologies(
 ) {
   const index = packageIndex(nodes),
     manifests = dependencyPaths(nodes, text);
+  const multi = multiIndex(nodes, text, diagnostics);
   const js = javascriptIndex(text, unresolved, local, diagnostics);
   let total = 0;
   for (const node of nodes) {
@@ -42,7 +44,9 @@ export function attachTechnologies(
       signals !== undefined ||
       js.evidence.has(node.path) ||
       /\.(vue|astro|svelte)$/i.test(node.path);
-    if (!manifest && !candidates?.length && !isJS) continue;
+    const events = parsed.get(node.path)?.multiSignals;
+    if (!manifest && !candidates?.length && !isJS && !events?.length && !multi.facts.has(node.path))
+      continue;
     const scope = index.scopeFor(node.path);
     const seen = new Set<string>();
     const warned = new Set<string>();
@@ -68,6 +72,7 @@ export function attachTechnologies(
       total++;
       (node.technologies ??= []).push(fact);
     };
+    multi.attach(node, events, emit);
     if (isJS) javascriptFacts(js, node, signals ?? [], text[node.path] ?? "", emit);
     if (manifest && text[node.path]) manifestFacts(node.name, text[node.path], scope, emit, warn);
     for (const { module, ...fact } of candidates ?? []) {

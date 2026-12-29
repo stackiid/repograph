@@ -198,7 +198,7 @@ export async function analyzeExtractedFiles(
   checkCancellation(input.signal);
   const graph: ProjectGraph = {
     schemaVersion: REPOGRAPH_SCHEMA_VERSION,
-    technologyVersion: 2,
+    technologyVersion: 3,
     rules: emptyRules(),
     id: `proj-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     name: input.name,

@@ -1,10 +1,12 @@
+import { sourceReader } from "../technologies/multi/readers";
+import type { Signal } from "../technologies/multi/source";
 import { sourceLines } from "../source/lines";
 import type { ParserAdapter, ParsedFileResult } from "../parsers/adapterContract";
 import type { Profile, Rules } from "./profile";
 import { lexer } from "./lexer";
 import { profiles, rulesFor, interpreterLanguage } from "./catalog";
 
-function scan(file: string, source: string, rules: Rules): ParsedFileResult {
+function scan(file: string, source: string, rules: Rules, language: string): ParsedFileResult {
   const result: ParsedFileResult = {
     imports: [],
     symbols: [],
@@ -14,6 +16,8 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
     diagnostics: [],
     hadFatalSyntaxError: false,
   };
+  const events: Signal[] = [];
+  const feed = sourceReader(language, events);
   const tokens = lexer(rules);
   const state = new Map<string, string>();
   let line = 0;
@@ -46,6 +50,7 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
     const { code, literal, broken } = tokens.line(raw);
     if (broken) warn("Incomplete or multiline literal. Some references may be unavailable.");
     if (!code.trim()) continue;
+    feed?.(code, literal, line);
     const codeSnippet = raw.trim().slice(0, 220);
     defined.clear();
     seen.clear();
@@ -127,6 +132,7 @@ function scan(file: string, source: string, rules: Rules): ParsedFileResult {
         });
     }
   }
+  if (events.length) result.multiSignals = events;
   if (tokens.pending()) warn("Unclosed block comment or multiline string.");
   return result;
 }
@@ -145,7 +151,7 @@ function adapter(p: Profile): ParserAdapter {
       hookUsage: false,
       callReferences: true,
     },
-    parseFile: (file, source) => scan(file, source, rulesFor(p.id)!),
+    parseFile: (file, source) => scan(file, source, rulesFor(p.id)!, p.id),
   };
 }
 export const additionalAdapters = profiles.filter((p) => p.rules).map(adapter);

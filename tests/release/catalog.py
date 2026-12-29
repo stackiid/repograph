@@ -36,7 +36,7 @@ def matrix():
     reader = Records()
     reader.feed((ROOT/"dist/coverage/index.html").read_text(encoding="utf8"))
     samples = json.loads((ROOT/"src/test/languages/samples.json").read_text(encoding="utf8"))
-    assert len(samples) == 70 and len(reader.data) == 176
+    assert len(samples) == 70 and len(reader.data) == 206
     lines = ["| No. | Language | Explorer | Filename or suffix | Method | Evidence and limits |",
              "|---|---|---|---|---|---|"]
     for i, (prefix, name, token, files, method, detail) in enumerate(reader.data[:70], 1):
@@ -47,13 +47,15 @@ def matrix():
     assert len(registry)==40
     registry+=json.loads((ROOT/"src/core/technologies/javascript.json").read_text(encoding="utf8"))
     assert len(registry)==90
-    for title,start,count in [("Python frameworks",70,20),("Python libraries",90,20),("JavaScript frameworks",110,25),("JavaScript libraries",135,25)]:
+    registry+=json.loads((ROOT/"src/core/technologies/multi.json").read_text(encoding="utf8"))
+    assert len(registry)==120
+    for title,start,count in [("Python frameworks",70,20),("Python libraries",90,20),("JavaScript frameworks",110,25),("JavaScript libraries",135,25),("Other languages",160,30)]:
         lines+=["", "## "+title, "", "| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |", "|---|---|---|---|---|---|"]
         for i,(prefix,name,token,packages,version,detail) in enumerate(reader.data[start:start+count]):
             profile=registry[start+i-70]
-            assert token=="tech:"+profile["id"] and profile["name"]==name and int(prefix)==i+1
+            assert token=="tech:"+profile["id"] and profile["name"]==name and int(prefix)==profile.get("order",i+1)
             lines.append(f"| {prefix} | {name} | `{token}` | {packages} | {version} | {detail} |")
-    for title, rows in [("Frameworks and libraries", reader.data[160:170]), ("Other support", reader.data[170:])]:
+    for title, rows in [("Frameworks and libraries", reader.data[190:200]), ("Other support", reader.data[200:])]:
         lines += ["", "## " + title, "", "| No. | Name | Look for | Interpretation |", "|---|---|---|---|"]
         for i, (number, name, examples, detail) in enumerate(rows, 1):
             assert int(number) == i
@@ -67,5 +69,5 @@ if __name__ == "__main__":
     if "--write" in sys.argv:
         DEST.write_text(content, encoding="utf8")
     assert DEST.read_text(encoding="utf8") == content, "Review Coverage and refresh the language tables"
-    print("PASS 70 ordered language profiles, 40 Python profiles, 50 JS profiles, 10 JS and TS evidence groups, 6 other entries")
+    print("PASS 70 ordered language profiles, 40 Python profiles, 50 JS profiles, 30 other profiles, 10 JS and TS evidence groups, 6 other entries")
 

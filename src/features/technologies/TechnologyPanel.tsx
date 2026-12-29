@@ -57,6 +57,7 @@ const filters = [
   "All",
   "JS and TS",
   "Python",
+  "Other languages",
   "Frameworks",
   "Libraries",
   "API use",
@@ -90,6 +91,8 @@ export function TechnologyPanel({ nav, showFiles }: PanelProps) {
               : "Lockfile only";
       const keys = [
         p.ecosystem,
+        ...(p.ecosystem === "JavaScript" ? ["TypeScript"] : []),
+        ...new Set(groups.flatMap((g) => g.evidence.map((e) => e.node.language))),
         p.name,
         ...groups.flatMap((g) => g.evidence.map((e) => e.fact.alias ?? "")),
         p.id,
@@ -104,8 +107,8 @@ export function TechnologyPanel({ nav, showFiles }: PanelProps) {
   }, [nav.graph]);
   if (!nav.graph.technologyVersion)
     return <p>This map predates technology detection. Use Update ZIP to analyze it again.</p>;
-  if (!entries.length && nav.graph.technologyVersion === 1)
-    return <p>No Python results on this earlier map. Use Update ZIP to scan all technologies.</p>;
+  if (!entries.length && nav.graph.technologyVersion < 3)
+    return <p>No results on this earlier map. Use Update ZIP to scan all 120 technologies.</p>;
   if (!entries.length)
     return (
       <p>
@@ -117,14 +120,21 @@ export function TechnologyPanel({ nav, showFiles }: PanelProps) {
     (e) =>
       e.keys.includes(q.trim().toLowerCase()) &&
       (tab === "All" ||
-        tab === (e.p.ecosystem === "Python" ? "Python" : "JS and TS") ||
+        tab ===
+          (e.p.order ? "Other languages" : e.p.ecosystem === "Python" ? "Python" : "JS and TS") ||
         (e.p.kind === "framework" ? "Frameworks" : "Libraries") === tab ||
         tab === e.status),
   );
   return (
     <div className="tech-panel">
       {nav.graph.technologyVersion === 1 && (
-        <p>This saved map covers Python. Use Update ZIP to scan JavaScript and TypeScript too.</p>
+        <p>This saved map covers Python. Use Update ZIP to scan all 120 technologies.</p>
+      )}
+      {nav.graph.technologyVersion === 2 && (
+        <p>
+          This earlier map covers Python and JS/TS. Use Update ZIP to scan the 12 additional
+          languages.
+        </p>
       )}
       {!Object.keys(nav.graph.sourceContents).length && (
         <p>Evidence is stored with this map. Import the original ZIP to open source lines.</p>
@@ -174,7 +184,7 @@ export function TechnologyPanel({ nav, showFiles }: PanelProps) {
               <span>
                 <strong>{p.name}</strong>
                 <small>
-                  {p.ecosystem === "Python" ? "Python" : "JS/TS"} · {p.kind} · {count}{" "}
+                  {p.ecosystem === "JavaScript" ? "JS/TS" : p.ecosystem} · {p.kind} · {count}{" "}
                   {count === 1 ? "file" : "files"}
                 </small>
               </span>

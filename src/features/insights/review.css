@@ -12,6 +12,10 @@
 .ins-dialog > header div {
   min-width: 0;
 }
+.ins-dialog > header button {
+  flex: none;
+  white-space: nowrap;
+}
 .ins-dialog > header small {
   display: block;
   white-space: nowrap;

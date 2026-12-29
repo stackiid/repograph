@@ -1,8 +1,10 @@
+import multiData from "./multi.json";
 import jsData from "./javascript.json";
 import python from "./python.json";
 
 export interface TechnologyProfile {
-  ecosystem: "Python" | "JavaScript";
+  ecosystem: string;
+  order?: number;
   id: string;
   name: string;
   mark: string;
@@ -23,7 +25,8 @@ function profiles(
 }
 export const javascript = profiles(jsData, "JavaScript");
 export const pythonProfiles = profiles(python, "Python");
-export const technologies = [...pythonProfiles, ...javascript];
+export const multiProfiles = multiData.flatMap((row) => profiles([row], row.ecosystem));
+export const technologies = [...pythonProfiles, ...javascript, ...multiProfiles];
 export function packageKey(value: string) {
   return value.toLowerCase().replace(/[-_.]+/g, "-");
 }

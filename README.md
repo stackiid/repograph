@@ -6,7 +6,9 @@ RepoGraph turns a repository into a searchable file graph in your browser. Befor
 
 [Repository](https://github.com/stackiid/repograph) · [Project website](https://stackiid.github.io/repograph/) · [Language reference](docs/LANGUAGES.md) · [Release history](CHANGELOG.md)
 
-**Major-4.2** adds [25 JavaScript frameworks](docs/LANGUAGES.md#javascript-frameworks) and [25 libraries](docs/LANGUAGES.md#javascript-libraries). The same profiles work in TypeScript. Together with [20 Python frameworks](docs/LANGUAGES.md#python-frameworks) and [20 Python libraries](docs/LANGUAGES.md#python-libraries), RepoGraph now recognizes 90 technologies across projects with 70 supported languages.
+**Major-4.3** recognizes **120 technologies** across projects using 70 supported languages. The catalog contains 63 frameworks and 57 libraries. Each has a distinct local icon. Browse [Python](docs/LANGUAGES.md#python-frameworks), [JavaScript and TypeScript](docs/LANGUAGES.md#javascript-frameworks) or the [30 additional profiles](docs/LANGUAGES.md#other-languages) for Java, Kotlin, C#, PHP, Ruby, Go, Rust, Swift, Dart, C, C++ and R.
+
+Open **Insights > Technologies > Other languages**, then select Spring Boot. Use **Show files on map** to isolate the service. Search `tech:spring-boot evidence:usage` to locate an annotation or a supported call. Inspect `tech:spring-boot evidence:declared` separately to see what its build file requests. Package evidence stays separate from file dependencies.
 
 To trace a request, open **Insights > Technologies** and choose **JS and TS**. Search for Axios, expand the client scope and choose **Show files on map**. In Explorer, try `tech:axios evidence:usage` to find requests. Switch to `lang:python tech:fastapi evidence:usage` to find API handlers. Inspect the line in each file. Sharing a repository does not establish a network connection between the services.
 
@@ -201,7 +203,7 @@ flowchart LR
 - **CSV** exposes relationship data. **Markdown** provides an architecture report. Review their paths, symbols and notes before sharing.
 - **JSON** and **.repograph** support reopening. Source is excluded by default. Enabling source applies to a single snapshot request. Files are unencrypted.
 
-See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.4.0, bundle version 1, historical migrations and per-format limits.
+See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.5.0, bundle version 1, historical migrations and per-format limits.
 
 ## Architecture
 
@@ -261,7 +263,7 @@ This checks locked packages, TypeScript, lint rules, Vitest, graph schemas, modu
 | `npm run check:pages` | Check the built site and its coverage tables |
 | `npm run check:docs` | Validate command coverage, source paths, links and documentation structure |
 | `npm run test:release` | Render README diagrams and exercise the staged browser suites |
-| `npm run package:source -- ../RepoGraph_Major_4.2.zip` | Create a verified source archive at an unused path |
+| `npm run package:source -- ../RepoGraph_Major_4.3.zip` | Create a verified source archive at an unused path |
 
 ## Deployment
 

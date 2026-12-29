@@ -8,10 +8,10 @@ import { serializeProjectSnapshot, readSnapshot } from "../../core/export/snapsh
 import { createBundle } from "../../core/export/bundle/create";
 import { openSnapshotFile } from "../../core/export/bundle/open";
 
-it("keeps 90 distinct technology records and scoped validated evidence without source", async () => {
-  expect(byId.size).toBe(90);
-  expect(new Set(technologies.map((t) => t.mark.toLowerCase())).size).toBe(90);
-  expect(technologies.filter((t) => t.kind === "library")).toHaveLength(45);
+it("keeps 120 distinct technology records and scoped validated evidence without source", async () => {
+  expect(byId.size).toBe(120);
+  expect(new Set(technologies.map((t) => t.mark.toLowerCase())).size).toBe(120);
+  expect(technologies.filter((t) => t.kind === "library")).toHaveLength(57);
   const g = await project({
     "foo/main.py": "# redaction probe",
     "foo/pyproject.toml": "",
@@ -46,7 +46,7 @@ it("keeps 90 distinct technology records and scoped validated evidence without s
   delete file.technologies;
   delete g.technologyVersion;
   const previous = validateGraph({ ...g, schemaVersion: "1.2.0" });
-  expect(previous.schemaVersion).toBe("1.4.0");
+  expect(previous.schemaVersion).toBe("1.5.0");
   expect(previous.rules).toEqual(g.rules);
   expect(previous.technologyVersion).toBeUndefined();
 });

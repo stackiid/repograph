@@ -8,6 +8,7 @@ export const phpProfile: Profile = {
     "Literal includes, __DIR__ and qualified declarations. Autoloader execution is outside the graph.",
   rules: () => ({
     comments: ["//", "#"],
+    hashAttribute: true,
     blocks: [["/*", "*/"]],
     keywords:
       "php require_once include_once require include echo foreach use namespace function interface class new public private protected static abstract final extends implements return as if else",

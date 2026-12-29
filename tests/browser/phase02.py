@@ -110,7 +110,7 @@ def inspect(browser,url):
             page.get_by_role("dialog").get_by_role("button").filter(has_text=label).click()
         exports[label]=Path(event.value.path()).read_text()
     payload=json.loads(exports["Download JSON"])
-    assert payload["schemaVersion"]=="1.4.0" and not payload["sourceContents"]
+    assert payload["schemaVersion"]=="1.5.0" and not payload["sourceContents"]
     assert payload["flows"] and payload["references"]
     assert payload["summary"]["parseErrorCount"]==1
     assert all(d["stage"]!="worker" for d in payload["diagnostics"])

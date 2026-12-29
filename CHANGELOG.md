@@ -2,6 +2,14 @@
 
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
+## Major-4.3 - 26 December 2026
+
+- Added 30 technology profiles across 12 more languages. The catalog now covers 63 frameworks and 57 libraries. JavaScript and TypeScript share their 50 profiles, and Java and Kotlin can reference the same JVM library.
+- Added scoped manifest and source evidence, including Go import aliases, renamed Rust crates, PHP namespaces, Ruby constants, Swift and Dart imports, C and C++ headers and R package references.
+- Added distinct local Font Awesome icons and an Other languages filter in Coverage and Insights. Technology results link to their matching files and source lines.
+- Updated graph snapshots to schema 1.5.0 with technology pass 3. Older snapshots retain their original evidence. Use Update ZIP to scan them with the expanded catalog.
+- Added 30 isolated project fixtures, a 294-file combined example and tests for saved workspaces, source-free exports and simulated GitHub imports.
+
 ## Major-4.2 - 26 December 2026
 
 - Added 25 JavaScript and TypeScript frameworks and 25 libraries with distinct local icons. Coverage and Insights now share 90 technology profiles.

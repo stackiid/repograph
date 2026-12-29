@@ -22,6 +22,7 @@ export interface Rules {
   comments: string[];
   lineComment?: RegExp;
   identifierQuote?: boolean;
+  hashAttribute?: boolean;
   blocks?: [string, string][];
   quotes?: string;
   keywords: string;

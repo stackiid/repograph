@@ -5,7 +5,7 @@ import {
   serializeProjectSnapshot as serialize,
 } from "../../core/export/snapshot";
 import { escapeCsvCell, generateEdgesCsv } from "../../core/export/csv";
-import schema from "../../../docs/contracts/graph-1.4.0.schema.json";
+import schema from "../../../docs/contracts/graph-1.5.0.schema.json";
 it("requires affirmative consent for source and excludes evidence snippets by default", async () => {
   const g = await project({
     "a.ts": "import './b'; import './gone'; // TOP_SECRET",

@@ -2,7 +2,7 @@
 
 Open **Coverage** in the site navigation, the book icon on Import or **More > Coverage** in the workspace. The catalog opens in a separate tab from the app so it leaves the active graph untouched. Its filter works locally. Search a language, suffix, filename, API or package. Use Escape to clear the query. With scripts disabled the page still contains all rows.
 
-[Languages](#language-profiles) · [Python frameworks](#python-frameworks) · [Python libraries](#python-libraries) · [JavaScript frameworks](#javascript-frameworks) · [JavaScript libraries](#javascript-libraries) · [Frameworks and libraries](#frameworks-and-libraries) · [Other support](#other-support)
+[Languages](#language-profiles) · [Python frameworks](#python-frameworks) · [Python libraries](#python-libraries) · [JavaScript frameworks](#javascript-frameworks) · [JavaScript libraries](#javascript-libraries) · [Other languages](#other-languages) · [Frameworks and libraries](#frameworks-and-libraries) · [Other support](#other-support)
 
 ## How to interpret a result
 
@@ -33,6 +33,25 @@ Select **Insights > Technologies**, open a result, compare scopes, and use **Sho
 2. Compare `tech:axios evidence:declared` with `tech:axios evidence:usage`. An entry in `package.json` records a dependency role. A lockfile can include a transitive package. An import names a reference. A supported call such as `http.get()` through an Axios alias gives more specific evidence. Type-only imports remain distinct from runtime API usage.
 3. Check `scope:"web"` for a particular package root. The analyzer uses nearby package manifests, recognized npm aliases and supported npm, pnpm and Yarn lock entries. Local packages and resolved TypeScript path mappings take precedence over external imports. Unusual workspace protocols, generated manifests and computed paths may be missed.
 4. Use the line link to inspect JS, JSX, TS or TSX. Vue and Svelte script sections and Astro frontmatter keep file-relative line numbers. The analyzer does not compile templates. Treat configuration and file-route hints as inferred. A test function named `describe` on its own is insufficient to identify a runner.
+
+## Check the additional ecosystems
+
+**Insights > Technologies > Other languages** covers profiles 091 to 120. Expand a technology to compare its workspace roots. Check the evidence type before concluding that a source file uses a dependency. A declaration, a lock entry and a call provide different information.
+
+| Language | Where RepoGraph looks | What to check |
+|---|---|---|
+| Java and Kotlin | Explicit imports, selected annotations and classes, Maven dependencies and literal Gradle coordinates | Java and Kotlin in one service can share a JVM package. Generated Gradle values, build plugins and classpath resolution can leave gaps. |
+| C# | Namespace imports, builders, attributes, base types and selected project references | The Web SDK can supply context for an implicit builder. Generated bindings and conditional MSBuild are outside this scan. |
+| PHP | Composer dependency sections, selected lock entries, namespace imports, aliases and qualified uses | An autoloader is never executed. A local name alone is insufficient. |
+| Ruby | Gemfile and gemspec declarations, selected lock entries, literal require calls and Rails or RSpec constants | Dynamic DSL calls and runtime autoloading may be absent. |
+| Go | Module requirements, grouped imports, aliases and known API names | Local module replacements are checked. No module download occurs. |
+| Rust | Cargo dependencies, inline renamed crates, supported use paths, attributes and methods | Path dependencies are local. Procedural macros and arbitrary workspace inheritance are outside the scan. |
+| Swift | Explicit imports, selected views, application declarations, requests and literal Alamofire package URLs | SwiftUI requires no dependency manifest. Swift Package Manager is never run. |
+| Dart | Package URIs, import prefixes, Flutter widgets, Riverpod providers and pubspec entries | Local path dependencies are distinguished from external packages. Generated code can be missed. |
+| C and C++ | Direct header names, selected Qt, Boost and SDL symbols, literal CMake package lookups | Local header matches can shadow a library. Compiler search paths and macro expansion are unavailable. |
+| R | Package loads, namespaced references and DESCRIPTION dependency fields | A similarly named function without package context gives insufficient evidence. |
+
+Try `tech:tokio scope:"worker"` to isolate one Cargo package or `tech:swiftui evidence:usage` to find views. The [ordered definitions](../src/core/technologies/multi.json) and [examples](../src/test/languages/multiTechnologies.json) show the named patterns. A file can have many technologies and one language. An isolated file can still produce a result. A framework never adds a synthetic file edge.
 
 ## Evidence sources
 
@@ -226,6 +245,41 @@ After an approved change, build the site, inspect its entries, run `python -B te
 | 23 | Mongoose | `tech:mongoose` | mongoose | JS and TS · 4.2 | Schema construction or model registration. |
 | 24 | Prisma Client | `tech:prisma-client` | @prisma/client | JS and TS · 4.2 | PrismaClient construction. |
 | 25 | React Hook Form | `tech:react-hook-form` | react-hook-form | JS and TS · 4.2 | useForm or Controller. |
+
+## Other languages
+
+| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |
+|---|---|---|---|---|---|
+| 091 | Spring Boot | `tech:spring-boot` | org.springframework.boot · org.springframework.boot:spring-boot-starter-web | Java · 4.3 | Framework. SpringBootApplication or SpringApplication.run. |
+| 092 | JUnit | `tech:junit` | org.junit · junit.framework · org.junit.jupiter:junit-jupiter | Java · 4.3 | Framework. Test annotation or assertions. |
+| 093 | Hibernate ORM | `tech:hibernate` | org.hibernate · org.hibernate.orm:hibernate-core | Java · 4.3 | Framework. SessionFactory or Session. |
+| 094 | Jackson | `tech:jackson` | com.fasterxml.jackson · tools.jackson · com.fasterxml.jackson.core:jackson-databind | Java · 4.3 | Library. ObjectMapper serialization or reading. |
+| 095 | ASP.NET Core | `tech:aspnet-core` | Microsoft.AspNetCore · Microsoft.AspNetCore.App | C# · 4.3 | Framework. WebApplication builder or mapped endpoint. |
+| 096 | Entity Framework Core | `tech:ef-core` | Microsoft.EntityFrameworkCore | C# · 4.3 | Framework. DbContext or DbSet. |
+| 097 | Json.NET | `tech:json-net` | Newtonsoft.Json | C# · 4.3 | Library. JsonConvert or JSON tokens. |
+| 098 | xUnit.net | `tech:xunit` | Xunit · xunit · xunit.v3 | C# · 4.3 | Framework. Fact or Theory attribute. |
+| 099 | Laravel | `tech:laravel` | Illuminate\Support\Facades\Route · Illuminate\Foundation · laravel/framework | PHP · 4.3 | Framework. Route facade or controller with Laravel context. |
+| 100 | Symfony | `tech:symfony` | Symfony\Bundle\FrameworkBundle · Symfony\Component\Routing · symfony/framework-bundle | PHP · 4.3 | Framework. Framework kernel or routing in a Symfony app. |
+| 101 | PHPUnit | `tech:phpunit` | PHPUnit\Framework · phpunit/phpunit | PHP · 4.3 | Framework. TestCase subclass. |
+| 102 | Gin | `tech:gin` | github.com/gin-gonic/gin | Go · 4.3 | Framework. Engine and route registration. |
+| 103 | GORM | `tech:gorm` | gorm.io/gorm | Go · 4.3 | Library. Database open or model operation. |
+| 104 | Cobra | `tech:cobra` | github.com/spf13/cobra | Go · 4.3 | Library. Command registration. |
+| 105 | Tokio | `tech:tokio` | tokio | Rust · 4.3 | Library. Main attribute, task spawn or runtime. |
+| 106 | Serde | `tech:serde` | serde | Rust · 4.3 | Library. Serialize or Deserialize derive. |
+| 107 | Axum | `tech:axum` | axum | Rust · 4.3 | Framework. Router and handler mapping. |
+| 108 | Ruby on Rails | `tech:rails` | rails · rails/all | Ruby · 4.3 | Framework. Rails application or route declaration. |
+| 109 | RSpec | `tech:rspec` | rspec · rspec/core · rspec-core | Ruby · 4.3 | Framework. RSpec.describe group or expectation. |
+| 110 | Jetpack Compose | `tech:jetpack-compose` | androidx.compose · androidx.compose.runtime:runtime | Kotlin · 4.3 | Framework. Composable function with imported annotation. |
+| 111 | Ktor | `tech:ktor` | io.ktor · io.ktor:ktor-client-core | Kotlin · 4.3 | Framework. Server route or client initialization. |
+| 112 | SwiftUI | `tech:swiftui` | SwiftUI | Swift · 4.3 | Framework. View conformance or App declaration. |
+| 113 | Alamofire | `tech:alamofire` | Alamofire | Swift · 4.3 | Library. AF.request or Session. |
+| 114 | Flutter | `tech:flutter` | package:flutter · flutter | Dart · 4.3 | Framework. Widget subclass or runApp. |
+| 115 | Riverpod | `tech:riverpod` | package:riverpod · package:flutter_riverpod · riverpod · flutter_riverpod | Dart · 4.3 | Library. Provider declaration or consumer. |
+| 116 | Qt | `tech:qt` | QtWidgets · QApplication · Qt6 · Qt5 | C++ · 4.3 | Framework. Qt include and application or widget type. |
+| 117 | Boost | `tech:boost` | boost/ · Boost | C++ · 4.3 | Library. Header include and bound namespace. |
+| 118 | SDL | `tech:sdl` | SDL.h · SDL2/SDL.h · SDL3/SDL.h · SDL2 · SDL3 | C · 4.3 | Library. SDL header and initialization. |
+| 119 | ggplot2 | `tech:ggplot2` | ggplot2 | R · 4.3 | Library. Package loading or a namespaced plot. |
+| 120 | dplyr | `tech:dplyr` | dplyr | R · 4.3 | Library. Namespaced data transformation. |
 
 ## Frameworks and libraries
 

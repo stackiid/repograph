@@ -1,3 +1,4 @@
+import { treeSignals } from "../technologies/multi/readers";
 import { extensions } from "../extensions/builtins";
 import type { ParserAdapter, ParsedFileResult } from "./adapterContract";
 import type { LanguageId } from "../contracts/types";
@@ -31,6 +32,10 @@ export function parseWithRecovery(
       ].every(Array.isArray)
     )
       throw new Error("Invalid parser result");
+    if (language === "java" || language === "go") {
+      const signals = treeSignals(language, source);
+      if (signals.length) result.multiSignals = signals;
+    }
     return result;
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") throw error;

@@ -1,0 +1,465 @@
+[
+  {
+    "order": 91,
+    "id": "spring-boot",
+    "name": "Spring Boot",
+    "mark": "SB",
+    "ecosystem": "Java",
+    "kind": "framework",
+    "modules": [
+      "org.springframework.boot"
+    ],
+    "distributions": [
+      "org.springframework.boot:spring-boot-starter-web"
+    ],
+    "hint": "SpringBootApplication or SpringApplication.run"
+  },
+  {
+    "order": 92,
+    "id": "junit",
+    "name": "JUnit",
+    "mark": "JU",
+    "ecosystem": "Java",
+    "kind": "framework",
+    "modules": [
+      "org.junit",
+      "junit.framework"
+    ],
+    "distributions": [
+      "org.junit.jupiter:junit-jupiter"
+    ],
+    "hint": "Test annotation or assertions"
+  },
+  {
+    "order": 93,
+    "id": "hibernate",
+    "name": "Hibernate ORM",
+    "mark": "Hb",
+    "ecosystem": "Java",
+    "kind": "framework",
+    "modules": [
+      "org.hibernate"
+    ],
+    "distributions": [
+      "org.hibernate.orm:hibernate-core"
+    ],
+    "hint": "SessionFactory or Session"
+  },
+  {
+    "order": 94,
+    "id": "jackson",
+    "name": "Jackson",
+    "mark": "Jac",
+    "ecosystem": "Java",
+    "kind": "library",
+    "modules": [
+      "com.fasterxml.jackson",
+      "tools.jackson"
+    ],
+    "distributions": [
+      "com.fasterxml.jackson.core:jackson-databind"
+    ],
+    "hint": "ObjectMapper serialization or reading"
+  },
+  {
+    "order": 95,
+    "id": "aspnet-core",
+    "name": "ASP.NET Core",
+    "mark": "Asp",
+    "ecosystem": "C#",
+    "kind": "framework",
+    "modules": [
+      "Microsoft.AspNetCore"
+    ],
+    "distributions": [
+      "Microsoft.AspNetCore.App"
+    ],
+    "hint": "WebApplication builder or mapped endpoint"
+  },
+  {
+    "order": 96,
+    "id": "ef-core",
+    "name": "Entity Framework Core",
+    "mark": "EF",
+    "ecosystem": "C#",
+    "kind": "framework",
+    "modules": [
+      "Microsoft.EntityFrameworkCore"
+    ],
+    "distributions": [
+      "Microsoft.EntityFrameworkCore"
+    ],
+    "hint": "DbContext or DbSet"
+  },
+  {
+    "order": 97,
+    "id": "json-net",
+    "name": "Json.NET",
+    "mark": "Jsn",
+    "ecosystem": "C#",
+    "kind": "library",
+    "modules": [
+      "Newtonsoft.Json"
+    ],
+    "distributions": [
+      "Newtonsoft.Json"
+    ],
+    "hint": "JsonConvert or JSON tokens"
+  },
+  {
+    "order": 98,
+    "id": "xunit",
+    "name": "xUnit.net",
+    "mark": "XU",
+    "ecosystem": "C#",
+    "kind": "framework",
+    "modules": [
+      "Xunit"
+    ],
+    "distributions": [
+      "xunit",
+      "xunit.v3"
+    ],
+    "hint": "Fact or Theory attribute"
+  },
+  {
+    "order": 99,
+    "id": "laravel",
+    "name": "Laravel",
+    "mark": "Lv",
+    "ecosystem": "PHP",
+    "kind": "framework",
+    "modules": [
+      "Illuminate\\Support\\Facades\\Route",
+      "Illuminate\\Foundation"
+    ],
+    "distributions": [
+      "laravel/framework"
+    ],
+    "hint": "Route facade or controller with Laravel context"
+  },
+  {
+    "order": 100,
+    "id": "symfony",
+    "name": "Symfony",
+    "mark": "Sy",
+    "ecosystem": "PHP",
+    "kind": "framework",
+    "modules": [
+      "Symfony\\Bundle\\FrameworkBundle",
+      "Symfony\\Component\\Routing"
+    ],
+    "distributions": [
+      "symfony/framework-bundle"
+    ],
+    "hint": "Framework kernel or routing in a Symfony app"
+  },
+  {
+    "order": 101,
+    "id": "phpunit",
+    "name": "PHPUnit",
+    "mark": "PHU",
+    "ecosystem": "PHP",
+    "kind": "framework",
+    "modules": [
+      "PHPUnit\\Framework"
+    ],
+    "distributions": [
+      "phpunit/phpunit"
+    ],
+    "hint": "TestCase subclass"
+  },
+  {
+    "order": 102,
+    "id": "gin",
+    "name": "Gin",
+    "mark": "Gi",
+    "ecosystem": "Go",
+    "kind": "framework",
+    "modules": [
+      "github.com/gin-gonic/gin"
+    ],
+    "distributions": [
+      "github.com/gin-gonic/gin"
+    ],
+    "hint": "Engine and route registration"
+  },
+  {
+    "order": 103,
+    "id": "gorm",
+    "name": "GORM",
+    "mark": "Gor",
+    "ecosystem": "Go",
+    "kind": "library",
+    "modules": [
+      "gorm.io/gorm"
+    ],
+    "distributions": [
+      "gorm.io/gorm"
+    ],
+    "hint": "Database open or model operation"
+  },
+  {
+    "order": 104,
+    "id": "cobra",
+    "name": "Cobra",
+    "mark": "Cob",
+    "ecosystem": "Go",
+    "kind": "library",
+    "modules": [
+      "github.com/spf13/cobra"
+    ],
+    "distributions": [
+      "github.com/spf13/cobra"
+    ],
+    "hint": "Command registration"
+  },
+  {
+    "order": 105,
+    "id": "tokio",
+    "name": "Tokio",
+    "mark": "Tk",
+    "ecosystem": "Rust",
+    "kind": "library",
+    "modules": [
+      "tokio"
+    ],
+    "distributions": [
+      "tokio"
+    ],
+    "hint": "Main attribute, task spawn or runtime"
+  },
+  {
+    "order": 106,
+    "id": "serde",
+    "name": "Serde",
+    "mark": "Se",
+    "ecosystem": "Rust",
+    "kind": "library",
+    "modules": [
+      "serde"
+    ],
+    "distributions": [
+      "serde"
+    ],
+    "hint": "Serialize or Deserialize derive"
+  },
+  {
+    "order": 107,
+    "id": "axum",
+    "name": "Axum",
+    "mark": "Axm",
+    "ecosystem": "Rust",
+    "kind": "framework",
+    "modules": [
+      "axum"
+    ],
+    "distributions": [
+      "axum"
+    ],
+    "hint": "Router and handler mapping"
+  },
+  {
+    "order": 108,
+    "id": "rails",
+    "name": "Ruby on Rails",
+    "mark": "RoR",
+    "ecosystem": "Ruby",
+    "kind": "framework",
+    "modules": [
+      "rails",
+      "rails/all"
+    ],
+    "distributions": [
+      "rails"
+    ],
+    "hint": "Rails application or route declaration"
+  },
+  {
+    "order": 109,
+    "id": "rspec",
+    "name": "RSpec",
+    "mark": "RS",
+    "ecosystem": "Ruby",
+    "kind": "framework",
+    "modules": [
+      "rspec",
+      "rspec/core"
+    ],
+    "distributions": [
+      "rspec",
+      "rspec-core"
+    ],
+    "hint": "RSpec.describe group or expectation"
+  },
+  {
+    "order": 110,
+    "id": "jetpack-compose",
+    "name": "Jetpack Compose",
+    "mark": "JC",
+    "ecosystem": "Kotlin",
+    "kind": "framework",
+    "modules": [
+      "androidx.compose"
+    ],
+    "distributions": [
+      "androidx.compose.runtime:runtime"
+    ],
+    "hint": "Composable function with imported annotation"
+  },
+  {
+    "order": 111,
+    "id": "ktor",
+    "name": "Ktor",
+    "mark": "KtR",
+    "ecosystem": "Kotlin",
+    "kind": "framework",
+    "modules": [
+      "io.ktor"
+    ],
+    "distributions": [
+      "io.ktor:ktor-client-core"
+    ],
+    "hint": "Server route or client initialization"
+  },
+  {
+    "order": 112,
+    "id": "swiftui",
+    "name": "SwiftUI",
+    "mark": "SUI",
+    "ecosystem": "Swift",
+    "kind": "framework",
+    "modules": [
+      "SwiftUI"
+    ],
+    "distributions": [],
+    "hint": "View conformance or App declaration"
+  },
+  {
+    "order": 113,
+    "id": "alamofire",
+    "name": "Alamofire",
+    "mark": "Al",
+    "ecosystem": "Swift",
+    "kind": "library",
+    "modules": [
+      "Alamofire"
+    ],
+    "distributions": [
+      "Alamofire"
+    ],
+    "hint": "AF.request or Session"
+  },
+  {
+    "order": 114,
+    "id": "flutter",
+    "name": "Flutter",
+    "mark": "Ft",
+    "ecosystem": "Dart",
+    "kind": "framework",
+    "modules": [
+      "package:flutter"
+    ],
+    "distributions": [
+      "flutter"
+    ],
+    "hint": "Widget subclass or runApp"
+  },
+  {
+    "order": 115,
+    "id": "riverpod",
+    "name": "Riverpod",
+    "mark": "Riv",
+    "ecosystem": "Dart",
+    "kind": "library",
+    "modules": [
+      "package:riverpod",
+      "package:flutter_riverpod"
+    ],
+    "distributions": [
+      "riverpod",
+      "flutter_riverpod"
+    ],
+    "hint": "Provider declaration or consumer"
+  },
+  {
+    "order": 116,
+    "id": "qt",
+    "name": "Qt",
+    "mark": "Qt",
+    "ecosystem": "C++",
+    "kind": "framework",
+    "modules": [
+      "QtWidgets",
+      "QApplication"
+    ],
+    "distributions": [
+      "Qt6",
+      "Qt5"
+    ],
+    "hint": "Qt include and application or widget type"
+  },
+  {
+    "order": 117,
+    "id": "boost",
+    "name": "Boost",
+    "mark": "Bst",
+    "ecosystem": "C++",
+    "kind": "library",
+    "modules": [
+      "boost/"
+    ],
+    "distributions": [
+      "Boost"
+    ],
+    "hint": "Header include and bound namespace"
+  },
+  {
+    "order": 118,
+    "id": "sdl",
+    "name": "SDL",
+    "mark": "SDL",
+    "ecosystem": "C",
+    "kind": "library",
+    "modules": [
+      "SDL.h",
+      "SDL2/SDL.h",
+      "SDL3/SDL.h"
+    ],
+    "distributions": [
+      "SDL2",
+      "SDL3"
+    ],
+    "hint": "SDL header and initialization"
+  },
+  {
+    "order": 119,
+    "id": "ggplot2",
+    "name": "ggplot2",
+    "mark": "Gg",
+    "ecosystem": "R",
+    "kind": "library",
+    "modules": [
+      "ggplot2"
+    ],
+    "distributions": [
+      "ggplot2"
+    ],
+    "hint": "Package loading or a namespaced plot"
+  },
+  {
+    "order": 120,
+    "id": "dplyr",
+    "name": "dplyr",
+    "mark": "Dp",
+    "ecosystem": "R",
+    "kind": "library",
+    "modules": [
+      "dplyr"
+    ],
+    "distributions": [
+      "dplyr"
+    ],
+    "hint": "Namespaced data transformation"
+  }
+]

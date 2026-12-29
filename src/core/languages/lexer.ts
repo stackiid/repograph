@@ -43,7 +43,13 @@ export function lexer(rules: Rules) {
           i += pair[0].length;
           continue;
         }
-        if (rules.comments.some((mark) => text.startsWith(mark, i))) {
+        if (
+          rules.comments.some(
+            (mark) =>
+              text.startsWith(mark, i) &&
+              !(mark === "#" && rules.hashAttribute && text[i + 1] === "["),
+          )
+        ) {
           mask(i, text.length);
           break;
         }

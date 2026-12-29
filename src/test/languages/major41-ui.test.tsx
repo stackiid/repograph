@@ -8,7 +8,7 @@ import { generateArchitectureMarkdownReport } from "../../core/export/markdown";
 import { printModel } from "../../core/export/report/printModel";
 import { project } from "./project";
 it("ships a distinct local vector symbol and filter for each entry", () => {
-  expect(new Set(technologies.map((t) => technologyGlyphs[t.id].icon[4])).size).toBe(90);
+  expect(new Set(technologies.map((t) => technologyGlyphs[t.id].icon[4])).size).toBe(120);
   for (const p of technologies) {
     const html = renderToStaticMarkup(<TechnologyIcon id={p.id} />);
     expect(html).toContain("<svg");

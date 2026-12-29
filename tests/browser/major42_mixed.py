@@ -24,7 +24,7 @@ def suite(mixed=True):
     return dict(name="Atlas.zip",mimeType="application/zip",buffer=out.getvalue())
 
 def check(g,mixed=True):
-    assert g["schemaVersion"]=="1.4.0" and g["technologyVersion"]==2
+    assert g["schemaVersion"]=="1.5.0" and g["technologyVersion"]==3
     assert not g["sourceContents"]
     assert len(g["nodes"])==(235 if mixed else 51)
     scope="web" if mixed else ""
@@ -99,7 +99,7 @@ def run():
             button(p,"Open").first.click()
             ready(p)
             migrated=json.loads(get_export(p,"Download JSON"))
-            assert migrated["schemaVersion"]=="1.4.0" and len(migrated["nodes"])==43 and migrated["technologyVersion"]==1
+            assert migrated["schemaVersion"]=="1.5.0" and len(migrated["nodes"])==43 and migrated["technologyVersion"]==1
             assert {a["id"] for n in migrated["nodes"] for a in n.get("technologies",[])}=={t["id"] for t in python_examples}
             assert migrated["nodes"]==json.loads(legacy)["nodes"]
             print("PASS real Major-4.1 saved workspace migration",flush=True)

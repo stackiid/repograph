@@ -1,6 +1,6 @@
 # Build, distribution and rollback
 
-Major-4.2 is a private review build. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
+Major-4.3 is a private review build. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
 
 ## Build outputs
 
@@ -26,8 +26,8 @@ Major-4.2 is a private review build. Source visibility, permission to reuse mate
 ```sh
 python -B tests/release/update_paths.py
 npm run check:docs
-npm run package:source -- ../RepoGraph_Major_4.2.zip
-python -B tests/verify_release.py ../RepoGraph_Major_4.2.zip
+npm run package:source -- ../RepoGraph_Major_4.3.zip
+python -B tests/verify_release.py ../RepoGraph_Major_4.3.zip
 ```
 
 Run the path update only for reviewed membership changes. For normal verification skip that first command. Extract the final ZIP to a clean directory and repeat the checks with the same lock. Repack under another name and compare the bytes. The top-level folder inside a source archive is `RepoGraph`.

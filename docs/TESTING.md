@@ -39,7 +39,7 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 
 ## Browser scope
 
-The [release runner](../tests/browser/release_suite.py) calls 22 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
+The [release runner](../tests/browser/release_suite.py) calls 23 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
 
 `npm run build:review` builds the site, stages a nested copy and prepares the component gallery. Use `npm run test:release` after staging to repeat browser checks without reinstalling. To test an upgrade from a real prior release, point `RG_UI_PREVIOUS` at its complete reviewed build directory. Unknown or mismatched digests fail the check. Without this value the suite uses its local compatibility fixture.
 
@@ -63,6 +63,16 @@ Automated results are scoped to the tested environment. Check keyboard navigatio
 - Before refreshing the release path digest, review every addition and removal. See [Release](RELEASE.md).
 - To compare a clean import against an update, place the previous and current archives beside the source folder and run `python -B tests/browser/archive_parity.py ../RepoGraph_Major_2.2.zip ../RepoGraph_Major_3.zip` after the current build. Use a previous approved archive only.
 - If a check fails, keep the failing fixture and the exact assertion. Reproduce the failure in isolation. Update a stale expected result only when the intended behavior has changed and the replacement still proves the original guarantee.
+
+## Major-4.3 acceptance checks
+
+Run `npm run verify` and `npm run build:review`, then `npm run test:release` in the browser environment above. The runner checks 120 distinct icons and mobile and desktop navigation. The detailed round-trip test uses an optional extracted Major-4.2 preview or dist directory to verify an earlier save.
+
+```sh
+RG_MAJOR42_DIST=/path/to/previous/dist python -B tests/browser/major43_mixed.py
+```
+
+Expect 59 files for the 30 additional profiles. SwiftUI is deliberately tested without a manifest. The combined repository has 294 files, the 70 language fixtures, all 120 technology IDs and exactly 70 directed local edges. The test compares the source paths, scopes and evidence after saving and reopening JSON and .repograph snapshots. The earlier acceptance checks below cover previous maps, real local ZIP limits, cancellation and the 10,000-file stress case.
 
 ## Major-4.2 acceptance checks
 

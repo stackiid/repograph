@@ -1,4 +1,4 @@
-import { pythonProfiles, javascript } from "../../src/core/technologies/registry";
+import { pythonProfiles, javascript, multiProfiles } from "../../src/core/technologies/registry";
 import { technologyGlyphs } from "../../src/shared/ui/technologyGlyphs";
 import { findFormats } from "../../src/features/project-import/formatGuideIndex";
 import { adapterFor } from "../../src/core/parsers/adapterRegistry";
@@ -33,5 +33,13 @@ export const scriptProfiles = javascript.map((t) => ({
   formats: [...new Set([...t.modules, ...t.distributions])],
   engine: "JS and TS · 4.2",
   description: t.hint + ".",
+  glyph: technologyGlyphs[t.id].icon,
+}));
+
+export const otherProfiles = multiProfiles.map((t) => ({
+  ...t,
+  formats: [...new Set([...t.modules, ...t.distributions])],
+  engine: t.ecosystem + " · 4.3",
+  description: (t.kind === "framework" ? "Framework. " : "Library. ") + t.hint + ".",
   glyph: technologyGlyphs[t.id].icon,
 }));

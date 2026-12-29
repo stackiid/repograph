@@ -48,7 +48,15 @@ export const techShape = fields<TechnologyFinding>({
   side: optional(oneOf("client", "server")),
   version: optional((v): v is string => text(v) && versionPattern.test(v)),
 });
-export function consistentTech(node: FileNode, source?: string, pass?: 1 | 2) {
+function supports(eco: string, lang: string) {
+  if (eco === "Java" || eco === "Kotlin") return lang === "java" || lang === "kotlin";
+  if (eco === "C") return lang === "c" || lang === "cpp";
+  return (
+    lang === ({ "C#": "csharp", "C++": "cpp" } as Record<string, string>)[eco] ||
+    lang === eco.toLowerCase()
+  );
+}
+export function consistentTech(node: FileNode, source?: string, pass?: 1 | 2 | 3) {
   if (!node.technologies?.length) return true;
   const seen = new Set<string>();
   let lines: string[] | undefined;
@@ -57,10 +65,33 @@ export function consistentTech(node: FileNode, source?: string, pass?: 1 | 2) {
       return false;
     if (t.line > node.lineCount || t.column > node.sizeBytes + 1) return false;
     const kind = rulesForTech[t.rule];
-    const js = byId.get(t.id)?.ecosystem === "JavaScript";
-    if ((js && pass !== 2) || (t.side && t.id !== "socket-io")) return false;
+    const profile = byId.get(t.id);
+    if (!profile) return false;
+    const js = profile.ecosystem === "JavaScript";
+    const multi = profile.order !== undefined;
+    if (
+      multi &&
+      (pass !== 3 ||
+        ![
+          "manifest",
+          "development",
+          "optional",
+          "locked",
+          "import",
+          "alias",
+          "require",
+          "call",
+          "base",
+          "member",
+          "decorator",
+          "construct",
+        ].includes(t.rule))
+    )
+      return false;
+    if ((js && pass !== 2 && pass !== 3) || (t.side && t.id !== "socket-io")) return false;
     if (
       !js &&
+      !multi &&
       (t.alias ||
         [
           "peer",
@@ -80,7 +111,9 @@ export function consistentTech(node: FileNode, source?: string, pass?: 1 | 2) {
       if (
         js
           ? !["javascript", "jsx", "tsx", "typescript"].includes(node.language)
-          : node.language !== "python"
+          : multi
+            ? !supports(profile.ecosystem, node.language)
+            : node.language !== "python"
       )
         return false;
     }
