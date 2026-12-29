@@ -64,6 +64,7 @@ const NODE_TYPES = {
 };
 
 interface GraphCanvasProps {
+  pocket: boolean;
   opening?: { deadline?: number };
   graph: ProjectGraph;
   full: boolean;
@@ -90,6 +91,7 @@ interface GraphCanvasProps {
 }
 
 const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
+  pocket,
   graph,
   opening,
   full,
@@ -156,6 +158,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     viewRepresentation === "canvas" && visibleNodes.length > 0,
     reduced,
     large,
+    pocket,
   );
   const onMap = viewRepresentation === "canvas";
   const { panel, playing, replay, stop } = useReplay(computedLayout, onMap && !reduced, large);
@@ -520,6 +523,8 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       <div className="surface-body">
         {viewRepresentation === "table" && (
           <GraphTable
+            pocket={pocket}
+            selectedEdgeId={selectedEdgeId}
             marks={marks}
             visibleNodes={view.files}
             visibleEdges={view.links}

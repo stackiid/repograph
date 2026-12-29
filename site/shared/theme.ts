@@ -1,3 +1,5 @@
+import { changeTheme } from "../../src/shared/theme/changeTheme";
+
 // The public shell never opens a project store or enumerates local keys.
 (() => {
   const root = document.documentElement;
@@ -25,7 +27,7 @@
   }
   function paint() {
     root.dataset.mode = choice;
-    root.dataset.theme = choice === "system" ? (media.matches ? "dark" : "light") : choice;
+    changeTheme(choice === "system" ? (media.matches ? "dark" : "light") : choice);
     document
       .querySelectorAll<HTMLInputElement>("#themes input")
       .forEach((el) => (el.checked = el.value === choice));

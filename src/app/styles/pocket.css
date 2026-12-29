@@ -1,0 +1,169 @@
+/* These rules follow the same drawer mode as useWideWorkspace. */
+.editor-shell[data-wide="false"] .editor-status {
+  font-size: clamp(10px, 2.85vw, 12px);
+  min-height: 26px;
+  height: auto;
+  padding-inline: 9px;
+  padding-block: 3px;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+}
+.editor-shell[data-wide="false"] .editor-status > div {
+  flex-shrink: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+}
+.editor-shell[data-wide="false"] .editor-status .source-state {
+  white-space: nowrap;
+}
+.editor-shell[data-wide="false"] .editor-status > div > span {
+  overflow-wrap: anywhere;
+}
+.editor-shell[data-wide="false"] .project-meta h1 {
+  max-width: none;
+}
+.editor-shell[data-wide="false"] .project-meta span {
+  line-height: 1.35;
+}
+.editor-shell[data-wide="false"] .editor-canvas .exploration .strip-track .explore-row {
+  gap: 3px;
+  padding: 2px;
+}
+.editor-shell[data-wide="false"] .strip-track {
+  mask-image: linear-gradient(to left, transparent, black 13px);
+}
+.editor-shell[data-wide="false"] .command-strip:has(.strip-prev) .strip-track {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12px,
+    black calc(100% - 12px),
+    transparent
+  );
+}
+.editor-shell[data-wide="false"] .command-strip:not(:has(.strip-next)) .strip-track {
+  mask-image: none;
+}
+.editor-shell[data-wide="false"] .strip-track:focus-within {
+  mask-image: none !important;
+}
+.editor-shell[data-wide="false"] .exploration nav {
+  scrollbar-width: thin;
+}
+.editor-shell[data-wide="false"] .exploration nav > button {
+  flex: none;
+  max-width: none;
+}
+.editor-shell[data-wide="false"] .surface-strip button {
+  min-height: 44px;
+}
+.editor-shell[data-wide="false"] .editor-canvas .exploration button {
+  min-height: 44px;
+}
+.editor-shell[data-wide="false"] .surface-strip .map-extra > button,
+.editor-shell[data-wide="false"] .surface-strip .screen-toggle {
+  min-width: 44px;
+}
+@media (max-width: 620px) {
+  .editor-shell[data-wide="false"] .editor-status > div:first-child {
+    width: 100%;
+  }
+  .editor-shell[data-wide="false"] .editor-status .source-state {
+    margin-left: auto;
+  }
+}
+@media (min-width: 540px) and (max-height: 520px) {
+  /* Place the tool strip between the project name and Jump without remounting
+     any live controls or resetting their state when the device rotates. */
+  .editor-shell[data-wide="false"] {
+    position: relative;
+    --name-space: clamp(115px, 22vw, 200px);
+    --dock-space: clamp(136px, 25vw, 210px);
+    --split: 4px;
+  }
+  .editor-shell[data-wide="false"] .ui-workbar {
+    height: 52px;
+    padding: 3px 6px;
+  }
+  .editor-shell[data-wide="false"] .project-identity {
+    flex: none;
+    width: calc(var(--name-space) - 12px);
+  }
+  .editor-shell[data-wide="false"] .project-meta > :is(h1, span) {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  .editor-shell[data-wide="false"] .project-meta span {
+    font-size: 10px;
+  }
+  .editor-shell[data-wide="false"] .project-tools > button span:not(.node-loader) {
+    display: none;
+  }
+  :root .editor-shell[data-wide="false"] .project-tools > button[data-button] {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .editor-shell[data-wide="false"] .editor-body {
+    position: static;
+  }
+  .editor-shell[data-wide="false"] .exploration {
+    position: absolute;
+    inset: 2px 152px auto var(--name-space);
+    padding: 0;
+    background: transparent;
+    border-bottom: 0;
+  }
+  .editor-shell[data-wide="false"] .surface-strip {
+    padding: 1px 6px;
+  }
+  .editor-shell[data-wide="false"] .surface-switch {
+    padding: 0;
+  }
+  .editor-shell[data-wide="false"] .surface-strip button {
+    padding-block: 1px;
+  }
+  .editor-shell[data-wide="false"] .pocket-dock {
+    margin-inline-start: var(--dock-space);
+    padding-block: 2px max(2px, env(safe-area-inset-bottom));
+  }
+  :root .editor-shell[data-wide="false"] .pocket-dock > button {
+    min-height: 44px;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+    padding-block: 2px;
+  }
+  .editor-shell[data-wide="false"] .editor-status {
+    position: absolute;
+    inset: auto auto env(safe-area-inset-bottom) 0;
+    width: var(--dock-space);
+    height: 48px;
+    font-size: 10px;
+    line-height: 1.25;
+    padding-inline: 8px 0;
+  }
+  .editor-shell[data-wide="false"] .editor-status > div {
+    gap: 1px 6px;
+  }
+  .editor-shell[data-wide="false"] .editor-status > div:last-child,
+  .editor-shell[data-wide="false"] .editor-status > div > button,
+  .editor-shell[data-wide="false"] .editor-status > div span:nth-child(n + 4) {
+    display: none;
+  }
+  .editor-shell[data-wide="false"] .editor-status .source-state {
+    width: 100%;
+  }
+  .pocket-matrix .matrix-scroll ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :root .matrix-scroll .matrix-item {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+}

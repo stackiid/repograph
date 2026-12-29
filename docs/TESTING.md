@@ -64,6 +64,12 @@ Automated results are scoped to the tested environment. Check keyboard navigatio
 - To compare a clean import against an update, place the previous and current archives beside the source folder and run `python -B tests/browser/archive_parity.py ../RepoGraph_Major_2.2.zip ../RepoGraph_Major_3.zip` after the current build. Use a previous approved archive only.
 - If a check fails, keep the failing fixture and the exact assertion. Reproduce the failure in isolation. Update a stale expected result only when the intended behavior has changed and the replacement still proves the original guarantee.
 
+## Refine-1 phone checks
+
+With the browser prerequisites above, run `python -B tests/browser/phaserefine1.py` against the built site. The release suite also runs these checks. They cover the mobile Inspector opt-in, graph taps, Back, keyboard and touch dismissal, independent table filtering, pagination, 14 viewport sizes with two type settings, landscape navigation, both themes and reduced motion.
+
+For device testing, open Jump with the software keyboard visible. Confirm the search input, close control and results stay reachable. Rotate during graph selection and open the selection from Inspect. Check the area above any system navigation bar. Emulated viewports cannot verify a particular device keyboard, browser toolbar or physical screen.
+
 ## Major-4.3 acceptance checks
 
 Run `npm run verify` and `npm run build:review`, then `npm run test:release` in the browser environment above. The runner checks 120 distinct icons and mobile and desktop navigation. The detailed round-trip test uses an optional extracted Major-4.2 preview or dist directory to verify an earlier save.

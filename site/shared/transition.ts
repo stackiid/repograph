@@ -37,7 +37,7 @@ document.addEventListener("click", (event) => {
     if (event.defaultPrevented) hide();
   });
   expire = window.setTimeout(() => {
-    label.textContent = "Still waiting. Click to return or press Escape.";
+    label.textContent = "Still waiting. Select this message to return.";
     notice.addEventListener("click", hide, { once: true });
   }, 12000);
 });

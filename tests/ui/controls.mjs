@@ -61,13 +61,13 @@ for (const dir of ["src/app", "src/features", "src/shared", "src/core"]) {
 }
 assert.deepEqual(obsolete, []);
 const targets = {
-  Button: 276,
-  IconButton: 21,
+  Button: 281,
+  IconButton: 25,
   Link: 6,
   Select: 33,
   Choice: 74,
   Checkbox: 16,
-  SearchField: 13,
+  SearchField: 14,
   NumberField: 6,
   Input: 16,
   FileInput: 1,
@@ -80,7 +80,7 @@ const targets = {
   Progress: 2,
   Table: 1,
   Notification: 62,
-  ScrollArea: 9,
+  ScrollArea: 10,
   Disclosure: 25,
   ask: 13,
 };
@@ -91,9 +91,9 @@ for (const [tag, total] of Object.entries(targets)) {
     tag + " consumers changed. Reconcile the ledger in docs/WORKSPACE.md.",
   );
 }
-assert.equal(totals.Button + totals.IconButton + totals.Drawer, 298);
+assert.equal(totals.Button + totals.IconButton + totals.Drawer, 307);
 assert.equal(
   totals.Input + totals.FileInput + totals.NumberField + totals.SearchField + totals.Checkbox - 1,
-  51,
+  52,
 );
 console.log("PASS shared consumers", JSON.stringify(targets), "confirmation modules", dialogs.size);

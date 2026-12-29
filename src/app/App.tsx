@@ -25,6 +25,7 @@ import { ExplorationBar } from "@/features/navigation/ExplorationBar";
 import { ExploreDialog } from "@/features/navigation/ExploreDialog";
 import { useShortcuts } from "@/features/commands/useShortcuts";
 import { projectCommands } from "@/features/commands/registry";
+import { changeTheme } from "@/shared/theme/changeTheme";
 import { useTheme, readDisplay } from "@/features/settings/display";
 import { defaultAppearance } from "@/features/settings/appearance";
 import "@/features/settings/display.css";
@@ -135,8 +136,10 @@ export default function App() {
 
   const { open: openWorkspace, inWorkspace, chooseSource } = useWorkspaceRoute(!!activeGraph);
   const explorer = useExplorer(activeGraph, appearance, !!pathStartId && !!pathEndId, () => {
-    if (!wide) setMobileDrawer("right");
-    else {
+    if (!wide) {
+      // Return from search or the tree to the map. Inspect is always explicit.
+      if (mobileDrawer === "left") setMobileDrawer("none");
+    } else {
       setFull(false);
       setRightPanelOpen(true);
     }
@@ -184,8 +187,8 @@ export default function App() {
   // Apply persisted preferences before the first visible frame.
   useLayoutEffect(() => {
     document.documentElement.dataset.density = appearance.density;
-    document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.dataset.motion = motionPref;
+    changeTheme(theme);
     document.documentElement.dataset.size = display.size;
   }, [theme, motionPref, display.size, appearance.density]);
 
@@ -539,6 +542,7 @@ export default function App() {
         setLeftTab("search");
         setMobileDrawer("left");
       }}
+      hasSelection={!!(selectedNodeId || selectedEdgeId)}
       inspect={() => setMobileDrawer("right")}
     />
   );
@@ -682,6 +686,7 @@ export default function App() {
           </ExplorationBar>
           <div id="graph-controls" className="flex-1 min-h-0">
             <GraphCanvas
+              pocket={!wide}
               opening={opening}
               graph={activeGraph}
               full={full}

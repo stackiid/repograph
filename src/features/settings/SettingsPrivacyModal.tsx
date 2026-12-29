@@ -245,7 +245,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
           <h3 className="settings-topic">Workspace preferences</h3>
           <Personalization {...controls} />
           {/* Keyboard Shortcuts Reference */}
-          <section className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-raised)]/40 p-3 space-y-1.5">
+          <section className="keyboard-help rounded-lg border border-[var(--border-default)] bg-[var(--bg-raised)]/40 p-3 space-y-1.5">
             <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
               Keyboard Shortcuts
             </div>

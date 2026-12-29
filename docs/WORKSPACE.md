@@ -3,18 +3,25 @@
 ## Trace a change
 
 1. Open Import and choose **Try isolated demo**. Pulse Commerce starts on the map. On a phone, tap **Files**.
-2. In Explorer, expand **src** and hover or focus **App.tsx**. The graph highlights its direct connections. Press Enter or click to keep that file selected.
+2. In Explorer, expand **src** and hover or focus **App.tsx**. The graph highlights its direct connections. Press Enter or click to keep that file selected. On a phone, tap **Inspect** in the bottom bar to open the details.
 3. In **Used by**, find **src/main.tsx**. Its import points to **App.tsx**. In the opposite direction, **Uses** lists the modules that App.tsx imports. The numbers count neighboring files. One neighbor may have several pieces of evidence.
 4. Open the import at line 3. Escape or Close returns to the same file evidence. For longer reading, choose **Source** above the canvas. The file stays selected when you switch to **Table** or **Graph**. A project saved without source can still show recorded evidence. Read the availability message if the text is missing.
+
+## On a phone or tablet
+
+- Tap a file or connection to highlight it. The graph stays visible and the **Inspect** button lights up. Tap it to read the evidence. Close the drawer or use browser Back to see the same selection. Tap empty graph space to clear it.
+- Open **Table** and choose **Files** or **Links**. File rows show the name first, the folder underneath, the category and status, and counts for dependents (in) and imports (out). The bent arrow in a link row leads from the importer to the file it uses. Use the magnifying glass to filter within the list. Results are paged in groups of 50.
+- **Search** opens project search. The magnifying glass next to Save opens Jump for files, symbols and commands. Use the close button to dismiss Jump. Swipe the workspace tools or tap their chevrons. A short landscape window places those tools beside the project name.
+- Open **Settings** directly from the bottom bar or use the gear in Files. In Personalization, pick a light or dark theme or follow the device. Reduced motion skips the color transition. Use Full screen to hide workspace controls and Exit full screen to bring them back.
 
 ## Arrange the workspace
 
 - The desktop bar identifies the project, its mode and local save status. Layout, Jump, Save and Export stay in reach. Open **More** for additional commands, including Import Another and Reset pane layout. Ctrl K or Command K opens Jump when enabled. Saving a project stores a local copy in this browser.
-- Files, Search, Paths and Health share the left pane. The inspector opens when you select a file. Toggle either pane using the outer buttons. Drag a divider or focus it with Tab. Left and Right move it by 12 pixels, Shift increases the step to 40, Home and End move to the permitted limits, and Enter or a double click restores its default.
+- Files, Search, Paths and Health share the left pane. On desktop, the inspector opens when you select a file. Toggle either pane using the outer buttons. Drag a divider or focus it with Tab. Left and Right move it by 12 pixels, Shift increases the step to 40, Home and End move to the permitted limits, and Enter or a double click restores its default.
 - Each folder has its own disclosure. Up and Down move between rows, Right expands or enters a folder, Left closes it or goes to its parent, and Home and End jump to the first and last visible entries. Collapse folders changes the list. The adjacent grouping control changes the map. Typing a file filter reveals matches inside collapsed folders. Show more adds 150 files at a time. Indent guides stop growing at seven levels so a file name still fits. Full paths remain available in the row hint and inspector.
 - Hover and focus offer a temporary trace. Select a file to pin it. Use the inspector for evidence, focus depth, paths and source. Read the relationship type and evidence status before assuming a confirmed dependency. A missing or unsupported analysis can leave a file without recorded links.
 - Use Full screen graph to concentrate on the canvas. Escape restores the surrounding panels. Fit shows the visible graph. Center brings a selected node into view. Changing a graph layout or explicitly requesting a new view can move the camera. Changing reading surfaces preserves it.
-- Large projects open fitted to the graph. On phones, select a file to narrow your view. Use Files, Search, Inspect and More at the bottom. The map tools menu keeps Fit available. Browser Back closes the active sheet first. Within an evidence preview, use Close or Escape to return to the inspector. Table gives a structured way to browse the same files.
+- Large projects open fitted to the graph. On phones, select a file to narrow your view. Use Files, Search, Inspect, Settings and More at the bottom. The map tools menu keeps Fit available. Browser Back closes the active sheet first. Within an evidence preview, use Close or Escape to return to the inspector. Table gives a structured way to browse the same files.
 
 
 ## Follow a path
@@ -79,4 +86,4 @@ For example, `tech:pandas evidence:usage` selects files with a known pandas API 
 
 ### Shared control counts
 
-The [component inventory](../tests/ui/controls.mjs) checks 276 standard buttons, 21 icon buttons and one drawer. The 51 input consumers include 16 Input uses, 13 SearchField uses, six NumberField uses, 16 Checkbox uses and a FileInput with one shared use counted once. Thirteen confirmation calls across ten modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+The [component inventory](../tests/ui/controls.mjs) checks 281 standard buttons, 25 icon buttons and one drawer. The 52 input consumers include 16 Input uses, 14 SearchField uses, six NumberField uses, 16 Checkbox uses and a FileInput with one shared use counted once. Thirteen confirmation calls across ten modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.

@@ -119,12 +119,26 @@
   padding: 3px;
 }
 :root .editor-canvas .exploration .command-strip > button {
+  display: grid;
+  place-items: center;
+  place-content: center;
+  align-self: center;
   flex: none;
-  padding: 0 8px;
+  padding: 0;
+  gap: 0;
+  width: 34px;
+  height: 34px;
+  line-height: 1;
   background: var(--surface);
   color: var(--action);
   border: 1px solid var(--rule);
   min-width: 28px;
+}
+.command-strip > button > svg {
+  display: block;
+  margin: 0;
+  width: 14px;
+  height: 14px;
 }
 .strip-prev {
   order: -1;
@@ -132,5 +146,12 @@
 @media (pointer: coarse) {
   :root .editor-canvas .exploration .command-strip > button {
     min-width: 44px;
+  }
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  :root .editor-canvas .exploration .command-strip > button {
+    height: 44px;
+    width: 44px;
   }
 }

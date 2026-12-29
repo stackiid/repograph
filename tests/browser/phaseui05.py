@@ -23,6 +23,10 @@ def open_demo(p,url):
 def trace(p,activate,scan=False):
     app=p.locator('.tree-entry[data-file="src/App.tsx"]')
     activate(app)
+    if p.locator(".pocket-dock").is_visible():
+        expect(p.get_by_role("dialog")).to_have_count(0)
+        expect(button(p,"Inspect")).to_have_attribute("data-ready","true")
+        activate(button(p,"Inspect"))
     pane=p.get_by_role("region",name="Used by",exact=True)
     expect(pane).to_contain_text("src/main.tsx")
     expect(p.get_by_role("region",name="Uses",exact=True)).to_contain_text("TopNav.tsx")

@@ -15,8 +15,15 @@ export function Tooltip() {
       bubble.hidden = true;
     }
     let leaveTimer = 0;
+    let touch = false;
+    function pointer(e: Event) {
+      touch = e instanceof PointerEvent && e.pointerType === "touch";
+      hide();
+    }
     function show(e: Event) {
-      if (e instanceof PointerEvent && e.pointerType === "touch") return;
+      // Touch may dispatch a delayed focusin on newly opened drawer controls.
+      if (e instanceof PointerEvent) touch = e.pointerType === "touch";
+      if (touch) return;
       if (e.target === bubble) {
         window.clearTimeout(leaveTimer);
         return;
@@ -67,6 +74,7 @@ export function Tooltip() {
       leaveTimer = window.setTimeout(hide, 130);
     }
     function key(e: KeyboardEvent) {
+      touch = false;
       if (active && e.key === "Escape" && !bubble.hidden && !active.closest('[role="dialog"]')) {
         e.preventDefault();
         e.stopPropagation();
@@ -79,7 +87,7 @@ export function Tooltip() {
       pointerout: leave,
       focusin: show,
       focusout: hide,
-      pointerdown: hide,
+      pointerdown: pointer,
       scroll: hide,
     };
     for (const [event, fn] of Object.entries(events)) document.addEventListener(event, fn, true);

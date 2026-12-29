@@ -53,22 +53,33 @@ export function ExploreDialog({
           {x.panel === "Appearance" && <AppearancePanel {...options} />}
           {x.panel === "Shortcuts" && (
             <>
-              <h3>Keyboard navigation</h3>
-              <p>
-                <kbd>Ctrl + K</kbd> or <kbd>Cmd + K</kbd> opens commands outside editors and dialogs
-                when enabled. Use the Jump button if the shortcut is reserved. You can disable the
-                binding in Settings. Type / in the palette for shortcuts such as /export and
-                /search.
-              </p>
-              <p>
-                Type a file, symbol or command. Use Up and Down to move through matches, Enter to
-                choose, and Escape to close.
-              </p>
-              <p>
-                Tab and Shift + Tab move between controls. Enter or Space selects a focused node,
-                link or table row. Use Table View to reach all matching files and relationships,
-                including those outside the viewport.
-              </p>
+              <div className="touch-help">
+                <h3>Touch navigation</h3>
+                <p>Drag the map to pan. Pinch to zoom, or use the plus and minus buttons.</p>
+                <p>Tap a file or connection to highlight it, then tap Inspect for details.</p>
+                <p>
+                  Use Table to find connections, or open Search to find code. Settings is in the
+                  bottom bar.
+                </p>
+              </div>
+              <div className="keyboard-help">
+                <h3>Keyboard navigation</h3>
+                <p>
+                  <kbd>Ctrl + K</kbd> or <kbd>Cmd + K</kbd> opens commands outside editors and
+                  dialogs when enabled. Use the Jump button if the shortcut is reserved. You can
+                  disable the binding in Settings. Type / in the palette for shortcuts such as
+                  /export and /search.
+                </p>
+                <p>
+                  Type a file, symbol or command. Use Up and Down to move through matches, Enter to
+                  choose, and Escape to close.
+                </p>
+                <p>
+                  Tab and Shift + Tab move between controls. Enter or Space selects a focused node,
+                  link or table row. Use Table View to reach all matching files and relationships,
+                  including those outside the viewport.
+                </p>
+              </div>
               <p>
                 Back and Next follow recent visits. Click a breadcrumb to filter by folder, or the
                 filename to fit the selection.

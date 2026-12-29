@@ -6,7 +6,9 @@ RepoGraph turns a repository into a searchable file graph in your browser. Befor
 
 [Repository](https://github.com/stackiid/repograph) · [Project website](https://stackiid.github.io/repograph/) · [Language reference](docs/LANGUAGES.md) · [Release history](CHANGELOG.md)
 
-**Major-4.3** recognizes **120 technologies** across projects using 70 supported languages. The catalog contains 63 frameworks and 57 libraries. Each has a distinct local icon. Browse [Python](docs/LANGUAGES.md#python-frameworks), [JavaScript and TypeScript](docs/LANGUAGES.md#javascript-frameworks) or the [30 additional profiles](docs/LANGUAGES.md#other-languages) for Java, Kotlin, C#, PHP, Ruby, Go, Rust, Swift, Dart, C, C++ and R.
+**Refine-1** brings on-demand inspection, direct Settings access and searchable file and link lists to smaller screens. Theme changes fade across the site and workspace. [Review the phone controls](docs/WORKSPACE.md#on-a-phone-or-tablet).
+
+RepoGraph recognizes **120 technologies** across projects using 70 supported languages. The catalog contains 63 frameworks and 57 libraries. Each has a distinct local icon. Browse [Python](docs/LANGUAGES.md#python-frameworks), [JavaScript and TypeScript](docs/LANGUAGES.md#javascript-frameworks) or the [30 additional profiles](docs/LANGUAGES.md#other-languages) for Java, Kotlin, C#, PHP, Ruby, Go, Rust, Swift, Dart, C, C++ and R.
 
 Open **Insights > Technologies > Other languages**, then select Spring Boot. Use **Show files on map** to isolate the service. Search `tech:spring-boot evidence:usage` to locate an annotation or a supported call. Inspect `tech:spring-boot evidence:declared` separately to see what its build file requests. Package evidence stays separate from file dependencies.
 
@@ -147,7 +149,7 @@ Multiple statements between one ordered pair of files can support a single edge.
 | Compare code and structure | Move between Graph, Table and Source. Review symbols and calls when indexed. Source access depends on retained text. |
 | Adjust interaction | Use the gear below Health for theme, size, motion, density, limits, scanning and other preferences. Use the wand to replay the graph entrance. |
 
-On small screens, Files, Search, Inspect and More open the most common tools around the graph. On larger screens, resize or collapse the side panes. The table offers a keyboard-accessible alternative to visually tracing a dense diagram. See [workspace controls](docs/WORKSPACE.md) and [all command aliases](docs/COMMANDS_AND_COVERAGE.md).
+On small screens, the bottom bar offers Files, Search, Inspect, Settings and More. Tap a file or connection to highlight it, then tap Inspect to open details. On larger screens, resize or collapse the side panes. The table offers a keyboard-accessible alternative to visually tracing a dense diagram. See [workspace controls](docs/WORKSPACE.md) and [all command aliases](docs/COMMANDS_AND_COVERAGE.md).
 
 ## Assess a change
 

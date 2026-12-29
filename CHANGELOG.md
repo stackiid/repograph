@@ -2,6 +2,15 @@
 
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
+## Refine-1 - 27 December 2026
+
+- Added a shared theme fade with a reduced-motion path on public pages, Import and the workspace.
+- Added Settings to the mobile dock. File and link selections highlight in place until the user chooses Inspect.
+- Reworked the phone Table view into searchable, paged Files and Links lists with source paths, status, counts and relationship direction.
+- Centered the workspace chevrons and combined the top bars in short landscape views. The map preserves its center during phone rotation.
+- Made Jump usable with an on-screen keyboard and a touch close control. Desktop shortcuts remain available.
+- Extended the release checks for phone navigation, accessibility, font size, rotation and both theme transitions.
+
 ## Major-4.3 - 26 December 2026
 
 - Added 30 technology profiles across 12 more languages. The catalog now covers 63 frameworks and 57 libraries. JavaScript and TypeScript share their 50 profiles, and Java and Kotlin can reference the same JVM library.

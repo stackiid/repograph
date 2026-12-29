@@ -1,0 +1,227 @@
+.pocket-matrix {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--paper);
+  font: 500 0.83rem/1.45 var(--reading);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-height: 0;
+}
+.matrix-tools,
+.matrix-page,
+.matrix-modes {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.matrix-tools,
+.matrix-page {
+  flex: none;
+  background: var(--surface);
+  padding: 3px 10px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+}
+.matrix-page {
+  border-top: 1px solid var(--rule);
+  border-bottom: 0;
+  font: 500 0.76rem var(--code);
+}
+.matrix-tools input {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+}
+.matrix-modes {
+  min-width: 0;
+  gap: 2px;
+}
+:root .matrix-tools button,
+:root .matrix-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 9px;
+  color: var(--subtext);
+  font: 620 0.85rem/1.35 var(--reading);
+  border: 0;
+}
+:root .matrix-modes button {
+  position: relative;
+}
+:root .matrix-modes [aria-pressed="true"] {
+  color: var(--action);
+}
+.matrix-modes [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 6px -3px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--action);
+}
+.matrix-modes span {
+  font: 560 0.72rem/1.45 var(--code);
+  background: var(--quiet);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.matrix-modes [aria-pressed="true"] span {
+  background: var(--selection);
+}
+.matrix-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 10px;
+}
+.matrix-scroll > p {
+  padding: 18px 8px;
+  color: var(--subtext);
+}
+.matrix-scroll ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 326px), 1fr));
+  gap: 9px;
+}
+.matrix-scroll li {
+  min-width: 0;
+}
+:root .matrix-scroll .matrix-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+  width: 100%;
+  height: 100%;
+  gap: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 12px 13px;
+  transition:
+    background-color var(--hover-time),
+    border-color var(--hover-time);
+}
+:root .matrix-scroll .matrix-item[aria-pressed="true"] {
+  border-color: var(--action);
+  background: color-mix(in srgb, var(--selection) 58%, var(--surface));
+  box-shadow: inset 3px 0 var(--action);
+}
+@media (hover: hover) {
+  :root .matrix-scroll .matrix-item:hover {
+    border-color: var(--action);
+  }
+}
+.matrix-file,
+.matrix-name,
+.matrix-metrics,
+.matrix-state,
+.matrix-to {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+}
+.matrix-name > svg,
+.matrix-to > svg {
+  color: var(--action);
+}
+.matrix-file {
+  flex: 1;
+  align-items: flex-start;
+}
+.matrix-file > span:last-child {
+  min-width: 0;
+}
+.matrix-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--quiet);
+  color: var(--action);
+}
+.matrix-icon .language-icon {
+  width: 17px;
+  height: 17px;
+}
+.matrix-file strong {
+  display: block;
+  font: 650 0.9rem/1.35 var(--code);
+}
+.matrix-folder {
+  display: block;
+  font: 450 0.74rem/1.5 var(--code);
+  color: var(--subtext);
+  margin-top: 2px;
+}
+.matrix-metrics,
+.matrix-state {
+  font: 500 0.77rem/1.45 var(--reading);
+  color: var(--subtext);
+  flex-wrap: wrap;
+}
+.matrix-metrics > :first-child {
+  flex: 1;
+}
+.matrix-metrics b {
+  color: var(--ink);
+  font: 620 0.78rem var(--code);
+}
+.matrix-state {
+  gap: 6px;
+  font-size: 0.73rem;
+}
+.matrix-state[data-alert="true"] {
+  color: var(--warning);
+}
+.matrix-state > span {
+  display: inline-block;
+}
+.matrix-state > span + span {
+  padding-left: 7px;
+  border-left: 1px solid var(--connector);
+}
+.matrix-to > svg {
+  flex: none;
+  width: 26px;
+}
+.matrix-link .matrix-state {
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+@container (max-width: 360px) {
+  :root .matrix-modes button {
+    padding-inline: 5px;
+  }
+  .matrix-tools {
+    padding-inline: 6px;
+  }
+  .matrix-scroll {
+    padding: 8px;
+  }
+  .matrix-modes span {
+    font-size: 11px;
+  }
+}
+@media (max-height: 480px) {
+  .matrix-tools,
+  .matrix-page {
+    padding-block: 0;
+  }
+  .matrix-modes [aria-pressed="true"]::after {
+    bottom: 0;
+  }
+}

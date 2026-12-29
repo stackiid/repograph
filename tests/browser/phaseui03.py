@@ -253,7 +253,12 @@ def source(browser, url, scan):
         p.goto(url+"import/")
         upload(p,dict(name='sample.zip',mimeType='application/zip',buffer=data.getvalue()))
         button(p,"Table View").click()
-        p.get_by_role("row").filter(has_text="storage.ts").first.click()
+        if width < 1024:
+            p.locator(".matrix-item").filter(has_text="storage.ts").first.tap()
+            expect(p.get_by_role("dialog",name="Inspector")).to_have_count(0)
+            button(p,"Inspect").tap()
+        else:
+            p.get_by_role("row").filter(has_text="storage.ts").first.click()
         button(p,"Source Preview").click()
         box=p.locator(".source-scroll")
         expect(box).to_be_visible()

@@ -82,6 +82,11 @@
     translate: 0 -3px;
   }
 }
+@media (pointer: coarse) {
+  :root .ui-tip {
+    pointer-events: none;
+  }
+}
 .ui-tip {
   position: fixed;
   inset: auto;

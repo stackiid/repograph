@@ -1,0 +1,105 @@
+.palette-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+.palette-dismiss,
+.touch-help {
+  display: none;
+}
+.palette-results {
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.palette-results button kbd {
+  flex: none;
+}
+@media (max-width: 1023px), (pointer: coarse) and (max-height: 560px) {
+  :root .keyboard-help {
+    display: none;
+  }
+  .touch-help {
+    display: block;
+  }
+  :root .palette {
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+    top: var(--palette-top, 0px);
+    height: var(--palette-height, 100dvh);
+    bottom: auto;
+  }
+  .palette-panel {
+    border-radius: 16px;
+  }
+  .palette-bar {
+    padding: 10px;
+    flex: none;
+    gap: 8px;
+  }
+  .palette-bar > svg {
+    display: none;
+  }
+  :root .palette-bar > input {
+    font: 450 16px/1.3 var(--reading);
+    padding: 9px;
+  }
+  :root .palette .palette-dismiss {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    font-size: 16px;
+    padding: 0;
+    background: var(--quiet);
+    color: var(--ink);
+  }
+  #palette-help {
+    line-height: 1.4;
+    font-size: 0.78rem;
+    padding: 9px 14px;
+  }
+  .palette-results {
+    max-height: none;
+  }
+  :root .palette-results button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    gap: 12px;
+    padding: 9px 8px;
+    font: 500 0.86rem/1.4 var(--reading);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .palette-results button kbd {
+    color: var(--subtext);
+    background: var(--quiet);
+    border-radius: 5px;
+    font: 500 0.7rem/1.45 var(--code);
+    padding: 3px 6px;
+  }
+  .palette-results .palette-path {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+  }
+  .palette-panel:has(input:focus) #palette-help {
+    padding-block: 6px;
+  }
+  .palette [role="status"] {
+    overflow: auto;
+  }
+}
+@media (max-height: 420px) {
+  .palette #palette-help {
+    display: none;
+  }
+  .palette-bar {
+    padding-block: 6px;
+  }
+  :root .palette {
+    padding-block: 5px;
+  }
+}

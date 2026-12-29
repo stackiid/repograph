@@ -12,6 +12,7 @@ export function useGraphViewport(
   canvas: boolean,
   reduced: boolean,
   large: boolean,
+  pocket: boolean,
 ) {
   const flow = useReactFlow(),
     width = useStore((s) => s.width),
@@ -27,8 +28,8 @@ export function useGraphViewport(
     size.current = { width, height };
     if (
       target ||
-      !canvas ||
-      !large ||
+      (!canvas && !pocket) ||
+      (!large && !pocket) ||
       !before.width ||
       !before.height ||
       !width ||
@@ -39,6 +40,7 @@ export function useGraphViewport(
     const v = flow.getViewport();
     const original = fitBounds(box, before.width, before.height);
     const fitted =
+      large &&
       Math.abs(v.zoom - original.zoom) < 1e-5 &&
       Math.abs(v.x - original.x) < 2 &&
       Math.abs(v.y - original.y) < 2;
@@ -48,7 +50,7 @@ export function useGraphViewport(
           ? fitBounds(box, width, height)
           : { ...v, x: v.x + (width - before.width) / 2, y: v.y + (height - before.height) / 2 },
       );
-  }, [width, height, canvas, large, flow, box, layout, target]);
+  }, [width, height, canvas, large, pocket, flow, box, layout, target]);
   const applied = useRef<ComputedLayout | null>(null),
     previous = useRef(0);
   const current = useRef({ selected, offsets, box });

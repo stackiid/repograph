@@ -7,7 +7,10 @@ import { matches, type Command } from "../commands/registry";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import React, { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
+import { IconButton } from "@/shared/ui/controls/IconButton";
+import { usePaletteViewport } from "./usePaletteViewport";
+import "./palette.css";
+import { faSearch, faXmark } from "@fortawesome/free-solid-svg-icons";
 import type { FileNode } from "../../core/contracts/types";
 
 /* ============================================================================
@@ -28,6 +31,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
   onSelectFile,
 }) => {
   const { ref: dialogRef, dismiss } = useDialogFocus(open, onClose);
+  usePaletteViewport(dialogRef, open);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -66,8 +70,11 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           event.shiftKey
         )
           return;
-        const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("input,button"));
+        const items = Array.from(
+          event.currentTarget.querySelectorAll<HTMLElement>("input,.palette-results button"),
+        );
         const i = items.indexOf(event.target as HTMLElement);
+        if (i < 0) return;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           items[(i + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
@@ -80,14 +87,14 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 px-4"
+      className="palette fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 px-4"
       onClick={dismiss}
     >
       <div
-        className="w-full max-w-xl rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"
+        className="palette-panel w-full max-w-xl rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-3.5 py-2.5 border-b border-[var(--border-default)] flex items-center gap-2.5">
+        <div className="palette-bar px-3.5 py-2.5 border-b border-[var(--border-default)] flex items-center gap-2.5">
           <FontAwesomeIcon icon={faSearch} className="text-[var(--accent-primary)] text-xs" />
           <Input
             type="text"
@@ -97,24 +104,34 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             aria-describedby="palette-help"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to file, symbol, or run workspace command..."
+            placeholder={nodes.length ? "File, symbol or command" : "Find a command"}
             className="min-w-0 flex-1 bg-transparent text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
-          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-muted)]">
+          <IconButton
+            className="palette-dismiss"
+            aria-label="Close command palette"
+            onClick={dismiss}
+          >
+            <FontAwesomeIcon icon={faXmark} />
+          </IconButton>
+          <span className="keyboard-help font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-raised)] text-[var(--text-muted)]">
             ESC
           </span>
         </div>
 
         <p id="palette-help" className="px-3 py-2 text-xs text-[var(--text-secondary)]">
-          Up and Down choose. Enter runs the first match or focused result. Escape closes. Type / to
-          see shortcuts. {nodes.length > 0 ? "Up to 25 files." : ""}
+          <span className="touch-help">Tap a result to open it. Type / for commands.</span>
+          <span className="keyboard-help">
+            Up and Down choose. Enter runs the first match or focused result. Escape closes. Type /
+            to see shortcuts. {nodes.length > 0 ? "Up to 25 files." : ""}
+          </span>
         </p>
         {!filteredActions.length && !filteredFiles.length && (
           <Notification as="p" role="status" className="p-3">
             No matches. Try a file path or command.
           </Notification>
         )}
-        <ScrollArea className="max-h-[min(24rem,55dvh)] overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
+        <ScrollArea className="palette-results max-h-[min(24rem,55dvh)] overflow-y-auto divide-y divide-[var(--border-subtle)] text-xs">
           {filteredActions.length > 0 && (
             <div className="p-2 space-y-0.5">
               <div className="px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
@@ -130,7 +147,16 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   }}
                   className="w-full text-left px-2.5 py-1.5 rounded hover:bg-[var(--accent-primary-soft)] hover:text-[var(--accent-primary)] text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
-                  {act.label}{" "}
+                  <span>
+                    {act.id === "help" ? (
+                      <>
+                        <span className="keyboard-help">{act.label}</span>
+                        <span className="touch-help">Touch navigation help</span>
+                      </>
+                    ) : (
+                      act.label
+                    )}
+                  </span>{" "}
                   {act.alias && (
                     <kbd className="float-right text-[var(--text-secondary)]">{act.alias}</kbd>
                   )}
@@ -154,7 +180,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   }}
                   className="w-full flex items-center justify-between px-2.5 py-1.5 rounded hover:bg-[var(--bg-hover)] text-left cursor-pointer"
                 >
-                  <span className="font-mono text-[11px] text-[var(--text-primary)] truncate">
+                  <span className="palette-path font-mono text-[11px] text-[var(--text-primary)] truncate">
                     {file.path}
                   </span>
                   <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0 ml-2">

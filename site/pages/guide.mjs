@@ -26,7 +26,7 @@ export default (link) =>
       [
         "navigation",
         "Move around the map",
-        `<p>After a ZIP, public repository or saved project opens, a five-second countdown introduces the map. The wand replays file creation. Reduce motion keeps the countdown and shows the finished graph without animation.</p><p>Open <strong>Pan graph</strong> beside the wand. Use the four buttons or the arrow keys while the control has focus. Escape closes the pad. Fit brings the whole map back into view.</p><p>Follow a moving dot from the importing file to its dependency. Select a file to emphasize its connections. For dense maps, use Files or Table to choose a file and Center to inspect it.</p>`,
+        `<p>After a ZIP, public repository or saved project opens, a five-second countdown introduces the map. The wand replays file creation. Reduce motion keeps the countdown and shows the finished graph without animation.</p><p>Open <strong>Pan graph</strong> beside the wand. Use the four buttons or the arrow keys while the control has focus. Tap Pan graph again to close the pad. Fit brings the whole map back into view.</p><p>Follow a moving dot from the importing file to its dependency. Select a file to emphasize its connections. On small screens, tap Inspect in the bottom bar for details. Settings is beside it. For dense maps, use Files or Table to choose a file and Center to inspect it.</p>`,
       ],
       [
         "trace",
@@ -36,7 +36,7 @@ export default (link) =>
       [
         "keyboard",
         "Keyboard shortcuts",
-        `<dl class="shortcuts"><dt>Ctrl or Cmd + K</dt><dd>Open commands outside text fields when enabled.</dd><dt>Tab and Shift + Tab</dt><dd>Move between controls.</dd><dt>Up and Down</dt><dd>Select a line in the focused source region.</dd><dt>Page Up and Page Down</dt><dd>Move by 80 lines in source.</dd><dt>Escape</dt><dd>Close the current hint, choice list or dialog.</dd></dl>`,
+        `<dl class="shortcuts"><dt>Ctrl or Cmd + K</dt><dd>Open commands outside text fields when enabled.</dd><dt>Tab and Shift + Tab</dt><dd>Move between controls.</dd><dt>Up and Down</dt><dd>Select a line in the focused source region.</dd><dt>Page Up and Page Down</dt><dd>Move by 80 lines in source.</dd><dt class="keyboard-help">Escape</dt><dd class="keyboard-help">Close the current hint, choice list or dialog.</dd></dl>`,
       ],
       [
         "recovery",

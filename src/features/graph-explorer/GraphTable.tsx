@@ -5,21 +5,15 @@ import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { Button } from "@/shared/ui/controls/Button";
 import { Table } from "@/shared/ui/layout/Table";
 import { useState } from "react";
-import type { FileNode, RelationshipEdge } from "@/core/contracts/types";
+import type { GraphTableProps } from "./table/props";
 import { CATEGORY_VISUAL_META } from "@/shared/ui/IconMeta";
+import { PocketTable } from "./table/PocketTable";
 
-interface GraphTableProps {
-  marks: Map<string, string>;
-  openLink: (id: string) => void;
-  pinned: Set<string>;
-  path: Map<string, number>;
-  visibleNodes: FileNode[];
-  visibleEdges: RelationshipEdge[];
-  onSelectNode: (nodeId: string | null) => void;
-  selectedNodeId: string | null;
+export function GraphTable(props: GraphTableProps) {
+  return props.pocket ? <PocketTable {...props} /> : <DesktopTable {...props} />;
 }
 
-export function GraphTable({
+function DesktopTable({
   marks,
   openLink,
   pinned,
@@ -34,7 +28,7 @@ export function GraphTable({
   const [page, changePage] = useState(() =>
     Math.max(0, Math.floor(visibleNodes.findIndex((n) => n.id === selectedNodeId) / size)),
   );
-  const start = Math.min(page, Math.floor((visibleNodes.length - 1) / size)) * size;
+  const start = Math.max(0, Math.min(page, Math.floor((visibleNodes.length - 1) / size))) * size;
   const end = Math.min(visibleNodes.length, start + size);
   return (
     <ScrollArea className="h-full w-full overflow-auto pt-4 px-4 pb-6">
@@ -76,7 +70,7 @@ export function GraphTable({
           </div>
         )}
         <ScrollArea className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-x-auto">
-          <Table className="w-full text-left border-collapse text-xs">
+          <Table className="w-full min-w-[690px] text-left border-collapse text-xs">
             <caption className="sr-only">
               Project files and dependency counts. Activate a file name to inspect it.
             </caption>
@@ -122,7 +116,7 @@ export function GraphTable({
                 >
                   <td className="py-2 px-3 font-mono text-[var(--text-primary)]">
                     <Button
-                      className="text-left underline underline-offset-2 break-all"
+                      className="text-left underline underline-offset-2 min-w-[190px] [overflow-wrap:anywhere]"
                       aria-pressed={n.id === selectedNodeId}
                       aria-label={"Inspect " + n.path}
                       onClick={(event) => {

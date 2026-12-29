@@ -33,8 +33,15 @@ export function CommandStrip({ children }: { children: ReactNode }) {
   }, []);
   function shift(direction: number) {
     const el = track.current!;
+    // Keep a full command in common between pages, including when the other
+    // chevron appears and reduces the space available to the track.
+    const strip = el.parentElement!;
+    const arrow = strip.querySelector<HTMLElement>(":scope > button")!;
+    const space = strip.clientWidth - 2 * arrow.offsetWidth;
+    const widest = Math.max(0, ...Array.from(el.querySelectorAll("button"), (b) => b.offsetWidth));
+    const step = Math.max(24, space - widest - 12);
     el.scrollBy({
-      left: direction * el.clientWidth * 0.82,
+      left: direction * step,
       behavior: parseFloat(getComputedStyle(el).getPropertyValue("--panel-time"))
         ? "smooth"
         : "instant",

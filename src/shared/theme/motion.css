@@ -46,3 +46,57 @@
   scroll-behavior: auto !important;
   scale: none !important;
 }
+
+/* A single translucent old frame softens even the canvas and inline icons.
+   The new frame stays opaque so the default page background never flashes. */
+@keyframes rg-theme-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: rg-theme-fade 340ms var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition {
+  pointer-events: none;
+}
+:root[data-color-fade],
+:root[data-color-fade]
+  :where(
+    body,
+    header,
+    main,
+    footer,
+    aside,
+    nav,
+    section,
+    article,
+    h1,
+    h2,
+    p,
+    [role="dialog"],
+    .editor-shell,
+    .editor-canvas,
+    .explorer-content,
+    .surface-strip
+  ) {
+  transition:
+    color 300ms var(--ease),
+    background-color 300ms var(--ease),
+    border-color 300ms var(--ease);
+}
+
+@media (max-width: 1023px), (pointer: coarse) and (max-height: 560px) {
+  .keyboard-help {
+    display: none !important;
+  }
+}

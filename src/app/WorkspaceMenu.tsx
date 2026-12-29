@@ -7,6 +7,7 @@ import {
   faMagnifyingGlass,
   faCircleInfo,
   faEllipsis,
+  faGear,
 } from "@fortawesome/free-solid-svg-icons";
 import { layouts } from "@/core/graph/layoutEngine";
 import type { LayoutMode } from "@/core/contracts/types";
@@ -22,6 +23,7 @@ type Props = {
   files: () => void;
   search: () => void;
   inspect: () => void;
+  hasSelection: boolean;
   layout: (name: LayoutMode) => void;
 };
 export function WorkspaceMenu(p: Props) {
@@ -58,9 +60,13 @@ export function WorkspaceMenu(p: Props) {
         <FontAwesomeIcon icon={faMagnifyingGlass} />
         Search
       </Button>
-      <Button onClick={p.inspect}>
+      <Button onClick={p.inspect} aria-haspopup="dialog" data-ready={p.hasSelection}>
         <FontAwesomeIcon icon={faCircleInfo} />
         Inspect
+      </Button>
+      <Button onClick={p.settings} aria-haspopup="dialog">
+        <FontAwesomeIcon icon={faGear} />
+        Settings
       </Button>
       {menu}
     </nav>
