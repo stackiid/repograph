@@ -30,12 +30,15 @@ export interface SymbolDefinition {
 }
 
 export interface RawImportStatement {
+  syntax?: "import" | "require";
   scriptLanguage?: string;
   referenceMode?: ReferenceMode;
   specifier: string;
   kind: "import" | "re-export" | "dynamic-import";
   line: number;
   column: number;
+  endLine?: number;
+  endColumn?: number;
   codeSnippet: string;
   importedSymbols: Array<{
     imported: string;
@@ -50,6 +53,8 @@ export interface RawSymbolUsage {
   usageKind: "jsx-reference" | "hook-usage" | "call-reference";
   line: number;
   column: number;
+  endLine?: number;
+  endColumn?: number;
   codeSnippet: string;
 }
 export type ReferenceMode =

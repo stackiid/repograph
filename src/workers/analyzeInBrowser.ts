@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { rememberSource, displaySaved } from "../core/security/sessionSource";
+import { extractZipArchive } from "../core/archive/zipReader";
 import { sample } from "../core/performance/session";
 import type { ReuseStats } from "../core/analysis/incremental/parserSession";
 import AnalysisWorker from "./analysis.worker?worker&inline";
@@ -70,6 +72,16 @@ function runWorker(
           if (reply.constructionMs !== undefined)
             sample(reply.graph.summary.timings, "constructionMs", reply.constructionMs);
           if (reply.reuse) summary?.(reply.reuse);
+          if (reply.masked) {
+            const { archive, options } = job;
+            const { scanExclusions: _private, ...limits } = options;
+            rememberSource(reply.graph, async (abort) => {
+              const { files } = await extractZipArchive(archive, limits, undefined, abort);
+              return Object.fromEntries(
+                files.flatMap((f) => (f.content === null ? [] : [[f.path, f.content]])),
+              );
+            });
+          }
           resolve(reply.graph);
         } else reject(new OperationError(reply.stage, reply.message, reply.recovery));
       } catch (err) {
@@ -118,6 +130,6 @@ export async function analyzeInBrowser(
       stage: "worker",
       message: "Analysis ran on the main thread because the worker was unavailable.",
     });
-    return validateGraph(graph);
+    return displaySaved(validateGraph(graph));
   }
 }

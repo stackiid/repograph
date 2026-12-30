@@ -1,3 +1,4 @@
+import { displayGraph } from "../core/security/sessionSource";
 import { timings } from "../core/performance/session";
 import { ParserSession } from "../core/analysis/incremental/parserSession";
 import { analyzeZipProject } from "../core/analysis/analyzeProject";
@@ -25,10 +26,12 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
       undefined,
       active,
     );
+    const display = displayGraph(graph);
     send({
       version: 1,
       kind: "complete",
-      graph,
+      graph: display,
+      masked: display !== graph,
       constructionMs: timings(graph.summary.timings).constructionMs,
       reuse: active?.stats,
     });
@@ -38,7 +41,10 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
       version: 1,
       kind: "error",
       stage: err instanceof OperationError ? err.stage : "analysis",
-      message: err instanceof Error ? err.message : "Analysis failed.",
+      message:
+        err instanceof OperationError
+          ? err.message
+          : "Analysis failed. No raw parser text is shown.",
       recovery: err instanceof OperationError ? err.recovery : "Review the repository and retry.",
     });
   }

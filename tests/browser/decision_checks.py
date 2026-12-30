@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import pick_choice, decide
 from phase01 import expect,axe,upload,repository
 from pathlib import Path
@@ -21,6 +22,7 @@ def decisions(p):
     close()
     b("Saved views").click()
     b("Save project locally").click()
+    keep_source(p)
     t("View name").fill("Entry")
     b("Save view").click()
     expect(dlg).to_contain_text("View saved.")

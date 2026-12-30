@@ -58,7 +58,7 @@ export function ImportFailure({
         </IconButton>
       </div>
 
-      {githubFailure && (
+      {import.meta.env.MODE !== "private" && githubFailure && (
         <div className="pt-1 flex flex-wrap items-center gap-2.5">
           <Link
             href={githubFailure.directZipDownloadUrl}

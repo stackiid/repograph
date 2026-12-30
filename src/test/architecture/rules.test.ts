@@ -101,7 +101,12 @@ it("previews without mutating, persists overrides, rejects forged policies and r
   expect(() =>
     validateWorkspace({ ...workspace, graph: { ...g, rules: { ...r, version: 2 } } }),
   ).toThrow();
-  const old = { ...base, schemaVersion: "1.1.0" };
+  // The archived format predates end coordinates and statement roles.
+  const old = JSON.parse(
+    JSON.stringify({ ...base, schemaVersion: "1.1.0" }, (k, v) =>
+      ["endColumn", "endLine", "role"].includes(k) ? undefined : v,
+    ),
+  );
   Reflect.deleteProperty(old, "rules");
   Reflect.deleteProperty(old, "technologyVersion");
   expect(

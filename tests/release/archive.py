@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TOP = {"index.html", "package.json", "package-lock.json", "tsconfig.json",
        "vite.config.ts", "CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md","GOVERNANCE.md","LICENSE.md"}
 FOLDERS = {"src", "tests", "docs", ".github", "site"}
-EXCLUDED = {"node_modules", ".git", "dist", "coverage", "__pycache__", ".cache", ".vite",
+EXCLUDED = {"node_modules", ".git", "dist", "private-dist", "coverage", "__pycache__", ".cache", ".vite",
             ".pytest_cache", ".DS_Store", "Thumbs.db"}
 TYPES = {".ts", ".tsx", ".css", ".js", ".json", ".mjs", ".md", ".py", ".yml", ".html"}
 

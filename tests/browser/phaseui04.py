@@ -1,3 +1,4 @@
+from retention import keep_source
 """Real built entry and responsive workspace. Throttle only loopback or intercepted requests."""
 import base64
 import functools
@@ -160,6 +161,7 @@ def local(browser,url,scan):
     button(p,"Toggle right inspector panel").click()
     expect(p.locator(".analysis-coverage")).to_contain_text("Partial analysis",timeout=18000)
     button(p,"Save").click()
+    keep_source(p)
     expect(button(p,"Saved")).to_be_visible()
     p.get_by_role("button",name="More",exact=True).click()
     p.get_by_role("menuitem",name="Import Another",exact=True).click()

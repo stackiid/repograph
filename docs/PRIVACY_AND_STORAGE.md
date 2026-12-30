@@ -34,14 +34,14 @@ In Chromium a fresh local import and Save made no request after the document. In
 | Files | 2,500 retained | Settings allow 100 to 10,000. Directory cap is 20,000 records including directories. Extra files are listed as exclusions. |
 | Single file | 1.5 MiB | Metadata only above the configured threshold. Hard ceiling 8 MiB. |
 | Paths | Relative UTF-8 | Up to 4,096 characters and 65 slash-separated segments. Reject drive, absolute, parent, null, reserved and special-file entries. Reject a duplicate normalized name for the entire archive. |
-| Graph | Schema 1.5.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
+| Graph | Schema 1.6.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
 | Snapshot or download | 64 MiB | Check input size and serialized download bytes. Creating a large string can require additional memory. |
 
 Only single-volume, standard stored and raw DEFLATE ZIP members are supported. Unsupported encoding, encryption, ZIP64 and invalid headers can require repacking. Check central and local metadata, member ranges, data descriptors and checksums for read content. Skipped paths and Unix links never become executable files. No files are written to disk during analysis. Nested archives are binary assets. Text is decoded as UTF-8 with replacement for malformed bytes and rendered through React text nodes. No repository scripts, dependencies, plugins or configuration code run.
 
 ## Local data
 
-The active graph and available source live in memory. Save stores the graph with available source under the project ID in IndexedDB database repograph_local_db, store workspaces, version 1. The preference key repograph_preferences_v1 contains UI choices and analysis limits. Clearing saved data removes saved workspaces and that key after confirmation. Current UI state remains in memory. Changing settings later writes preferences again. Site data is subject to browser limits, eviction and origin access.
+The active graph and available source live in memory. Save asks whether to store just the map or also original source under the project ID in IndexedDB database repograph_local_db, store workspaces, version 1. The preference key repograph_preferences_v1 contains UI choices and analysis limits. Clearing saved data removes saved workspaces and that key after confirmation. Current UI state remains in memory. Changing settings later writes preferences again. Site data is subject to browser limits, eviction and origin access.
 
 Source-free JSON clears the source dictionary and relationship snippets. Framework names, route literals, symbol names, aliases, parameter names, flow labels, file paths, specifiers, diagnostics and masked scanner previews may still reveal information. Source-inclusive snapshots are sensitive. Review every export. CSV formula prefixes are guarded, XML text is escaped and Markdown interpolations are encoded. Serve the application from a trusted origin and avoid shared browser profiles for private work. No static scanner guarantees that a project is free of secrets.
 
@@ -85,11 +85,11 @@ After opt-in, browser updates can request the sibling service worker and static 
 
 ## Local scanner and reviewed diagnostics
 
-The scanner checks retained text for GitHub, AWS, Stripe, Slack, bearer, private key and generic assignment patterns. It suppresses common examples, keeps at most 500 findings, hides a whole line on reaching 64 candidates and masks key blocks through their footer. Matches list a rule, file, line and safe preview. Analysis uses a same-length masked copy for scanned files. This preserves offsets but may change symbols, imports, configuration or parser results. A candidate is a review prompt. There is no validation request or assurance that a credential works.
+The scanner checks retained text for GitHub, AWS, Stripe, Slack, bearer, private key and generic assignment patterns. It suppresses common examples, keeps at most 500 findings, hides a whole line on reaching 64 candidates and masks key blocks through their footer. Matches list a rule, file, line and safe preview. Analysis uses a same-length masked copy for retained files, including files excluded from finding reports. This preserves offsets but may change symbols, imports, configuration or parser results. A candidate is a review prompt. There is no validation request or assurance that a credential works.
 
 Settings accept up to 64 case-sensitive project-relative file names or slash-terminated directory prefixes of up to 256 characters each. For example, fixtures/ skips fixtures/key.txt but leaves fixtures2/key.txt eligible. Exclusions persist across projects on this origin, stay outside snapshots and do not remove nodes. They apply on the next analysis. An invalid list leaves the last valid preference intact. Changing the setting does not rescan an imported snapshot.
 
-The preview and source search also mask recognizable text. Source retained for explicit Save or source-inclusive export remains original. Excluded, unrecognized, split, encoded or suppressed values, names, notes and foreign metadata can still expose sensitive data. Review every export. A missing footer can hide the remainder of a file.
+The preview and source search also mask recognizable text. Source retained for explicit Save map with source or source-inclusive export remains original. Excluded, unrecognized, split, encoded or suppressed values, names, notes and foreign metadata can still expose sensitive data. Review every export. A missing footer can hide the remainder of a file.
 
 Diagnostics export is a separate allowlisted projection. It ignores even the masked finding text. No stack, raw error, URL, path, source or graph object is forwarded. A reviewed file can still describe project scale and environment. The user must decide whether to share it.
 
@@ -112,9 +112,17 @@ Contradictory relationship evidence fails on import. Source availability require
 | Action | What to check afterward |
 |---|---|
 | Close an unsaved import | Reopen Import. A temporary analysis alone does not create a saved workspace. |
-| Save in the browser | Confirm the project name in Saved. Treat the browser profile as a copy of the source. |
+| Save in the browser | Confirm the project name in Saved. Check whether you retained original source. |
 | Send a snapshot | Reopen it in a separate profile, inspect Source availability and review identifiers. |
 | Remove a project | Verify the Saved list. Check exported files, backups and other profiles separately. |
 | Change origin | Export first. Different hostnames, ports or protocols have different local storage. |
 
 Read the [portable formats](EXPORT_FORMATS.md) for byte limits and validation behavior.
+
+## Private ZIP reviews
+
+The standard app has an optional GitHub path and hosted page loads. Strict Local-Only Mode is an application preference. The private distribution removes the public import path, external navigation and shell management at build time. Its HTML policy blocks network connections, remote content and form submissions. Open the extracted file in a fresh Chromium profile. File origins can have different storage rules across browsers. Export a backup before moving the file.
+
+Session privacy describes the build and saved state. To observe requests, open the Network panel before loading, keep the log, select a local ZIP, inspect source, search, save and export. Repeat offline. Expect only the document and local data or blob resources. A hosted Standard page, an explicit public import or offline shell maintenance is a separate workflow.
+
+Close and forget resets the active session and releases analysis, preview and download references. It leaves saved records and downloads intact. The browser and operating system control memory reclamation, caches and swap. Delete one saved project from Saved. Clear Local Data removes app records and preferences. Remove optional offline launch separately in the Standard build. Extensions, browser sync, system traffic and unrelated workers are outside this boundary.

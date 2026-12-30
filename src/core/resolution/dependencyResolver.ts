@@ -1,5 +1,6 @@
 import { resolvePythonImport } from "./python";
-import { resolveWorkspacePackage, type WorkspacePackages } from "./workspacePackages";
+import { conditions } from "./conditions";
+import { boundary, resolveWorkspacePackage, type WorkspacePackages } from "./workspacePackages";
 import type {
   ResolutionOutcome,
   LanguageId,
@@ -119,13 +120,101 @@ export function resolveImportStatement(
     };
   }
 
-  const cleanSpec = stmt.specifier.split("?")[0].split("#")[0].trim();
+  const cleanSpec = stmt.specifier;
   const importerDir = getParentDirectory(sourceFileId);
-
-  if (sourceLanguage === "python") {
+  if (sourceLanguage === "python")
     return resolvePythonImport(sourceFileId, importerDir, cleanSpec, stmt, fileSet);
+  const scope = boundary(packages, importerDir);
+  const mode = tsConfig?.moduleResolution ?? tsConfig?.module ?? "";
+  const node = ["node16", "nodenext", "node18", "node20"].includes(mode);
+  const typed = sourceLanguage === "typescript" || sourceLanguage === "tsx";
+  const esm =
+    /\.m[jt]s$/.test(sourceFileId) ||
+    (!/\.c[jt]s$/.test(sourceFileId) && scope?.fields.type === "module");
+  const strict =
+    stmt.syntax !== "require" &&
+    (esm || (node && stmt.kind === "dynamic-import")) &&
+    (node || (!mode && !typed));
+  const configured = [
+    "bundler",
+    "node",
+    "node10",
+    "node16",
+    "nodenext",
+    "node18",
+    "node20",
+  ].includes(mode);
+  const context = tsConfig
+    ? tsConfig.configPath + " (" + (mode || "unspecified mode") + ")"
+    : (scope?.manifest ?? "no module resolution configuration");
+  const skip = (
+    reason: "unsupported-export" | "ambiguous-target",
+    explanation: string,
+  ): ResolutionOutcome => ({
+    resolvedTargetId: null,
+    confidence: reason === "ambiguous-target" ? "unresolved" : "unsupported",
+    resolutionMethod: reason === "ambiguous-target" ? "ambiguous-extension" : "module-mode",
+    unresolvedReason: reason,
+    explanation: context + ". " + explanation,
+  });
+  if (/[!?]/.test(cleanSpec) || cleanSpec.slice(1).includes("#"))
+    return skip(
+      "unsupported-export",
+      "A plugin, loader, query or fragment requires an additional resolution rule. The original specifier was preserved.",
+    );
+  const candidates = (base: string) =>
+    JS_TS_EXTENSIONS.map((x) => base + x).filter((f) => fileSet.has(f));
+  let conflict: string[] = [];
+  function probe(base: string) {
+    if (!base) return null;
+    if (typed && configured && /\.[cm]?jsx?$/.test(base)) {
+      const ext = base.slice(base.lastIndexOf("."));
+      const stem = base.slice(0, -ext.length);
+      const alternatives =
+        ext === ".mjs"
+          ? [".mts", ".d.mts"]
+          : ext === ".cjs"
+            ? [".cts", ".d.cts"]
+            : [".ts", ".tsx", ".d.ts"];
+      for (const suffix of alternatives) if (fileSet.has(stem + suffix)) return stem + suffix;
+    }
+    if (fileSet.has(base)) return base;
+    const choices = candidates(base);
+    if (choices.length > 1) {
+      if (configured) {
+        const order =
+          typed || mode === "bundler" ? [".ts", ".tsx", ".d.ts", ".js", ".jsx"] : [".js", ".json"];
+        for (const ext of order) if (fileSet.has(base + ext)) return base + ext;
+      }
+      conflict = choices;
+      return null;
+    }
+    if (!choices.length) {
+      const barrels = BARREL_FILES.map((f) => base + "/" + f).filter((f) => fileSet.has(f));
+      if (barrels.length > 1 && !configured) {
+        conflict = barrels;
+        return null;
+      }
+    }
+    return tryProbeJsTsCandidate(base, fileSet);
   }
-
+  const ambiguous = () =>
+    skip(
+      "ambiguous-target",
+      "Multiple local extensions match: " +
+        conflict.join(", ") +
+        ". Supply a module resolution mode or an explicit suffix.",
+    );
+  if (cleanSpec.startsWith("#") && packages && scope?.fields.imports !== undefined) {
+    return resolveWorkspacePackage(
+      cleanSpec,
+      packages,
+      fileSet,
+      probe,
+      conditions(stmt, node),
+      scope,
+    )!;
+  }
   // 1. Relative JS/TS import (`./` or `../` or `.`)
   if (
     cleanSpec.startsWith("./") ||
@@ -134,26 +223,20 @@ export function resolveImportStatement(
     cleanSpec === ".."
   ) {
     const candidateBase = joinPosixPath(importerDir, cleanSpec);
-    const competing =
-      candidateBase && !fileSet.has(candidateBase)
-        ? JS_TS_EXTENSIONS.map((ext) => candidateBase + ext).filter((path) => fileSet.has(path))
-        : [];
-    if (competing.length > 1)
-      return {
-        resolvedTargetId: null,
-        confidence: "unresolved",
-        resolutionMethod: "ambiguous-extension",
-        unresolvedReason: "ambiguous-target",
-        explanation: "Multiple local extensions match: " + competing.join(", "),
-      };
-    const hit = tryProbeJsTsCandidate(candidateBase, fileSet);
+    if (strict && !fileSet.has(candidateBase) && !/\.[cm]?[jt]sx?$/.test(cleanSpec))
+      return skip(
+        "unsupported-export",
+        "Node ESM requires a file extension. Candidates: " + candidates(candidateBase).join(", "),
+      );
+    const hit = probe(candidateBase);
+    if (conflict.length) return ambiguous();
     if (hit) {
       return {
         resolvedTargetId: hit,
         confidence: "confirmed",
         resolutionMethod:
           hit.includes("/index.") || hit.startsWith("index.") ? "relative-barrel" : "relative-path",
-        explanation: `Resolved relative specifier '${cleanSpec}' from '${sourceFileId}' to '${hit}'.`,
+        explanation: `${context}. Resolved relative specifier '${cleanSpec}' from '${sourceFileId}' to '${hit}'.`,
       };
     }
     return {
@@ -180,9 +263,10 @@ export function resolveImportStatement(
             suffix.length > 0 ? cleanSpec.length - suffix.length : undefined,
           );
           for (const targetTpl of targets) {
-            const mapped = targetTpl.replace("*", captured);
-            const candidateBase = joinPosixPath(tsConfig.baseUrl, mapped);
-            const hit = tryProbeJsTsCandidate(candidateBase, fileSet);
+            const mapped = targetTpl.replace("*", () => captured);
+            const candidateBase = joinPosixPath(tsConfig.pathBase ?? tsConfig.baseUrl, mapped);
+            const hit = probe(candidateBase);
+            if (conflict.length) return ambiguous();
             if (hit) {
               return {
                 resolvedTargetId: hit,
@@ -196,8 +280,9 @@ export function resolveImportStatement(
         }
       } else if (cleanSpec === pattern) {
         for (const targetTpl of targets) {
-          const candidateBase = joinPosixPath(tsConfig.baseUrl, targetTpl);
-          const hit = tryProbeJsTsCandidate(candidateBase, fileSet);
+          const candidateBase = joinPosixPath(tsConfig.pathBase ?? tsConfig.baseUrl, targetTpl);
+          const hit = probe(candidateBase);
+          if (conflict.length) return ambiguous();
           if (hit) {
             return {
               resolvedTargetId: hit,
@@ -211,9 +296,10 @@ export function resolveImportStatement(
       }
     }
 
-    if (tsConfig.baseUrl) {
+    if (tsConfig.baseUrl && tsConfig.declaredBase !== false && !cleanSpec.startsWith("#")) {
       const baseCandidate = joinPosixPath(tsConfig.baseUrl, cleanSpec);
-      const hit = tryProbeJsTsCandidate(baseCandidate, fileSet);
+      const hit = probe(baseCandidate);
+      if (conflict.length) return ambiguous();
       if (hit) {
         return {
           resolvedTargetId: hit,
@@ -229,7 +315,8 @@ export function resolveImportStatement(
   if (cleanSpec.startsWith("@/") || cleanSpec.startsWith("~/")) {
     const sub = cleanSpec.slice(2);
     for (const rootCandidate of [`src/${sub}`, sub]) {
-      const hit = tryProbeJsTsCandidate(rootCandidate, fileSet);
+      const hit = probe(rootCandidate);
+      if (conflict.length) return ambiguous();
       if (hit) {
         return {
           resolvedTargetId: hit,
@@ -253,8 +340,11 @@ export function resolveImportStatement(
       cleanSpec,
       packages,
       fileSet,
-      tryProbeJsTsCandidate,
+      probe,
+      conditions(stmt, node),
+      scope,
     );
+    if (conflict.length) return ambiguous();
     if (localPackage) return localPackage;
   }
   // 4. Bare specifier -> External package dependency (e.g., 'react', 'lodash/debounce')

@@ -13,7 +13,7 @@ import type {
   AnalysisOptions,
 } from "./analysis";
 
-export const REPOGRAPH_SCHEMA_VERSION = "1.5.0" as const;
+export const REPOGRAPH_SCHEMA_VERSION = "1.6.0" as const;
 
 export const REPOGRAPH_GITHUB_REPO_URL = "https://github.com/stackiid/repograph";
 

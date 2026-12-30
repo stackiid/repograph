@@ -109,8 +109,7 @@ export function jsObservations(
             : /^use[A-Z0-9]/.test(key)
               ? "hook-usage"
               : "call-reference",
-        line: pos.line,
-        column: pos.column,
+        ...pos,
         codeSnippet: (lines[pos.line - 1] ?? "").trim().slice(0, 180),
       });
     }

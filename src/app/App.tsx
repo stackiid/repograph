@@ -65,8 +65,27 @@ import {
   SettingsPrivacyModal,
 } from "@/features/modals/WorkspaceModals";
 
+import { SaveChoice } from "@/features/privacy/SaveChoice";
+import { authorizedSource, forgetOriginals, displaySaved } from "@/core/security/sessionSource";
+import { revokeDownloads } from "@/core/export/download";
 import { InsightsDialog, type InsightTab } from "@/features/insights/InsightsDialog";
 export default function App() {
+  const [session, reset] = useState(0);
+  return (
+    <Session
+      key={session}
+      forget={() => {
+        forgetAnalysis();
+        forgetOriginals();
+        revokeDownloads();
+        history.replaceState(null, "", location.pathname);
+        reset((s) => s + 1);
+      }}
+    />
+  );
+}
+function Session({ forget }: { forget: () => void }) {
+  const [choosing, chooseSave] = useState(false);
   const ask = useConfirmation();
   const [marks, mark] = useState(new Map<string, string>());
   const [insight, setInsight] = useState<InsightTab | null>(null);
@@ -84,7 +103,9 @@ export default function App() {
   const [defaultLayout, setDefaultLayout] = useState(initialPrefs.defaultLayout);
   const [motionPref, setMotionPref] = useState<MotionPreference>(initialPrefs.motionPref);
   const [layoutMode, setLayoutMode] = useState<LayoutMode>(initialPrefs.defaultLayout);
-  const [localOnlyMode, setLocalOnlyMode] = useState<boolean>(initialPrefs.localOnlyMode);
+  const [localOnlyMode, setLocalOnlyMode] = useState<boolean>(
+    import.meta.env.MODE === "private" || initialPrefs.localOnlyMode,
+  );
   const [analysisOptions, setAnalysisOptions] = useState<PersistedPreferences["options"]>(
     initialPrefs.options,
   );
@@ -231,6 +252,7 @@ export default function App() {
       savedAt?: string,
       view?: SavedView,
     ) => {
+      chooseSave(false);
       setCommandPaletteOpen(false);
       setSourcePreviewTarget(null);
       setInsight(null);
@@ -289,16 +311,21 @@ export default function App() {
   }, [activeGraph, inWorkspace, isAnalyzing, cancel]);
 
   const handleSaveCurrentWorkspace = async () => {
+    if (!saving && activeGraph) chooseSave(true);
+  };
+  const persist = async (includeSource: boolean) => {
+    chooseSave(false);
     if (!activeGraph || saving) return;
     const existing = savedWorkspaces.find((item) => item.id === activeGraph.id);
     if (
-      linked?.id !== activeGraph.id &&
       existing &&
       !(await ask({
         title: "Replace this local project?",
         subject: existing.name,
         detail:
-          "Saving replaces the local graph and any retained source. Your saved views and decisions stay linked.",
+          existing.includesSourceText && !includeSource
+            ? "This removes the source in the saved copy. The active session stays available. Saved views and decisions stay linked."
+            : "The saved graph and retained source will be replaced. Your saved views and decisions stay linked.",
         action: "Replace project",
       }))
     )
@@ -307,7 +334,12 @@ export default function App() {
       setSaving(true);
       setSaveToastState("idle");
       const expected = linked?.id === activeGraph.id ? linked.savedAt : existing?.savedAt;
-      const saved = await saveWorkspaceLocally(activeGraph, true, explorer.nav, expected ?? null);
+      const saved = await saveWorkspaceLocally(
+        includeSource ? await authorizedSource(activeGraph) : activeGraph,
+        includeSource,
+        explorer.nav,
+        expected ?? null,
+      );
       setSavedGraphs(new WeakSet([activeGraph]));
       setLinked({ id: saved.id, savedAt: saved.savedAt });
       setStorageError(null);
@@ -366,6 +398,7 @@ export default function App() {
           setSettingsModalOpen(false);
         },
       }}
+      forget={saving ? undefined : forget}
       graph={activeGraph ?? undefined}
       lastFailure={activeGraph ? undefined : lastFailure}
       open={settingsModalOpen}
@@ -431,7 +464,7 @@ export default function App() {
           onDownloadDemoZip={handleDownloadDemoZip}
           onOpenSavedWorkspace={(rec, view) => {
             cancel();
-            activateLoadedGraph(rec.graph, rec.navigation, rec.savedAt, view);
+            activateLoadedGraph(displaySaved(rec.graph), rec.navigation, rec.savedAt, view);
           }}
           onDeleteSavedWorkspace={async (id) => {
             if (
@@ -686,6 +719,8 @@ export default function App() {
           </ExplorationBar>
           <div id="graph-controls" className="flex-1 min-h-0">
             <GraphCanvas
+              showEvidence={() => explorer.show("Evidence")}
+              valuesOnly={explorer.valuesOnly}
               pocket={!wide}
               opening={opening}
               graph={activeGraph}
@@ -800,6 +835,7 @@ export default function App() {
       />
 
       <ExploreDialog
+        source={(fileId, line) => setSourcePreviewTarget({ fileId, line })}
         files={activeGraph.nodes}
         explorer={explorer}
         appearance={appearance}
@@ -850,6 +886,14 @@ export default function App() {
         })}
       />
 
+      {choosing && (
+        <SaveChoice
+          graph={activeGraph}
+          previous={savedWorkspaces.find((v) => v.id === activeGraph.id)}
+          choose={persist}
+          close={() => chooseSave(false)}
+        />
+      )}
       <ExportModal
         selected={selectedNodeId}
         open={exportModalOpen}

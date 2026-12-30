@@ -2,13 +2,14 @@ import type { DiagnosticItem, SecretFinding } from "../contracts/types";
 import type { ExtractedRawFile } from "../archive/zipReader";
 import { checkCancellation } from "../diagnostics/operationError";
 import { skipScan } from "./exclusions";
-import { findingLimit, inspectFile } from "./secretScanner";
+import { findingLimit, inspectFile, maskText } from "./secretScanner";
 import { yieldToBrowser } from "../archive/zipReader";
 export async function scanInventory(
   files: ExtractedRawFile[],
   exclusions: string[],
   diagnostics: DiagnosticItem[],
   signal?: AbortSignal,
+  report = true,
 ) {
   const findings: SecretFinding[] = [],
     protectedFiles: ExtractedRawFile[] = [];
@@ -21,12 +22,27 @@ export async function scanInventory(
       protectedFiles.push(file);
       continue;
     }
-    if (skipScan(file.path, exclusions)) {
-      skipped++;
-      protectedFiles.push(file);
-      continue;
+    const enabled = report && !skipScan(file.path, exclusions);
+    if (report && !enabled) skipped++;
+    function protect(text: string) {
+      let partial = false;
+      const masked = maskText(text, undefined, () => {
+        partial = true;
+      });
+      return { masked, partial, limited: false, findings: [] };
     }
-    const result = inspectFile(file.path, file.content, findingLimit - findings.length);
+    const result = enabled
+      ? inspectFile(file.path, file.content, findingLimit - findings.length)
+      : protect(file.content);
+    if (result.partial)
+      diagnostics.push({
+        id: "scanner-partial:" + file.path,
+        filePath: file.path,
+        stage: "security",
+        severity: "warning",
+        message:
+          "Partial analysis. An unfinished protected block or dense pattern line was masked conservatively. Check the original offline.",
+      });
     findings.push(...result.findings);
     limited ||= result.limited;
     protectedFiles.push({ ...file, content: result.masked });

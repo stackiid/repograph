@@ -76,7 +76,7 @@ export function treeSource(file: string, source: string, parser: Parser) {
     kind: RawImportStatement["kind"] = "import",
     isDynamicExpression = false,
   ) {
-    const loc = position(n.from);
+    const loc = span(n);
     result.imports.push({
       kind,
       specifier,
@@ -100,8 +100,7 @@ export function treeSource(file: string, source: string, parser: Parser) {
       result.usages.push({
         localName: details.qualifier ?? details.name,
         usageKind: "call-reference",
-        line: loc.line,
-        column: loc.column,
+        ...loc,
         codeSnippet: lines[loc.line - 1].trim().slice(0, 180),
       });
     }

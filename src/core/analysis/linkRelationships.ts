@@ -120,6 +120,20 @@ export async function linkRelationships(
               );
 
       if (!outcome) return;
+      const typeCount = stmt.importedSymbols.filter((s) => s.isTypeOnly).length;
+      const role: RelationshipEvidence["role"] =
+        stmt.kind === "dynamic-import"
+          ? "lazy"
+          : typeCount
+            ? typeCount === stmt.importedSymbols.length
+              ? "type"
+              : "mixed"
+            : stmt.referenceMode ||
+                !["javascript", "typescript", "jsx", "tsx", "python", "go", "java"].includes(
+                  node.language,
+                )
+              ? "unknown"
+              : "value";
       if (outcome.resolvedTargetId) {
         const targetId = outcome.resolvedTargetId;
         if (stmt.referenceMode && stmt.kind === "import") linkedFiles.set(targetId, stmt.specifier);
@@ -149,6 +163,9 @@ export async function linkRelationships(
           symbolName: symbolSummary,
           line: stmt.line,
           column: stmt.column,
+          endLine: stmt.endLine,
+          endColumn: stmt.endColumn,
+          role,
           codeSnippet: stmt.codeSnippet,
           resolutionMethod: outcome.resolutionMethod,
           confidence:
@@ -180,6 +197,9 @@ export async function linkRelationships(
           kind: stmt.kind,
           line: stmt.line,
           column: stmt.column,
+          endLine: stmt.endLine,
+          endColumn: stmt.endColumn,
+          role,
           codeSnippet: stmt.codeSnippet,
           reason,
           resolutionMethod: outcome.resolutionMethod,
@@ -204,6 +224,9 @@ export async function linkRelationships(
           symbolName: usage.localName,
           line: usage.line,
           column: usage.column,
+          endLine: usage.endLine,
+          endColumn: usage.endColumn,
+          role: "value",
           codeSnippet: usage.codeSnippet,
           resolutionMethod: "symbol-binding-trace",
           confidence: "inferred",

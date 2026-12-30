@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import decide
 """Exercise real file pickers and downloads without an external service."""
 import io
@@ -30,6 +31,7 @@ def legacy_roundtrip(page, url):
     traffic = []
     page.context.on("request", lambda r: traffic.append((r.method, r.url)) if r.url.startswith("http") else None)
     page.goto(url)
+    expect(page.get_by_role("link", name="RepoGraph home")).to_be_visible()
     key("Tab")
     expect(page.get_by_role("link", name="RepoGraph home")).to_be_focused()
     key("Tab")
@@ -56,11 +58,12 @@ def legacy_roundtrip(page, url):
     expect(page.get_by_role("dialog")).to_contain_text("f0")
     key("Escape")
     command(page, "/save")
+    keep_source(page)
     expect(button(page, "Saved")).to_be_visible()
     command(page, "/export")
     raw = download(page, "Download JSON")
     graph = json.loads(raw)
-    assert graph["schemaVersion"] == "1.5.0" and graph["sourceContents"] == {}
+    assert graph["schemaVersion"] == "1.6.0" and graph["sourceContents"] == {}
     assert len(graph["nodes"]) == 2 and len(graph["edges"]) == 1
     assert all(not ev["codeSnippet"] for ev in graph["edges"][0]["evidence"])
     snapshot = download(page, "Download .repograph")
@@ -80,6 +83,7 @@ def legacy_roundtrip(page, url):
     # Imported snapshots retain IDs. Declining replacement must keep the local source copy.
     prompts = []
     button(page, "Save").press("Enter")
+    keep_source(page, replace=False)
     prompts.append(decide(page,False,"Replace this local project"))
     assert len(prompts) == 1 and "Replace" in prompts[0]
     page.get_by_role("button",name="More",exact=True).press("Enter")

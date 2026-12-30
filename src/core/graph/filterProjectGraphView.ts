@@ -10,13 +10,21 @@ import { computeNeighborhood } from "../graph/pathFinder";
 /**
  * Pure non-mutating view filter for canonical ProjectGraph data.
  */
-export function filterProjectGraphView(graph: ProjectGraph, filter: GraphFilterState) {
+export function filterProjectGraphView(
+  graph: ProjectGraph,
+  filter: GraphFilterState,
+  valuesOnly = false,
+) {
   const enabledKinds = new Set(filter.enabledRelationshipKinds);
   const activeEdgesByKind = graph.edges
     .map((edge): RelationshipEdge | null => {
-      const matchingEvidence = edge.evidence.filter((ev) => enabledKinds.has(ev.kind));
+      const matchingEvidence = edge.evidence.filter(
+        (ev) =>
+          enabledKinds.has(ev.kind) &&
+          (!valuesOnly || ev.role === "value" || ev.role === "mixed" || ev.role === "lazy"),
+      );
       if (matchingEvidence.length === 0) return null;
-      const matchingKinds = edge.kinds.filter((k) => enabledKinds.has(k));
+      const matchingKinds = edge.kinds.filter((k) => matchingEvidence.some((v) => v.kind === k));
       return {
         ...edge,
         confidence: matchingEvidence.some((item) => item.confidence === "confirmed")

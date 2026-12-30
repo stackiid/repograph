@@ -64,6 +64,8 @@ const NODE_TYPES = {
 };
 
 interface GraphCanvasProps {
+  showEvidence?: () => void;
+  valuesOnly?: boolean;
   pocket: boolean;
   opening?: { deadline?: number };
   graph: ProjectGraph;
@@ -92,6 +94,8 @@ interface GraphCanvasProps {
 
 const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   pocket,
+  showEvidence,
+  valuesOnly,
   graph,
   opening,
   full,
@@ -520,6 +524,14 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           <FontAwesomeIcon icon={faMap} />
         </IconButton>
       </SurfaceTools>
+      {(selectedEdgeId || valuesOnly) && showEvidence && (
+        <div className="rg-why-strip flex justify-center gap-2 items-center text-xs">
+          {valuesOnly && <span>Value links</span>}
+          <Button onClick={showEvidence}>
+            {selectedEdgeId ? "Why this link?" : "Link filters"}
+          </Button>
+        </div>
+      )}
       <div className="surface-body">
         {viewRepresentation === "table" && (
           <GraphTable

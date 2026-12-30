@@ -60,7 +60,7 @@ export function landingCommands(
         },
         { id: "sample", label: "Open isolated demo project", alias: "/demo", run: x.demo },
         { id: "guide", label: "Restart the first-use guide", alias: "/guide", run: x.guide },
-        ...(x.github
+        ...(import.meta.env.MODE !== "private" && x.github
           ? [{ id: "github", label: "Focus public GitHub import", alias: "/github", run: x.github }]
           : []),
       ];
@@ -120,7 +120,7 @@ export function projectCommands(
     },
     {
       id: "save",
-      label: "Save workspace locally with available source",
+      label: "Choose how to save this workspace",
       alias: "/save",
       run: x.save,
     },

@@ -1,3 +1,4 @@
+from retention import keep_source
 from phase01 import upload, repository, expect, axe
 
 
@@ -34,6 +35,7 @@ def privacy(page, url, traffic):
     page.goto(url)
     upload(page, repository())
     button("Save").click()
+    keep_source(page)
     expect(button("Saved")).to_be_visible()
     page.get_by_role("button",name="More",exact=True).click()
     page.get_by_role("menuitem",name="Import Another",exact=True).click()

@@ -28,7 +28,7 @@ export function javaResolver(parsed: Map<string, ParsedFileResult>) {
     });
     if (stmt.specifier.endsWith(".*"))
       return failed("unsupported-export", "A wildcard may refer to multiple classes or members.");
-    const stripMember = stmt.importedSymbols[0]?.imported !== "*";
+    const stripMember = stmt.importedSymbols.length > 0 && stmt.importedSymbols[0].imported !== "*";
     const name = stripMember
       ? stmt.specifier.slice(0, stmt.specifier.lastIndexOf("."))
       : stmt.specifier;
@@ -40,13 +40,22 @@ export function javaResolver(parsed: Map<string, ParsedFileResult>) {
           : "external-package",
         "No declared local Java type matches " + name + ".",
       );
-    if (matches.size > 1) return failed("ambiguous-target", "Multiple files declare " + name + ".");
+    if (matches.size > 1)
+      return failed(
+        "ambiguous-target",
+        "Multiple files declare " +
+          name +
+          ". Check classpath order: " +
+          [...matches].slice(0, 8).join(", "),
+      );
     return {
       resolvedTargetId: [...matches][0],
-      confidence: "confirmed",
+      confidence: stmt.importedSymbols.length ? "confirmed" : "inferred",
       resolutionMethod: method,
       explanation:
-        "Explicit import matches the declared Java type " +
+        (stmt.importedSymbols.length
+          ? "Explicit import matches the declared Java type "
+          : "Qualified name matches a local type. A receiver may be shadowed: ") +
         name +
         ". Member availability depends on the classpath.",
     };

@@ -1,3 +1,5 @@
+import { authorizedSource, displaySaved, rememberSource } from "../core/security/sessionSource";
+import { openSnapshotFile } from "../core/export/bundle/open";
 import FileWorker from "./file.worker?worker&inline";
 import {
   processFile,
@@ -6,11 +8,13 @@ import {
   type FileResult,
   type Message,
 } from "./fileProtocol";
-export function fileInBrowser(
+export async function fileInBrowser(
   task: FileTask,
   signal: AbortSignal,
   onFallback: () => void,
 ): Promise<FileResult> {
+  if ((task.kind === "json" || task.kind === "bundle") && task.includeSource)
+    task = { ...task, graph: await authorizedSource(task.graph, signal) };
   const message: Message = { version: 1, task };
   return new Promise((resolve, reject) => {
     let worker: Worker | undefined,
@@ -31,7 +35,10 @@ export function fileInBrowser(
       worker?.terminate();
       onFallback();
       setTimeout(() => {
-        if (!finished) processFile(message, signal).then(resolve, reject).finally(stop);
+        if (!finished)
+          processFile(message, signal)
+            .then((v) => resolve(v instanceof Blob ? v : displaySaved(v)), reject)
+            .finally(stop);
       }, 0);
     }
     if (signal.aborted) {
@@ -46,7 +53,15 @@ export function fileInBrowser(
         if (finished || local) return;
         stop();
         try {
-          resolve(readFileReply(task, data));
+          const result = readFileReply(task, data);
+          if (task.kind === "open" && !(result instanceof Blob)) {
+            const file = task.file;
+            rememberSource(
+              result,
+              async (abort) => (await openSnapshotFile(file, abort)).graph.sourceContents,
+            );
+          }
+          resolve(result);
         } catch (err) {
           reject(err);
         }

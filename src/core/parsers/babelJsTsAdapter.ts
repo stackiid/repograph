@@ -30,8 +30,8 @@ export const babelJsTsAdapter: ParserAdapter = {
     let ast: ReturnType<typeof syntaxTree>;
     try {
       ast = syntaxTree(scriptSource(filePath, source), language);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Syntax error during AST parse";
+    } catch {
+      const msg = "Invalid or unsupported syntax.";
       diagnostics.push({
         id: `parse-err-${filePath}`,
         severity: "error",
@@ -62,7 +62,7 @@ export const babelJsTsAdapter: ParserAdapter = {
         stage: "parser",
         filePath,
         line: first.loc?.line,
-        message: `Recovered from ${parseErrors.length} syntax issue(s): ${first.message ?? "Minor syntax error"}`,
+        message: `Recovered from ${parseErrors.length} syntax issue(s). Check the source line.`,
       });
     }
 

@@ -1,3 +1,4 @@
+import { EvidencePanel } from "../trust/EvidencePanel";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
 import type { FileNode } from "@/core/contracts/types";
@@ -9,9 +10,14 @@ import { NavigationPanel } from "./NavigationPanel";
 import { sections, type Explorer } from "./useExplorer";
 export function ExploreDialog({
   explorer: x,
+  source,
   files,
   ...options
-}: AppearanceProps & { explorer: Explorer; files: FileNode[] }) {
+}: AppearanceProps & {
+  explorer: Explorer;
+  files: FileNode[];
+  source: (file: string, line: number) => void;
+}) {
   const close = () => x.show(null);
   const { ref, dismiss } = useDialogFocus(Boolean(x.panel), close);
   if (!x.panel) return null;
@@ -49,6 +55,16 @@ export function ExploreDialog({
         >
           {x.panel === "Navigation" && <NavigationPanel {...x} />}
           {x.panel === "Groups" && <GroupsPanel files={files} explorer={x} />}
+          {x.panel === "Evidence" && x.graph && (
+            <EvidencePanel
+              graph={x.graph}
+              explorer={x}
+              open={(id, line) => {
+                close();
+                source(id, line);
+              }}
+            />
+          )}
           {x.panel === "Legend" && <GraphLegend />}
           {x.panel === "Appearance" && <AppearancePanel {...options} />}
           {x.panel === "Shortcuts" && (

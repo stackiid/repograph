@@ -46,7 +46,7 @@ Start with the Insights overview. Pick a change candidate, inspect its incoming 
 
 ## Save your place
 
-Save stores the project locally with available text. A view captures a perspective on the project. Before a destructive update or browser reset, export a portable snapshot and review the source switch. Keep the original repository separately. A screenshot, decision entry or named view cannot reconstruct source.
+Save opens a choice between a local map or a local map with original text. Review the size and any overwrite warning. A view captures a perspective on the project. Before a destructive update or browser reset, export a portable snapshot and review the source switch. Keep the original repository separately. A screenshot, decision entry or named view cannot reconstruct source.
 
 ## Control ownership
 
@@ -86,4 +86,8 @@ For example, `tech:pandas evidence:usage` selects files with a known pandas API 
 
 ### Shared control counts
 
-The [component inventory](../tests/ui/controls.mjs) checks 281 standard buttons, 25 icon buttons and one drawer. The 52 input consumers include 16 Input uses, 14 SearchField uses, six NumberField uses, 16 Checkbox uses and a FileInput with one shared use counted once. Thirteen confirmation calls across ten modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+The [component inventory](../tests/ui/controls.mjs) checks 293 standard buttons, 25 icon buttons and one drawer. The 54 input consumers include 16 Input uses, 14 SearchField uses, six NumberField uses, 18 Checkbox uses and a FileInput with one shared use counted once. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+
+## Reviewing a link on a phone
+
+Select a line or a relationship in Table. Use Why this link? above the surface to open Evidence or choose Inspect and expand Why this link? there. Source-free imports show a reason in place of the line button. Value links only filters the working graph. Return to Evidence to restore all roles. Settings in the bottom dock includes Session privacy.

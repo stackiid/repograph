@@ -1,3 +1,4 @@
+from retention import keep_source
 """Local production gate for user-visible performance measurements. No telemetry."""
 import json
 import functools
@@ -46,6 +47,7 @@ def measure(browser,url,n):
     panel.get_by_role("searchbox").fill("return 1")
     expect(panel.get_by_role("status")).to_contain_text("1 matching line")
     press("Save")
+    keep_source(page)
     expect(page.get_by_role("button",name="Saved",exact=True)).to_be_visible(timeout=60000)
     press("Export")
     with page.expect_download() as info:

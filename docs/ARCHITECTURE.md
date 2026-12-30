@@ -61,3 +61,9 @@ Add a reviewed local implementation with a typed input, an explicit evidence rul
 ## Failure boundaries
 
 Archive rejection and malformed snapshots stop the import. A parser failure can instead leave a file with diagnostics. Missing metadata should disable unsupported actions. A stale storage write must preserve an opportunity to recover work. When investigating, identify the first stage with unexpected output and record only a synthetic example. Use the [feature reference](FEATURES.md) to find regression coverage.
+
+## Trust boundaries in Defeat 1
+
+The analysis entry `analyzeExtractedFiles` takes normalized inventories, including output from `extractZipArchive`. Retain this boundary for future input adapters. Workers run bounded parsers and project a masked graph into the display. In a local fallback the same projection is applied in the tab. Incremental parser state is session-local. An imported snapshot never contributes to that cache.
+
+A session WeakMap associates displayed contents with an original-source reader. A source-bearing action can reopen the selected ZIP or snapshot locally and verify the masked text still agrees. Saved source is projected before preview. A mismatched restore aborts. Map-only uses the snapshot projection. Storage uses the existing expected revision check. The privacy dialog resets the app session, drops restorers, terminates analysis and revokes download URLs.

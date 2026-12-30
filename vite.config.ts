@@ -11,7 +11,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  build: { outDir: mode === "private" ? "private-dist" : "dist" },
+  publicDir: mode === "private" ? false : "public",
   base: "./",
   appType: "mpa",
   plugins: [
@@ -74,11 +76,11 @@ export default defineConfig({
         },
       },
     },
-    publicSite(),
+    ...(mode === "private" ? [] : [publicSite()]),
   ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
     },
   },
-});
+}));

@@ -5,6 +5,9 @@ import { getParentDirectory } from "../archive/pathUtils";
 export function goResolver(parsed: Map<string, ParsedFileResult>, files: ExtractedRawFile[]) {
   const modules = new Map<string, string[]>();
   const byDir = new Map<string, string[]>();
+  const boundaries = new Set(
+    files.filter((f) => /(^|\/)go\.mod$/.test(f.path)).map((f) => getParentDirectory(f.path)),
+  );
   for (const f of files) {
     if (/(^|\/)go\.mod$/.test(f.path) && f.content) {
       const name = /^\s*module\s+"?([^\s"]+)/m.exec(f.content)?.[1];
@@ -44,13 +47,18 @@ export function goResolver(parsed: Map<string, ParsedFileResult>, files: Extract
     if (roots.length !== 1)
       return fail("ambiguous-target", "Multiple go.mod files declare this module.");
     const dir = (roots[0] + path.slice(module.length + 1)).replace(/\/$/, "") || ".";
+    let owner = dir;
+    while (owner !== "." && !boundaries.has(owner)) owner = getParentDirectory(owner);
+    if (owner !== (roots[0].slice(0, -1) || "."))
+      return fail("missing-local-target", "Nested go.mod defines another package boundary.");
     const candidates = byDir.get(dir);
     if (!candidates?.length)
       return fail("missing-local-target", "No usable Go file in package directory " + dir + ".");
     if (candidates.length !== 1)
       return fail(
         "ambiguous-target",
-        "The Go package spans multiple files. No single file was selected.",
+        "The Go package spans multiple files. Build constraints are unknown: " +
+          candidates.slice(0, 8).join(", "),
       );
     const target = candidates[0];
     if (sym && !sym.local) sym.local = parsed.get(target)?.packageName ?? "";

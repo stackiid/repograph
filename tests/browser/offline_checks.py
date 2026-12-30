@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import decide
 """Exercise the generated worker at a subpath with two verified HTML revisions."""
 import hashlib
@@ -30,6 +31,7 @@ def check_offline(page,url,target):
     esc()
     upload(page,repository())
     button("Save").click()
+    keep_source(page)
     expect(button("Saved")).to_be_visible()
     assert manifest()==rows
     page.context.set_offline(True)

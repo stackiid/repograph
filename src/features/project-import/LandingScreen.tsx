@@ -79,12 +79,13 @@ export function LandingScreen(p: LandingScreenProps) {
       change("demo");
       demo();
     },
-    github: localOnlyMode
-      ? undefined
-      : () => {
-          change("github");
-          requestAnimationFrame(() => document.getElementById("github-repo-url")?.focus());
-        },
+    github:
+      import.meta.env.MODE === "private" || localOnlyMode
+        ? undefined
+        : () => {
+            change("github");
+            requestAnimationFrame(() => document.getElementById("github-repo-url")?.focus());
+          },
     guide: () => {
       changeGuide(0);
       requestAnimationFrame(() => document.querySelector<HTMLElement>(".method-guide h2")?.focus());
@@ -93,7 +94,7 @@ export function LandingScreen(p: LandingScreenProps) {
   });
   const retry = last
     ? () => choose(last)
-    : method === "github" && !localOnlyMode && url.trim()
+    : import.meta.env.MODE !== "private" && method === "github" && !localOnlyMode && url.trim()
       ? submit
       : undefined;
   return (
@@ -164,7 +165,7 @@ export function LandingScreen(p: LandingScreenProps) {
                         busy={busy}
                       />
                     )}
-                    {method === "github" && (
+                    {import.meta.env.MODE !== "private" && method === "github" && (
                       <GitHubImportForm
                         busy={busy}
                         local={localOnlyMode}

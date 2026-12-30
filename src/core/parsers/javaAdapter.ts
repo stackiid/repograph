@@ -68,9 +68,15 @@ export const javaAdapter: ParserAdapter = {
           params,
         );
       }
+      if (n.name === "ScopedTypeName" && n.parent?.name !== "ScopedTypeName") {
+        const path = text(n).replace(/\s/g, "");
+        if (/^[a-z_]\w*(?:\.[a-z_]\w*)*\.[A-Z]\w*$/.test(path)) ctx.addImport(n, path, []);
+      }
       if (n.name === "MethodInvocation") {
         const method = n.getChild("MethodName");
         const receiver = n.firstChild?.name === "MethodName" ? "" : text(n.firstChild);
+        if (n.firstChild && /^[a-z_]\w*(?:\.[a-z_]\w*)*\.[A-Z]\w*$/.test(receiver))
+          ctx.addImport(n.firstChild, receiver, []);
         const args = children(n.getChild("ArgumentList")).filter(
           (a) => !["(", ",", ")"].includes(a.name),
         );

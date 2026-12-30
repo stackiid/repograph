@@ -26,24 +26,32 @@ export function LandingHeader({
   return (
     <header className="import-head">
       <div>
-        <Link
-          className="rg-home-link"
-          aria-label="RepoGraph home"
-          href={location.protocol === "file:" ? "../index.html" : "../"}
-        >
-          <Wordmark />
-        </Link>
-        <nav aria-label="Import tools">
+        {import.meta.env.MODE === "private" ? (
+          <span className="rg-home-link">
+            <Wordmark /> · Private
+          </span>
+        ) : (
           <Link
-            className="head-action"
-            href={coverageURL()}
-            target="_blank"
-            title="Language and framework coverage (new tab)"
-            aria-label="Coverage"
+            className="rg-home-link"
+            aria-label="RepoGraph home"
+            href={location.protocol === "file:" ? "../index.html" : "../"}
           >
-            <FontAwesomeIcon icon={faBookOpen} />
-            <span>Coverage</span>
+            <Wordmark />
           </Link>
+        )}
+        <nav aria-label="Import tools">
+          {import.meta.env.MODE !== "private" && (
+            <Link
+              className="head-action"
+              href={coverageURL()}
+              target="_blank"
+              title="Language and framework coverage (new tab)"
+              aria-label="Coverage"
+            >
+              <FontAwesomeIcon icon={faBookOpen} />
+              <span>Coverage</span>
+            </Link>
+          )}
           <Button
             className="head-action"
             onClick={onOpenSettings}
@@ -64,7 +72,7 @@ export function LandingHeader({
             <span>Commands</span>
             {shortcut && <kbd>Ctrl K</kbd>}
           </Button>
-          {!localOnlyMode && (
+          {import.meta.env.MODE !== "private" && !localOnlyMode && (
             <Link
               aria-label="RepoGraph on GitHub"
               href={REPOGRAPH_GITHUB_REPO_URL}

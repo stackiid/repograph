@@ -2,6 +2,13 @@
 
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
+## Defeat 1 - 27 December 2026
+
+- Corrected multiline masking and exposed partial scans. Preserved UTF-16 positions for supported imports and call sites.
+- Added configuration-aware dependency resolution, per-statement explanations, a value filter and coverage totals. Older 1.x maps keep unknown fields unknown.
+- Added a portable private build, explicit retention choices, a session reset and previewable totals with optional report-local identifiers.
+- Added synthetic accuracy fixtures, privacy tests and production migration checks. Kept the 70 language profiles, 120 technology entries and existing release approvals.
+
 ## Refine-1 - 27 December 2026
 
 - Added a shared theme fade with a reduced-motion path on public pages, Import and the workspace.

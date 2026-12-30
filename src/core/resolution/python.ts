@@ -1,5 +1,24 @@
 import type { RawImportStatement, ResolutionOutcome } from "../contracts/types";
 
+const moduleRoots = new WeakMap<Set<string>, string[]>();
+function rootsFor(files: Set<string>) {
+  const cached = moduleRoots.get(files);
+  if (cached) return cached;
+  const dirs = new Set(["", "src"]);
+  for (const file of files) {
+    const root = /^(.*)\/(?:pyproject\.toml|setup\.cfg)$/.exec(file)?.[1];
+    if (root) {
+      dirs.add(root);
+      dirs.add(root + "/src");
+    }
+    const src = /^(.+\/src)\/.+\.py$/.exec(file)?.[1];
+    if (src) dirs.add(src);
+    if (dirs.size > 128) break;
+  }
+  const result = [...dirs];
+  moduleRoots.set(files, result);
+  return result;
+}
 export function pythonStatements(stmt: RawImportStatement) {
   return stmt.importedSymbols.length > 1
     ? stmt.importedSymbols.map((item) => ({ ...stmt, importedSymbols: [item] }))
@@ -29,7 +48,7 @@ export function resolvePythonImport(
     return failed("missing-local-target", "Relative import leaves its available package.");
   const roots = relative
     ? [segments.slice(0, segments.length - relative + 1).join("/")]
-    : ["", "src"];
+    : rootsFor(files);
   const candidates = new Set<string>();
   const sym = stmt.importedSymbols[0]?.imported;
   for (const root of roots) {
@@ -38,7 +57,7 @@ export function resolvePythonImport(
       [base + ".py", base + "/__init__.py"].filter((p) => files.has(p));
     const sub = sym && sym !== "*" ? exists(path + "/" + sym) : [];
     const module = exists(path);
-    const matches = sub.length && !files.has(path + ".py") ? sub : module;
+    const matches = sub.length ? (files.has(path + ".py") ? [...sub, ...module] : sub) : module;
     for (const target of matches)
       if (name || sub.length || target !== source) candidates.add(target);
   }
@@ -52,7 +71,10 @@ export function resolvePythonImport(
   if (candidates.size > 1)
     return failed(
       "ambiguous-target",
-      "Multiple Python modules or package roots match " + spec + ".",
+      "Multiple Python modules or package roots match " +
+        spec +
+        ". Search order is unknown: " +
+        [...candidates].slice(0, 8).join(", "),
     );
   const target = [...candidates][0];
   if (target)

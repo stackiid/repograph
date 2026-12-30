@@ -31,9 +31,10 @@ export function ScannerSettings({
         Scan source locally for potential credential patterns
       </label>
       <p>
-        Applies to the next analysis. Test strings can match. Unsupported formats and excluded files
-        can hide credentials. Review the original files before sharing. Saving or including source
-        keeps the original text.
+        Applies to the next analysis. Disabling findings or excluding a file keeps protective
+        display masking on. Test strings can match. Unsupported formats and excluded files can hide
+        credentials. Review the original files before sharing. Saving or including source keeps the
+        original text.
       </p>
       <label>
         Scanner exclusions

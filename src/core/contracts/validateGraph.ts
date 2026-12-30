@@ -154,6 +154,9 @@ const evidence = fields<RelationshipEvidence>({
   symbolName: optional(text),
   line: positive,
   column: positive,
+  endLine: optional(positive),
+  endColumn: optional(positive),
+  role: optional(oneOf("value", "type", "mixed", "lazy", "unknown")),
   codeSnippet: text,
   resolutionMethod: id,
   confidence,
@@ -177,6 +180,9 @@ const unresolved = fields<UnresolvedImportRecord>({
   kind: oneOf("import", "re-export", "dynamic-import"),
   line: positive,
   column: positive,
+  endLine: optional(positive),
+  endColumn: optional(positive),
+  role: optional(oneOf("value", "type", "mixed", "lazy", "unknown")),
   codeSnippet: text,
   resolutionMethod: optional(id),
   reason: oneOf(
@@ -228,6 +234,10 @@ const secret = fields<SecretFinding>({
 });
 const aliases = fields<TsConfigAliases>({
   configPath: path,
+  moduleResolution: optional(text),
+  module: optional(text),
+  pathBase: optional(text),
+  declaredBase: optional(flag),
   baseUrl: text,
   paths: dictionary(strings),
 });
@@ -294,6 +304,9 @@ function invalid(detail: string): never {
 }
 
 export function validateGraph(value: unknown): ProjectGraph {
+  const earlier = record(value) && value.schemaVersion !== REPOGRAPH_SCHEMA_VERSION;
+  if (record(value) && value.schemaVersion === "1.5.0")
+    value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION };
   if (record(value) && value.schemaVersion === "1.4.0") {
     if (
       value.technologyVersion !== undefined &&
@@ -326,6 +339,16 @@ export function validateGraph(value: unknown): ProjectGraph {
   if (!record(value) || value.schemaVersion !== REPOGRAPH_SCHEMA_VERSION)
     invalid("unsupported schema version.");
   if (!graphShape(value)) invalid("malformed or oversized graph record.");
+  function spans(v: RelationshipEvidence | UnresolvedImportRecord, count: number) {
+    if (earlier && (v.role !== undefined || v.endLine !== undefined || v.endColumn !== undefined))
+      return false;
+    if (v.endLine === undefined) return v.endColumn === undefined;
+    return (
+      v.endColumn !== undefined &&
+      v.endLine <= count &&
+      (v.endLine > v.line || (v.endLine === v.line && v.endColumn > v.column))
+    );
+  }
   const nodes = new Map(value.nodes.map((n) => [n.id, n]));
   if (value.flows && (!value.references || !validFlows(value.flows, value.references, value.nodes)))
     invalid("invalid data flow.");
@@ -378,12 +401,19 @@ export function validateGraph(value: unknown): ProjectGraph {
       !nodes.has(e.target) ||
       !e.kinds.includes(e.primaryKind) ||
       !e.evidence.length ||
-      e.evidence.some((v) => !e.kinds.includes(v.kind) || v.line > source.lineCount)
+      e.evidence.some(
+        (v) =>
+          !e.kinds.includes(v.kind) || v.line > source.lineCount || !spans(v, source.lineCount),
+      )
     )
       invalid("invalid relationship or evidence reference.");
   }
   if (
-    value.unresolvedImports.some((u) => u.line > (nodes.get(u.sourceFileId)?.lineCount ?? 0)) ||
+    value.unresolvedImports.some(
+      (u) =>
+        !spans(u, nodes.get(u.sourceFileId)?.lineCount ?? 0) ||
+        u.line > (nodes.get(u.sourceFileId)?.lineCount ?? 0),
+    ) ||
     value.secretFindings.some((f) => f.line > (nodes.get(f.filePath)?.lineCount ?? 0))
   )
     invalid("unknown finding source.");
@@ -496,7 +526,8 @@ export function validateWorkspace(v: unknown): SavedWorkspaceRecord {
       v.schemaVersion === "1.1.0" ||
       v.schemaVersion === "1.2.0" ||
       v.schemaVersion === "1.3.0" ||
-      v.schemaVersion === "1.4.0") &&
+      v.schemaVersion === "1.4.0" ||
+      v.schemaVersion === "1.5.0") &&
     v.graph.schemaVersion === v.schemaVersion
   )
     v = { ...v, schemaVersion: REPOGRAPH_SCHEMA_VERSION, graph: validateGraph(v.graph) };

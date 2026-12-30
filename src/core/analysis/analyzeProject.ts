@@ -111,9 +111,13 @@ export async function analyzeExtractedFiles(
   }
 
   const { scanExclusions = [], ...publicOptions } = options;
-  const scan = options.scanSecretPatterns
-    ? await scanInventory(input.files, scanExclusions, diagnostics, input.signal)
-    : { files: input.files, findings: [] };
+  const scan = await scanInventory(
+    input.files,
+    scanExclusions,
+    diagnostics,
+    input.signal,
+    options.scanSecretPatterns,
+  );
   const localInput = { ...input, files: scan.files };
   const analysisText = Object.fromEntries(
     scan.files.flatMap((f) => (f.content === null ? [] : [[f.path, f.content]])),

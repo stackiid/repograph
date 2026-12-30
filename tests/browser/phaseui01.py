@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import pick_choice
 """UI Phase 1. Use disposable origins for the separate document and offline rehearsal."""
 import functools
@@ -125,6 +126,7 @@ def upgrade(browser, url, target):
     p.keyboard.press("Escape")
     upload(p,repository())
     button(p,"Save").click()
+    keep_source(p, previous=True)
     expect(button(p,"Saved")).to_be_visible()
     p.evaluate("()=>caches.open('unrelated')")
     shutil.copytree(STAGE,target,dirs_exist_ok=True)
@@ -204,9 +206,13 @@ def main():
             pairs[("ebd9392166c0ccd9784227b7dbb0f615a851428af299c5955bb52133cd22e025","3f2625f0a27d8281ca703e7b14e4871eaf88b0c3de54bfc68e91c86790fcc860")]="Major-2"
             pairs[("c27e5199c4261c72ab1b88438d2fdf2e1983f372ba4348ab01d9ec9b6a9f5623","c3057ab7db949d1ff59502b450dad4a3c110c801459976c593ece85fd9ec94e3")]="Major-2.1"
             pairs[("220926dd12113ef7d07d42a8063f6b26767a66fd94812ae8d453b42e375cf78c","88032f2bdc369d71ab77d81d15b61fa6d2e067236ebd177b0c72bcbb087eb5c1")]="Major-2.2"
+            pairs[("c28d7d5f4c9cba974c707fbcfd3285a0ec5c751d0bbd16add0ab96d7a4f14601",
+                   "8d3f958c29b31a93db1ef6927be4404ff32d892a3e7989e4fb034c98d5b56a9a")]="Refine-1"
             pair = tuple(hashlib.sha256((previous/file).read_bytes()).hexdigest()
                          for file in ("index.html","repograph-sw.js"))
             assert pair in pairs, pair
+            if pairs[pair]=="Refine-1":
+                assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="7283d930bdbe3ec818a277bc51d753ece73407af07190706b003f5bf9bb6f1a3"
             if pairs[pair]=="Major-2.2":
                 assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="334a4c2571f4469c78db4a8a3d911cd165ed51a59ac04c099a29841e78fd7bd3"
             if pairs[pair]=="Major-2.1":

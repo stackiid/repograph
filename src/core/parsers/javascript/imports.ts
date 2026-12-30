@@ -12,10 +12,13 @@ export function jsImports(program: Program, lines: string[], signals: JsSignal[]
     importedSymbols: RawImportStatement["importedSymbols"],
     isDynamicExpression = false,
   ) {
-    const { line, column } = jsSpan(node);
+    const { line, column, endLine, endColumn } = jsSpan(node);
     imports.push({
       kind,
       specifier,
+      syntax: node.type === "CallExpression" && kind === "import" ? "require" : "import",
+      endLine,
+      endColumn,
       line,
       column,
       codeSnippet: (lines[line - 1] ?? "").trim().slice(0, 180),
@@ -85,7 +88,7 @@ export function jsImports(program: Program, lines: string[], signals: JsSignal[]
             names.push({ local: p.value.name, imported: p.key.name, isTypeOnly: false });
     }
     add(
-      node,
+      parent?.type === "ExpressionStatement" && dynamic ? parent : node,
       dynamic ? "dynamic-import" : "import",
       path ?? (dynamic ? "<dynamic import>" : "<dynamic require>"),
       names,

@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import pick_choice, decide
 """Persist a real ZIP, projections, views and recovery. Inject browser failures."""
 import json
@@ -39,6 +40,7 @@ def check_workspaces(page, url):
     query.fill("main.ts")
     btn("Saved views").click()
     btn("Save project locally").click()
+    keep_source(page)
     expect(btn("Save view")).to_be_visible()
     title("View name").fill("Entry")
     panel.get_by_role("textbox",name="Notes").fill("Audit <script> & imports")

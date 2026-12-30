@@ -27,6 +27,10 @@ export interface AnalysisTimings {
 
 export interface TsConfigAliases {
   configPath: string;
+  moduleResolution?: string;
+  module?: string;
+  pathBase?: string;
+  declaredBase?: boolean;
   baseUrl: string;
   paths: Record<string, string[]>;
 }

@@ -1,0 +1,74 @@
+.rg-trace {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+.rg-trace article,
+.rg-trace pre,
+.rg-totals span {
+  padding: 0.75rem;
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  min-width: 0;
+}
+.rg-trace article > * + * {
+  margin-top: 0.35rem;
+}
+.rg-trace h3 {
+  font-weight: 680;
+  font-size: 1rem;
+}
+.rg-trace small,
+.rg-trace code {
+  display: block;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+.rg-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: 5px;
+}
+.rg-totals span {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0.65rem;
+  text-transform: capitalize;
+}
+.rg-trace b {
+  color: var(--action);
+}
+.rg-trace pre {
+  max-height: 28vh;
+  overflow: auto;
+  font-size: 0.76rem;
+}
+.rg-trace button[aria-pressed="true"] {
+  background: var(--selection);
+  color: var(--action);
+}
+.rg-trace label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+@media (max-height: 520px) {
+  .workspace-surface {
+    position: relative;
+  }
+  .rg-why-strip {
+    position: absolute;
+    right: 4px;
+    top: 52px;
+    z-index: 6;
+    background: var(--bg-surface);
+    border-radius: 8px;
+    padding-inline: 4px;
+  }
+}

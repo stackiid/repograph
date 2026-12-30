@@ -16,20 +16,27 @@ export const instructions: Record<Method, [Step, Step, Step]> = {
       "Check Diagnostics for skipped files. Save keeps a copy in this browser. Export a snapshot to take it elsewhere.",
     ],
   ],
-  github: [
-    [
-      "Choose a project",
-      "Use a public GitHub URL, a branch URL or owner/repository. Leave out credentials.",
-    ],
-    [
-      "Review the request",
-      "Check the address, then choose Analyze Public Repo. If GitHub limits the request, switch to a ZIP.",
-    ],
-    [
-      "Inspect the map",
-      "Select a file or open Table View. Follow the import back to its source line.",
-    ],
-  ],
+  github:
+    import.meta.env.MODE === "private"
+      ? [
+          ["", ""],
+          ["", ""],
+          ["", ""],
+        ]
+      : [
+          [
+            "Choose a project",
+            "Use a public GitHub URL, a branch URL or owner/repository. Leave out credentials.",
+          ],
+          [
+            "Review the request",
+            "Check the address, then choose Analyze Public Repo. If GitHub limits the request, switch to a ZIP.",
+          ],
+          [
+            "Inspect the map",
+            "Select a file or open Table View. Follow the import back to its source line.",
+          ],
+        ],
   snapshot: [
     ["Choose a project", "Select a JSON or .repograph snapshot exported by RepoGraph."],
     [

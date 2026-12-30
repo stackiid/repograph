@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import pick_choice, open_choices
 """Phase 2 browser checks on the production build under a static subpath."""
 import functools
@@ -102,6 +103,7 @@ def inspect(browser,url):
     if os.getenv("QA_SCREENSHOT"):
         page.screenshot(path=os.environ["QA_SCREENSHOT"])
     page.get_by_role("button",name="Save",exact=True).click()
+    keep_source(page)
     expect(page.get_by_text("Saved",exact=True)).to_be_visible()
     page.get_by_role("button",name="Export",exact=True).click()
     exports={}
@@ -110,7 +112,7 @@ def inspect(browser,url):
             page.get_by_role("dialog").get_by_role("button").filter(has_text=label).click()
         exports[label]=Path(event.value.path()).read_text()
     payload=json.loads(exports["Download JSON"])
-    assert payload["schemaVersion"]=="1.5.0" and not payload["sourceContents"]
+    assert payload["schemaVersion"]=="1.6.0" and not payload["sourceContents"]
     assert payload["flows"] and payload["references"]
     assert payload["summary"]["parseErrorCount"]==1
     assert all(d["stage"]!="worker" for d in payload["diagnostics"])

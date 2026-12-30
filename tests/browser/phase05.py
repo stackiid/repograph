@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import pick_choice
 """Phase 5 source, inspection, comparison and keyboard tests against a production subpath."""
 import functools
@@ -55,6 +56,7 @@ def check(browser,url):
     btn=lambda n:page.get_by_role("button",name=n,exact=True)
     press=page.keyboard.press
     btn("Save").click()
+    keep_source(page)
     expect(btn("Saved")).to_be_visible()
     btn("Export").click()
     export=page.get_by_role("dialog")

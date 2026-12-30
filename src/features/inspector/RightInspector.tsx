@@ -77,6 +77,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
       <EdgeInspector
         onSelectEdge={onSelectEdge}
         onSelectNode={onSelectNode}
+        available={typeof graph.sourceContents[selectedEdge.source] === "string"}
         selectedEdge={selectedEdge}
         srcNode={srcNode}
         tgtNode={tgtNode}

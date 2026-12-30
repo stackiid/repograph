@@ -61,6 +61,19 @@ The 70 [fixture pairs](../src/test/languages/samples.json) exercise separate and
 
 After an approved change, build the site, inspect its entries, run `python -B tests/release/catalog.py --write` and review the resulting tables.
 
+## Scope of exact link evidence
+
+| Inputs | Supported evidence | Limits |
+|---|---|---|
+| JS, JSX, TypeScript, TSX | Literal imports, require, re-exports, lazy imports, type and mixed roles, selected usage spans | Custom loaders, arbitrary build settings and runtime expressions are outside this model |
+| Vue, Svelte, Astro | Supported inline script blocks or Astro front matter retain document coordinates | Separate template syntax is outside the script pass |
+| Python | Relative modules, packages, package exports and candidate source roots | Path order and dynamic attributes may be unknown |
+| Java | Explicit imports and selected qualified references matched by package and local type | Duplicate classes, wildcard expansion and receiver shadowing need review |
+| Go | Local go.mod paths, aliases and single-file packages | Multiple files, replacements and build tags can require abstention |
+| Other profiles | Existing language-specific syntax, literal evidence or inventory | Check each profile. A recognized technology alone creates no runtime dependency |
+
+The five-language synthetic test does not measure every profile or project structure.
+
 ## Language profiles
 
 | No. | Language | Explorer | Filename or suffix | Method | Evidence and limits |

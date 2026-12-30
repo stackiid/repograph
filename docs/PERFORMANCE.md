@@ -39,3 +39,7 @@ The following JSON files are historical observations, each tied to a different e
 - [Phase 8](testing/phase08-measurements.json)
 - [Phase 9](testing/phase09-measurements.json)
 - [Phase 10](testing/phase10-measurements.json)
+
+## Cost of a private review
+
+Map-only uses the existing source-free snapshot projection. Opening Save estimates serialized sizes and can allocate temporary strings. Restoring a masked original for an explicitly authorized copy can require another bounded local read. A private page includes its workers and fonts, so extract once and keep local backups of large workspaces. Run `npm run benchmark` alone after browser checks. See the external evidence package for host-specific medians, distinct from the deliberate presentation countdown.

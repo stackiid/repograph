@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import pick_choice, decide
 """Serve the single-file build on a subpath and test it in an isolated Chromium profile."""
 import functools
@@ -92,6 +93,7 @@ def workflows(browser, url):
     pick_choice(selects.nth(1), "src/lib.ts")
     expect(page.get_by_text(re.compile("Shortest Path Found"))).to_be_visible()
     page.get_by_role("button",name="Save",exact=True).click()
+    keep_source(page)
     expect(page.get_by_text("Saved",exact=True)).to_be_visible()
     page.get_by_role("button",name="Export",exact=True).click()
     exports = {}
@@ -149,6 +151,7 @@ def recovery(browser, url):
     page.get_by_role("tab", name=re.compile("Health")).click()
     expect(page.get_by_text(re.compile("AST parser failed"))).to_be_visible()
     page.get_by_role("button", name="Save",exact=True).click()
+    keep_source(page)
     expect(page.get_by_text("Saved",exact=True)).to_be_visible()
     page.evaluate("""async () => {
       await new Promise((resolve,reject)=>{
@@ -184,6 +187,7 @@ def recovery(browser, url):
       };
     }""")
     page.get_by_role("button",name="Save",exact=True).click()
+    keep_source(page)
     expect(page.get_by_role("alert")).to_contain_text("transaction failed")
     expect(page.get_by_text("Saved",exact=True)).to_have_count(0)
     page.add_init_script("Object.defineProperty(window, 'indexedDB', { value: undefined });")

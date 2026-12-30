@@ -25,7 +25,7 @@ def verify_docs():
                 "src/core/technologies/javascript.json", "src/core/technologies/javascript/syntax.ts",
                 "tests/browser/phasemajor42.py", "tests/browser/major42_mixed.py",
                 "src/test/languages/javascriptTechnologies.json","src/test/languages/major42.test.ts",
-                "docs/contracts/graph-1.5.0.schema.json",
+                "docs/contracts/graph-1.5.0.schema.json", "docs/contracts/graph-1.6.0.schema.json",
                 "src/core/technologies/python.json", "src/core/technologies/registry.ts",
                 "src/test/languages/major41.test.ts", "src/test/languages/major41Archives.test.ts",
                 "src/test/languages/major41-ui.test.tsx", "src/shared/ui/technologyGlyphs.ts",

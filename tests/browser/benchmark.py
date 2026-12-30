@@ -1,3 +1,4 @@
+from retention import keep_source
 """Run three production workflows per synthetic fixture. Prints raw milliseconds as JSON."""
 import functools
 import io
@@ -43,6 +44,7 @@ def measure(browser, url, count):
     search = elapsed(start)
     start = time.perf_counter()
     page.get_by_role("button",name="Save",exact=True).click()
+    keep_source(page)
     expect(page.get_by_text("Saved",exact=True)).to_be_visible(timeout=60000)
     save = elapsed(start)
     page.get_by_role("button",name="Export",exact=True).click()

@@ -1,3 +1,5 @@
+import { Disclosure } from "@/shared/ui/navigation/Disclosure";
+import { Explanation } from "../trust/Explanation";
 import { IconButton } from "@/shared/ui/controls/IconButton";
 import { Button } from "@/shared/ui/controls/Button";
 import { maskText } from "@/core/security/secretScanner";
@@ -17,6 +19,7 @@ interface EdgeInspectorProps {
   onSelectEdge: (edgeId: string | null) => void;
   onSelectNode: (nodeId: string | null) => void;
   selectedEdge: RelationshipEdge;
+  available?: boolean;
   srcNode: FileNode | undefined;
   tgtNode: FileNode | undefined;
   onOpenSourceAtLine: (fileId: string, line?: number | undefined) => void;
@@ -26,6 +29,7 @@ export function EdgeInspector({
   onSelectEdge,
   onSelectNode,
   selectedEdge,
+  available,
   srcNode,
   tgtNode,
   onOpenSourceAtLine,
@@ -71,6 +75,10 @@ export function EdgeInspector({
           </Button>
         </div>
 
+        <Disclosure className="text-xs">
+          <summary className="cursor-pointer py-2 font-semibold">Why this link?</summary>
+          <Explanation edge={selectedEdge} available={!!available} open={onOpenSourceAtLine} />
+        </Disclosure>
         {selectedEdge.inCycle && (
           <div className="rounded-md bg-[var(--status-warning-soft)] border border-[var(--status-warning)]/40 px-2.5 py-1.5 text-[11px] font-mono text-[var(--status-warning)] flex items-center gap-1.5">
             <FontAwesomeIcon icon={faSyncAlt} />
@@ -115,7 +123,7 @@ export function EdgeInspector({
 
               <div className="text-[11px] text-[var(--text-muted)] space-y-0.5">
                 <div>
-                  {ev.confidence} · {evidenceStates[ev.confidence]}
+                  {ev.role ?? "unknown"} · {ev.confidence} · {evidenceStates[ev.confidence]}
                   <br />
                   Resolution method: <code className="font-mono">{ev.resolutionMethod}</code>
                 </div>

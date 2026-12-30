@@ -15,7 +15,14 @@ import type { Appearance } from "../settings/appearance";
 import { createInitialFilterState } from "../graph-explorer/defaultFilters";
 import { emptyNavigation, restoreNavigation, visit } from "./history";
 
-export const sections = ["Navigation", "Groups", "Appearance", "Legend", "Shortcuts"] as const;
+export const sections = [
+  "Navigation",
+  "Groups",
+  "Appearance",
+  "Evidence",
+  "Legend",
+  "Shortcuts",
+] as const;
 export type Section = (typeof sections)[number];
 type Detail = { group?: Group; edges?: RelationshipEdge[] };
 export type Explorer = ReturnType<typeof useExplorer>;
@@ -33,6 +40,7 @@ export function useExplorer(
     [edge, setEdge] = useState<string | null>(null);
   const [request, center] = useState(0),
     [notice, announce] = useState("");
+  const [valuesOnly, setValuesOnly] = useState(false);
   const [manual, update] = useState(createInitialFilterState);
   const ids = useMemo(() => new Set(graph?.nodes.map((n) => n.id)), [graph]);
   const filter = useMemo(
@@ -41,8 +49,10 @@ export function useExplorer(
   );
   const filtered = useMemo(
     () =>
-      measure(() => (graph ? filterProjectGraphView(graph, filter) : foldView([], [], filter, []))),
-    [graph, filter],
+      measure(() =>
+        graph ? filterProjectGraphView(graph, filter, valuesOnly) : foldView([], [], filter, []),
+      ),
+    [graph, filter, valuesOnly],
   );
   const view = filtered.value;
   useEffect(() => {
@@ -50,6 +60,7 @@ export function useExplorer(
   }, [graph, filtered, filter.searchQuery]);
   const shown = useMemo(() => new Set(view.nodes.map((n) => n.id)), [view]);
   function reset() {
+    setValuesOnly(false);
     update(createInitialFilterState());
     announce("");
   }
@@ -78,6 +89,7 @@ export function useExplorer(
   }
   function applyView(project: ProjectGraph, state: ViewState) {
     const restored = restoreView(project, state);
+    setValuesOnly(false);
     update(restored.filter);
     setSelected(restored.selected);
     setEdge(restored.edge);
@@ -145,6 +157,9 @@ export function useExplorer(
       select(selected, true, nav.history[nav.cursor] === selected ? nav.cursor : undefined);
   }
   return {
+    graph,
+    valuesOnly,
+    setValuesOnly,
     selected,
     edge,
     request,

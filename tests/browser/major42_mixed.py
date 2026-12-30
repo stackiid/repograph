@@ -1,3 +1,4 @@
+from retention import keep_source
 """Full cross-ecosystem acceptance, legacy upgrade and source-free round trips."""
 from phasemajor41 import suite as python_suite, examples as python_examples
 from major41_mixed import check as python_check, get_export, ready
@@ -24,7 +25,7 @@ def suite(mixed=True):
     return dict(name="Atlas.zip",mimeType="application/zip",buffer=out.getvalue())
 
 def check(g,mixed=True):
-    assert g["schemaVersion"]=="1.5.0" and g["technologyVersion"]==3
+    assert g["schemaVersion"]=="1.6.0" and g["technologyVersion"]==3
     assert not g["sourceContents"]
     assert len(g["nodes"])==(235 if mixed else 51)
     scope="web" if mixed else ""
@@ -71,6 +72,7 @@ def run():
         print("PASS 235 files, 70 languages, exact 70 links, 90 technologies, 3 scopes",flush=True)
         bundle=get_export(p,"Download .repograph")
         button(p,"Save").click()
+        keep_source(p)
         expect(button(p,"Saved")).to_be_visible(timeout=20000)
         p.goto(url)
         p.locator("#pick-saved").click()
@@ -93,13 +95,14 @@ def run():
             legacy=get_export(p,"Download JSON")
             assert json.loads(legacy)["schemaVersion"]=="1.3.0"
             button(p,"Save").click()
+            # Historical builds save immediately, before the retention chooser existed.
             expect(button(p,"Saved")).to_be_visible(timeout=20000)
             p.goto(url)
             p.locator("#pick-saved").click()
             button(p,"Open").first.click()
             ready(p)
             migrated=json.loads(get_export(p,"Download JSON"))
-            assert migrated["schemaVersion"]=="1.5.0" and len(migrated["nodes"])==43 and migrated["technologyVersion"]==1
+            assert migrated["schemaVersion"]=="1.6.0" and len(migrated["nodes"])==43 and migrated["technologyVersion"]==1
             assert {a["id"] for n in migrated["nodes"] for a in n.get("technologies",[])}=={t["id"] for t in python_examples}
             assert migrated["nodes"]==json.loads(legacy)["nodes"]
             print("PASS real Major-4.1 saved workspace migration",flush=True)

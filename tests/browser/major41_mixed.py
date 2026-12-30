@@ -1,3 +1,4 @@
+from retention import keep_source
 """Verify endpoints, package identities and saved data through production browser imports."""
 from phasemajor41 import suite, examples
 from phasemajor2 import samples
@@ -22,7 +23,7 @@ def get_export(p,label):
     return data
 
 def check(g):
-    assert g["schemaVersion"]=="1.5.0" and g["technologyVersion"]==3
+    assert g["schemaVersion"]=="1.6.0" and g["technologyVersion"]==3
     assert not g["sourceContents"]
     files={n["path"]:n for n in g["nodes"]}
     assert len(files)==184,len(files)
@@ -62,6 +63,7 @@ def run():
         print("PASS 184 files, 70 languages, exact 70 links, 40 Python profiles, 2 scopes",flush=True)
         bundle=get_export(p,"Download .repograph")
         button(p,"Save").click()
+        keep_source(p)
         expect(button(p,"Saved")).to_be_visible(timeout=20000)
         p.goto(url)
         p.locator("#pick-saved").click()
@@ -84,13 +86,14 @@ def run():
             legacy=get_export(p,"Download JSON")
             assert json.loads(legacy)["schemaVersion"]=="1.2.0"
             button(p,"Save").click()
+            # Historical builds save immediately, before the retention chooser existed.
             expect(button(p,"Saved")).to_be_visible(timeout=20000)
             p.goto(url)
             p.locator("#pick-saved").click()
             button(p,"Open").first.click()
             ready(p)
             migrated=json.loads(get_export(p,"Download JSON"))
-            assert migrated["schemaVersion"]=="1.5.0" and len(migrated["nodes"])==43 and "technologyVersion" not in migrated
+            assert migrated["schemaVersion"]=="1.6.0" and len(migrated["nodes"])==43 and "technologyVersion" not in migrated
             assert all("technologies" not in n for n in migrated["nodes"])
             print("PASS real Major-3 saved workspace migration",flush=True)
         assert not errors,errors

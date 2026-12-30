@@ -103,3 +103,9 @@ RG_MIXED_STRESS=1 python -B tests/browser/phasemajor2.py
 For a real upgrade check, set `RG_MAJOR3_DIST` to the previous build's `dist` directory before running the mixed test. The browser saves a workspace in that version and reopens it in the current app. Other fixtures exercise source-free JSON and bundle reopening with exact evidence comparison. The mixed archive has 184 files, 70 languages, 70 file links and 40 Python technology IDs.
 
 The ZIP test writes real temporary files one at a time. Reserve at least 1 GB of free temporary disk space plus adequate memory for Chromium, analysis and the OS. The test records the largest sampled renderer RSS on Linux, which can differ from total browser memory. To manually verify a large archive run `python -B tests/browser/large_zip_fixture.py /tmp/example.zip` with an unused path. Add `--heavy` to exercise the preflight budget. Delete the fixture after review.
+
+## Defeat 1 checks
+
+Run `npm run verify` and `npm run ci` with the environment above. The latter also builds Private, runs `npm run test:trust` and executes `tests/browser/phasedefeat1.py`. Before running the browser release suite on its own, build both editions and the review gallery. To keep a machine-readable trace, set `RG_TRAFFIC` to a writable absolute JSON path outside the repository. The script separates offline negative probes from normal traffic and intercepts outbound HTTP during isolated trials.
+
+Run `python -B tests/trust/score.py ../metrics.json held` to score only the pinned held-out set. The generator in tests/trust/corpus.py assigns targets independently. Inspect per-language, per-construct and occurrence counts and all misses. The other partitions support development and reserve runs. `python -B tests/trust/tasks.py ../tasks.json` writes the six review tasks and their expected answers. Never show answer keys during timed trials.

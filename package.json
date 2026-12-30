@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:private": "vite build --mode private && node site/private.mjs",
+    "test:trust": "python -B tests/trust/score.py",
     "preview": "vite preview",
     "check:dependencies": "node tests/dependencies.mjs",
     "typecheck": "tsc --noEmit && tsc -p tests/ui/gallery --noEmit",
@@ -23,7 +25,7 @@
     "package:source": "python -B tests/verify_release.py --create",
     "build:review": "npm run build && node tests/ui/stage.mjs && node tests/ui/gallery.mjs",
     "test:ui": "node tests/ui/stage.mjs && node tests/ui/gallery.mjs && python -B tests/browser/phaseui01.py && python -B tests/browser/phaseui02.py && python -B tests/browser/phaseui03.py && python -B tests/browser/phaseui04.py && python -B tests/browser/phaseui05.py && python -B tests/browser/phaseui06.py && python -B tests/browser/phaseui07.py",
-    "ci": "npm run verify && node tests/ui/stage.mjs && node tests/ui/gallery.mjs && npm run test:release"
+    "ci": "npm run verify && npm run build:private && npm run test:trust && node tests/ui/stage.mjs && node tests/ui/gallery.mjs && npm run test:release"
   },
   "dependencies": {
     "@babel/parser": "7.29.9",

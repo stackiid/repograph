@@ -1,3 +1,4 @@
+import { RedactedReport } from "./RedactedReport";
 import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
@@ -134,6 +135,7 @@ function Studio({
                 <Inventories graph={graph} edges={edges} job={job} />
               </div>
               <Downloads graph={graph} job={job} />
+              <RedactedReport graph={graph} />
             </fieldset>
           </div>
           <div className="rg-export-status">

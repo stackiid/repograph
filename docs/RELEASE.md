@@ -1,6 +1,6 @@
 # Build, distribution and rollback
 
-Major-4.3 is a private review build. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
+Defeat 1 is a private review build based on Refine-1. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
 
 ## Build outputs
 
@@ -51,3 +51,7 @@ The configured site base is `https://stackiid.github.io/repograph/`. The static 
 - Test warm and cold navigation. An existing installation can continue using its last verified copy. Use the app's offline repair controls as appropriate.
 - Back up workspaces before clearing data or downgrading. Test schema compatibility independently of the site files. A rollback cannot recover deleted local source.
 - Record the decision, affected version, evidence and outcome in the release history.
+
+## Separate review packages
+
+Build Standard with `npm run build`. Preserve all of `dist` including its scoped worker and notices. Run `npm run build:private` to produce `private-dist/index.html` separately, with inlined workers and a hash-based script policy. Keep notices alongside each package. Do not serve an old installed worker over private review files. For rollback, retain original 1.5.0 snapshots and the prior distribution separately. Restore the previous static files as a unit, refresh its shell and use a separate browser profile for older saves. Older readers can reject 1.6.0 data.

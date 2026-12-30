@@ -38,6 +38,7 @@ export type AnalysisReply =
       version: 1;
       kind: "complete";
       graph: ProjectGraph;
+      masked?: boolean;
       reuse?: ReuseStats;
       constructionMs?: number;
     }
@@ -81,6 +82,7 @@ export function readReply(v: unknown): AnalysisReply {
       return { version: 1, kind: "progress", event: v.event };
     if (
       v.kind === "complete" &&
+      (v.masked === undefined || typeof v.masked === "boolean") &&
       optional(validStats)(v.reuse) &&
       optional(number)(v.constructionMs)
     )
@@ -88,6 +90,7 @@ export function readReply(v: unknown): AnalysisReply {
         version: 1,
         kind: "complete",
         graph: validateGraph(v.graph),
+        ...(v.masked === true ? { masked: true } : {}),
         ...(v.constructionMs !== undefined ? { constructionMs: v.constructionMs } : {}),
         ...(v.reuse ? { reuse: v.reuse } : {}),
       };

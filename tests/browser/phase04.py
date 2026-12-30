@@ -1,3 +1,4 @@
+from retention import keep_source
 from ui_controls import pick_choice
 """Exercise Phase 4 on a production single-file deployment in a fresh browser."""
 import functools
@@ -172,6 +173,7 @@ def check(browser, url):
     page.wait_for_timeout(250)
     axe(page,"graph light")
     btn("Save").click()
+    keep_source(page)
     expect(btn("Saved")).to_be_visible()
     page.reload()
     btn("Open").click()

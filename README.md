@@ -4,6 +4,17 @@
 
 RepoGraph turns a repository into a searchable file graph in your browser. Before changing a module, you can see which files import it, follow a dependency cycle, check the evidence for each link and identify tests worth reviewing. Start with a ZIP, a small public GitHub repository or an existing map.
 
+### Defeat 1 - private review
+
+Extract the Private package and open `RepoGraph-Private/index.html` directly in Chromium. No server or installation is needed. The Standard package retains the public pages and optional GitHub import. Build them separately using `npm run build:private` and `npm run build`.
+
+1. Choose a local ZIP. Select an arrow or a table relationship and open **Why this link?**. Follow **Read line** to inspect available source. Evidence explains a static match. A missing match can reflect incomplete inputs.
+2. In **Evidence**, choose **Value links only** to hide type-only and unknown statements in the map and table. Project-wide metrics still use the complete analysis.
+3. To share counts, open **Export** and preview **Redacted report**. Ordinary snapshots still identify files. Alias pairs can disclose project structure.
+4. To end a session, open **Settings** and choose **Close and forget this session**. Saved copies, settings and downloads require separate removal.
+
+See [privacy and storage](docs/PRIVACY_AND_STORAGE.md) for scope and [verification](docs/TESTING.md) for offline checks.
+
 [Repository](https://github.com/stackiid/repograph) · [Project website](https://stackiid.github.io/repograph/) · [Language reference](docs/LANGUAGES.md) · [Release history](CHANGELOG.md)
 
 **Refine-1** brings on-demand inspection, direct Settings access and searchable file and link lists to smaller screens. Theme changes fade across the site and workspace. [Review the phone controls](docs/WORKSPACE.md#on-a-phone-or-tablet).
@@ -172,7 +183,7 @@ The full Impact view follows reachable dependents beyond the inspector's bounded
 
 ## Save and update a project
 
-**Save** writes a local workspace with available source to IndexedDB. The database is `repograph_local_db` and the object store is `workspaces`. Storage is scoped to the browser profile and origin. A browser reset, storage eviction or change of host can make saved projects unavailable.
+**Save** opens a retention choice. **Save map only** omits source bodies and code snippets. **Save map with source** can retain original text, including masked matches, in IndexedDB. The database is `repograph_local_db` and the object store is `workspaces`. Storage is scoped to the browser profile and origin. A browser reset, storage eviction or change of host can make saved projects unavailable.
 
 ```mermaid
 flowchart LR
@@ -205,7 +216,7 @@ flowchart LR
 - **CSV** exposes relationship data. **Markdown** provides an architecture report. Review their paths, symbols and notes before sharing.
 - **JSON** and **.repograph** support reopening. Source is excluded by default. Enabling source applies to a single snapshot request. Files are unencrypted.
 
-See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.5.0, bundle version 1, historical migrations and per-format limits.
+See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.6.0, bundle version 1, historical migrations and per-format limits.
 
 ## Architecture
 

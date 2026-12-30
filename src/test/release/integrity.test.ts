@@ -49,7 +49,7 @@ it("migrates both legacy schemas and retains evidence without source", () => {
     const { graph, version } = readSnapshot(JSON.stringify({ ...legacy, schemaVersion }));
     expect(version).toBe(schemaVersion);
     const fresh = readSnapshot(serializeProjectSnapshot(graph)).graph;
-    expect(fresh.schemaVersion).toBe("1.5.0");
+    expect(fresh.schemaVersion).toBe("1.6.0");
     expect(fresh.sourceContents).toEqual({});
     expect(fresh.edges[0].evidence).toHaveLength(2);
     expect(fresh.edges[0].evidence.every((v) => v.codeSnippet === "")).toBe(true);

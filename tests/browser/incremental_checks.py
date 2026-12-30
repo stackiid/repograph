@@ -1,3 +1,4 @@
+from retention import keep_source
 """Compare worker revisions with independent full imports."""
 import io
 import json
@@ -47,6 +48,7 @@ def check_incremental(page,url):
     btn("Close").click()
     assert graph()==revised
     btn("Save").click()
+    keep_source(page)
     expect(btn("Saved")).to_be_visible()
     page.reload()
     btn("Open").click()

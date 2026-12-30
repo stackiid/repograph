@@ -84,15 +84,17 @@ export function FirstUse({
           Restart guide
         </Button>
       )}
-      <Link
-        className="full-guide"
-        href={location.protocol === "file:" ? "../guide/index.html" : "../guide/"}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <FontAwesomeIcon icon={faBookOpen} />
-        Read the full guide
-      </Link>
+      {import.meta.env.MODE !== "private" && (
+        <Link
+          className="full-guide"
+          href={location.protocol === "file:" ? "../guide/index.html" : "../guide/"}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <FontAwesomeIcon icon={faBookOpen} />
+          Read the full guide
+        </Link>
+      )}
     </section>
   );
 }

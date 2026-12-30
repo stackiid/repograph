@@ -89,7 +89,7 @@ actions = {
     "search":"Workspace > Code search", "analysis":"Workspace > Architecture",
     "profiles":"Insights > Profiles", "decisions":"Insights > Decisions",
     "design":"Insights > Design system", "extensions":"Insights > Extensions",
-    "impact":"Insights > Impact", "save":"Workspace > Save locally with available source",
+    "impact":"Insights > Impact", "save":"Workspace > Choose how to save this workspace",
     "export":"Workspace > Export", "import":"Workspace > Import another project",
     "help":"Workspace > Shortcuts", "history":"Navigation > Pinned, bookmarks and history",
     "legend":"Graph > Legend", "view":"Graph > Appearance", "reset":"Graph > Reset filters and focus",

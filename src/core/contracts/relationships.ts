@@ -17,6 +17,9 @@ export interface UnresolvedImportRecord {
   kind: "import" | "re-export" | "dynamic-import";
   line: number;
   column: number;
+  endLine?: number;
+  endColumn?: number;
+  role?: "type" | "value" | "mixed" | "lazy" | "unknown";
   codeSnippet: string;
   resolutionMethod?: string;
   reason:
@@ -37,6 +40,9 @@ export interface RelationshipEvidence {
   symbolName?: string;
   line: number;
   column: number;
+  endLine?: number;
+  endColumn?: number;
+  role?: "type" | "value" | "mixed" | "lazy" | "unknown";
   codeSnippet: string;
   resolutionMethod: string;
   confidence: ConfidenceLevel;

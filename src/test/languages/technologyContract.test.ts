@@ -46,7 +46,7 @@ it("keeps 120 distinct technology records and scoped validated evidence without 
   delete file.technologies;
   delete g.technologyVersion;
   const previous = validateGraph({ ...g, schemaVersion: "1.2.0" });
-  expect(previous.schemaVersion).toBe("1.5.0");
+  expect(previous.schemaVersion).toBe("1.6.0");
   expect(previous.rules).toEqual(g.rules);
   expect(previous.technologyVersion).toBeUndefined();
 });

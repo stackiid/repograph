@@ -1,3 +1,4 @@
+from retention import keep_source
 """Exercise the architecture views and project-specific policy on the single-file build."""
 import functools
 import io
@@ -109,6 +110,7 @@ def check(browser, url):
     dialog.get_by_role("button",name=re.compile("view.ts .*io.ts")).first.click()
     expect(page.get_by_label("Relationship evidence inspector")).to_contain_text("src/data/io.ts")
     page.get_by_role("button",name="Save",exact=True).click()
+    keep_source(page)
     expect(page.get_by_role("button",name="Saved",exact=True)).to_be_visible()
     page.reload()
     page.get_by_role("button",name="Open",exact=True).click()

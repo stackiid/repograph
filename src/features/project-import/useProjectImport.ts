@@ -103,42 +103,46 @@ export function useProjectImport(
       "snapshot",
     );
 
-  const handleImportGitHubUrl = (url: string) =>
-    run("Reading public GitHub repository...", async (update, signal) => {
-      if (localOnly)
-        throw new Error("Local-only mode is enabled. Upload a ZIP or change this setting.");
+  const handleImportGitHubUrl =
+    import.meta.env.MODE === "private"
+      ? async () => {}
+      : (url: string) =>
+          run("Reading public GitHub repository...", async (update, signal) => {
+            if (localOnly)
+              throw new Error("Local-only mode is enabled. Upload a ZIP or change this setting.");
 
-      const parsed = parseGitHubRepoInput(url);
-      if (!parsed) throw new Error("Enter a public GitHub repository URL or owner/repository.");
-      if (navigator.onLine === false)
-        throw new Error("Offline. Reconnect to GitHub or use a local ZIP.");
-      remote.current = signal;
-      const result = await downloadPublic(
-        parsed,
-        Math.min(githubLimit, options.maxArchiveBytes),
-        update,
-        signal,
-      );
-      if (remote.current === signal) remote.current = null;
-      checkCancellation(signal);
-      if (!result.ok) {
-        setFailure("archive");
-        setGithubFailure(result.failure);
-        return;
-      }
-      const name = `${parsed.owner}/${parsed.repo}`;
-      return analyzeInBrowser(
-        result.zipBytes,
-        {
-          name,
-          sourceKind: "github-archive",
-          sourceOriginLabel: `GitHub Public (${name}@${result.resolvedRef})`,
-        },
-        options,
-        update,
-        signal,
-      );
-    });
+            const parsed = parseGitHubRepoInput(url);
+            if (!parsed)
+              throw new Error("Enter a public GitHub repository URL or owner/repository.");
+            if (navigator.onLine === false)
+              throw new Error("Offline. Reconnect to GitHub or use a local ZIP.");
+            remote.current = signal;
+            const result = await downloadPublic(
+              parsed,
+              Math.min(githubLimit, options.maxArchiveBytes),
+              update,
+              signal,
+            );
+            if (remote.current === signal) remote.current = null;
+            checkCancellation(signal);
+            if (!result.ok) {
+              setFailure("archive");
+              setGithubFailure(result.failure);
+              return;
+            }
+            const name = `${parsed.owner}/${parsed.repo}`;
+            return analyzeInBrowser(
+              result.zipBytes,
+              {
+                name,
+                sourceKind: "github-archive",
+                sourceOriginLabel: `GitHub Public (${name}@${result.resolvedRef})`,
+              },
+              options,
+              update,
+              signal,
+            );
+          });
   const handleLoadDemo = (id: string) =>
     run("Preparing sample repository...", async (update, signal) => {
       const { spec, zipBlob } = await buildDemoRepositoryZip(id);

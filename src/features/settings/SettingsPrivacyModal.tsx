@@ -1,3 +1,4 @@
+import { SessionPrivacy } from "../privacy/SessionPrivacy";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { IconButton } from "@/shared/ui/controls/IconButton";
 import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
@@ -25,6 +26,7 @@ import type { MotionPreference } from "../../shared/hooks/useMotion";
 
 import { Personalization, type Controls } from "./Personalization";
 interface SettingsPrivacyModalProps {
+  forget?: () => void;
   controls: Controls;
   graph?: import("@/core/contracts/types").ProjectGraph;
   lastFailure?: import("@/core/diagnostics/operationError").OperationStage;
@@ -42,6 +44,7 @@ interface SettingsPrivacyModalProps {
 
 export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
   graph,
+  forget,
   controls,
   lastFailure,
   open,
@@ -98,7 +101,10 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
         </div>
 
         <ScrollArea className="ui-settings-body flex-1 overflow-y-auto p-5 space-y-5 text-xs">
-          <NetworkSettings strict={localOnlyMode} change={onChangeLocalOnlyMode} />
+          {import.meta.env.MODE !== "private" && (
+            <NetworkSettings strict={localOnlyMode} change={onChangeLocalOnlyMode} />
+          )}
+          {forget && <SessionPrivacy graph={graph} saved={catalog.items} forget={forget} />}
           {/* Exclusion Rules */}
           <section className="space-y-2">
             <label
@@ -267,7 +273,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
 
           <ReportReview graph={graph} lastFailure={lastFailure} />
           <StorageManager catalog={catalog} />
-          <OfflineSettings strict={localOnlyMode} />
+          {import.meta.env.MODE !== "private" && <OfflineSettings strict={localOnlyMode} />}
           {clearError && (
             <Notification as="p" role="alert">
               {clearError}

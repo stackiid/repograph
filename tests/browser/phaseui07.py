@@ -1,3 +1,4 @@
+from retention import keep_source
 """Validate the actual layout paths, camera, introduction and release controls."""
 import functools,os,threading,subprocess
 from phase01 import ROOT, ThreadingHTTPServer, sync_playwright, upload, expect, axe
@@ -93,6 +94,7 @@ def check_map(p,url,scan):
     expect(trigger).to_be_focused()
     expect(button(p,'Pan left')).to_have_count(0)
     button(p,'Save').click()
+    keep_source(p)
     expect(button(p,"Saved")).to_be_visible(timeout=20000)
     p.reload()
     button(p,'Open').click()

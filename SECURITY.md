@@ -36,3 +36,7 @@ The local pattern scanner recognizes selected credential shapes. False matches c
 Review changes to the [dependency inventory](docs/DEPENDENCIES.md), importer, network allowlist, validators, workers, offline scope and rendering paths. Keep production secrets out of client files, build variables and URLs. Register only reviewed local extensions. Use synthetic fixtures for validation, output escaping and storage failure tests.
 
 For an incident, preserve a minimal private reproduction, stop sharing affected artifacts and verify the fix against the same scenario. Check the [data boundaries](docs/PRIVACY_AND_STORAGE.md), [test procedure](docs/TESTING.md) and [release recovery steps](docs/RELEASE.md). The project has no published guaranteed patch window.
+
+## Defeat 1 boundary
+
+For a sensitive ZIP, use the extracted private entry on a disconnected machine with a fresh profile. Check the browser Network log and restrict extensions. Explicit source saves or exports can retain original material that is masked in the preview. A redacted report limits fields to counters and optional alias pairs. Inspect the preview for identifying structure. Do not submit sensitive material with a bug report.

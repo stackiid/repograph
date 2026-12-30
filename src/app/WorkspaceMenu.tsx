@@ -39,7 +39,9 @@ export function WorkspaceMenu(p: Props) {
           label: "Switch to " + (p.theme === "dark" ? "light" : "dark") + " theme",
           run: p.toggleTheme,
         },
-        { label: "Coverage (new tab)", href: coverageURL() },
+        ...(import.meta.env.MODE === "private"
+          ? []
+          : [{ label: "Coverage (new tab)", href: coverageURL() }]),
         ...(p.wide
           ? [{ label: "Reset pane layout", run: p.reset }]
           : Object.entries(layouts).map(([name, title]) => ({
