@@ -209,9 +209,12 @@ def main():
             pairs[("c28d7d5f4c9cba974c707fbcfd3285a0ec5c751d0bbd16add0ab96d7a4f14601",
                    "8d3f958c29b31a93db1ef6927be4404ff32d892a3e7989e4fb034c98d5b56a9a")]="Refine-1"
             pairs[("c28d7d5f4c9cba974c707fbcfd3285a0ec5c751d0bbd16add0ab96d7a4f14601","141faf9d5bd5759e1f3ef4f016b151c0120a69111c51121428d100a6b9be0399")]="Defeat 1"
+            pairs[("c28d7d5f4c9cba974c707fbcfd3285a0ec5c751d0bbd16add0ab96d7a4f14601","1124b0e6b654bd6482aefe4b82ffb2a46ef2f0eb04c71c5e19d20d75db6a0e11")]="Defeat 2"
             pair = tuple(hashlib.sha256((previous/file).read_bytes()).hexdigest()
                          for file in ("index.html","repograph-sw.js"))
             assert pair in pairs, pair
+            if pairs[pair]=="Defeat 2":
+                assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="6307f13a16f6128138c694143655cd22c081055bc005ab40c41ff0380b3631de"
             if pairs[pair]=="Defeat 1":
                 assert hashlib.sha256((previous/"import/index.html").read_bytes()).hexdigest()=="1ba087824bb92a1f9a07c7da26267e338f2e109eb52881c229de4029ceffa049"
             if pairs[pair]=="Refine-1":

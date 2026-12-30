@@ -21,6 +21,19 @@ import {
   type OperationStage,
 } from "../core/diagnostics/operationError";
 
+export const archiveReadFailure = "Archive is unreadable in this worker.";
+// A disk-launched worker may receive a Blob but be unable to dereference it.
+// Probe only on failure and never copy the full archive here.
+export async function workerCannotRead(input: unknown) {
+  if (!(input instanceof Blob) || !input.size) return false;
+  try {
+    await input.slice(0, 1).arrayBuffer();
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export interface ArchiveMetadata {
   name: string;
   sourceKind: ProjectGraph["sourceKind"];

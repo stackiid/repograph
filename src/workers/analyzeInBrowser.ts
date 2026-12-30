@@ -9,6 +9,7 @@ import { validateGraph } from "../core/contracts/validateGraph";
 import { checkCancellation, OperationError } from "../core/diagnostics/operationError";
 import type { AnalysisOptions, AnalysisProgressEvent, ProjectGraph } from "../core/contracts/types";
 import {
+  archiveReadFailure,
   readReply,
   folderData,
   type AnalysisRequest,
@@ -17,6 +18,7 @@ import {
 } from "./analysisProtocol";
 
 class WorkerUnavailable extends Error {}
+class WorkerArchiveUnavailable extends WorkerUnavailable {}
 let session: Worker | undefined;
 export function forgetAnalysis() {
   session?.terminate();
@@ -89,7 +91,9 @@ function runWorker(
             });
           }
           resolve(reply.graph);
-        } else reject(new OperationError(reply.stage, reply.message, reply.recovery));
+        } else if (reply.stage === "worker" && reply.message === archiveReadFailure)
+          reject(new WorkerArchiveUnavailable());
+        else reject(new OperationError(reply.stage, reply.message, reply.recovery));
       } catch (err) {
         close();
         reject(err);
@@ -111,7 +115,7 @@ export async function analyzeInBrowser(
   update: (e: AnalysisProgressEvent) => void,
   signal: AbortSignal,
   incremental?: (stats: ReuseStats) => void,
-) {
+): Promise<ProjectGraph> {
   checkCancellation(signal);
   try {
     return await runWorker(
@@ -123,6 +127,17 @@ export async function analyzeInBrowser(
   } catch (err) {
     if (!(err instanceof WorkerUnavailable)) throw err;
     checkCancellation(signal);
+    // Retry once with bounded bytes. A buffer cannot re-enter this branch.
+    if (
+      err instanceof WorkerArchiveUnavailable &&
+      archive instanceof Blob &&
+      archive.size <= Math.min(options.maxArchiveBytes, 8 * 1024 ** 2)
+    ) {
+      update({ stage: "reading-archive", message: "Reading the local archive for the worker." });
+      const bytes = await archive.arrayBuffer();
+      checkCancellation(signal);
+      return analyzeInBrowser(bytes, meta, options, update, signal, incremental);
+    }
     update({ stage: "reading-archive", message: "Worker unavailable. Continuing in this tab." });
     const graph = await runAnalysis(archive, meta, options, update, signal);
     incremental?.({

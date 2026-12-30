@@ -1,3 +1,4 @@
+import { ReviewChanges } from "../change-review/ReviewChanges";
 import { TechnologyPanel } from "../technologies/TechnologyPanel";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
@@ -51,7 +52,12 @@ export function InsightsDialog({
   source,
 }: Props) {
   const { ref, dismiss } = useDialogFocus(true, close, undefined, undefined, ".editor-body");
-  const [tab, setTab] = useState(initial),
+  const [visited, mounted] = useState(initial === "Review changes");
+  function setTab(next: InsightTab) {
+    if (next === "Review changes") mounted(true);
+    activate(next);
+  }
+  const [tab, activate] = useState(initial),
     [fileId, choose] = useState(
       graph.nodes.find((n) => n.id === selected)?.id ?? graph.nodes[0]?.id ?? "",
     );
@@ -78,55 +84,79 @@ export function InsightsDialog({
         </header>
         <div className="review-layout">
           <ReviewRail active={tab} change={setTab} healthView={health} />
-          <section className="review-content" key={tab} tabIndex={0} aria-label={tab}>
-            <div className="review-context">
-              <h3>{tab}</h3>
-              <p>{evidence[tab]}</p>
-            </div>
-            {file &&
-              (tab === "Overview" ||
-                tab === "Impact" ||
-                tab === "Components" ||
-                tab === "Tests") && (
-                <label>
-                  Focus file
-                  <Select value={fileId} onValueChange={(choiceValue) => choose(choiceValue)}>
-                    {graph.nodes.map((n) => (
-                      <Choice key={n.id} value={n.id}>
-                        {n.path}
-                      </Choice>
-                    ))}
-                  </Select>
-                </label>
+          {tab !== "Review changes" && (
+            <section className="review-content" key={tab} tabIndex={0} aria-label={tab}>
+              <div className="review-context">
+                <h3>{tab}</h3>
+                <p>{evidence[tab]}</p>
+              </div>
+              {file &&
+                (tab === "Overview" ||
+                  tab === "Impact" ||
+                  tab === "Components" ||
+                  tab === "Tests") && (
+                  <label>
+                    Focus file
+                    <Select value={fileId} onValueChange={(choiceValue) => choose(choiceValue)}>
+                      {graph.nodes.map((n) => (
+                        <Choice key={n.id} value={n.id}>
+                          {n.path}
+                        </Choice>
+                      ))}
+                    </Select>
+                  </label>
+                )}
+              {nav && tab === "Overview" && (
+                <ReviewOverview
+                  nav={nav}
+                  impact={(id) => {
+                    choose(id);
+                    setTab("Impact");
+                  }}
+                  health={health}
+                />
               )}
-            {nav && tab === "Overview" && (
-              <ReviewOverview
-                nav={nav}
-                impact={(id) => {
-                  choose(id);
-                  setTab("Impact");
-                }}
-                health={health}
+              {nav && tab === "Technologies" && <TechnologyPanel nav={nav} showFiles={showFiles} />}
+              {nav && tab === "Symbols" && (
+                <SymbolPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
+              )}
+              {nav && tab === "Calls & flow" && (
+                <CallsPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
+              )}
+              {(tab === "Impact" || tab === "Compare") && (
+                <Button onClick={() => setTab("Review changes")}>Start a change review</Button>
+              )}
+              {tab === "Compare" && (
+                <ComparePanel previous={previous} graph={graph} saved={saved} />
+              )}
+              {!nav && tab !== "Compare" && <p>No files in this project.</p>}
+              {nav && tab === "Design system" && <DesignPanel {...nav} />}
+              {nav && tab === "Decisions" && <DecisionsPanel context={decisions} {...nav} />}
+              {nav && tab === "Profiles" && <ProfilesPanel {...nav} />}
+              {nav && tab === "Extensions" && <ExtensionsPanel {...nav} mark={mark} />}
+              {nav && tab === "Tests" && <TestsPanel key={fileId} {...nav} />}
+              {nav && tab === "Components" && <ComponentsPanel key={fileId} {...nav} />}
+              {nav && tab === "Routes" && <RoutesPanel {...nav} />}
+              {nav && tab === "Impact" && <ImpactPanel key={fileId} {...nav} />}
+            </section>
+          )}
+          {visited && (
+            <section
+              className="review-content"
+              hidden={tab !== "Review changes"}
+              tabIndex={0}
+              aria-label="Review changes"
+            >
+              <div className="review-context">
+                <h3>Review changes</h3>
+                <p>{evidence["Review changes"]}</p>
+              </div>
+              <ReviewChanges
+                key={graph.id + graph.analyzedAt}
+                context={{ graph, previous, saved }}
               />
-            )}
-            {nav && tab === "Technologies" && <TechnologyPanel nav={nav} showFiles={showFiles} />}
-            {nav && tab === "Symbols" && (
-              <SymbolPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
-            )}
-            {nav && tab === "Calls & flow" && (
-              <CallsPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
-            )}
-            {tab === "Compare" && <ComparePanel previous={previous} graph={graph} saved={saved} />}
-            {!nav && tab !== "Compare" && <p>No files in this project.</p>}
-            {nav && tab === "Design system" && <DesignPanel {...nav} />}
-            {nav && tab === "Decisions" && <DecisionsPanel context={decisions} {...nav} />}
-            {nav && tab === "Profiles" && <ProfilesPanel {...nav} />}
-            {nav && tab === "Extensions" && <ExtensionsPanel {...nav} mark={mark} />}
-            {nav && tab === "Tests" && <TestsPanel key={fileId} {...nav} />}
-            {nav && tab === "Components" && <ComponentsPanel key={fileId} {...nav} />}
-            {nav && tab === "Routes" && <RoutesPanel {...nav} />}
-            {nav && tab === "Impact" && <ImpactPanel key={fileId} {...nav} />}
-          </section>
+            </section>
+          )}
         </div>
       </Dialog>
     </div>

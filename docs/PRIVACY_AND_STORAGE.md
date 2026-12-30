@@ -132,3 +132,7 @@ Close and forget resets the active session and releases analysis, preview and do
 Open folder asks only for read access in response to a user action. Use a trusted root. The browser may omit links, special files or entire folders, and may maintain its own permission history. The application never requests write permission. No directory handle, absolute path, manifest fingerprint or background task is stored in a project, route, settings or report. Saving and exporting can include file names and the root label. Prior source in this tab is subject to the same disclosure controls as the current map.
 
 When connected, checks use observation when supported, with periodic verification. Otherwise visible-tab checks back off from 5 to 60 seconds. Closing the session, hiding the page, pausing or losing access stops checks. A file-list selection is a one-time snapshot. Verify the root before each replacement. A browser picker itself must be dismissed by the user.
+
+## Change reviews
+
+Close Insights to drop the change checklist, reasons, input files and optional trace data. Existing project decisions and saved workspaces have their own storage rules. Downloaded JSON, Markdown and print files persist separately. A location-enabled report can identify files and a revision. Disable browser print headers and inspect the preview. Remove downloads, recent files and backups separately. A redacted summary can still reveal counts and decisions.

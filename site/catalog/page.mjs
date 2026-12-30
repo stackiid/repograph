@@ -65,7 +65,7 @@ const groups = [
   [
     "formats",
     "Other support",
-    "These features help you inspect or exchange a project. They are separate from the language count.",
+    "In Review changes, two maps show architectural differences. Direct symbol tracing works for supported JavaScript, TypeScript, Python, Java and Go constructs. Other files can have only file-level evidence or metadata. A patch alone can narrow scope. They are separate from the language count.",
     "Examples",
     formats,
   ],

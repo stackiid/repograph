@@ -86,7 +86,7 @@ For example, `tech:pandas evidence:usage` selects files with a known pandas API 
 
 ### Shared control counts
 
-The [component inventory](../tests/ui/controls.mjs) checks 317 standard buttons, 25 icon buttons and one drawer. The 57 input consumers include 17 Input uses, 14 SearchField uses, six NumberField uses, 20 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 37 selectors, 85 choices, six text areas and 29 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+The [component inventory](../tests/ui/controls.mjs) checks 335 standard buttons, 25 icon buttons and one drawer. The 61 input consumers include 20 Input uses, 14 SearchField uses, six NumberField uses, 21 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 38 selectors, 86 choices, seven text areas and 40 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
 
 ## Reviewing a link on a phone
 
@@ -100,3 +100,11 @@ Select **Open folder** on Import. Review the eligible source bytes, metadata and
 2. After editing locally, use **Refresh folder** or **Reselect folder**. If the browser supplies an active handle, enable **Follow changes while open** to check in the foreground. Pause before reviewing a sensitive change. Hiding the page stops following. Resume explicitly after returning.
 3. Choose **Changes** to review file names, unique move suggestions, parser reuse and exclusions. The comparison keeps at most one previous map of up to 24 MiB in file sizes and 25,000 links. Above this limit only change details remain. Reimport the original to obtain unavailable source. A snapshot cannot reconnect to a directory.
 4. In Jump use `/refresh`, `/changes`, `/evidence`, `/tests` or `/previous`. The first two require an active folder. Previous requires history. Review candidates, not a guarantee that a test runs. Save changes deliberately if they should survive session close.
+
+## Review changes
+
+Open Insights, then Review changes. Compare and Impact also offer a shortcut. Inspect the base and candidate, check their source counts, exclusions and rules, and swap if needed. Use current and previous folder maps after Refresh, saved workspaces, ZIPs or snapshots. Optional files are local. Reattach LCOV after changing its revision. To compare a policy consistently, attach one shared rules file.
+
+Compare, then filter Changes, Impact, Tests, Gaps and Activity. Open Source on a row or hop and use Back to finding. Pick a file and exported declaration to simulate removal. Mark a finding Reviewed, Needs investigation or Accepted with reason. Recheck stale decisions. Closing Insights discards this checklist. Preview before exporting. Match a location-enabled JSON only against a trusted local map.
+
+In Pulse Commerce expand Guided review. Follow discountRules, cartEngine and useCart. Compare CheckoutPage with TopNav, then open cartEngine.test.ts. The subtotal assertion could pass with a wrong final amount. A useful new test would check the final total with a qualifying discount.

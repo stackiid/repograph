@@ -22,7 +22,12 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import type { Screen } from "../architecture/navigation";
 const views = {
-  Review: { Overview: faLayerGroup, Impact: faDiagramProject, Compare: faCodeCompare },
+  Review: {
+    Overview: faLayerGroup,
+    Impact: faDiagramProject,
+    Compare: faCodeCompare,
+    "Review changes": faListCheck,
+  },
   Evidence: {
     Technologies: faCubes,
     Symbols: faCode,
@@ -63,7 +68,10 @@ export function ReviewRail({
               key={label}
               data-initial-focus={active === label || undefined}
               aria-pressed={active === label}
-              onClick={() => change(label as InsightTab)}
+              onClick={(event) => {
+                event.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest" });
+                change(label as InsightTab);
+              }}
             >
               <FontAwesomeIcon icon={icon} />
               {label}

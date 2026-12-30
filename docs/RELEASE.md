@@ -1,6 +1,6 @@
 # Build, distribution and rollback
 
-Defeat 2 is a private review build based on the approved Defeat 1 source. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
+Defeat 3 is a private review candidate based on the approved Defeat 2 source. The companion evidence and study kit are separate. No deployment or comparative ranking is approved. Roll back both static trees as a unit to the verified Defeat 2 archives, clear the offline app cache and relaunch. Preserve local projects and check a source-free backup first. Defeat 2 cannot import review handoffs. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
 
 ## Build outputs
 

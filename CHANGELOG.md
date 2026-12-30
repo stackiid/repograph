@@ -2,6 +2,12 @@
 
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
+## Defeat 3 - 27 December 2026
+
+- Review two local revisions in Insights. Check file and symbol paths, changed rule results and candidate tests. Simulate removing an export without editing the project.
+- Optional unified diff, history v1 and LCOV inputs add scope, association and line evidence. Position shifts are separated from changes to a declaration or link.
+- Add a session checklist and redacted Markdown, JSON and print handoff with deliberate local matching. Existing Compare, snapshots and public import stay available. The graph schema and dependency lock are unchanged.
+
 ## Defeat 2 - 27 December 2026
 
 - Added read-only folder import with scope preview, re-selection, session refresh and opt-in foreground observation. Both distributions retain ZIP import.

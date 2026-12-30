@@ -28,7 +28,7 @@ export default (link) =>
       [
         "update",
         "Save, compare and export",
-        `<p>When you choose Save, RepoGraph writes a workspace to this browser using IndexedDB. Updating from another ZIP can reuse analysis of unchanged files before resolving relationships again.</p><p>Export a PNG, SVG, report or portable snapshot to take your findings elsewhere. Review file names, paths and source options before sharing. <a href="${link("guide")}">Try the guided example</a>.</p>`,
+        `<p>When you choose Save, RepoGraph writes a workspace to this browser using IndexedDB. Updating from another ZIP can reuse analysis of unchanged files before resolving relationships again.</p><p>In Insights, choose Review changes to compare two local revisions. Trace a removed export on the old map and check a new dependency on the new map. Follow the lines in each path. A suggested test might check a different behavior.</p><p>Export a PNG, SVG, report or portable snapshot to take your findings elsewhere. Review file names, paths and source options before sharing. <a href="${link("guide")}">Try the guided example</a>.</p>`,
       ],
     ],
   );

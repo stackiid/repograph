@@ -74,6 +74,18 @@ After an approved change, build the site, inspect its entries, run `python -B te
 
 The five-language synthetic test does not measure every profile or project structure.
 
+## Change review matrix
+
+| Family | Evidence to check | Limits |
+|---|---|---|
+| JavaScript, TypeScript | Named imports, aliases, supported barrels and calls | JSX and hook use may be inferred. Computed access may be unknown. |
+| Python | Explicit imports and supported lexical calls | Runtime import selection and monkey patching |
+| Java | Indexed classes and unique static methods | Overloads and virtual dispatch |
+| Go | Resolvable packages and qualified calls | Interface dispatch and build conditions |
+| Other profiles | Existing file evidence or metadata | No general guarantee of binding resolution |
+
+The technology catalog describes recognition. It does not imply symbol-level support.
+
 ## Language profiles
 
 | No. | Language | Explorer | Filename or suffix | Method | Evidence and limits |

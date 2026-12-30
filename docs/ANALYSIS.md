@@ -96,3 +96,7 @@ Choose a relationship and Why this link? to read ordered evidence, a location an
 Retained decoded source is compared in full, including same-size edits with identical timestamps. File identity is a case-sensitive normalized path. A unique removed and added pair with identical nonempty text suggests a move. An ambiguous match never transfers notes. Metadata-only bodies have no edit proof. A project setting or configuration change invalidates the parser context. A cache miss or an unsupported file may yield less reuse. For any accepted analysis, resolution, symbols, references, calls, technology hints, tests, rules, cycles, metrics and entry paths are rebuilt from the current inventory. Even a previously unresolved importer may now link.
 
 A missing item means absent from the retained scope. Inspect the exclusions, scan settings and budget before interpreting it. A denied directory or failed verification invalidates the transaction. An input-list snapshot cannot confirm subsequent edits or the identity of a reselected directory with the same name.
+
+## Reading change evidence
+
+A file import is weaker evidence than a reference to the edited binding. A caller path is static and can miss runtime dispatch. Old consumers of a deletion are traced in the base. New paths are traced in the candidate. A changed line number is shown separately. Missing body text can leave an edit unknown. Related tests are ranked by reference, import, transitive link and filename. Hits in an optional trace do not prove assertion quality.

@@ -5,6 +5,8 @@ export const evidence: Record<InsightTab, string> = {
   Overview:
     "Choose a focus file to trace incoming dependencies. Risk signals and cycles cover the whole project.",
   Impact: "Open a path to check the calls and references behind each potential change.",
+  "Review changes":
+    "Choose two revisions for a comparison or explore one. All inputs stay in this review. Close Insights to discard the session.",
   Compare:
     "Compare two analyzed snapshots. Check changed declarations in source before drawing conclusions about behavior.",
   Symbols:

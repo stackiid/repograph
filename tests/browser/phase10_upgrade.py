@@ -67,7 +67,7 @@ def exercise(page, url, target):
     shutil.copytree(ROOT / "dist", target, dirs_exist_ok=True)
     page.goto(url+"import/")
     click("Compatibility")
-    assert version() == "defeat-02"
+    assert version() == "defeat-03"
     click("Insights")
     click("Decisions")
     expect(button(page, "View · Compatibility")).to_be_visible()
@@ -91,7 +91,7 @@ def exercise(page, url, target):
     click("Insights")
     click("Decisions")
     expect(button(page, "View · Compatibility")).to_be_visible()
-    print("PASS Phase 10 to Defeat 2 workspace, saved view, linked decision, profile, re-save and snapshot equality")
+    print("PASS Phase 10 to Defeat 3 workspace, saved view, linked decision, profile, re-save and snapshot equality")
 
 
 if __name__ == "__main__":

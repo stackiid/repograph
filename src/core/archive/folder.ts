@@ -238,24 +238,33 @@ export async function readFolder(
       (j === i || bytes + plan.files[j].size <= 4 * 1024 ** 2)
     )
       bytes += plan.files[j++].size;
-    const batch = plan.files.slice(i, j);
-    // One bounded Blob read amortizes per-file IPC for many small files.
-    const slab = new Uint8Array(await new Blob(batch.map((e) => e.file)).arrayBuffer());
-    if (slab.length !== bytes) fail("A file changed during the read.");
-    let cursor = 0;
+    // Up to four reads share the original byte cap. Decode in inventory order.
+    const chunks = [];
+    for (let k = i; k < j; k += 16) chunks.push(plan.files.slice(k, Math.min(j, k + 16)));
+    const slabs = await Promise.all(
+      chunks.map(
+        async (chunk) => new Uint8Array(await new Blob(chunk.map((e) => e.file)).arrayBuffer()),
+      ),
+    );
     signal.throwIfAborted();
-    for (const entry of batch) {
-      const { path, size } = entry;
-      const data = slab.subarray(cursor, cursor + size);
-      cursor += size;
-      if (data.length !== size) fail("A file changed during the read.");
-      if (hasBinaryNullBytes(data))
-        excludedEntries.push({
-          path,
-          reason: "binary-file",
-          detail: "Skipped binary file containing null bytes",
-        });
-      else files.push({ path, sizeBytes: size, content: decoder.decode(data) });
+    for (const [n, batch] of chunks.entries()) {
+      const slab = slabs[n];
+      if (slab.length !== batch.reduce((sum, e) => sum + e.size, 0))
+        fail("A file changed during the read.");
+      let cursor = 0;
+      for (const entry of batch) {
+        const { path, size } = entry;
+        const data = slab.subarray(cursor, cursor + size);
+        cursor += size;
+        if (data.length !== size) fail("A file changed during the read.");
+        if (hasBinaryNullBytes(data))
+          excludedEntries.push({
+            path,
+            reason: "binary-file",
+            detail: "Skipped binary file containing null bytes",
+          });
+        else files.push({ path, sizeBytes: size, content: decoder.decode(data) });
+      }
     }
     i = j;
     progress?.(i);

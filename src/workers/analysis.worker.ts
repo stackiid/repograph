@@ -2,7 +2,12 @@ import { displayGraph } from "../core/security/sessionSource";
 import { timings } from "../core/performance/session";
 import { ParserSession } from "../core/analysis/incremental/parserSession";
 import { runAnalysis } from "./runAnalysis";
-import { isAnalysisRequest, type AnalysisReply } from "./analysisProtocol";
+import {
+  archiveReadFailure,
+  workerCannotRead,
+  isAnalysisRequest,
+  type AnalysisReply,
+} from "./analysisProtocol";
 import { OperationError } from "../core/diagnostics/operationError";
 
 let active: ParserSession | undefined;
@@ -38,6 +43,20 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
     });
   } catch (err) {
     active = undefined;
+    if (
+      !(err instanceof OperationError) &&
+      isAnalysisRequest(event.data) &&
+      (await workerCannotRead(event.data.archive))
+    ) {
+      send({
+        version: 1,
+        kind: "error",
+        stage: "worker",
+        message: archiveReadFailure,
+        recovery: "Continue with local archive reading.",
+      });
+      return;
+    }
     send({
       version: 1,
       kind: "error",

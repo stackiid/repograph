@@ -10,27 +10,7 @@ export function changeImpact(graph: ProjectGraph, root: string) {
     list.push(e);
     incoming.set(e.target, list);
   }
-  const distance = new Map([[root, 0]]),
-    toward = new Map<string, RelationshipEdge>(),
-    queue = [root];
-  for (let i = 0; i < queue.length; i++) {
-    const id = queue[i];
-    for (const edge of incoming.get(id) ?? []) {
-      if (distance.has(edge.source)) continue;
-      distance.set(edge.source, (distance.get(id) ?? 0) + 1);
-      toward.set(edge.source, edge);
-      queue.push(edge.source);
-    }
-  }
-  function path(id: string) {
-    const edges: RelationshipEdge[] = [];
-    let link = toward.get(id);
-    while (link) {
-      edges.push(link);
-      link = toward.get(link.target);
-    }
-    return edges;
-  }
+  const { distance, queue, path } = reversePaths(incoming, root);
   const symbols = definitionCatalog(graph.nodes).byId;
   const uses = new Map<string, SymbolReference[]>();
   for (const ref of graph.references ?? []) {
@@ -60,4 +40,29 @@ export function changeImpact(graph: ProjectGraph, root: string) {
       (u) => distance.has(u.sourceFileId) && u.reason !== "external-package",
     ),
   };
+}
+
+export function reversePaths(incoming: Map<string, RelationshipEdge[]>, root: string) {
+  const distance = new Map([[root, 0]]),
+    toward = new Map<string, RelationshipEdge>(),
+    queue = [root];
+  for (let i = 0; i < queue.length; i++) {
+    const id = queue[i];
+    for (const edge of incoming.get(id) ?? []) {
+      if (distance.has(edge.source)) continue;
+      distance.set(edge.source, (distance.get(id) ?? 0) + 1);
+      toward.set(edge.source, edge);
+      queue.push(edge.source);
+    }
+  }
+  function path(id: string) {
+    const edges: RelationshipEdge[] = [];
+    let link = toward.get(id);
+    while (link) {
+      edges.push(link);
+      link = toward.get(link.target);
+    }
+    return edges;
+  }
+  return { distance, queue, path };
 }

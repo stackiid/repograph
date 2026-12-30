@@ -123,3 +123,17 @@ The redacted JSON report is a separate projection with `version` 1 and `totals` 
 ## Local folder origin
 
 Graph schema 1.7.0 adds `local-folder`. The 1.6.0 reader preserves existing evidence. Earlier versions retain the existing migrations. Opening an exported project grants no directory access. Origin metadata, labels, timing, project ID and analysis time may vary across imports. Compare normalized graph semantics, not these fields. A handle traversal may report a pruned directory once instead of enumerating every skipped descendant.
+
+## Local review exchange
+
+Review JSON is a separate format. The reader accepts bounded known fields and displays plain text. Default exports contain counts, categories, evidence strength and decision states. Opting into paths can include a matching digest and local line locations. The digest is a compatibility check, not authentication. Never attach untrusted documents on the strength of a match alone. Prefer JSON for re-opening and Markdown or print for reading.
+
+Attach UTF-8 files up to 4 MiB each. Unified Git patches support ordinary old and new paths, hunk context and metadata. No patch is applied. Combined diffs require a separate two-way diff. LCOV supports SF, DA and end_of_record. Strip an explicit local prefix for absolute SF paths. Assign the producing revision and check it yourself. Same-length stale content can be indistinguishable.
+
+History version 1 example
+
+```json
+{"version":1,"commits":[{"order":1,"month":"2026-12","files":[{"path":"src/cart.ts","additions":3,"deletions":1}]}]}
+```
+
+From the root of a trusted checkout run `python -B /path/to/RepoGraph/tests/review_history.py > ../history.json`. The [optional helper](../tests/review_history.py) uses Git only outside the app. It summarizes up to 500 non-merge commits, omits binary rows, separates renames, and excludes identities and messages. Review relative paths before use. The reader accepts up to 5,000 commits numbered from one, 40,000 file records, unique paths per commit and integer counts from zero through ten million. Revisions over 30 paths are counted as bulk and omitted from association estimates. Co-change cannot identify an owner or prove causality.

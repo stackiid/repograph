@@ -49,3 +49,11 @@ Map-only uses the existing source-free snapshot projection. Opening Save estimat
 Run `python -B tests/browser/folder_benchmark.py` separately after a production build. The pairs, zip and shapes arguments select individual workloads. The unchanged gate is `npm run benchmark`. The new runs compare five fresh and incremental 800-file analyses and retain wall time separately. Search and selection record two warm-up interactions and 30 timed requests on a 2,500-file chain. Use nearest-rank p95. A browser JS heap estimate excludes some workers and graphics memory.
 
 Directory batches read at most 64 entries or 4 MiB plus the single-file exception. Handles are checked in groups of 24. Verification checks six pairs at a time. Exact-source cache state remains bounded to 16 million binary units (16 Mi units). A worker can keep 4 MiB of validated compressed and expanded ZIP members. Per-scene card indexing, bounded labels and revision-keyed adjacency keep repeated work local. Diagnostics shows inventory/read, parsing, relinking, construction, layout and interaction timings. Picker time and post-analysis verification are outside the analysis total.
+
+## Review budgets
+
+Two maps and their available text can coexist during review. Select a single declaration to narrow expensive traces. Automatic starting points scale down from 48 with index size. Findings are bounded per section and exports are bounded separately. Check limit notices before relying on an absence. Use smaller scope or source-free snapshots on constrained devices. The large ZIP admission limit is not a memory guarantee for a pair of maps.
+
+## Local reads in Defeat 3
+
+Within the existing 64-file and 4 MiB read window, up to four ordered groups of 16 can read concurrently. Each group validates its length. The final directory check and cancellation still apply. If a worker receives a ZIP Blob it cannot read, the tab can retry once using bytes up to 8 MiB within the configured limit. Larger archives use the existing bounded local reader with a main-thread warning. A worker that can read the archive reports normal analysis errors without this retry.

@@ -8,7 +8,7 @@ export default function home(link) {
   <section class="pitch">
    <span class="kicker">Codebase explorer</span>
    <h1>What depends <em>on this file?</em></h1>
-   <p>Turn a codebase into an interactive map. Trace an import, see what a change could affect and open the exact line behind a connection.</p>
+   <p>Turn a codebase into an interactive map. Trace an import to its source, compare two revisions and see which tests to read before changing a file.</p>
    ${cta("Reveal my code map", link("import"))}
    <small>${icon("Lock")}Local ZIP analysis stays in your browser.</small>
   </section>

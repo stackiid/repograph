@@ -4,7 +4,13 @@
 
 RepoGraph turns a repository into a searchable file graph in your browser. Before changing a module, you can see which files import it, follow a dependency cycle, check the evidence for each link and identify tests worth reviewing. Start with a local folder, a ZIP, a small public GitHub repository or an existing map.
 
-### Defeat 2 - work from a local folder
+### Defeat 3 - review a change
+
+In **Insights** open **Review changes**. Choose a base and a candidate. Inspect the two scopes, then compare. Follow a removed export back to its old consumers, check new cycles and look at the tests associated with a change. Use [the walkthrough](docs/WORKSPACE.md#review-changes) with Pulse Commerce before trying your own revisions.
+
+A patch can narrow the question. A second map supplies the comparison. An LCOV trace can show lines hit during a run. Only reading the test will tell you which outcome it checks. The checklist lasts until you leave Insights. [Review exchange](docs/EXPORT_FORMATS.md#local-review-exchange) covers sanitized handoff and optional location matching.
+
+### Work from a local folder
 
 On Import choose **Open folder**, **Open ZIP** or **Try demo**. Review the folder totals, exclusions and limits before reading text. A native directory stays connected in this tab only. With a file list, reselect the same directory after making edits. ZIP remains available without either browser API.
 

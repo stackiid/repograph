@@ -75,3 +75,7 @@ The import hook owns read permission, a generation counter and a single cancelab
 Worker protocol 1 accepts an additive local-folder input restricted to validated inventory data. The ordinary ZIP and folder paths converge on analyzeExtractedFiles. One parser session can survive an eligible edit. A canceled worker is terminated. A generation check and a second directory inventory guard commitment. The old graph remains usable after a failed update. A directory read is not an atomic filesystem snapshot. Paths added after the last verification require another refresh.
 
 A refresh retains the workspace ID. It carries forward existing rules and applies the restored view only to surviving targets. The current map retains the prior camera and offsets in a mounted canvas. New files occupy an extra shelf until Reset positions. Cluster boxes are dropped after a membership change to avoid stale geometry. A deliberate layout or filter change recomputes the map. Saved data uses the existing stores.
+
+## Local review pipeline
+
+The change-review feature owns both slots, attachments and session decisions. The comparison worker also serves the review request. Core review indexes each graph independently, compares declarations, evidence and strongly connected sets, then walks reverse paths in the appropriate revision. The optional policy is applied to temporary copies. Keeping revision indexes separate prevents paths across unrelated versions. Reports project a bounded subset into a separate schema. No new persisted graph field is required.

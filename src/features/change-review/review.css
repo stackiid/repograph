@@ -1,0 +1,233 @@
+.cr {
+  --tile: var(--bg-canvas);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.52;
+}
+.cr * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.cr-pair,
+.cr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  margin-block: 12px;
+}
+.cr-pair {
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.cr .cr-swap {
+  align-self: center;
+  justify-self: center;
+}
+.cr-slot,
+.cr-card,
+.cr-pulse,
+.cr-imported {
+  border: 1px solid var(--rule);
+  border-radius: 13px;
+  background: var(--tile);
+  padding: 16px;
+}
+.cr-slot {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cr small,
+.cr-field label,
+.cr-caption,
+.cr-count {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.cr code,
+.cr small,
+.cr strong {
+  display: block;
+}
+.cr code,
+.cr pre,
+.cr-caption,
+.cr-count {
+  font-family: var(--code);
+}
+.cr .cr-field,
+.cr .cr-grid label {
+  display: grid;
+  gap: 6px;
+}
+.cr .cr-check {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.cr .cr-picker {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  cursor: pointer;
+  border-radius: 9px;
+  border: 1px dashed var(--text-secondary);
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: auto;
+  padding: 9px;
+  text-align: center;
+}
+.cr-picker:focus-within {
+  outline: 2px solid var(--action);
+  outline-offset: 3px;
+}
+.cr-picker:hover {
+  color: var(--action);
+}
+.cr-picker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.cr-options,
+.cr-tabs {
+  display: flex;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 12px 0;
+}
+.cr-tabs {
+  gap: 6px;
+}
+.cr summary {
+  padding-block: 7px;
+}
+.cr .ins-actions {
+  margin-block: 10px;
+}
+.cr-results {
+  scroll-margin: 12px;
+}
+.cr-total {
+  padding: 12px 14px;
+  border-inline-start: 3px solid var(--action);
+  background: var(--tile);
+  font-weight: 600;
+}
+.cr-card,
+.cr-imported {
+  margin-top: 10px;
+}
+.cr-card[data-severity="Priority"] {
+  border-inline-start: 4px solid var(--action);
+}
+.cr-card strong {
+  font-size: 16px;
+  margin-block: 5px;
+}
+.cr-card ol {
+  padding-inline-start: 22px;
+}
+.cr-card li {
+  margin-bottom: 9px;
+}
+.cr-card code {
+  font-size: 13px;
+}
+.cr .cr-code,
+.cr pre {
+  background: var(--bg-canvas);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 10px;
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cr-peek:has(.cr-code) {
+  flex-basis: 100%;
+}
+.cr-code > div {
+  display: grid;
+  grid-template-columns: 4ch 1fr;
+  gap: 12px;
+  font: 13px/1.55 var(--code);
+}
+.cr-code span {
+  text-align: right;
+  color: var(--text-secondary);
+}
+.cr-code [data-hit="true"] {
+  background: color-mix(in srgb, var(--action) 13%, transparent);
+  box-shadow: inset 2px 0 var(--action);
+}
+.cr :is(input:not([type="checkbox"]), textarea, .ui-combo) {
+  max-width: 100%;
+  width: 100%;
+}
+.cr button[data-button] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.cr [role="alert"] {
+  padding: 12px;
+  border-inline-start: 3px solid var(--action);
+}
+.cr-paper {
+  display: none;
+}
+@media (max-width: 780px) {
+  .cr .cr-grid,
+  .cr-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cr .cr-swap svg {
+    transform: rotate(90deg);
+  }
+  .cr .cr-card,
+  .cr .cr-slot {
+    padding: 12px;
+  }
+  .cr .cr-tabs button {
+    flex: 1 1 95px;
+  }
+}
+@media print {
+  body:has(> .cr-paper) > *:not(.cr-paper) {
+    display: none !important;
+  }
+  html:has(.cr-paper),
+  body:has(.cr-paper) {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    background: white !important;
+  }
+  body > .cr-paper {
+    display: block !important;
+    color: black !important;
+    background: white !important;
+    position: static !important;
+    height: auto !important;
+    font: 11pt/1.5 sans-serif;
+  }
+  .cr-paper pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+    overflow: visible;
+    max-height: none;
+  }
+}

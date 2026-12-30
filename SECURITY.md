@@ -44,3 +44,7 @@ For a sensitive ZIP, use the extracted private entry on a disconnected machine w
 ## Folder review
 
 Select a trusted root. RepoGraph does not execute files, import project dependencies, follow known symbolic links or write to your project. Platform APIs can conceal filesystem details. Review scope, keep sensitive folders excluded, and do not rely on a file name or timestamp as proof of identity. On a stale warning, confirm access before retrying. Close and forget the session before changing reviewers. Remove saved data and downloads separately.
+
+## Review boundary
+
+Treat patches, history, coverage and reports as untrusted input. Choose only local files you are allowed to read. No Git hook, patch command or test is invoked by the application. A compatible revision key does not certify the sender. Keep path-bearing reports private and validate observations against your own copy. Missing source, unsupported records and stale inputs limit what a review can establish.

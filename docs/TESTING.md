@@ -115,3 +115,15 @@ Run `python -B tests/trust/score.py ../metrics.json held` to score only the pinn
 Run `npm run ci` for the cumulative gates including phasedefeat2.py. The script uses synthetic files, a real directory file list and controlled handles for denial, delays, time collisions and polling. The native OS permission sheet remains a manual check. Try both distributions from disk and a secure static origin. Check keyboard navigation, small and large widths, high contrast and motion preferences. Try disconnecting after load, rapid edits while reading, hiding, pausing, and reopening a saved map without its handle.
 
 For the seeded oracle run `npx --no-install vitest run src/test/trust/revisions.test.ts`. For production timing use the [performance guide](PERFORMANCE.md). Preserve raw results. The browser interaction targets are p95 below 200 ms for selection and below 300 ms for search, with cancel acknowledged within a second. The 800-file target is a median analysis saving of at least 30 percent.
+
+## Defeat 3 review gates
+
+Run `npm test -- src/test/trust/review.test.ts` and `python -B tests/browser/phasedefeat3.py` after building both variants with the browser environment above. The latter tests offline inputs, redaction through PDF extraction, keyboard, focus, accessibility and local matching. The release suite requires four scans.
+
+```sh
+python -B tests/trust/review_cases.py > ../queries.json
+node_modules/.bin/esbuild tests/trust/review_measure.ts --bundle --platform=node --outfile=../measure.cjs
+node ../measure.cjs held < ../queries.json > ../held.json
+```
+
+Compare the full expected and observed tuples, including file, line, column, declaration file and name. Repeat with reserve after freezing any fix. Synthetic variations are not an independent field study.
