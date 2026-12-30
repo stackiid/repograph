@@ -1,3 +1,4 @@
+import { Neighborhood } from "./Neighborhood";
 import { EvidencePanel } from "../trust/EvidencePanel";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
@@ -54,6 +55,7 @@ export function ExploreDialog({
           aria-label={x.panel}
         >
           {x.panel === "Navigation" && <NavigationPanel {...x} />}
+          {x.panel === "Neighborhood" && x.graph && <Neighborhood x={x} />}
           {x.panel === "Groups" && <GroupsPanel files={files} explorer={x} />}
           {x.panel === "Evidence" && x.graph && (
             <EvidencePanel

@@ -1,3 +1,4 @@
+import { MemberCache } from "../../archive/memberCache";
 import {
   parseWithRecovery,
   type ParserAdapter,
@@ -69,6 +70,7 @@ function rejection(previous: CacheState | undefined, env: string, signal?: Abort
   return "";
 }
 export class ParserSession {
+  readonly archive = new MemberCache();
   stats: ReuseStats = { parsed: 0, reused: 0, reason: "No parser cache" };
   private committed?: CacheState;
   private next?: CacheState;

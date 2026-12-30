@@ -25,6 +25,8 @@ export function ExplorationBar({
   const { nav, travel, show, selected, filter: f, view } = x;
   const parts = selected?.split("/") ?? [];
   const active = [
+    x.scope.confidence !== "all" && x.scope.confidence,
+    x.scope.role !== "all" && x.scope.role,
     f.searchQuery,
     ...f.selectedDirectories,
     ...f.selectedExtensions,
@@ -66,6 +68,7 @@ export function ExplorationBar({
         <Button onClick={() => show("Groups")}>
           Groups{view.groups.size ? " (" + view.groups.size + ")" : ""}
         </Button>
+        <Button onClick={() => show("Neighborhood")}>Neighborhood</Button>
         <Button onClick={() => show("Appearance")}>View</Button>
         <Button onClick={() => show("Legend")}>Legend</Button>
         <Button aria-label="Shortcut help" onClick={() => show("Shortcuts")}>

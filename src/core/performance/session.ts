@@ -1,6 +1,6 @@
 import type { AnalysisTimings } from "../contracts/analysis";
 export const stageNames = {
-  extractionMs: "ZIP extraction",
+  extractionMs: "Inventory and file reading",
   parsingMs: "File parsing",
   resolutionMs: "Resolution and index",
   constructionMs: "Graph construction",

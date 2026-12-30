@@ -1,5 +1,5 @@
 import type { ZipMember } from "./zipDirectory";
-import { readZipMember } from "./readZipMember";
+import { readZipMember as inflate } from "./readZipMember";
 import { isBinaryExtension, getExtension, matchesIgnoredDirectory } from "./pathUtils";
 import type { AnalysisOptions } from "../contracts/types";
 
@@ -10,6 +10,7 @@ export function memberWindow(
   members: ZipMember[],
   options: AnalysisOptions,
   signal?: AbortSignal,
+  readZipMember: typeof inflate = inflate,
 ) {
   type Result = { data: Uint8Array } | { error: unknown };
   const pending = new Map<number, Promise<Result>>();

@@ -276,7 +276,13 @@ const graphShape = fields<ProjectGraph>({
   schemaVersion: oneOf(REPOGRAPH_SCHEMA_VERSION),
   id,
   name: text,
-  sourceKind: oneOf("zip-upload", "github-archive", "demo-fixture", "snapshot-import"),
+  sourceKind: oneOf(
+    "local-folder",
+    "zip-upload",
+    "github-archive",
+    "demo-fixture",
+    "snapshot-import",
+  ),
   isDemo: flag,
   sourceOriginLabel: text,
   analyzedAt: timestamp,
@@ -304,7 +310,12 @@ function invalid(detail: string): never {
 }
 
 export function validateGraph(value: unknown): ProjectGraph {
-  const earlier = record(value) && value.schemaVersion !== REPOGRAPH_SCHEMA_VERSION;
+  const old = record(value) && value.schemaVersion !== REPOGRAPH_SCHEMA_VERSION;
+  if (old && record(value) && value.sourceKind === "local-folder")
+    invalid("Unexpected legacy folder origin.");
+  const earlier = old && record(value) && value.schemaVersion !== "1.6.0";
+  if (record(value) && value.schemaVersion === "1.6.0")
+    value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION };
   if (record(value) && value.schemaVersion === "1.5.0")
     value = { ...value, schemaVersion: REPOGRAPH_SCHEMA_VERSION };
   if (record(value) && value.schemaVersion === "1.4.0") {
@@ -527,7 +538,8 @@ export function validateWorkspace(v: unknown): SavedWorkspaceRecord {
       v.schemaVersion === "1.2.0" ||
       v.schemaVersion === "1.3.0" ||
       v.schemaVersion === "1.4.0" ||
-      v.schemaVersion === "1.5.0") &&
+      v.schemaVersion === "1.5.0" ||
+      v.schemaVersion === "1.6.0") &&
     v.graph.schemaVersion === v.schemaVersion
   )
     v = { ...v, schemaVersion: REPOGRAPH_SCHEMA_VERSION, graph: validateGraph(v.graph) };

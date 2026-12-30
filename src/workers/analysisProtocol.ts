@@ -1,3 +1,6 @@
+import type { ArchiveExtractionOutput } from "../core/archive/zipReader";
+import { sourceCeiling } from "../core/archive/inventory";
+import { normalizeRepoPath } from "../core/archive/pathUtils";
 import type { ReuseStats } from "../core/analysis/incremental/parserSession";
 import {
   count,
@@ -24,7 +27,100 @@ export interface ArchiveMetadata {
   sourceOriginLabel: string;
   isDemo?: boolean;
 }
-export type ArchiveData = Blob | ArrayBuffer | Uint8Array;
+export type FolderData = { inventory: ArchiveExtractionOutput; readingMs: number };
+export type ArchiveData = Blob | ArrayBuffer | Uint8Array | FolderData;
+export function folderData(data: ArchiveData): data is FolderData {
+  return "inventory" in data;
+}
+function validFolder(data: unknown, options: AnalysisSettings): data is FolderData {
+  if (
+    !record(data) ||
+    !number(data.readingMs) ||
+    !record(data.inventory) ||
+    Object.keys(data).some((k) => k !== "inventory" && k !== "readingMs")
+  )
+    return false;
+  const { files, excludedEntries, diagnostics, totalDiscoveredEntries, strippedRootFolder } =
+    data.inventory;
+  if (
+    data.readingMs < 0 ||
+    Object.keys(data.inventory).some(
+      (k) =>
+        ![
+          "files",
+          "excludedEntries",
+          "diagnostics",
+          "totalDiscoveredEntries",
+          "strippedRootFolder",
+        ].includes(k),
+    ) ||
+    strippedRootFolder !== null ||
+    !count(totalDiscoveredEntries) ||
+    totalDiscoveredEntries > 20000 ||
+    !Array.isArray(files) ||
+    !files.length ||
+    files.length > Math.min(10000, options.maxFileCount) ||
+    !Array.isArray(excludedEntries) ||
+    excludedEntries.length > 20000 ||
+    !Array.isArray(diagnostics) ||
+    diagnostics.length > 1
+  )
+    return false;
+  let remaining = sourceCeiling(options);
+  const names = new Set<string>();
+  for (const item of files) {
+    if (
+      !record(item) ||
+      Object.keys(item).some(
+        (k) => !["content", "sizeBytes", "path", "skippedContentReason"].includes(k),
+      ) ||
+      !text(item.path) ||
+      !normalizeRepoPath(item.path).safe ||
+      item.path.split("/").includes(".git") ||
+      !count(item.sizeBytes) ||
+      !item.path ||
+      normalizeRepoPath(item.path).normalized !== item.path ||
+      names.has(item.path)
+    )
+      return false;
+    names.add(item.path);
+    if (item.content === null) {
+      if (
+        item.skippedContentReason !== "file-too-large" ||
+        item.sizeBytes <= Math.min(options.maxSingleFileBytes, 8388608)
+      )
+        return false;
+    } else if (
+      !text(item.content) ||
+      item.content.length > item.sizeBytes ||
+      item.sizeBytes > Math.min(options.maxSingleFileBytes, 8388608) ||
+      (remaining -= item.sizeBytes) < 0
+    )
+      return false;
+  }
+  return (
+    totalDiscoveredEntries ===
+      files.length + excludedEntries.filter((e) => e?.reason !== "file-too-large").length &&
+    excludedEntries.every(
+      (e) =>
+        record(e) &&
+        text(e.path) &&
+        normalizeRepoPath(e.path).safe &&
+        ["file-too-large", "ignored-directory", "file-limit-reached", "binary-file"].includes(
+          String(e.reason),
+        ) &&
+        text(e.detail),
+    ) &&
+    diagnostics.every(
+      (d) =>
+        record(d) &&
+        d.id === "partial-folder" &&
+        d.stage === "archive" &&
+        d.severity === "warning" &&
+        text(d.message),
+    )
+  );
+}
 export interface AnalysisRequest {
   version: 1;
   incremental?: boolean;
@@ -47,7 +143,13 @@ export type AnalysisReply =
 const validStats = fields<ReuseStats>({ reused: count, parsed: count, reason: text });
 const metadata = fields<ArchiveMetadata>({
   name: text,
-  sourceKind: oneOf("zip-upload", "github-archive", "snapshot-import", "demo-fixture"),
+  sourceKind: oneOf(
+    "local-folder",
+    "zip-upload",
+    "github-archive",
+    "snapshot-import",
+    "demo-fixture",
+  ),
   sourceOriginLabel: text,
   isDemo: optional(flag),
 });
@@ -68,12 +170,14 @@ export function isAnalysisRequest(v: unknown): v is AnalysisRequest {
   return (
     record(v) &&
     v.version === 1 &&
-    (v.archive instanceof Blob ||
-      v.archive instanceof Uint8Array ||
-      v.archive instanceof ArrayBuffer) &&
     optional(flag)(v.incremental) &&
     metadata(v.meta) &&
-    validSettings(v.options)
+    validSettings(v.options) &&
+    (v.meta.sourceKind === "local-folder"
+      ? validFolder(v.archive, v.options)
+      : v.archive instanceof Blob ||
+        v.archive instanceof Uint8Array ||
+        v.archive instanceof ArrayBuffer)
   );
 }
 export function readReply(v: unknown): AnalysisReply {

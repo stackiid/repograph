@@ -1,4 +1,4 @@
-import { sourceCeiling } from "./zipScope";
+import { classify, sourceCeiling } from "./inventory";
 import { archiveFailure, inspectZip } from "./zipDirectory";
 import { memberWindow } from "./memberWindow";
 import type {
@@ -11,7 +11,6 @@ import {
   detectCommonRootPrefix,
   getExtension,
   hasBinaryNullBytes,
-  isBinaryExtension,
   matchesIgnoredDirectory,
 } from "./pathUtils";
 
@@ -35,6 +34,7 @@ export async function extractZipArchive(
   options: AnalysisOptions,
   onProgress?: (event: AnalysisProgressEvent) => void,
   signal?: AbortSignal,
+  cache?: import("./memberCache").MemberCache,
 ): Promise<ArchiveExtractionOutput> {
   if (signal?.aborted) {
     throw new DOMException("Analysis cancelled by user.", "AbortError");
@@ -45,7 +45,12 @@ export async function extractZipArchive(
     message: "Reading archive central directory locally...",
   });
 
-  const rawArchiveBytes = input instanceof ArrayBuffer ? new Uint8Array(input) : input;
+  const rawArchiveBytes =
+    input instanceof ArrayBuffer
+      ? new Uint8Array(input)
+      : cache && input instanceof Blob && input.size <= 8 * 1024 ** 2
+        ? new Uint8Array(await input.arrayBuffer())
+        : input;
   const members = await inspectZip(rawArchiveBytes, options, signal);
   let remaining = sourceCeiling(options);
   const fileLimit = Math.min(10000, options.maxFileCount);
@@ -66,7 +71,13 @@ export async function extractZipArchive(
   const totalDiscoveredEntries = members.filter((member) => !member.directory).length;
   const commonPrefix = detectCommonRootPrefix(validRawEntries.map((item) => item.path));
   const files: ExtractedRawFile[] = [];
-  const read = memberWindow(rawArchiveBytes, validRawEntries, options, signal);
+  const read = memberWindow(
+    rawArchiveBytes,
+    validRawEntries,
+    options,
+    signal,
+    cache?.begin(rawArchiveBytes),
+  );
   const decoder = new TextDecoder("utf-8", { fatal: false });
   let processedIndex = 0;
 
@@ -90,8 +101,9 @@ export async function extractZipArchive(
 
     if (!relativePath) continue;
 
+    const kind = classify(item, options, files.length, remaining);
     const matchedIgnore = matchesIgnoredDirectory(item.path, options.ignoredDirectories);
-    if (matchedIgnore) {
+    if (kind === "ignored-directory") {
       excludedEntries.push({
         path: relativePath,
         reason: "ignored-directory",
@@ -110,7 +122,7 @@ export async function extractZipArchive(
     }
 
     const ext = getExtension(relativePath);
-    if (isBinaryExtension(ext)) {
+    if (kind === "binary-file") {
       excludedEntries.push({
         path: relativePath,
         reason: "binary-file",
@@ -119,7 +131,7 @@ export async function extractZipArchive(
       continue;
     }
 
-    if (item.size > Math.min(options.maxSingleFileBytes, 8 * 1024 * 1024)) {
+    if (kind === "file-too-large") {
       excludedEntries.push({
         path: relativePath,
         reason: "file-too-large",
@@ -136,7 +148,7 @@ export async function extractZipArchive(
       continue;
     }
 
-    if (item.size > remaining) {
+    if (kind === "file-limit-reached") {
       excludedEntries.push({
         path: relativePath,
         reason: "file-limit-reached",

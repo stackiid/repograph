@@ -48,7 +48,13 @@ export async function analyzeZipProject(
 
   const t0 = performance.now();
   const { scanExclusions: _localPaths, ...archiveOptions } = mergedOptions;
-  const extracted = await extractZipArchive(archive, archiveOptions, onProgress, signal);
+  const extracted = await extractZipArchive(
+    archive,
+    archiveOptions,
+    onProgress,
+    signal,
+    parserSession?.archive,
+  );
   if (!extracted.files.length)
     throw new OperationError(
       "inventory",

@@ -14,7 +14,7 @@ async function zip(value: unknown, fields: object = {}, extra = "") {
     JSON.stringify({
       format: "RepoGraph",
       version: 1,
-      schemaVersion: "1.6.0",
+      schemaVersion: "1.7.0",
       mode: "analysis",
       sourceCount: 0,
       ...fields,
@@ -41,7 +41,7 @@ it("opens analysis and explicit source archives through import and comparison", 
 });
 it("honors legacy migration and refuses unrecognized or inconsistent schema versions", async () => {
   const old = await zip(legacy, { schemaVersion: "1.0.0", mode: "source", sourceCount: 2 });
-  expect((await openBundle(old)).graph.schemaVersion).toBe("1.6.0");
+  expect((await openBundle(old)).graph.schemaVersion).toBe("1.7.0");
   for (const patch of [
     { version: 99 },
     { schemaVersion: "2.0.0" },

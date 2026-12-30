@@ -13,7 +13,7 @@ import type {
   AnalysisOptions,
 } from "./analysis";
 
-export const REPOGRAPH_SCHEMA_VERSION = "1.6.0" as const;
+export const REPOGRAPH_SCHEMA_VERSION = "1.7.0" as const;
 
 export const REPOGRAPH_GITHUB_REPO_URL = "https://github.com/stackiid/repograph";
 
@@ -23,7 +23,7 @@ export interface ProjectGraph {
   schemaVersion: typeof REPOGRAPH_SCHEMA_VERSION;
   id: string;
   name: string;
-  sourceKind: "zip-upload" | "github-archive" | "demo-fixture" | "snapshot-import";
+  sourceKind: "local-folder" | "zip-upload" | "github-archive" | "demo-fixture" | "snapshot-import";
   isDemo: boolean;
   sourceOriginLabel: string;
   analyzedAt: string;

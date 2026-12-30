@@ -8,6 +8,7 @@ import type { GitHubFetchFailureInfo } from "@/core/archive/githubFetcher";
 import type { MotionPreference } from "@/shared/hooks/useMotion";
 import type { GuideStep } from "../onboarding/guideSteps";
 export interface LandingScreenProps {
+  folder?: import("./folder/useFolders").FolderFlow;
   options: AnalysisOptions;
   resume?: () => void;
   cold: boolean;

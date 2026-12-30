@@ -1,3 +1,4 @@
+import { indexedFiles } from "@/core/graph/indexedFiles";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Input } from "@/shared/ui/controls/Input";
 import { Notification } from "@/shared/ui/feedback/Notification";
@@ -46,14 +47,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   const filteredFiles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q
-      ? nodes.filter(
-          (n) =>
-            n.path.toLowerCase().includes(q) ||
-            n.symbols.some((s) => s.name.toLowerCase().includes(q)),
-        )
-      : nodes;
-    return list.slice(0, 25);
+    return indexedFiles(nodes, q);
   }, [nodes, query]);
 
   if (!open) return null;

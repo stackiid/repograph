@@ -1,7 +1,7 @@
 import { displayGraph } from "../core/security/sessionSource";
 import { timings } from "../core/performance/session";
 import { ParserSession } from "../core/analysis/incremental/parserSession";
-import { analyzeZipProject } from "../core/analysis/analyzeProject";
+import { runAnalysis } from "./runAnalysis";
 import { isAnalysisRequest, type AnalysisReply } from "./analysisProtocol";
 import { OperationError } from "../core/diagnostics/operationError";
 
@@ -17,8 +17,9 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
       );
     const { archive, meta, options } = event.data;
     if (!event.data.incremental) active = undefined;
-    if (meta.sourceKind === "zip-upload") active ??= new ParserSession();
-    const graph = await analyzeZipProject(
+    if (meta.sourceKind === "zip-upload" || meta.sourceKind === "local-folder")
+      active ??= new ParserSession();
+    const graph = await runAnalysis(
       archive,
       meta,
       options,

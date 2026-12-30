@@ -11,6 +11,7 @@ import { legend, projectSummary, stamp, stat, wordmark } from "./annotations";
 import type { Size } from "./resolution";
 
 const sources = {
+  "local-folder": "Local folder",
   "zip-upload": "Local ZIP",
   "github-archive": "GitHub archive",
   "snapshot-import": "Snapshot",

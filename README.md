@@ -2,9 +2,15 @@
 
 **Trace a dependency from the architecture map to the line that created it.**
 
-RepoGraph turns a repository into a searchable file graph in your browser. Before changing a module, you can see which files import it, follow a dependency cycle, check the evidence for each link and identify tests worth reviewing. Start with a ZIP, a small public GitHub repository or an existing map.
+RepoGraph turns a repository into a searchable file graph in your browser. Before changing a module, you can see which files import it, follow a dependency cycle, check the evidence for each link and identify tests worth reviewing. Start with a local folder, a ZIP, a small public GitHub repository or an existing map.
 
-### Defeat 1 - private review
+### Defeat 2 - work from a local folder
+
+On Import choose **Open folder**, **Open ZIP** or **Try demo**. Review the folder totals, exclusions and limits before reading text. A native directory stays connected in this tab only. With a file list, reselect the same directory after making edits. ZIP remains available without either browser API.
+
+Select a file with Jump, choose Neighborhood and inspect its imports. Edit the original outside RepoGraph, then **Refresh folder**. Inspect **Changes** for additions, removals from scope and likely moves. A stale warning means the last successful map is still displayed. Review the [workflow](docs/WORKSPACE.md) and [privacy limits](docs/PRIVACY_AND_STORAGE.md) before using live data.
+
+### Private review
 
 Extract the Private package and open `RepoGraph-Private/index.html` directly in Chromium. No server or installation is needed. The Standard package retains the public pages and optional GitHub import. Build them separately using `npm run build:private` and `npm run build`.
 
@@ -116,7 +122,7 @@ flowchart LR
     Stored["Saved project or snapshot"] --> Validate["Validate stored graph"] --> Open
 ```
 
-The guide follows the active import method. Returning users with a local project can open Saved directly at `/import/#saved`. After a successful import or reopen, a five-second introduction precedes the animated map. It is separate from analysis progress.
+The guide follows the active import method. Returning users with a local project can open Saved directly at `/import/#saved`. The map opens as soon as analysis finishes. Replay is optional.
 
 Check the retained and excluded counts after each import. A listed file can have metadata without a readable source body. If a graph looks incomplete, inspect **Diagnostics** before increasing resource limits.
 
@@ -216,7 +222,7 @@ flowchart LR
 - **CSV** exposes relationship data. **Markdown** provides an architecture report. Review their paths, symbols and notes before sharing.
 - **JSON** and **.repograph** support reopening. Source is excluded by default. Enabling source applies to a single snapshot request. Files are unencrypted.
 
-See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.6.0, bundle version 1, historical migrations and per-format limits.
+See the [format reference](docs/EXPORT_FORMATS.md) for graph schema 1.7.0, bundle version 1, historical migrations and per-format limits.
 
 ## Architecture
 

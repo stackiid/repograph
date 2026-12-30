@@ -1,3 +1,4 @@
+import { adjacency } from "./indexedFiles";
 import type { RelationshipEdge, RelationshipKind } from "../contracts/types";
 
 export type PathDirectionMode = "directed" | "reverse" | "undirected";
@@ -30,28 +31,10 @@ export function findShortestDependencyPath(
     return { found: true, nodeIds: [startId], edgeIds: [], steps: [] };
   }
 
-  const adj = new Map<
-    string,
-    Array<{ next: string; edgeId: string; direction: "forward" | "reverse" }>
-  >();
-  const addLink = (u: string, v: string, edgeId: string, direction: "forward" | "reverse") => {
-    const list = adj.get(u) ?? [];
-    list.push({ next: v, edgeId, direction });
-    adj.set(u, list);
-  };
-
-  for (const edge of edges) {
-    if (kinds && !edge.kinds.some((k) => kinds.includes(k))) continue;
-    if (mode === "directed" || mode === "undirected") {
-      addLink(edge.source, edge.target, edge.id, "forward");
-    }
-    if (mode === "reverse") {
-      addLink(edge.target, edge.source, edge.id, "reverse");
-    } else if (mode === "undirected") {
-      addLink(edge.target, edge.source, edge.id, "reverse");
-    }
-  }
-
+  const adj = adjacency(
+    kinds ? edges.filter((e) => e.kinds.some((k) => kinds.includes(k))) : edges,
+    mode,
+  );
   const visited = new Set<string>([startId]);
   const prev = new Map<
     string,
@@ -113,22 +96,16 @@ export function computeNeighborhood(
   direction: "both" | "outgoing" | "incoming" = "both",
 ): { nodeIds: Set<string>; edgeIds: Set<string>; depthByNode: Map<string, number> } {
   const depthByNode = new Map<string, number>([[centerNodeId, 0]]);
-  const adj = new Map<string, string[]>();
-  function add(from: string, to: string) {
-    const list = adj.get(from) ?? [];
-    list.push(to);
-    adj.set(from, list);
-  }
-  for (const e of edges) {
-    if (direction !== "incoming") add(e.source, e.target);
-    if (direction !== "outgoing") add(e.target, e.source);
-  }
+  const adj = adjacency(
+    edges,
+    direction === "incoming" ? "reverse" : direction === "outgoing" ? "directed" : "undirected",
+  );
   const queue = [centerNodeId];
   for (let i = 0; i < queue.length; i++) {
     const id = queue[i],
       depth = depthByNode.get(id)!;
     if (depth >= maxDepth) continue;
-    for (const next of adj.get(id) ?? []) {
+    for (const { next } of adj.get(id) ?? []) {
       if (depthByNode.has(next)) continue;
       depthByNode.set(next, depth + 1);
       queue.push(next);

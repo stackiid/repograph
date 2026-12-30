@@ -86,8 +86,17 @@ For example, `tech:pandas evidence:usage` selects files with a known pandas API 
 
 ### Shared control counts
 
-The [component inventory](../tests/ui/controls.mjs) checks 293 standard buttons, 25 icon buttons and one drawer. The 54 input consumers include 16 Input uses, 14 SearchField uses, six NumberField uses, 18 Checkbox uses and a FileInput with one shared use counted once. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+The [component inventory](../tests/ui/controls.mjs) checks 317 standard buttons, 25 icon buttons and one drawer. The 57 input consumers include 17 Input uses, 14 SearchField uses, six NumberField uses, 20 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 37 selectors, 85 choices, six text areas and 29 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
 
 ## Reviewing a link on a phone
 
 Select a line or a relationship in Table. Use Why this link? above the surface to open Evidence or choose Inspect and expand Why this link? there. Source-free imports show a reason in place of the line button. Value links only filters the working graph. Return to Evidence to restore all roles. Settings in the bottom dock includes Session privacy.
+
+## Work from an editor
+
+Select **Open folder** on Import. Review the eligible source bytes, metadata and exclusions before analysis. Use **Select folder files** if the browser refuses access. A browser without directory selection can still open a ZIP.
+
+1. In **Groups**, inspect folders or packages and expand the boundaries you need. Jump to a file or symbol to reveal a hidden match. **Neighborhood** starts from the file containing the selected symbol. Choose Uses, Used by or Both, one to three hops, confidence and role. Mixed statements match either role. Lazy imports count as values. Project metrics keep full scope.
+2. After editing locally, use **Refresh folder** or **Reselect folder**. If the browser supplies an active handle, enable **Follow changes while open** to check in the foreground. Pause before reviewing a sensitive change. Hiding the page stops following. Resume explicitly after returning.
+3. Choose **Changes** to review file names, unique move suggestions, parser reuse and exclusions. The comparison keeps at most one previous map of up to 24 MiB in file sizes and 25,000 links. Above this limit only change details remain. Reimport the original to obtain unavailable source. A snapshot cannot reconnect to a directory.
+4. In Jump use `/refresh`, `/changes`, `/evidence`, `/tests` or `/previous`. The first two require an active folder. Previous requires history. Review candidates, not a guarantee that a test runs. Save changes deliberately if they should survive session close.

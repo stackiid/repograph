@@ -23,7 +23,7 @@ def get_export(p,label):
     return data
 
 def check(g):
-    assert g["schemaVersion"]=="1.6.0" and g["technologyVersion"]==3
+    assert g["schemaVersion"]=="1.7.0" and g["technologyVersion"]==3
     assert not g["sourceContents"]
     files={n["path"]:n for n in g["nodes"]}
     assert len(files)==184,len(files)
@@ -93,7 +93,7 @@ def run():
             button(p,"Open").first.click()
             ready(p)
             migrated=json.loads(get_export(p,"Download JSON"))
-            assert migrated["schemaVersion"]=="1.6.0" and len(migrated["nodes"])==43 and "technologyVersion" not in migrated
+            assert migrated["schemaVersion"]=="1.7.0" and len(migrated["nodes"])==43 and "technologyVersion" not in migrated
             assert all("technologies" not in n for n in migrated["nodes"])
             print("PASS real Major-3 saved workspace migration",flush=True)
         assert not errors,errors

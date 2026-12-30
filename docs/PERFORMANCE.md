@@ -22,7 +22,7 @@ Python syntax recognition shares the existing tree traversal. The package index 
 
 1. Check stage progress. Public download time and parsing time measure different work. Import a local ZIP to isolate file analysis.
 2. Compare retained, excluded and metadata-only counts. Inspect Health for parser warnings and unresolved names. A smaller graph after a limit change may represent less coverage.
-3. Switch from the overview to one neighborhood. Test Fit, center, selection, drag when unlocked and table pagination. Record any control that blocks input separately from the five-second opening sequence.
+3. Switch from the overview to one neighborhood. Test Fit, center, selection, drag when unlocked and table pagination. Record any control that blocks input separately from optional replay.
 4. Compare a fresh import with Update ZIP. Unchanged parser records can be reused, but graph-wide resolution or configuration changes can invalidate work.
 5. For export pressure choose a smaller selection or raster size. Pixel count grows with both image dimensions. A small compressed download can still require substantial memory to prepare.
 
@@ -43,3 +43,9 @@ The following JSON files are historical observations, each tied to a different e
 ## Cost of a private review
 
 Map-only uses the existing source-free snapshot projection. Opening Save estimates serialized sizes and can allocate temporary strings. Restoring a masked original for an explicitly authorized copy can require another bounded local read. A private page includes its workers and fonts, so extract once and keep local backups of large workspaces. Run `npm run benchmark` alone after browser checks. See the external evidence package for host-specific medians, distinct from the deliberate presentation countdown.
+
+## Defeat 2 measurements
+
+Run `python -B tests/browser/folder_benchmark.py` separately after a production build. The pairs, zip and shapes arguments select individual workloads. The unchanged gate is `npm run benchmark`. The new runs compare five fresh and incremental 800-file analyses and retain wall time separately. Search and selection record two warm-up interactions and 30 timed requests on a 2,500-file chain. Use nearest-rank p95. A browser JS heap estimate excludes some workers and graphics memory.
+
+Directory batches read at most 64 entries or 4 MiB plus the single-file exception. Handles are checked in groups of 24. Verification checks six pairs at a time. Exact-source cache state remains bounded to 16 million binary units (16 Mi units). A worker can keep 4 MiB of validated compressed and expanded ZIP members. Per-scene card indexing, bounded labels and revision-keyed adjacency keep repeated work local. Diagnostics shows inventory/read, parsing, relinking, construction, layout and interaction timings. Picker time and post-analysis verification are outside the analysis total.

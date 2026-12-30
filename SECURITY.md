@@ -40,3 +40,7 @@ For an incident, preserve a minimal private reproduction, stop sharing affected 
 ## Defeat 1 boundary
 
 For a sensitive ZIP, use the extracted private entry on a disconnected machine with a fresh profile. Check the browser Network log and restrict extensions. Explicit source saves or exports can retain original material that is masked in the preview. A redacted report limits fields to counters and optional alias pairs. Inspect the preview for identifying structure. Do not submit sensitive material with a bug report.
+
+## Folder review
+
+Select a trusted root. RepoGraph does not execute files, import project dependencies, follow known symbolic links or write to your project. Platform APIs can conceal filesystem details. Review scope, keep sensitive folders excluded, and do not rely on a file name or timestamp as proof of identity. On a stale warning, confirm access before retrying. Close and forget the session before changing reviewers. Remove saved data and downloads separately.

@@ -12,7 +12,7 @@ from phase01 import ROOT
 
 def graph_contract(graph):
     import jsonschema
-    schema = json.loads((ROOT / "docs/contracts/graph-1.6.0.schema.json").read_text())
+    schema = json.loads((ROOT / "docs/contracts/graph-1.7.0.schema.json").read_text())
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.validate(graph, schema)
 

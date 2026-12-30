@@ -22,9 +22,16 @@ export async function readZipMember(
     let written = 0;
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     try {
-      const stream = (input instanceof Blob ? input : new Blob([new Uint8Array(input)]))
-        .stream()
-        .pipeThrough(new DecompressionStream("deflate-raw"));
+      const stream = (
+        input instanceof Blob
+          ? input.stream()
+          : new ReadableStream<Uint8Array<ArrayBuffer>>({
+              start(c) {
+                c.enqueue(new Uint8Array(input));
+                c.close();
+              },
+            })
+      ).pipeThrough(new DecompressionStream("deflate-raw"));
       reader = stream.getReader();
       while (true) {
         checkCancellation(signal);

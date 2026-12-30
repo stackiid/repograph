@@ -1,8 +1,8 @@
 import { isBinaryExtension, getExtension, matchesIgnoredDirectory } from "./pathUtils";
 import type { AnalysisOptions } from "../contracts/types";
 import type { ZipMember } from "./zipDirectory";
-export const sourceCeiling = (o: AnalysisOptions) =>
-  Math.min(256 * 1024 ** 2, o.maxDecompressedBytes);
+import { sourceCeiling } from "./inventory";
+export { sourceCeiling };
 export function zipScope(members: ZipMember[], options: AnalysisOptions) {
   let sources = 0,
     metadata = 0,

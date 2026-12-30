@@ -10,10 +10,12 @@ import { compareInBrowser } from "@/workers/compareInBrowser";
 import { describeFailure } from "@/core/diagnostics/operationError";
 import { Records } from "./common";
 interface Projects {
+  previous?: ProjectGraph;
   graph: ProjectGraph;
   saved: SavedWorkspaceRecord[];
 }
 function Snapshot({
+  previous,
   graph,
   saved,
   label,
@@ -30,9 +32,16 @@ function Snapshot({
           onValueChange={(choiceValue) => {
             const v = choiceValue;
             pick(v);
-            update(v === "active" ? graph : saved.find((r) => "saved:" + r.id === v)?.graph);
+            update(
+              v === "previous"
+                ? previous
+                : v === "active"
+                  ? graph
+                  : saved.find((r) => "saved:" + r.id === v)?.graph,
+            );
           }}
         >
+          {previous && <Choice value="previous">Previous revision</Choice>}
           <Choice value="active">Current · {graph.name}</Choice>
           <Choice value="json">Open JSON or .repograph</Choice>
           {saved.map((r) => (
@@ -67,8 +76,8 @@ function DifferenceList({ name, rows }: { name: string; rows: string[] }) {
 }
 export function ComparePanel(props: Projects) {
   const task = useRef<AbortController | null>(null);
-  const [before, left] = useState<Input | undefined>(props.graph),
-    [after, right] = useState<Input>();
+  const [before, left] = useState<Input | undefined>(props.previous ?? props.graph),
+    [after, right] = useState<Input | undefined>(props.previous ? props.graph : undefined);
   const [busy, setBusy] = useState(false),
     [error, warn] = useState(""),
     [status, say] = useState(""),
@@ -116,7 +125,7 @@ export function ComparePanel(props: Projects) {
       <div className="ins-grid">
         <Snapshot
           {...props}
-          initial="active"
+          initial={props.previous ? "previous" : "active"}
           label="Before"
           update={(v) => {
             reset();
@@ -125,7 +134,7 @@ export function ComparePanel(props: Projects) {
         />
         <Snapshot
           {...props}
-          initial="json"
+          initial={props.previous ? "active" : "json"}
           label="After"
           update={(v) => {
             reset();

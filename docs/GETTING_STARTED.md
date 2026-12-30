@@ -20,7 +20,7 @@ Choose the source ZIP to develop RepoGraph or the compiled preview to try the in
 | Saved | Open Saved in the same origin and browser profile and select a project. | Check the browser profile, storage permissions and deployment path. A different port uses different storage. |
 | Demos | Choose Pulse Commerce or Telemetry. | Use a fresh profile to separate preference issues from project-specific failures. |
 
-The three-step guide follows the chosen method. Skip it or restart it when useful. Opening an imported or saved graph includes a five-second introduction. Analysis progress appears separately. When a task offers Cancel, use it before starting a replacement.
+The three-step guide follows the chosen method. Skip it or restart it when useful. Choose Open folder to preflight local files, Open ZIP to browse archives or Try demo to practice. Maps open as soon as analysis completes. Use the wand to replay. When a task offers Cancel, use it before starting a replacement.
 
 ## Check the scope
 
@@ -35,3 +35,9 @@ Use **Coverage** for the [complete language list](LANGUAGES.md). Search by exten
 **Save** retains available text locally. **Export** creates files outside the app. A source-free snapshot can reconstruct a dependency map, but it cannot recreate a missing repository. Keep a separate copy of the ZIP. Before using Update ZIP, make a backup of any work you cannot recreate.
 
 For local development follow [the root setup](../README.md#local-development). For stubborn issues use [troubleshooting](../README.md#troubleshooting). Continue with the [workspace guide](WORKSPACE.md) or [export reference](EXPORT_FORMATS.md).
+
+## Choosing a safe scope
+
+The file list uses a single root. Hidden paths and common sensitive configuration names are initially excluded. Including them is an explicit choice. Git internals stay excluded. Generated output and dependency caches use the configured ignored directories. Browser lists may enumerate descendants that a directory handle can prune as one record. Up to 20,000 entries are inspected. The default analysis retains 2,500 files and 150 MiB with 1.5 MiB per text file. ZIP admission remains 1,000,000,000 compressed bytes.
+
+Use one exact root-relative path per line, a prefix like `build/` or an extension such as `*.tmp`. Matching is case-sensitive. At most 64 rules of up to 200 characters fit within 4,096 characters. No negation, recursive glob syntax, imported ignore scripts or config execution. Review the preview and adjust scope if limited. Rules last for the connected session. Scanner exclusions only affect scanning.

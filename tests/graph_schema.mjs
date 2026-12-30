@@ -64,7 +64,7 @@ function object(type) {
 const graph = schema(checker.getTypeAtLocation(root));
 const doc = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  title: "RepoGraph project 1.6.0",
+  title: "RepoGraph project 1.7.0",
   description:
     "Structural contract. Apply the runtime validator for canonical paths, numeric limits, graph identities, source and evidence constraints.",
   ...graph,
@@ -78,7 +78,7 @@ assert(
   "Bundle schema must accept the current graph version",
 );
 const output = JSON.stringify(doc, null, 2) + "\n";
-const path = "docs/contracts/graph-1.6.0.schema.json";
+const path = "docs/contracts/graph-1.7.0.schema.json";
 if (process.argv.includes("--write")) writeFileSync(path, output);
 else assert.equal(readFileSync(path, "utf8"), output, "Graph schema has drifted");
 console.log("PASS", Object.keys(defs).length, "graph definitions");

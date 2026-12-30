@@ -13,8 +13,28 @@ export function createScene(
 ) {
   const byId = new Map(edges.map((e) => [e.id, e]));
   const named = new Map(files.map((n) => [n.id, n]));
+  const placed = cards.map((c) => ({ ...c, file: named.get(c.id)! })).filter((c) => c.file);
+  const grid = new Map<string, typeof placed>();
+  for (const c of placed) {
+    const key = Math.floor(c.x / 512) + ":" + Math.floor(c.y / 512);
+    let row = grid.get(key);
+    if (!row) {
+      row = [];
+      grid.set(key, row);
+    }
+    row.push(c);
+  }
+  function nearby(x: number, y: number, r: number) {
+    if (r > 1024) return placed;
+    const match: typeof placed = [];
+    for (let i = Math.floor((x - r - 512) / 512); i <= Math.floor((x + r) / 512); i++)
+      for (let j = Math.floor((y - r - 512) / 512); j <= Math.floor((y + r) / 512); j++)
+        for (const c of grid.get(i + ":" + j) ?? []) match.push(c);
+    return match;
+  }
   return {
-    cards: cards.map((c) => ({ ...c, file: named.get(c.id)! })).filter((c) => c.file),
+    cards: placed,
+    nearby,
     traces: routes.map((pipe) => {
       const e = byId.get(pipe.id)!;
       let left = Infinity,
@@ -84,7 +104,7 @@ export function pick(scene: Scene, x: number, y: number, z: number, overview: bo
   if (overview) {
     let best = Math.max(2, 5 / z),
       id = "";
-    for (const c of scene.cards) {
+    for (const c of scene.nearby(x, y, best)) {
       const dist = Math.hypot(
         Math.max(0, c.x - x, x - c.x - c.width),
         Math.max(0, c.y - y, y - c.y - c.height),

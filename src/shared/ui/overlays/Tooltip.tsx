@@ -16,13 +16,22 @@ export function Tooltip() {
     }
     let leaveTimer = 0;
     let touch = false;
+    // Mobile layout changes can synthesize a mouse hover after a tap. Only
+    // genuine hover-capable pointers or keyboard navigation may show hints.
+    const supportsHover = window.matchMedia("(any-hover: hover)");
     function pointer(e: Event) {
-      touch = e instanceof PointerEvent && e.pointerType === "touch";
+      touch = e instanceof PointerEvent && (e.pointerType === "touch" || !supportsHover.matches);
       hide();
     }
     function show(e: Event) {
       // Touch may dispatch a delayed focusin on newly opened drawer controls.
-      if (e instanceof PointerEvent) touch = e.pointerType === "touch";
+      if (e instanceof PointerEvent) {
+        if (e.pointerType === "touch" || !supportsHover.matches) {
+          pointer(e);
+          return;
+        }
+        touch = false;
+      }
       if (touch) return;
       if (e.target === bubble) {
         window.clearTimeout(leaveTimer);

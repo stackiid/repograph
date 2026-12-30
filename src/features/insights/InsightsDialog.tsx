@@ -29,6 +29,7 @@ interface Props {
   mark: (ids: Map<string, string>) => void;
   graph: ProjectGraph;
   saved: SavedWorkspaceRecord[];
+  previous?: ProjectGraph;
   selected: string | null;
   initial: InsightTab;
   close: () => void;
@@ -43,6 +44,7 @@ export function InsightsDialog({
   graph,
   saved,
   selected,
+  previous,
   initial,
   close,
   select,
@@ -114,7 +116,7 @@ export function InsightsDialog({
             {nav && tab === "Calls & flow" && (
               <CallsPanel graph={graph} onSelectNode={select} onOpenSourceAtLine={source} />
             )}
-            {tab === "Compare" && <ComparePanel graph={graph} saved={saved} />}
+            {tab === "Compare" && <ComparePanel previous={previous} graph={graph} saved={saved} />}
             {!nav && tab !== "Compare" && <p>No files in this project.</p>}
             {nav && tab === "Design system" && <DesignPanel {...nav} />}
             {nav && tab === "Decisions" && <DecisionsPanel context={decisions} {...nav} />}

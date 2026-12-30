@@ -2,6 +2,12 @@
 
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
+## Defeat 2 - 27 December 2026
+
+- Added read-only folder import with scope preview, re-selection, session refresh and opt-in foreground observation. Both distributions retain ZIP import.
+- Added transaction checks, exact-content edits, conservative move suggestions, bounded comparison and stable map positions. Accepted revisions relink the project.
+- Added Neighborhood, new keyboard actions, immediate map access, indexed navigation and measured production tests. Graph 1.7.0 adds a local folder origin. No dependency changes.
+
 ## Defeat 1 - 27 December 2026
 
 - Corrected multiline masking and exposed partial scans. Preserved UTF-16 positions for supported imports and call sites.

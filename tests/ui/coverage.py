@@ -81,6 +81,8 @@ Insights UI 6 | Design system and components
 Release UI 7 | End-to-end release, rollback and compatibility""".splitlines()
 
 actions = {
+"refresh":"Active folder > Refresh or reselect", "changes":"Active folder > Review changes",
+"evidence":"Explore > Evidence", "tests":"Insights > Tests", "previous":"History > Previous selection, if available",
     "settings":"Import or workspace settings, privacy and recovery",
     "theme":"Import or workspace theme switch",
     "zip":"Import > Local ZIP", "github":"Import > Public GitHub when network allowed",
@@ -102,7 +104,7 @@ assert '"bookmark-" + b.name' in registry
 layouts = read("src/core/graph/layoutEngine.ts").split("const layouts:",1)[1].split("};",1)[0]
 for key,label in re.findall(r'(\w+):\s*"([^"]+)"',layouts):
     actions[key] = "Graph > Layout > " + label
-assert len(actions)==30
+assert len(actions)==35
 rows=[line.split("|")[1:-1] for line in read("docs/FEATURES.md").splitlines() if re.match(r"^\| \d{3} ",line)]
 assert len(rows)==len(destinations)==70
 lines=["# Commands and feature coverage", "",
@@ -126,4 +128,4 @@ output="\n".join(lines)+"\n"
 if "--write" in sys.argv:
     dest.write_text(output, encoding="utf8")
 assert dest.read_text(encoding="utf8")==output, "Refresh the UI compatibility ledger"
-print("PASS 70 features, PNG, 30 shortcuts and dynamic bookmarks")
+print("PASS 70 features, PNG, 35 shortcuts and dynamic bookmarks")

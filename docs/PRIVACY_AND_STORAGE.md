@@ -34,7 +34,7 @@ In Chromium a fresh local import and Save made no request after the document. In
 | Files | 2,500 retained | Settings allow 100 to 10,000. Directory cap is 20,000 records including directories. Extra files are listed as exclusions. |
 | Single file | 1.5 MiB | Metadata only above the configured threshold. Hard ceiling 8 MiB. |
 | Paths | Relative UTF-8 | Up to 4,096 characters and 65 slash-separated segments. Reject drive, absolute, parent, null, reserved and special-file entries. Reject a duplicate normalized name for the entire archive. |
-| Graph | Schema 1.6.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
+| Graph | Schema 1.7.0 | Up to 20,000 nodes and 200,000 edges or evidence statements. Validate IDs, types, counts, locations and references. |
 | Snapshot or download | 64 MiB | Check input size and serialized download bytes. Creating a large string can require additional memory. |
 
 Only single-volume, standard stored and raw DEFLATE ZIP members are supported. Unsupported encoding, encryption, ZIP64 and invalid headers can require repacking. Check central and local metadata, member ranges, data descriptors and checksums for read content. Skipped paths and Unix links never become executable files. No files are written to disk during analysis. Nested archives are binary assets. Text is decoded as UTF-8 with replacement for malformed bytes and rendered through React text nodes. No repository scripts, dependencies, plugins or configuration code run.
@@ -126,3 +126,9 @@ The standard app has an optional GitHub path and hosted page loads. Strict Local
 Session privacy describes the build and saved state. To observe requests, open the Network panel before loading, keep the log, select a local ZIP, inspect source, search, save and export. Repeat offline. Expect only the document and local data or blob resources. A hosted Standard page, an explicit public import or offline shell maintenance is a separate workflow.
 
 Close and forget resets the active session and releases analysis, preview and download references. It leaves saved records and downloads intact. The browser and operating system control memory reclamation, caches and swap. Delete one saved project from Saved. Clear Local Data removes app records and preferences. Remove optional offline launch separately in the Standard build. Extensions, browser sync, system traffic and unrelated workers are outside this boundary.
+
+## Temporary folder access
+
+Open folder asks only for read access in response to a user action. Use a trusted root. The browser may omit links, special files or entire folders, and may maintain its own permission history. The application never requests write permission. No directory handle, absolute path, manifest fingerprint or background task is stored in a project, route, settings or report. Saving and exporting can include file names and the root label. Prior source in this tab is subject to the same disclosure controls as the current map.
+
+When connected, checks use observation when supported, with periodic verification. Otherwise visible-tab checks back off from 5 to 60 seconds. Closing the session, hiding the page, pausing or losing access stops checks. A file-list selection is a one-time snapshot. Verify the root before each replacement. A browser picker itself must be dismissed by the user.

@@ -4,12 +4,13 @@ import { extractZipArchive } from "../core/archive/zipReader";
 import { sample } from "../core/performance/session";
 import type { ReuseStats } from "../core/analysis/incremental/parserSession";
 import AnalysisWorker from "./analysis.worker?worker&inline";
-import { analyzeZipProject } from "../core/analysis/analyzeProject";
+import { runAnalysis } from "./runAnalysis";
 import { validateGraph } from "../core/contracts/validateGraph";
 import { checkCancellation, OperationError } from "../core/diagnostics/operationError";
 import type { AnalysisOptions, AnalysisProgressEvent, ProjectGraph } from "../core/contracts/types";
 import {
   readReply,
+  folderData,
   type AnalysisRequest,
   type ArchiveData,
   type ArchiveMetadata,
@@ -67,7 +68,10 @@ function runWorker(
           update(reply.event);
           return;
         }
-        close(reply.kind === "complete" && job.meta.sourceKind === "zip-upload");
+        close(
+          reply.kind === "complete" &&
+            (job.meta.sourceKind === "zip-upload" || job.meta.sourceKind === "local-folder"),
+        );
         if (reply.kind === "complete") {
           if (reply.constructionMs !== undefined)
             sample(reply.graph.summary.timings, "constructionMs", reply.constructionMs);
@@ -76,7 +80,9 @@ function runWorker(
             const { archive, options } = job;
             const { scanExclusions: _private, ...limits } = options;
             rememberSource(reply.graph, async (abort) => {
-              const { files } = await extractZipArchive(archive, limits, undefined, abort);
+              const { files } = folderData(archive)
+                ? archive.inventory
+                : await extractZipArchive(archive, limits, undefined, abort);
               return Object.fromEntries(
                 files.flatMap((f) => (f.content === null ? [] : [[f.path, f.content]])),
               );
@@ -118,7 +124,7 @@ export async function analyzeInBrowser(
     if (!(err instanceof WorkerUnavailable)) throw err;
     checkCancellation(signal);
     update({ stage: "reading-archive", message: "Worker unavailable. Continuing in this tab." });
-    const graph = await analyzeZipProject(archive, meta, options, update, signal);
+    const graph = await runAnalysis(archive, meta, options, update, signal);
     incremental?.({
       reason: "Worker unavailable",
       reused: 0,

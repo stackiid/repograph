@@ -69,6 +69,10 @@ export function useGraphViewport(
       (applied.current === layout && previous.current === request)
     )
       return;
+    if (layout.keepCamera && applied.current && previous.current === request) {
+      applied.current = layout;
+      return;
+    }
     const timer = setTimeout(
       () => {
         const { selected, offsets, box } = current.current;

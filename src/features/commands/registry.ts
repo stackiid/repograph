@@ -68,6 +68,7 @@ export function landingCommands(
 }
 export function projectCommands(
   x: Shared & {
+    folder?: { refresh: () => void; changes: () => void };
     explorer: Explorer;
     layout: (mode: LayoutMode) => void;
     importProject: () => void;
@@ -131,6 +132,39 @@ export function projectCommands(
       alias: "/import",
       run: x.importProject,
     },
+    ...(x.folder
+      ? [
+          {
+            id: "refresh-folder",
+            label: "Refresh folder",
+            alias: "/refresh",
+            run: x.folder.refresh,
+          },
+          { id: "changes", label: "Review changes", alias: "/changes", run: x.folder.changes },
+        ]
+      : []),
+    {
+      id: "evidence",
+      label: "Reveal relationship evidence",
+      alias: "/evidence",
+      run: () => e.show("Evidence"),
+    },
+    {
+      id: "tests",
+      label: "Show affected test candidates",
+      alias: "/tests",
+      run: () => x.insight("Tests"),
+    },
+    ...(e.nav.cursor > 0
+      ? [
+          {
+            id: "previous",
+            label: "Previous selection",
+            alias: "/previous",
+            run: () => e.travel(e.nav.cursor - 1),
+          },
+        ]
+      : []),
     ...common(x),
     {
       id: "help",

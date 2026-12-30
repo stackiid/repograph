@@ -1,3 +1,5 @@
+import { useFolders } from "@/features/project-import/folder/useFolders";
+import { FolderBar, FolderPanel } from "@/features/project-import/folder/FolderPanel";
 import { ConflictRecovery } from "@/features/workspaces/ConflictRecovery";
 import type { SearchMode } from "@/core/search/projectSearch";
 import { fitPanes, defaults, minimum } from "@/features/settings/panes";
@@ -111,7 +113,7 @@ function Session({ forget }: { forget: () => void }) {
   );
 
   // Active workspace & ingestion states
-  const [opening, setOpening] = useState<{ deadline?: number }>();
+
   const [activeGraph, setActiveGraph] = useState<ProjectGraph | null>(null);
   useEffect(() => {
     if (!activeGraph) forgetAnalysis();
@@ -261,11 +263,6 @@ function Session({ forget }: { forget: () => void }) {
       mark(new Map());
       setStorageError(null);
       setLinked(savedAt ? { id: graph.id, savedAt } : null);
-      setOpening(
-        savedAt || graph.sourceKind === "zip-upload" || graph.sourceKind === "github-archive"
-          ? {}
-          : undefined,
-      );
       setActiveGraph(graph);
       setFull(false);
       setSavedGraphs(new WeakSet(savedAt ? [graph] : []));
@@ -310,6 +307,36 @@ function Session({ forget }: { forget: () => void }) {
     if (activeGraph && inWorkspace && isAnalyzing) cancel();
   }, [activeGraph, inWorkspace, isAnalyzing, cancel]);
 
+  function revise(graph: ProjectGraph) {
+    mark(new Map());
+    setActiveGraph(graph);
+    setSaveToastState("idle");
+    explorer.revise(graph, currentView);
+    const valid = new Set(graph.nodes.map((n) => n.id));
+    if (!valid.has(pathStartId)) setPathStartId("");
+    if (!valid.has(pathEndId)) setPathEndId("");
+    setSourcePreviewTarget(null);
+    setInsight(null);
+    setArchitecture(false);
+    setMobileDrawer("none");
+  }
+  const folder = useFolders({
+    graph: activeGraph,
+    options: analysisOptions,
+    active: !!activeGraph && inWorkspace,
+    load: activateLoadedGraph,
+    replace: revise,
+  });
+  const folderPanel = (
+    <FolderPanel
+      f={folder}
+      select={explorer.jump}
+      compare={() => {
+        folder.close();
+        setInsight("Compare");
+      }}
+    />
+  );
   const handleSaveCurrentWorkspace = async () => {
     if (!saving && activeGraph) chooseSave(true);
   };
@@ -414,6 +441,7 @@ function Session({ forget }: { forget: () => void }) {
         try {
           await clearAllLocalRepoGraphData();
           forgetAnalysis();
+          folder.release();
           explorer.setNav(emptyNavigation());
           setSavedGraphs(new WeakSet());
           setLinked(null);
@@ -431,7 +459,9 @@ function Session({ forget }: { forget: () => void }) {
   if (!activeGraph || !inWorkspace) {
     return (
       <>
+        {folderPanel}
         <LandingScreen
+          folder={folder}
           options={analysisOptions}
           resume={activeGraph ? openWorkspace : undefined}
           cold={!activeGraph && inWorkspace}
@@ -464,6 +494,7 @@ function Session({ forget }: { forget: () => void }) {
           onDownloadDemoZip={handleDownloadDemoZip}
           onOpenSavedWorkspace={(rec, view) => {
             cancel();
+            folder.release();
             activateLoadedGraph(displaySaved(rec.graph), rec.navigation, rec.savedAt, view);
           }}
           onDeleteSavedWorkspace={async (id) => {
@@ -610,6 +641,7 @@ function Session({ forget }: { forget: () => void }) {
       >
         Skip to graph controls
       </Button>
+      {folderPanel}
       <RenderNotice graph={activeGraph} key={activeGraph.id} />
       <GraphStatus
         graph={activeGraph}
@@ -702,27 +734,16 @@ function Session({ forget }: { forget: () => void }) {
               refresh={catalog.refresh}
               apply={restoreView}
             />
-            <UpdateZip
-              graph={activeGraph}
-              options={analysisOptions}
-              replace={(graph) => {
-                mark(new Map());
-                setActiveGraph(graph);
-                setSaveToastState("idle");
-                explorer.load(graph, explorer.nav);
-                explorer.applyView(graph, currentView);
-                setPathStartId("");
-                setPathEndId("");
-                setMobileDrawer("none");
-              }}
-            />
+            {!folder.connected && (
+              <UpdateZip graph={activeGraph} options={analysisOptions} replace={revise} />
+            )}
           </ExplorationBar>
+          {folder.connected && <FolderBar f={folder} />}
           <div id="graph-controls" className="flex-1 min-h-0">
             <GraphCanvas
               showEvidence={() => explorer.show("Evidence")}
               valuesOnly={explorer.valuesOnly}
               pocket={!wide}
-              opening={opening}
               graph={activeGraph}
               full={full}
               toggleScreen={() => setFull((v) => !v)}
@@ -787,6 +808,7 @@ function Session({ forget }: { forget: () => void }) {
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
       {insight && (
         <InsightsDialog
+          previous={folder.connected ? folder.last?.previous : undefined}
           showFiles={(term) => {
             setInsight(null);
             explorer.reset();
@@ -849,6 +871,9 @@ function Session({ forget }: { forget: () => void }) {
         nodes={activeGraph.nodes}
         onSelectFile={explorer.jump}
         commands={projectCommands({
+          folder: folder.connected
+            ? { refresh: () => void folder.refresh(), changes: () => folder.show(true) }
+            : undefined,
           explorer,
           layout: chooseLayout,
           theme: toggleTheme,

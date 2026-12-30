@@ -1,3 +1,4 @@
+import { OpenFolder } from "./folder/FolderPanel";
 import { useRef, useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlay, faLock, faWifi } from "@fortawesome/free-solid-svg-icons";
@@ -122,9 +123,28 @@ export function LandingScreen(p: LandingScreenProps) {
             }}
           >
             <FontAwesomeIcon icon={faPlay} />
-            Try isolated demo
+            Try demo
           </Button>
         </div>
+        {p.folder && (
+          <div className="start-actions">
+            <OpenFolder f={p.folder} busy={busy} />
+            <Button
+              disabled={busy}
+              onClick={() => {
+                change("zip");
+                zip.current?.click();
+              }}
+            >
+              Open ZIP
+            </Button>
+            {p.folder.available && p.folder.canList && (
+              <Button disabled={busy} onClick={() => p.folder?.pick(false, true)}>
+                Select folder files
+              </Button>
+            )}
+          </div>
+        )}
         <ReturnNotice resume={busy ? undefined : p.resume} cold={p.cold} />
         {offline && (
           <p className="connection-note" role="status">

@@ -39,7 +39,7 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 
 ## Browser scope
 
-The [release runner](../tests/browser/release_suite.py) calls 23 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
+The [release runner](../tests/browser/release_suite.py) calls 26 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
 
 `npm run build:review` builds the site, stages a nested copy and prepares the component gallery. Use `npm run test:release` after staging to repeat browser checks without reinstalling. To test an upgrade from a real prior release, point `RG_UI_PREVIOUS` at its complete reviewed build directory. Unknown or mismatched digests fail the check. Without this value the suite uses its local compatibility fixture.
 
@@ -109,3 +109,9 @@ The ZIP test writes real temporary files one at a time. Reserve at least 1 GB of
 Run `npm run verify` and `npm run ci` with the environment above. The latter also builds Private, runs `npm run test:trust` and executes `tests/browser/phasedefeat1.py`. Before running the browser release suite on its own, build both editions and the review gallery. To keep a machine-readable trace, set `RG_TRAFFIC` to a writable absolute JSON path outside the repository. The script separates offline negative probes from normal traffic and intercepts outbound HTTP during isolated trials.
 
 Run `python -B tests/trust/score.py ../metrics.json held` to score only the pinned held-out set. The generator in tests/trust/corpus.py assigns targets independently. Inspect per-language, per-construct and occurrence counts and all misses. The other partitions support development and reserve runs. `python -B tests/trust/tasks.py ../tasks.json` writes the six review tasks and their expected answers. Never show answer keys during timed trials.
+
+## Defeat 2 folder gates
+
+Run `npm run ci` for the cumulative gates including phasedefeat2.py. The script uses synthetic files, a real directory file list and controlled handles for denial, delays, time collisions and polling. The native OS permission sheet remains a manual check. Try both distributions from disk and a secure static origin. Check keyboard navigation, small and large widths, high contrast and motion preferences. Try disconnecting after load, rapid edits while reading, hiding, pausing, and reopening a saved map without its handle.
+
+For the seeded oracle run `npx --no-install vitest run src/test/trust/revisions.test.ts`. For production timing use the [performance guide](PERFORMANCE.md). Preserve raw results. The browser interaction targets are p95 below 200 ms for selection and below 300 ms for search, with cancel acknowledged within a second. The 800-file target is a median analysis saving of at least 30 percent.

@@ -10,10 +10,16 @@ import { computeNeighborhood } from "../graph/pathFinder";
 /**
  * Pure non-mutating view filter for canonical ProjectGraph data.
  */
+export type LinkScope = {
+  confidence: "confirmed" | "inferred" | "all";
+  role: "value" | "type" | "all";
+};
+export const allLinks: LinkScope = { confidence: "all", role: "all" };
 export function filterProjectGraphView(
   graph: ProjectGraph,
   filter: GraphFilterState,
   valuesOnly = false,
+  scope = allLinks,
 ) {
   const enabledKinds = new Set(filter.enabledRelationshipKinds);
   const activeEdgesByKind = graph.edges
@@ -21,6 +27,11 @@ export function filterProjectGraphView(
       const matchingEvidence = edge.evidence.filter(
         (ev) =>
           enabledKinds.has(ev.kind) &&
+          (scope.confidence === "all" || ev.confidence === scope.confidence) &&
+          (scope.role === "all" ||
+            ev.role === scope.role ||
+            ev.role === "mixed" ||
+            (scope.role === "value" && ev.role === "lazy")) &&
           (!valuesOnly || ev.role === "value" || ev.role === "mixed" || ev.role === "lazy"),
       );
       if (matchingEvidence.length === 0) return null;

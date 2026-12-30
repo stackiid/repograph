@@ -3,7 +3,7 @@ import { useWindow } from "./scale/useWindow";
 import { MIN_ZOOM } from "./scale/camera";
 import { reserveLanes } from "@/core/graph/layouts/wiring";
 import { snapToLane } from "@/core/graph/routing/placement";
-import { GraphCountdown, useGraphCountdown } from "./motion/GraphCountdown";
+
 import { Routing, useRoutes } from "./motion/useRoutes";
 import { SignalEdge } from "./motion/SignalEdge";
 import { useReplay } from "./motion/useReplay";
@@ -25,7 +25,8 @@ import type { GraphView } from "@/core/graph/grouping";
 import { measure } from "@/core/performance/session";
 import { useLayoutSample } from "../performance/useLayoutSample";
 import { GraphTable } from "@/features/graph-explorer/GraphTable";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { carryLayout } from "@/core/graph/layouts/stable";
+import React, { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -67,7 +68,7 @@ interface GraphCanvasProps {
   showEvidence?: () => void;
   valuesOnly?: boolean;
   pocket: boolean;
-  opening?: { deadline?: number };
+
   graph: ProjectGraph;
   full: boolean;
   toggleScreen: () => void;
@@ -97,7 +98,6 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   showEvidence,
   valuesOnly,
   graph,
-  opening,
   full,
   toggleScreen,
   timeKey,
@@ -148,8 +148,26 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     [visibleNodes, visibleEdges, layoutMode, appearance.spacing, layoutResetKey],
   );
   useLayoutSample(timeKey, layoutSample);
-  const computedLayout = layoutSample.value;
-  useEffect(() => setManualOffsets({}), [computedLayout]);
+  const laneKey = [graph.id, layoutMode, spacing, layoutResetKey].join("|");
+  const anchor = useRef<{
+    key: string;
+    epoch: typeof timeKey;
+    layout: typeof layoutSample.value;
+  } | null>(null);
+  const computedLayout = useMemo(() => {
+    const before = anchor.current;
+    if (before?.key === laneKey && before.epoch !== timeKey && graph.sourceKind === "local-folder")
+      return carryLayout(before.layout, layoutSample.value, manualOffsets, spacing);
+    return layoutSample.value;
+  }, [layoutSample, laneKey, timeKey]);
+  useEffect(() => {
+    anchor.current = { layout: computedLayout, key: laneKey, epoch: timeKey };
+    setManualOffsets((old) =>
+      computedLayout.keepCamera
+        ? Object.fromEntries(Object.entries(old).filter(([id]) => computedLayout.positions[id]))
+        : {},
+    );
+  }, [computedLayout, laneKey, timeKey]);
   useEffect(() => {
     if (focusRequestCounter)
       setViewRepresentation((mode) => (mode === "source" ? "source" : "canvas"));
@@ -391,10 +409,6 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       selectedNodeId ?? visibleNodes.find((n) => n.metrics.isEntryCandidate)?.id,
       automatic,
     );
-  const until = useGraphCountdown(opening, onMap && visibleNodes.length > 0 && !reduced, () =>
-    runSequence(true),
-  );
-  const waiting = until > 0;
   if (visibleNodes.length === 0) {
     return (
       <div className="h-full w-full flex items-center justify-center p-8 bg-[var(--bg-canvas)]">
@@ -562,18 +576,8 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             }}
           />
         )}
-        {waiting && onMap && (
-          <GraphCountdown
-            until={until}
-            files={graph.nodes.length}
-            links={graph.edges.length}
-            project={graph.name}
-            reduced={reduced}
-          />
-        )}
         <div
           className="surface-graph"
-          style={waiting ? { opacity: 0 } : undefined}
           ref={panel}
           data-playing={playing || undefined}
           data-moving={dragging || undefined}
@@ -587,7 +591,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           onFocusCapture={(e) => {
             if (playing && !(e.target as Element).closest(".graph-replay")) stop();
           }}
-          inert={waiting || viewRepresentation !== "canvas"}
+          inert={viewRepresentation !== "canvas"}
           data-preview={preview || undefined}
         >
           {preview && (
@@ -674,7 +678,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
                   picker={picker}
                   playing={playing}
                   reduced={reduced}
-                  waiting={waiting}
+                  waiting={false}
                   minimap={showMinimap}
                 />
               )}

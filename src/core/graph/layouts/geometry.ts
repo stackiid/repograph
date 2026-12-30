@@ -13,6 +13,7 @@ export interface DirectoryClusterBox {
 }
 
 export interface ComputedLayout {
+  keepCamera?: boolean;
   positions: Record<string, NodePosition>;
   clusters: DirectoryClusterBox[];
 }

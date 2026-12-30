@@ -15,9 +15,11 @@ import type { Appearance } from "../settings/appearance";
 import { createInitialFilterState } from "../graph-explorer/defaultFilters";
 import { emptyNavigation, restoreNavigation, visit } from "./history";
 
+import { allLinks } from "@/core/graph/filterProjectGraphView";
 export const sections = [
   "Navigation",
   "Groups",
+  "Neighborhood",
   "Appearance",
   "Evidence",
   "Legend",
@@ -40,6 +42,7 @@ export function useExplorer(
     [edge, setEdge] = useState<string | null>(null);
   const [request, center] = useState(0),
     [notice, announce] = useState("");
+  const [scope, setScope] = useState(allLinks);
   const [valuesOnly, setValuesOnly] = useState(false);
   const [manual, update] = useState(createInitialFilterState);
   const ids = useMemo(() => new Set(graph?.nodes.map((n) => n.id)), [graph]);
@@ -50,9 +53,11 @@ export function useExplorer(
   const filtered = useMemo(
     () =>
       measure(() =>
-        graph ? filterProjectGraphView(graph, filter, valuesOnly) : foldView([], [], filter, []),
+        graph
+          ? filterProjectGraphView(graph, filter, valuesOnly, scope)
+          : foldView([], [], filter, []),
       ),
-    [graph, filter, valuesOnly],
+    [graph, filter, valuesOnly, scope],
   );
   const view = filtered.value;
   useEffect(() => {
@@ -61,6 +66,7 @@ export function useExplorer(
   const shown = useMemo(() => new Set(view.nodes.map((n) => n.id)), [view]);
   function reset() {
     setValuesOnly(false);
+    setScope(allLinks);
     update(createInitialFilterState());
     announce("");
   }
@@ -87,9 +93,19 @@ export function useExplorer(
     setDetail({});
     center(0);
   }
+  function revise(graph: ProjectGraph, state: ViewState) {
+    const restored = restoreView(graph, state);
+    setNav((n) => restoreNavigation(new Set(graph.nodes.map((f) => f.id)), n));
+    setSelected(restored.selected);
+    setEdge(restored.edge);
+    update(restored.filter);
+    announce(restored.notice);
+    show(null);
+  }
   function applyView(project: ProjectGraph, state: ViewState) {
     const restored = restoreView(project, state);
     setValuesOnly(false);
+    setScope(allLinks);
     update(restored.filter);
     setSelected(restored.selected);
     setEdge(restored.edge);
@@ -138,9 +154,12 @@ export function useExplorer(
     }
     if (id) {
       if (!graph?.edges.some((e) => e.id === id)) return;
-      if (!view.links.some((e) => e.id === id))
+      if (!view.links.some((e) => e.id === id)) {
+        setScope(allLinks);
+        setValuesOnly(false);
         update({ ...createInitialFilterState(), autoGroup: false });
-      else if (view.groups.size) update({ ...filter, autoGroup: false, collapsedDirectories: [] });
+      } else if (view.groups.size)
+        update({ ...filter, autoGroup: false, collapsedDirectories: [] });
       setSelected(null);
       show(null);
       inspect();
@@ -160,6 +179,8 @@ export function useExplorer(
     graph,
     valuesOnly,
     setValuesOnly,
+    scope,
+    setScope,
     selected,
     edge,
     request,
@@ -173,6 +194,7 @@ export function useExplorer(
     notice,
     manual,
     applyView,
+    revise,
     automatic: filter !== manual,
     show,
     setFilter,

@@ -63,7 +63,7 @@ def exercise(page, url, target):
     shutil.copytree(ROOT / "dist", target, dirs_exist_ok=True)
     page.goto(url+"import/")
     click("Compatibility")
-    assert version() == "defeat-01"
+    assert version() == "defeat-02"
     click("Insights")
     click("Decisions")
     expect(button(page, "View · Compatibility")).to_be_visible()
@@ -75,7 +75,7 @@ def exercise(page, url, target):
     close()
     click("Export")
     after = download(page, "Download JSON")
-    assert {**json.loads(before),"schemaVersion":"1.6.0"} == json.loads(after)
+    assert {**json.loads(before),"schemaVersion":"1.7.0"} == json.loads(after)
     assert b"Private rationale" not in after
     close()
     from retention import keep_source
@@ -87,7 +87,7 @@ def exercise(page, url, target):
     click("Insights")
     click("Decisions")
     expect(button(page, "View · Compatibility")).to_be_visible()
-    print("PASS Phase 9 to Defeat 1 workspace, saved view, linked decision, profile, re-save and snapshot equality")
+    print("PASS Phase 9 to Defeat 2 workspace, saved view, linked decision, profile, re-save and snapshot equality")
 
 
 if __name__ == "__main__":

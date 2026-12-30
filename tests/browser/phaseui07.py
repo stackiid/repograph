@@ -41,27 +41,12 @@ def camera(p):
 
 def check_map(p,url,scan):
     p.goto(url)
-    p.evaluate("""()=>{
-      const seen=new Map()
-      let start
-      const observer=new MutationObserver(()=>{
-        const clock=document.querySelector('.graph-countdown')
-        if(clock){
-          start??=performance.now()
-          if(!document.querySelector('.surface-graph').inert||clock.querySelector('button'))throw Error('Visible before countdown')
-          seen.set(clock.querySelector("strong").textContent,clock.querySelector("p").textContent)
-        }else if(start){
-          window.openingSamples=[[...seen.keys()].join(''),new Set(seen.values()).size,performance.now()-start]
-          observer.disconnect()
-        }
-      })
-      observer.observe(document.body,{childList:true,subtree:true,characterData:true})
-    }""")
     upload(p,sample())
     clock=p.locator('.graph-countdown')
-    p.wait_for_function("window.openingSamples!==undefined",timeout=30000)
-    samples=p.evaluate("window.openingSamples")
-    assert samples[0:2]==["54321",5] and 4700<samples[2]<11000,samples
+    expect(p.locator(".surface-graph")).to_be_visible(timeout=30000)
+    assert not p.locator(".surface-graph").evaluate("e=>e.inert")
+    expect(clock).to_have_count(0)
+    button(p,"Replay file creation").click()
     expect(p.locator(".surface-graph")).to_have_attribute("data-playing","true")
     p.wait_for_function("""()=>{const els=[...document.querySelectorAll('.react-flow__node-fileNode')]
      const n=els.filter(e=>+getComputedStyle(e).opacity>.5).length;return n>0&&n<els.length}""")
@@ -98,13 +83,12 @@ def check_map(p,url,scan):
     expect(button(p,"Saved")).to_be_visible(timeout=20000)
     p.reload()
     button(p,'Open').click()
-    expect(clock).to_be_visible(timeout=18000)
-    expect(clock).to_have_attribute("data-static","true")
-    if scan:axe(p,"static countdown")
+    expect(p.locator(".surface-graph")).to_be_visible(timeout=18000)
+    if scan:axe(p,"immediate graph")
     expect(clock).to_have_count(0,timeout=12000)
     expect(p.locator('.surface-graph[data-playing]')).to_have_count(0)
     expect(p.locator('.rg-signal')).to_have_count(0)
-    print('PASS 5-4-3-2-1, automatic wand, four directions, keyboard, saved reopen reduced',samples,flush=True)
+    print('PASS immediate map, optional wand, four directions, keyboard, saved reopen reduced',flush=True)
 
 def touch(b,url,scan):
     p=b.new_page(has_touch=True,viewport=dict(width=320,height=720),reduced_motion="reduce",color_scheme="dark")

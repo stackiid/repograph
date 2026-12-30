@@ -1,6 +1,6 @@
 # Build, distribution and rollback
 
-Defeat 1 is a private review build based on Refine-1. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
+Defeat 2 is a private review build based on the approved Defeat 1 source. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
 
 ## Build outputs
 

@@ -115,6 +115,8 @@ export function detail(
   g.lineJoin = "round";
   const active: Trace[] = [];
   const moving: Trace[] = [];
+  let remaining = 64,
+    priority = 32;
   for (const t of scene.traces) {
     if (t.left > right || t.right < left || t.top > bottom || t.bottom < top) continue;
     const ps = t.pipe.points;
@@ -133,11 +135,11 @@ export function detail(
       active.push(t);
       continue;
     }
-    line(g, t, p, f, front, false, labels, z);
+    line(g, t, p, f, front, false, labels && remaining-- > 0, z);
     if (!front && moving.length < 10 && t.right - t.left < 1500 && t.bottom - t.top < 1500)
       moving.push(t);
   }
-  for (const t of active) line(g, t, p, f, true, true, labels, z);
+  for (const t of active) line(g, t, p, f, true, true, labels && priority-- > 0, z);
   return front ? active.slice(0, 12) : moving;
 }
 
@@ -154,6 +156,7 @@ export function overview(scene: Scene, box: Box, p: Palette, f: Focus, labels: b
   const focus = Boolean(f.node || f.edge || f.path.size);
   function lines(active: boolean) {
     g.beginPath();
+
     for (const t of scene.traces) {
       if (isActive(t, f) !== active) continue;
       const points = t.pipe.points;
