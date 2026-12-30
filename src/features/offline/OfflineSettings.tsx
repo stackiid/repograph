@@ -55,7 +55,7 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
       <h3>Offline launch</h3>
       <p>
         Keep just the app at this address. This cache does not store your projects, uploads or
-        GitHub responses. Open the project page without a query string to launch offline.
+        project files. Open the project page without a query string to launch offline.
       </p>
       {!supported() ? (
         <p>Offline launch requires HTTPS or localhost with service workers and cache access.</p>

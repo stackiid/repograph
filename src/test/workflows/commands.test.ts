@@ -13,9 +13,12 @@ it("limits public and busy actions and runs a command exactly once", () => {
   const run = vi.fn(),
     x = { zip: run, theme: run, settings: run, snapshot: run, guide: run, demo: run };
   expect(landingCommands(x).some((a) => a.id === "github")).toBe(false);
-  landingCommands({ ...x, github: run })
-    .find((a) => a.id === "github")
-    ?.run();
+  const cmd = landingCommands({ ...x, github: run });
+  if (import.meta.env.MODE === "legacy") cmd.find((a) => a.id === "github")!.run();
+  else {
+    expect(cmd.some((a) => a.id === "github")).toBe(false);
+    cmd.find((a) => a.id === "zip")!.run();
+  }
   expect(run).toHaveBeenCalledTimes(1);
   expect(landingCommands({ ...x, cancel: run }).map((a) => a.id)).toEqual([
     "cancel",

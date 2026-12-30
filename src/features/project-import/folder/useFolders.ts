@@ -226,6 +226,7 @@ export function useFolders({ graph, options, load, replace, active }: Options) {
   ) {
     const start = performance.now();
     const inventory = initial ?? (await inspectFolder(source, signal, undefined, options));
+    const inspected = performance.now();
     const plan = folderScope(inventory, options, rules);
     if (updating && plan.omitted && !initial)
       throw new OperationError(
@@ -233,10 +234,15 @@ export function useFolders({ graph, options, load, replace, active }: Options) {
         "The updated folder is over budget. Review scope before continuing.",
         "",
       );
+    const planned = performance.now();
+    let last = planned;
     const raw = await readFolder(plan, signal, (n) => {
+      if (n !== plan.sources && performance.now() - last < 140) return;
+      last = performance.now();
       if (!signal.aborted) report("Reading " + n + " / " + plan.sources);
     });
     signal.throwIfAborted();
+    const loaded = performance.now();
     const contents = Object.fromEntries(raw.files.map((f) => [f.path, f.content]));
     const sizes = new Map(graph?.nodes.map((n) => [n.id, n.sizeBytes]));
     const delta = revisionManifest(updating && current ? current.contents : {}, contents);
@@ -257,6 +263,7 @@ export function useFolders({ graph, options, load, replace, active }: Options) {
       return false;
     }
     let stats: ReuseStats = { parsed: 0, reused: 0, reason: "New session" };
+    const workerStart = performance.now();
     const result = await analyzeInBrowser(
       { inventory: raw, readingMs: performance.now() - start },
       { name: inventory.root, sourceKind: "local-folder", sourceOriginLabel: "Local folder" },
@@ -272,8 +279,19 @@ export function useFolders({ graph, options, load, replace, active }: Options) {
         : undefined,
     );
     signal.throwIfAborted();
+    const workerEnd = performance.now();
     report("Verifying the revision…");
     await verifyRead(source, inventory, plan, signal, options, contents);
+    const phases = [start, inspected, planned, loaded, workerStart, workerEnd, performance.now()];
+    if (typeof performance.measure === "function")
+      ["inspect", "plan", "read", "manifest", "worker-roundtrip", "verify"].forEach((stage, i) => {
+        try {
+          performance.clearMeasures("folder." + stage);
+          performance.measure("folder." + stage, { start: phases[i], end: phases[i + 1] });
+        } catch {
+          /* Optional local timing. */
+        }
+      });
     signal.throwIfAborted();
     if (generation !== sequence.current) return false;
     const previous = fresh.current.graph;

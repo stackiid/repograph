@@ -42,7 +42,11 @@ export function trace(
   const consumers = new Set(refs.map((r) => r.fileId));
   const shortlist = new Map<string, { rank: number; line: number; detail: string; trail: Hop[] }>();
   function suggest(file: string, rank: number, line: number, detail: string, trail: Hop[]) {
-    if ((shortlist.get(file)?.rank ?? 9) > rank) shortlist.set(file, { rank, line, detail, trail });
+    if (
+      (shortlist.get(file)?.rank ?? 9) > rank ||
+      (rank === 1 && trail[0]?.kind === "call" && shortlist.get(file)?.trail[0]?.kind === "read")
+    )
+      shortlist.set(file, { rank, line, detail, trail });
   }
   function refHop(ref: SymbolReference): Hop {
     return {
@@ -73,12 +77,20 @@ export function trace(
         ref.name +
         " resolves to " +
         label +
+        ". " +
+        ref.explanation +
         (flow ? " · " + flow.kind + " mapping, not runtime data flow." : ""),
       trail,
       confidence: strength(trail),
     });
     if (index.tests.tests.has(file) && ref.kind !== "type")
-      suggest(file, 1, ref.line, "Direct symbol " + ref.kind + " of " + label, trail);
+      suggest(
+        file,
+        1,
+        ref.line,
+        "Direct symbol " + ref.kind + " of " + label + ". " + ref.explanation,
+        trail,
+      );
   }
   if (refs.length > 300) limits.add("First 300 references per symbol.");
   let alternatives = 0;

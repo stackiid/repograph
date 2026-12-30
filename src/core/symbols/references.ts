@@ -24,13 +24,13 @@ function decide(
       true,
     );
   if (q.blocked) return fail("shadowed-binding", q.blocked);
-  const key = q.qualifier || q.name;
+  const key = q.via || q.qualifier || q.name;
   const owner = q.ownerId ? catalog.byId.get(q.ownerId)?.symbol : undefined;
   const ownMethod =
     !!owner?.scope &&
     owner.kind === "method" &&
     (q.qualifier === "this" || (file.language === "python" && q.qualifier === "self"));
-  if (!ownMethod && owner?.parameters?.includes(key))
+  if (!q.via && !ownMethod && owner?.parameters?.includes(key))
     return fail(
       "parameter",
       "Parameter binding. A callback or runtime value has no unique static target.",
@@ -38,6 +38,8 @@ function decide(
   const links = (modules.get(file.id)?.get(key) ?? []).filter(
     (b) => !b.reexport && (q.kind === "type" || !b.typeOnly),
   );
+  if (q.via && links.length !== 1)
+    return fail("alias-origin", "No unique import binding for the alias.");
   let candidates: Definition[] = [];
   let method = "lexical-scope";
   if (ownMethod) {
@@ -135,6 +137,11 @@ export async function indexReferences(
           "Narrow the imported project.",
         );
       const decision = decide(file, q, catalog, bindings);
+      if (q.at)
+        decision.explanation +=
+          " Immutable alias via " + q.at.map((line) => "L" + line).join(", ") + ".";
+      if (q.conditional)
+        decision.explanation += " Conditional invocation. Execution is not guaranteed.";
       const id = "ref:" + file.id + ":" + ordinal;
       const { kind, ownerId, name, qualifier, line, column, endLine, endColumn } = q;
       references.push({

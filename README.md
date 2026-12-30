@@ -1,8 +1,14 @@
 # RepoGraph
 
+### Defeat 04 - verify evidence before sharing
+
+Open Insights > Review changes. Choose a base and candidate and compare them. Open Impact to trace a changed function back to a source line. A conditional invocation can be skipped at runtime. An immutable alias has a separate assignment and call location. In Tests, inspect the assertions before relying on a line hit. Replace a coverage trace and rerun the review. A changed line number or count marks the affected decision Stale. Use Filter evidence > Decision status, revisit the source and decide again. Reopen Preview review to see the current redacted report.
+
+Use local ZIPs, folders and snapshots in both editions. The legacy network importer exists only in an isolated test build. Symbol support is strongest for JavaScript, TypeScript, Python, Java and Go. File recognition across 70 profiles does not imply equal binding or framework analysis. No independent comparative victory has been established.
+
 **Trace a dependency from the architecture map to the line that created it.**
 
-RepoGraph turns a repository into a searchable file graph in your browser. Before changing a module, you can see which files import it, follow a dependency cycle, check the evidence for each link and identify tests worth reviewing. Start with a local folder, a ZIP, a small public GitHub repository or an existing map.
+RepoGraph turns a repository into a searchable file graph in your browser. Before changing a module, you can see which files import it, follow a dependency cycle, check the evidence for each link and identify tests worth reviewing. Start with a local folder, a ZIP, an existing map.
 
 ### Defeat 3 - review a change
 
@@ -18,7 +24,7 @@ Select a file with Jump, choose Neighborhood and inspect its imports. Edit the o
 
 ### Private review
 
-Extract the Private package and open `RepoGraph-Private/index.html` directly in Chromium. No server or installation is needed. The Standard package retains the public pages and optional GitHub import. Build them separately using `npm run build:private` and `npm run build`.
+Extract the Private package and open `RepoGraph-Private/index.html` directly in Chromium. No server or installation is needed. The Standard package retains the public pages and local import. Build them separately using `npm run build:private` and `npm run build`.
 
 1. Choose a local ZIP. Select an arrow or a table relationship and open **Why this link?**. Follow **Read line** to inspect available source. Evidence explains a static match. A missing match can reflect incomplete inputs.
 2. In **Evidence**, choose **Value links only** to hide type-only and unknown statements in the map and table. Project-wide metrics still use the complete analysis.
@@ -115,7 +121,6 @@ Preview serves the generated `dist` directory. Opening the source tree's unbuilt
 | Source | What happens | Useful boundary |
 |---|---|---|
 | Local ZIP | RepoGraph validates the archive and analyzes eligible files locally. | Default limits are 1 GB compressed, 150 MiB of retained input, 2,500 retained files and 1.5 MiB per text file. |
-| Public GitHub | Enter `owner/repo` or a public GitHub URL. The browser reads metadata, the file tree and eligible raw files. | Truncated trees or more than 260 candidate files require a ZIP. Private repository authentication is outside the importer. |
 | Snapshot | Open a graph JSON file or a `.repograph` bundle. | A source-free snapshot can display stored evidence but cannot restore missing text. |
 | Saved | Reopen a validated workspace in this browser profile. | Bookmarks point to the local project list. Other devices do not receive a copy. |
 | Demos | Explore Pulse Commerce or Telemetry without supplying a repository. | These are synthetic fixtures for learning the interface. |
@@ -123,7 +128,7 @@ Preview serves the generated `dist` directory. Opening the source tree's unbuilt
 ```mermaid
 flowchart LR
     Local["Local ZIP"] --> Read["Check archive"]
-    Remote["Public GitHub"] --> Fetch["Fetch public files"] --> Read
+    Folder["Folder files"] --> Read
     Read --> Analyze["Analyze files"] --> Open["Open workspace"]
     Stored["Saved project or snapshot"] --> Validate["Validate stored graph"] --> Open
 ```
@@ -264,7 +269,7 @@ The application uses React 19, TypeScript, Vite 7, Tailwind CSS, Motion, React F
 
 ## Privacy and security
 
-Local ZIP and snapshot analysis runs in the browser. The application reads supplied source as data. It does not install the imported project's dependencies or run its programs. Public GitHub import uses credential-free requests to `api.github.com` for metadata and tree data and `raw.githubusercontent.com` for file content. Use **Strict Local-Only Mode** to disable public imports.
+Local ZIP and snapshot analysis runs in the browser. The application reads supplied source as data. It does not install the imported project's dependencies or run its programs. Production workspaces have no public repository importer.
 
 Normal page loads, an installed service worker and external links can still involve network requests. Analytics is disabled in this review build. Coverage searches run locally. The Contact page validates the topic, reply email, subject, message and relevant details, with an optional name and a honeypot. It simulates delivery outcomes. Use the maintainer email for a real request.
 
@@ -301,7 +306,6 @@ The workflow verifies pushes and pull requests targeting `main`. Upload and depl
 | Symptom | First check |
 |---|---|
 | Import rejects a ZIP | Repack without encryption or unsafe paths. Check compressed and expanded size, file count and per-file limits independently. |
-| GitHub import stops | Check public visibility, rate limits and Local-Only Mode. Use a ZIP for large repositories. |
 | A dependency is missing | Clear filters and inspect Diagnostics, language support, aliases and ambiguous declarations. |
 | The map looks crowded | Select a file, focus its neighbors or open Table. Export the selected part for a readable handout. |
 | Source is unavailable | Check whether the import retained text or the snapshot omitted source. Reanalyze the original repository. |

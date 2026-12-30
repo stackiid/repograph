@@ -104,7 +104,7 @@ export function useProjectImport(
     );
 
   const handleImportGitHubUrl =
-    import.meta.env.MODE === "private"
+    import.meta.env.MODE !== "legacy"
       ? async () => {}
       : (url: string) =>
           run("Reading public GitHub repository...", async (update, signal) => {

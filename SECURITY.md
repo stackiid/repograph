@@ -1,5 +1,9 @@
 # Security and responsible reporting
 
+## Defeat 04 scope
+
+Both editions analyze local data in the browser. The legacy importer runs only in an isolated intercepted test build. Never distribute that fixture. A path-bearing report, source-inclusive snapshot or downloaded file can expose sensitive information. Inspect the preview and use local protected storage. Changing evidence requires a fresh decision. Do not treat an offline handoff as a trusted approval or as proof of execution.
+
 ## Report privately
 
 Email [Ubaid Ahmad](mailto:iubaidahmad303@gmail.com) with a brief description of the affected release and the unexpected behavior. Use a subject such as `RepoGraph security report`. The Contact form in the review build simulates delivery. Do not send sensitive findings through a public issue, the simulated form or a public pull request.

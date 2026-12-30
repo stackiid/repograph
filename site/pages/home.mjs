@@ -19,7 +19,7 @@ export default function home(link) {
    [
      "FolderOpen",
      "Open a project",
-     "Choose a ZIP, a public GitHub repository or a RepoGraph snapshot.",
+     "Choose a ZIP, a local folder or a RepoGraph snapshot.",
    ],
    [
      "Map",

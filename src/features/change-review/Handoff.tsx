@@ -28,7 +28,11 @@ export function ReportTools({
 }) {
   const [paths, setPaths] = useState(false),
     [error, warn] = useState(""),
-    [preview, show] = useState(false);
+    [shown, setShown] = useState<Map<string, Decision>>();
+  const preview = shown === decisions;
+  function show(value: boolean) {
+    setShown(value ? decisions : undefined);
+  }
   function toggle(v: boolean) {
     setPaths(v);
     warn("");

@@ -45,8 +45,7 @@ def legacy_roundtrip(page, url):
     strict.press("Space")
     expect(strict).to_be_checked()
     key("Escape")
-    page.locator("#pick-github").click()
-    expect(page.locator("#github-repo-url")).to_be_disabled()
+    expect(page.locator("#pick-github,#github-repo-url")).to_have_count(0)
     page.context.set_offline(True)
     with page.expect_file_chooser() as chooser:
         command(page, "/snapshot")

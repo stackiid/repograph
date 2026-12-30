@@ -10,6 +10,7 @@ import {
   type Review,
 } from "@/core/review/model";
 import {
+  ambiguous,
   binding,
   localId,
   evidenceKey,
@@ -99,6 +100,9 @@ function FindingCard({
         {state === "Stale" && (
           <p>Evidence changed. Check the current revision before deciding again.</p>
         )}
+        {ambiguous(result, r) && (
+          <p>Multiple findings share this identity. Narrow the review to decide safely.</p>
+        )}
         <label>
           Private reason
           <TextArea
@@ -113,7 +117,7 @@ function FindingCard({
             <Button
               key={v}
               aria-pressed={state === v}
-              disabled={v === "Accepted with reason" && !reason.trim()}
+              disabled={ambiguous(result, r) || (v === "Accepted with reason" && !reason.trim())}
               onClick={() =>
                 save({
                   state: v,
@@ -141,6 +145,7 @@ export function Findings({ result, pair, decisions, update }: Props) {
   const [tab, choose] = useState<string>(
     result.rows.some((r) => r.section === "Changes") ? "Changes" : "Impact",
   );
+  const [status, setStatus] = useState("All");
   const [query, type] = useState(""),
     [side, revision] = useState("All"),
     [level, priority] = useState("All"),
@@ -157,6 +162,7 @@ export function Findings({ result, pair, decisions, update }: Props) {
   );
   const filtered = rows.filter(
     (r) =>
+      (status === "All" || decisionStatus(r, result, decisions.get(localId(r))) === status) &&
       (side === "All" || r.revision === side) &&
       (certainty === "All" || r.confidence === certainty) &&
       (level === "All" || r.severity === level) &&
@@ -175,7 +181,8 @@ export function Findings({ result, pair, decisions, update }: Props) {
       <div className="cr-total" role="status">
         {result.mode} · {rows.length} findings ·{" "}
         {rows.filter((x) => x.severity === "Priority").length} priority ·{" "}
-        {decisions.size - stale.length} reviewed decisions · {stale.length} stale or out of scope
+        {decisions.size - stale.length} reviewed decisions · {stale.length} stale or out of scope ·{" "}
+        {[...decisions.keys()].filter((k) => !current.has(k)).length} unmatched
       </div>
       <p>
         Static evidence only. Paths run from consumer to dependency. Alternate search checks the
@@ -214,6 +221,12 @@ export function Findings({ result, pair, decisions, update }: Props) {
         </summary>
         <div className="cr-grid">
           <Menu
+            label="Decision status"
+            value={status}
+            pick={setStatus}
+            options={["All", "Open", "Stale", ...verdicts]}
+          />
+          <Menu
             label="Revision"
             options={["All", "base", "candidate", "both", "patch", "annotation"]}
             value={side}
@@ -240,6 +253,7 @@ export function Findings({ result, pair, decisions, update }: Props) {
         )}
         <Button
           onClick={() => {
+            setStatus("All");
             type("");
             revision("All");
             confidence("All");

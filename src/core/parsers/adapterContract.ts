@@ -18,6 +18,9 @@ export interface Observation {
   ownerId?: string;
   dynamic?: boolean;
   blocked?: string;
+  via?: string;
+  at?: number[];
+  conditional?: boolean;
   arguments?: string[];
   result?: string;
   returns?: boolean;

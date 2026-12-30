@@ -19,8 +19,20 @@ export interface Decision {
   reason: string;
   binding: string;
 }
+// Accepted review findings are immutable. Memoize exact canonical input per measured row.
+const canonical = new WeakMap<Finding, string>();
 export function evidenceKey(row: Finding) {
-  return JSON.stringify([
+  const cached = canonical.get(row);
+  if (cached) return cached;
+  const key = JSON.stringify([
+    "evidence-v2",
+    row.section,
+    row.severity,
+    row.confidence,
+    row.rank,
+    row.oldLine,
+    row.lines,
+    row.context,
     row.revision,
     row.kind,
     row.file,
@@ -31,13 +43,34 @@ export function evidenceKey(row: Finding) {
     row.detail,
     row.trail,
   ]);
+  if (row.lines) canonical.set(row, key);
+  return key;
 }
 export function binding(review: Review) {
   return review.baseKey + "|" + review.key + "|" + review.mode;
 }
+const collisions = new WeakMap<Review, Set<string>>();
+export function ambiguous(result: Review, row: Finding) {
+  let duplicates = collisions.get(result);
+  if (!duplicates) {
+    duplicates = new Set<string>();
+    const seen = new Set<string>();
+    for (const item of result.rows) {
+      const id = localId(item);
+      if (seen.has(id)) duplicates.add(id);
+      seen.add(id);
+    }
+    collisions.set(result, duplicates);
+  }
+  return duplicates.has(localId(row));
+}
 export function decisionStatus(row: Finding, review: Review, d?: Decision) {
   if (!d) return "Open";
-  return !review.key || d.binding !== binding(review) + "|" + evidenceKey(row) ? "Stale" : d.state;
+  return !review.key ||
+    ambiguous(review, row) ||
+    d.binding !== binding(review) + "|" + evidenceKey(row)
+    ? "Stale"
+    : d.state;
 }
 export function localId(r: Finding) {
   return JSON.stringify([
@@ -46,10 +79,26 @@ export function localId(r: Finding) {
     r.kind,
     r.symbol,
     r.root,
-    r.title,
-    r.line,
+    r.section,
+    r.kind === "co-change" ? r.detail : r.title,
+    r.kind === "coverage" ? null : r.line,
     r.trail?.[0]?.column,
   ]);
+}
+// Only an accepted replacement may invalidate prior decisions. An old result cannot revive them.
+export function reconcile(review: Review, decisions: Map<string, Decision>) {
+  const found = new Map<string, Finding | null>();
+  for (const row of review.rows) {
+    const key = localId(row);
+    found.set(key, found.has(key) ? null : row);
+  }
+  const next = new Map(decisions);
+  for (const [k, d] of decisions) {
+    const row = found.get(k);
+    if (!row || decisionStatus(row, review, d) === "Stale")
+      next.set(k, { ...d, reason: "", binding: "" });
+  }
+  return next;
 }
 const notices = [
   "Static evidence only. Missing source, dynamic targets and exclusions limit conclusions.",

@@ -23,7 +23,9 @@ export function NetworkSettings({
       <Notification as="p" role="status">
         {strict
           ? "GitHub requests, external links and manual offline downloads are blocked."
-          : "Public import and offline installation are available on request."}
+          : import.meta.env.MODE === "legacy"
+            ? "Public import and offline installation are available on request."
+            : "Analysis stays local. Offline installation is optional."}
       </Notification>
       <Disclosure>
         <summary>Requests and storage</summary>
@@ -34,13 +36,17 @@ export function NetworkSettings({
             Clear the offline cache to unregister it. The browser can send standard request
             information such as your IP address.
           </p>
-          <p>
-            <strong>Public import.</strong> {githubHosts[0]} receives the owner, repository and ref.{" "}
-            {githubHosts[1]} receives those identifiers and each requested public file path.
-            Requests omit credentials and referrers. The GitHub link and ZIP fallback open
-            github.com in a new tab, where GitHub can redirect a download. The graph attribution
-            links to reactflow.dev when external links are enabled.
-          </p>
+          {import.meta.env.MODE === "legacy" ? (
+            <p>
+              <strong>Public import.</strong> {githubHosts[0]} receives the owner, repository and
+              ref. {githubHosts[1]} receives those identifiers and each requested public file path.
+              Requests omit credentials and referrers. The GitHub link and ZIP fallback open
+              github.com in a new tab, where GitHub can redirect a download. The graph attribution
+              links to reactflow.dev when external links are enabled.
+            </p>
+          ) : (
+            <p>Use a local ZIP, folder or snapshot. No public repository API is active.</p>
+          )}
           <p>
             <strong>On this device.</strong> Preferences live in local storage. Saved projects with
             available source, views, notes and recovery drafts use IndexedDB. The optional offline

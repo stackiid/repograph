@@ -212,6 +212,17 @@ export async function extractZipArchive(
 
 export function yieldToBrowser(): Promise<void> {
   return new Promise((resolve) => {
-    setTimeout(resolve, 0);
+    // Yield to the event loop without accumulating nested timer delays.
+    if (typeof MessageChannel === "undefined") {
+      setTimeout(resolve, 0);
+      return;
+    }
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      port2.close();
+      resolve();
+    };
+    port2.postMessage(0);
   });
 }

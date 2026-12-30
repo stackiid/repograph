@@ -27,14 +27,14 @@ def run(browser, url, check):
 
 
 def main():
-    with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT/"dist/import")) as server:
+    with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=ROOT)) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))
             print("Chromium", browser.version, flush=True)
             url = f"http://127.0.0.1:{server.server_port}/"
             for check in (privacy,scanner,accessibility,diagnostics):
-                run(browser, url, check)
+                run(browser, url+("node_modules/.rg-legacy/import/" if check==privacy else "dist/import/"), check)
             browser.close()
         server.shutdown()
 

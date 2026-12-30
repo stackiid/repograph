@@ -328,6 +328,6 @@ The technology catalog describes recognition. It does not imply symbol-level sup
 | 01 | Syntax highlighting | HTML · CSS · JSON · Markdown | Read highlighted text in Source when retained. Highlighting alone creates no import edges. |
 | 02 | Resolution hints | tsconfig.json · jsconfig.json · package.json · go.mod | Selected aliases, package entries and local module names can help resolve imports. Build scripts never run. |
 | 03 | Test candidates | *.test.ts · *.spec.js · test_*.py · *_test.go · *Test.java | Naming patterns and local links suggest tests to inspect. RepoGraph does not run tests in the imported project. |
-| 04 | Project input | ZIP · public GitHub | Open a local archive or request public repository files from GitHub. Use a ZIP for a private repository. |
+| 04 | Project input | ZIP · folder | Open a local folder or ZIP. No project upload is required. |
 | 05 | Portable projects | JSON · .repograph | Reopen a validated graph or portable bundle. Source is optional. Import the original files again for a fresh analysis. |
 | 06 | Maps and reports | PNG · SVG · Mermaid · CSV · Markdown · print | Share a diagram, tables or a technical report. Review paths, labels and notes first. Use the print dialog to save PDF where available. |

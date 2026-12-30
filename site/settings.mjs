@@ -15,7 +15,7 @@ export const entries = {
   ],
   guide: [
     "Start a code map | RepoGraph guide",
-    "Open a local ZIP, a public GitHub repository or a saved RepoGraph snapshot. Find files, follow imports and recover from errors.",
+    "Open a local ZIP, a local folder or a saved RepoGraph snapshot. Find files, follow imports and recover from errors.",
   ],
   "how-it-works": [
     "How RepoGraph works",

@@ -12,7 +12,10 @@ export function describeStage({ message, stage }: AnalysisProgressEvent) {
     if (/snapshot/i.test(message)) return { label: "Checking snapshot", unit: "files" };
     if (/sample/i.test(message)) return { label: "Preparing the demo", unit: "files" };
     if (/public repository|public GitHub|file tree/i.test(message))
-      return { label: "Reading from GitHub", unit: "files" };
+      return {
+        label: import.meta.env.MODE === "legacy" ? "Reading from GitHub" : "Reading files",
+        unit: "files",
+      };
   }
   return { label: stages[stage], unit: stage === "filtering-files" ? "entries" : "files" };
 }

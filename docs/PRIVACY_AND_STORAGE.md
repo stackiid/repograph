@@ -14,21 +14,16 @@ This inventory covers the production application. Local ZIP, demo and snapshot a
 |---|---|---|
 | Open or reload | Static deployment URL, normally GET to the base or index.html | Host sees the requested location, IP and usual browser metadata. Avoid secrets in URLs. |
 | Opt in to offline launch, check or repair | Same deployment directory, GET repograph-sw.js and canonical index.html and import/index.html | Browser registration and update checks. Installer fetches HTML without credentials, rejects redirects and verifies its hash. No workspace data in the cache. Coverage and other reference pages are outside the installed shell. The extracted preview contains the complete site. |
-| Analyze Public Repo | GET `https://api.github.com/repos/{owner}/{repo}` | Public identifiers for metadata and default branch. |
-| Continue public import | GET `https://api.github.com/repos/{owner}/{repo}/git/trees/{ref}?recursive=1` | Encoded identifiers and branch. Truncation or more than 260 candidate files offers ZIP fallback. |
-| Fetch public text | GET `https://raw.githubusercontent.com/{owner}/{repo}/{ref}/{path}` | Public file paths, up to eight concurrent requests. These three fetch types omit credentials and referrer, reject redirects, bypass HTTP cache and have no body. The host may see IP, Origin and browser headers. |
-| Follow project or fallback link | User navigation to https://github.com/stackiid/repograph or `https://github.com/{owner}/{repo}/archive/HEAD.zip` or the refs/heads/{ref}.zip variant | GitHub may redirect downloads. Navigation uses the browser's own cookies and policies. |
 
-In Limits and privacy, expand Requests and storage. Strict Local-Only Mode cancels active public imports, blocks new ones, restricts outbound project actions and disables manual offline installation, updates and repairs. Cancellation cannot retract identifiers already sent. The preference is local to this browser origin. Recheck it if storage is unavailable. Normal navigation, browser checks for an installed worker and its same-host refresh are still possible. Remove the offline cache to unregister it. Browser extensions, OS print services, hosting infrastructure, development hot reload, package registry and CI traffic are outside the production app.
+In Limits and privacy, expand Requests and storage. Strict Local-Only Mode restricts outbound project actions and disables manual offline installation, updates and repairs. The preference is local to this browser origin. Recheck it if storage is unavailable. Normal navigation, browser checks for an installed worker and its same-host refresh are still possible. Remove the offline cache to unregister it. Browser extensions, OS print services, hosting infrastructure, development hot reload, package registry and CI traffic are outside the production app.
 
-In Chromium a fresh local import and Save made no request after the document. Intercepted public import produced only the three expected GETs for one public file. Tests also covered fallback, forced form submission, reload and in-flight cancellation. No live GitHub content was requested.
+In Chromium a fresh local import and Save made no request after the document. In the separate legacy test fixture, intercepted public import produced only the three expected GETs for one public file. Tests also covered fallback, forced form submission, reload and in-flight cancellation. No live GitHub content was requested.
 
 ## Input and output boundaries
 
 | Input | Default | Enforcement |
 |---|---|---|
 | Local ZIP and Update ZIP | 1 GB | 1,000,000,000 bytes checked before directory or member reads. Saved lower limits remain in effect. Select **Use 1 GB for local ZIPs** to adopt the new maximum. |
-| Public GitHub | 60 MiB | Transfer is capped independently and honors a smaller configured limit. |
 | Declared expanded ZIP | 4 GiB | Includes entries skipped during analysis. The reader uses bounded ranges of the original file. |
 | Retained input | 150 MiB | Separate analysis budget for eligible members. Maximum 256 MiB. Deflate output cannot overrun its declared member size. |
 | Files | 2,500 retained | Settings allow 100 to 10,000. Directory cap is 20,000 records including directories. Extra files are listed as exclusions. |
@@ -121,7 +116,7 @@ Read the [portable formats](EXPORT_FORMATS.md) for byte limits and validation be
 
 ## Private ZIP reviews
 
-The standard app has an optional GitHub path and hosted page loads. Strict Local-Only Mode is an application preference. The private distribution removes the public import path, external navigation and shell management at build time. Its HTML policy blocks network connections, remote content and form submissions. Open the extracted file in a fresh Chromium profile. File origins can have different storage rules across browsers. Export a backup before moving the file.
+Standard supports hosted page loads. Both production builds exclude the public importer. Strict Local-Only Mode is an application preference. The private distribution removes the public import path, external navigation and shell management at build time. Its HTML policy blocks network connections, remote content and form submissions. Open the extracted file in a fresh Chromium profile. File origins can have different storage rules across browsers. Export a backup before moving the file.
 
 Session privacy describes the build and saved state. To observe requests, open the Network panel before loading, keep the log, select a local ZIP, inspect source, search, save and export. Repeat offline. Expect only the document and local data or blob resources. A hosted Standard page, an explicit public import or offline shell maintenance is a separate workflow.
 

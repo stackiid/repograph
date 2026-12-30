@@ -15,8 +15,8 @@ export default (link) =>
       ],
       [
         "github",
-        "Use a public GitHub project",
-        `<ol><li>Select GitHub. Paste the public repository address or <code>owner/repository</code>. Never include a token or password.</li><li>Choose <strong>Analyze Public Repo</strong>. GitHub receives the repository, branch and requested paths.</li><li>If a rate limit or a private repository blocks the request, use a local ZIP. The public import supports up to 260 files.</li></ol><p>Strict Local-Only Mode disables public imports.</p>`,
+        "Review a local folder",
+        `<ol><li>Select Open folder and grant read access or choose Select folder files.</li><li>Review the included and skipped files.</li><li>Choose Analyze folder. Refresh after editing, or reselect the same folder when asked.</li></ol>`,
       ],
       [
         "snapshot",

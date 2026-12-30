@@ -7,7 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 const all = [
   { id: "zip", label: "Local ZIP", icon: faBoxArchive },
-  ...(import.meta.env.MODE === "private"
+  ...(import.meta.env.MODE !== "legacy"
     ? []
     : ([{ id: "github", label: "GitHub", icon: faCodeBranch }] as const)),
   { id: "snapshot", label: "Snapshot", icon: faFileImport },

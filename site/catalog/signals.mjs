@@ -69,8 +69,8 @@ export const formats = [
   ],
   [
     "Project input",
-    "ZIP · public GitHub",
-    "Open a local archive or request public repository files from GitHub. Use a ZIP for a private repository.",
+    "ZIP · folder",
+    "Open a local folder or ZIP. No project upload is required.",
   ],
   [
     "Portable projects",

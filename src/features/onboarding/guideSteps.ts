@@ -17,7 +17,7 @@ export const instructions: Record<Method, [Step, Step, Step]> = {
     ],
   ],
   github:
-    import.meta.env.MODE === "private"
+    import.meta.env.MODE !== "legacy"
       ? [
           ["", ""],
           ["", ""],

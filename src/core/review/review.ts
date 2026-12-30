@@ -240,6 +240,13 @@ export async function review(plan: Plan): Promise<Review> {
       : plan.patch
         ? "Patch scope only"
         : "Single revision";
+  const context = JSON.stringify([
+    plan.focus?.side,
+    plan.focus?.file,
+    plan.focus?.symbol,
+    !!plan.focus?.simulate,
+  ]);
+  for (const row of rows) if (row.kind !== "coverage") row.context = context;
   const key = globalThis.crypto?.subtle ? await identity(g) : "";
   const baseKey = base && key ? await identity(base) : "";
   return { key, baseKey, rows, limits: [...limits], mode, patchPaths: [...patchPaths], measured };

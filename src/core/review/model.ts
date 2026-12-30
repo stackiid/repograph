@@ -28,6 +28,8 @@ export interface Finding {
   rank?: number;
   root?: string;
   oldLine?: number;
+  lines?: [number, number][];
+  context?: string;
 }
 export type Emit = (
   row: Pick<Finding, "file" | "section" | "revision" | "kind" | "title" | "detail"> &

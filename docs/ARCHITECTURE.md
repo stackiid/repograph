@@ -34,7 +34,7 @@ The [architecture check](../tests/architecture.mjs) resolves local imports, incl
 
 ## A file through the pipeline
 
-1. [Import orchestration](../src/features/project-import/useProjectImport.ts) starts an operation. GitHub imports first construct an in-memory archive. The demo follows the analysis path with synthetic content. Saved graphs and snapshots are validated separately.
+1. [Import orchestration](../src/features/project-import/useProjectImport.ts) starts an operation. Folder and ZIP inputs share a normalized inventory. The demo follows the analysis path with synthetic content. Saved graphs and snapshots are validated separately.
 2. [Browser analysis](../src/workers/analyzeInBrowser.ts) coordinates worker execution, cancellation and fallback. The [protocol](../src/workers/analysisProtocol.ts) describes messages across that boundary. Unexpected input must fail before it can replace a valid graph.
 3. [Project analysis](../src/core/analysis/analyzeProject.ts) reads the inventory, applies selected scanning and configuration, invokes adapters and resolves local references. A masked analysis copy can differ from retained source.
 4. [Linking](../src/core/analysis/linkRelationships.ts) collects evidence for a directed file pair. [Reference indexing](../src/core/symbols/references.ts) and [flow analysis](../src/core/calls/dataFlow.ts) can add further evidence when enabled. Multiple statements can support one edge.

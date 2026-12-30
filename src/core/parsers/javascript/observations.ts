@@ -1,3 +1,4 @@
+import { lexicalAliases } from "./aliases";
 import type { Program, Node } from "@babel/types";
 import type { SymbolDefinition, RawImportStatement, RawSymbolUsage } from "../../contracts/types";
 import type { Observation } from "../adapterContract";
@@ -16,10 +17,8 @@ export function jsObservations(
       .flatMap((i) => i.importedSymbols.filter((b) => !b.isTypeOnly).map((b) => b.local)),
   );
   const mutated = new Set<string>();
-  visitTree(program, (n) => {
-    if (n.type === "AssignmentExpression" || n.type === "UpdateExpression")
-      mutated.add(nameOf(n.type === "UpdateExpression" ? n.argument : n.left));
-  });
+  const aliases = lexicalAliases(imported, mutated);
+  visitTree(program, aliases.collect);
   visitTree(program, (n, parents) => {
     const parent = parents[parents.length - 1],
       holder = enclosingFunction(parents)?.holder;
@@ -42,7 +41,14 @@ export function jsObservations(
           ["call", "apply", "bind"].includes(name) ||
           qualifier === "Reflect";
       } else name = nameOf(token);
-      if (!name || name === "eval" || n.type === "OptionalCallExpression") details.dynamic = true;
+      if (!name || name === "eval") details.dynamic = true;
+      if (n.type === "OptionalCallExpression") {
+        details.conditional = true;
+        if (token.type !== "Identifier" && !(qualifier && imported.has(qualifier)))
+          details.dynamic = true;
+      }
+      if (token.type === "Identifier")
+        Object.assign(details, aliases.resolve(name, parents, token.start ?? -1));
       details.arguments = n.arguments.some((a) => a.type === "SpreadElement")
         ? []
         : n.arguments.map((a) => (a.type === "Identifier" ? a.name : ""));
@@ -81,9 +87,9 @@ export function jsObservations(
     } else return;
     const key = qualifier || name;
     const shadow = shadowKind(key, parents);
-    if (shadow === "parameter")
+    if (!details.via && shadow === "parameter")
       details.blocked = "A parameter can hold a callback or another runtime value.";
-    else if (shadow === "local" && imported.has(key))
+    else if (!details.via && shadow === "local" && imported.has(key))
       details.blocked = "A local declaration shadows the imported name.";
     else if (mutated.has(key))
       details.blocked = "This binding is reassigned. The active value is unknown.";
@@ -99,10 +105,10 @@ export function jsObservations(
       (kind === "call" || kind === "jsx") &&
       !details.dynamic &&
       !details.blocked &&
-      imported.has(key)
+      imported.has(details.via ?? key)
     ) {
       usages.push({
-        localName: key,
+        localName: details.via ?? key,
         usageKind:
           kind === "jsx"
             ? "jsx-reference"

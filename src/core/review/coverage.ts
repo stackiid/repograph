@@ -54,6 +54,7 @@ export function coverage(plan: Plan, emit: Emit): Review["measured"] {
           file,
           kind: "coverage",
           rank: 5,
+          lines,
           line: lines[0][0],
           title: "Measured line hits",
           confidence: "inferred",

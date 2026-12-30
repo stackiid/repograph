@@ -1,5 +1,9 @@
 # Build, distribution and rollback
 
+## Defeat 04 local candidate
+
+Use Node 24 with `npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund` and `npm run ci`. Only package dist and private-dist with notices. Never ship node_modules or review-dist. Open the extracted index.html in an up-to-date desktop browser. Some file viewers restrict storage and downloads. Keep the Defeat 03 archives and a verified backup. To roll back, close other tabs, remove the optional offline shell, restore the prior static files at the same location and verify a saved map before clearing any browser data. No deployment or head-to-head win is approved.
+
 Defeat 3 is a private review candidate based on the approved Defeat 2 source. The companion evidence and study kit are separate. No deployment or comparative ranking is approved. Roll back both static trees as a unit to the verified Defeat 2 archives, clear the offline app cache and relaunch. Preserve local projects and check a source-free backup first. Defeat 2 cannot import review handoffs. Source visibility, permission to reuse material and permission to publish a build are separate decisions. Review [Governance](../GOVERNANCE.md), [License](../LICENSE.md) and [Security](../SECURITY.md) before preparing a distribution.
 
 ## Build outputs

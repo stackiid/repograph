@@ -73,7 +73,7 @@ export function InsightsDialog({
         className="ins-dialog"
         onClick={(e) => e.stopPropagation()}
       >
-        <header>
+        <header role="presentation">
           <div>
             <h2>Project insights</h2>
             <small>

@@ -12,7 +12,14 @@ const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  build: { outDir: mode === "private" ? "private-dist" : "dist" },
+  build: {
+    outDir:
+      mode === "legacy"
+        ? "node_modules/.rg-legacy/import"
+        : mode === "private"
+          ? "private-dist"
+          : "dist",
+  },
   publicDir: mode === "private" ? false : "public",
   base: "./",
   appType: "mpa",
@@ -76,7 +83,7 @@ export default defineConfig(({ mode }) => ({
         },
       },
     },
-    ...(mode === "private" ? [] : [publicSite()]),
+    ...(mode === "private" || mode === "legacy" ? [] : [publicSite()]),
   ],
   resolve: {
     alias: {

@@ -81,7 +81,7 @@ export function LandingScreen(p: LandingScreenProps) {
       demo();
     },
     github:
-      import.meta.env.MODE === "private" || localOnlyMode
+      import.meta.env.MODE !== "legacy" || localOnlyMode
         ? undefined
         : () => {
             change("github");
@@ -95,7 +95,7 @@ export function LandingScreen(p: LandingScreenProps) {
   });
   const retry = last
     ? () => choose(last)
-    : import.meta.env.MODE !== "private" && method === "github" && !localOnlyMode && url.trim()
+    : import.meta.env.MODE === "legacy" && method === "github" && !localOnlyMode && url.trim()
       ? submit
       : undefined;
   return (
@@ -185,7 +185,7 @@ export function LandingScreen(p: LandingScreenProps) {
                         busy={busy}
                       />
                     )}
-                    {import.meta.env.MODE !== "private" && method === "github" && (
+                    {import.meta.env.MODE === "legacy" && method === "github" && (
                       <GitHubImportForm
                         busy={busy}
                         local={localOnlyMode}

@@ -6,11 +6,11 @@ const answers = [
   ],
   [
     "Can I explore a private repository?",
-    "Yes. Download your project as a ZIP and open it locally. The GitHub option works for public repositories only. Never enter a token or password.",
+    "Yes. Download your project as a ZIP and open it locally. You can also open a local folder. Never enter a token or password.",
   ],
   [
     "Does my code leave this browser?",
-    "Local ZIPs and snapshots are analyzed in your browser. Choosing a public GitHub import makes requests to GitHub. Strict Local-Only Mode disables this option.",
+    "Local ZIPs and snapshots are analyzed in your browser. Both editions analyze local inputs only.",
   ],
   [
     "Can I return to a map or share it?",

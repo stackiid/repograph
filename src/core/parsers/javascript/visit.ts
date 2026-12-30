@@ -61,7 +61,7 @@ export function enclosingFunction(parents: readonly Node[]) {
       };
   }
 }
-function bindings(pattern: Node): string[] {
+export function bindings(pattern: Node): string[] {
   if (pattern.type === "ObjectPattern")
     return pattern.properties.flatMap((prop) =>
       bindings(prop.type === "RestElement" ? prop.argument : prop.value),

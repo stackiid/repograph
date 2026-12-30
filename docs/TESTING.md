@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Defeat 04
+
+Run `npm run ci` after a locked install. It includes local browser and permanent decision regressions. For a repeat use `python -B tests/browser/phasedefeat4.py --repeat 3 --assert-fixed`. Use `npm run benchmark` and run `python -B tests/browser/folder_benchmark.py` with one argument at a time, in order `pairs`, `zip` and `shapes`. Separate analysis from visible time and retain all five pairs. Use fresh output directories outside the project. The evidence kit contains the physical-device, independent labeling and participant protocols. Playwright, emulated touch and a virtual reader alone do not establish actual screen reader or mobile accessibility.
+
 Use an extracted source tree, Node 24 with npm 11, and Python 3.12 in an isolated environment. Run from RepoGraph on a Linux development host. The commands below match the checks before the Pages deployment job. Browser tools run only in test contexts. Choose a separate directory for their dependencies.
 
 ```sh
@@ -49,7 +53,7 @@ Automated results are scoped to the tested environment. Check keyboard navigatio
 
 1. Start with an empty browser profile. Visit Home at the root and under a nested prefix. Check the mobile menu, footer, unknown URL and keyboard skip link.
 2. Open Coverage. Check 70 ordered profiles and compare `.v`, `.h`, `BUILD`, `Gemfile`, `App.tsx` and `configureStore`. Filter to frameworks, enter an unknown value and reset. Confirm the clear action restores focus and that searching triggers no requests.
-3. Open Import. Tab from Home through Coverage to Limits and privacy. Check the independent tab on small and large screens. Turn on Strict Local-Only Mode and verify GitHub import is unavailable.
+3. Open Import. Tab from Home through Coverage to Limits and privacy. Check the independent tab on small and large screens. Verify that the public importer is absent in both modes.
 4. Use Pulse Commerce. Select App.tsx, inspect its importer at line 3 and switch between Graph, Table and Source. Follow **More > Coverage**. Return to the same project and selection.
 5. Import a synthetic ZIP with a deliberately unresolved reference. Confirm that Diagnostics describes the uncertainty. Save, reopen, update with a complete new ZIP and recover from a stale save in another tab.
 6. Export a source-free JSON file, reopen it and inspect the source availability message. Separately check the one-time opt-in using synthetic files. Compare Entire and Selected part PNG previews. Review the PDF in the browser print dialog.

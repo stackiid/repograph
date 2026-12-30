@@ -11,7 +11,7 @@ import { reviewInBrowser } from "@/workers/reviewInBrowser";
 import { parseRules } from "@/core/rules/schema";
 import { applyRules } from "@/core/rules/apply";
 import { inputCap, revision, type Review, type Side, type Plan } from "@/core/review/model";
-import type { Decision } from "@/core/review/reports";
+import { reconcile, type Decision } from "@/core/review/reports";
 import { Menu, Pick, Tick } from "./Controls";
 import { Revision, type Slot, type Context } from "./Revision";
 import { Findings } from "./Findings";
@@ -81,6 +81,7 @@ export function ReviewChanges({ context }: { context: Context }) {
   async function open(f: File, base: boolean) {
     cancel();
     warn("");
+    mark(true);
     const c = new AbortController();
     task.current = c;
     say("Checking local revision...");
@@ -111,6 +112,7 @@ export function ReviewChanges({ context }: { context: Context }) {
   async function run(simulate = false) {
     cancel();
     warn("");
+    mark(true);
     const c = new AbortController();
     task.current = c;
     say("Checking evidence and tracing dependents...");
@@ -139,8 +141,10 @@ export function ReviewChanges({ context }: { context: Context }) {
         coverage: input && covered ? { ...covered, input, root: locator } : undefined,
         focus: file ? { side: target, file, symbol: symbol || undefined, simulate } : undefined,
       };
+      c.signal.throwIfAborted();
       const report = await reviewInBrowser(plan, c.signal);
       c.signal.throwIfAborted();
+      record((previous) => reconcile(report, previous));
       show({ report, candidate, base });
       mark(false);
       requestAnimationFrame(() => {

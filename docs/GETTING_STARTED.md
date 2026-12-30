@@ -15,7 +15,6 @@ Choose the source ZIP to develop RepoGraph or the compiled preview to try the in
 | Method | Steps | If it stops |
 |---|---|---|
 | Local ZIP | Remove secrets and generated files. Choose a ZIP or drop it on the importer. Review exclusions and analysis warnings. | Repack from the root of the project using a standard stored or DEFLATE archive. Check size limits. |
-| Public GitHub | Choose GitHub. Enter a public repository such as `stackiid/repograph` or an ordinary GitHub repository URL. | For rate limits, a truncated tree or more than 260 candidate files, obtain a ZIP and import locally. The example repository itself may exceed this limit. |
 | Snapshot | Choose Snapshot and open validated JSON or a `.repograph` file. | A graph without source cannot show source lines. Reimport the original ZIP. |
 | Saved | Open Saved in the same origin and browser profile and select a project. | Check the browser profile, storage permissions and deployment path. A different port uses different storage. |
 | Demos | Choose Pulse Commerce or Telemetry. | Use a fresh profile to separate preference issues from project-specific failures. |

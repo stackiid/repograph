@@ -8,7 +8,7 @@ export default (link) =>
       [
         "read",
         "Read the project",
-        `<p>I built the analyzer to run in the browser. It checks archive paths and sizes before extracting eligible files. It filters dependencies, generated output and binary files. Analyzing a project does not run its code.</p><p>A public repository takes a different route. RepoGraph asks GitHub for metadata and a file tree, then retrieves eligible public files.</p>`,
+        `<p>I built the analyzer to run in the browser. It checks archive paths and sizes before extracting eligible files. It filters dependencies, generated output and binary files. Analyzing a project does not run its code.</p><p>Choose a folder for local refresh or import a ZIP for a fixed revision.</p>`,
       ],
       [
         "parse",

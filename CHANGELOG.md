@@ -1,5 +1,13 @@
 # Changelog
 
+## Defeat 04 - 2026-12-29
+
+- Tied each local review to its complete normalized evidence and invalidated outdated previews.
+- Added decision filtering and stale and unmatched counts. Preserved explicit source opt-in.
+- Distinguished conditional calls, alias reads and immutable alias invocations. Exposed attribution in changed-symbol impact.
+- Batched reading progress and used event loop messages between parser batches. Kept cancellation and content verification.
+- Removed public import from both production builds. Existing map format 1.7.0 remains current.
+
 This history follows product releases. Older entries describe the behavior and limits at the time of each change. See [the documentation index](README.md#documentation) for current instructions.
 
 ## Defeat 3 - 27 December 2026
