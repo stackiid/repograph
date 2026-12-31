@@ -26,8 +26,7 @@
 [data-theme="light"] .ar-panel {
   --ink: var(--action);
 }
-.ar-panel header,
-.ar-panel nav {
+.ar-panel header {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -48,23 +47,6 @@
   font-size: 20px;
   font-weight: 650;
   letter-spacing: -0.025em;
-}
-.ar-panel nav {
-  padding-block: 0;
-  gap: 22px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--border-default);
-}
-.ar-panel nav button {
-  padding: 8px 0 11px;
-  color: var(--text-secondary);
-  border-bottom: 2px solid transparent;
-  font-weight: 550;
-  white-space: nowrap;
-}
-.ar-panel nav button[aria-pressed="true"] {
-  color: var(--ink);
-  border-color: currentColor;
 }
 .ar-panel button:not(:disabled),
 .ar-panel summary,
@@ -366,12 +348,7 @@
   .ar-body {
     padding: 14px;
   }
-  .ar-panel nav {
-    padding-inline: 14px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0 10px;
-  }
+
   .ar-grid,
   .ar-split {
     grid-template-columns: 100%;
@@ -402,5 +379,67 @@
   }
   .ar-cells span:first-child {
     font-size: 11px;
+  }
+}
+
+.ar-panel header {
+  padding: 15px 20px 6px;
+}
+.ar-panel header > div {
+  flex: 1;
+  min-width: 0;
+}
+.ar-panel header p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ar-tabs {
+  flex: none;
+  padding: 0 16px 9px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+}
+.ar-panel .ar-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 32px;
+  border: 1px solid var(--border-default);
+  color: var(--action);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+@media (max-width: 660px) {
+  .ar-panel header {
+    padding: 10px 12px 3px;
+    gap: 8px;
+  }
+  .ar-panel header h2 {
+    font-size: 1rem;
+  }
+  .ar-panel .ar-back span {
+    display: none;
+  }
+  .ar-panel .ar-back {
+    width: 40px;
+  }
+  .ar-tabs {
+    padding: 0 8px 7px;
+  }
+}
+@media (pointer: coarse) {
+  .ar-panel .ar-back {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-height: 480px) {
+  .ar-panel header p {
+    display: none;
   }
 }

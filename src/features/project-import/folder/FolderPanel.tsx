@@ -1,3 +1,4 @@
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { createPortal } from "react-dom";
 import { useState, useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -147,7 +148,7 @@ function History({
       <span className="folder-label">
         Read only · {f.handle ? "Connected" : "Reselect to refresh"}
       </span>
-      <h2>Review changes</h2>
+
       {f.handle && (
         <label className="folder-check">
           <Checkbox
@@ -276,11 +277,16 @@ export function FolderPanel(props: Props) {
                       : "Folder access"
               }
             >
+              {!f.busy && !f.preview && (
+                <header className="dialog-title">
+                  <h2>{f.error ? "Folder unavailable" : "Review changes"}</h2>
+                  <CloseButton data-initial-focus onClick={dismiss} />
+                </header>
+              )}
               {f.busy ? (
                 <p role="status">{f.busy}</p>
               ) : f.error ? (
                 <>
-                  <h2>Folder unavailable</h2>
                   <p role="alert">{f.error}</p>
                   {f.connected && <p>Last valid map retained. Refresh or reconnect to verify.</p>}
                   <div className="folder-row">
@@ -296,9 +302,11 @@ export function FolderPanel(props: Props) {
               ) : (
                 <History {...props} />
               )}
-              <Button data-initial-focus onClick={dismiss}>
-                {f.busy ? "Cancel" : f.preview ? "Cancel selection" : "Close"}
-              </Button>
+              {(f.busy || f.preview) && (
+                <Button data-initial-focus onClick={dismiss}>
+                  {f.busy ? "Cancel" : "Cancel selection"}
+                </Button>
+              )}
             </Dialog>
           </div>,
           document.body,

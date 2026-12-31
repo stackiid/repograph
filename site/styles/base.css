@@ -136,11 +136,15 @@ button:disabled {
   background: var(--surface);
   padding: 10px;
 }
+html {
+  scroll-padding-top: 94px;
+}
 .mast {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
   border-bottom: 1px solid var(--rule);
-  background: color-mix(in srgb, var(--surface) 30%, transparent);
+  background: var(--surface);
 }
 .mast-inner,
 .toplinks,
@@ -352,8 +356,15 @@ footer {
     opacity: 0.3;
   }
 }
-.signature .reuse { font-size: .85rem; max-width: 16rem; }
-.signature .reuse a { display: inline; font-size: inherit; text-decoration: underline; }
+.signature .reuse {
+  font-size: 0.85rem;
+  max-width: 16rem;
+}
+.signature .reuse a {
+  display: inline;
+  font-size: inherit;
+  text-decoration: underline;
+}
 @media (max-width: 960px) {
   .toplinks {
     display: none;

@@ -25,12 +25,6 @@
   height: 17px;
   margin: 0;
 }
-.explore-dialog .rg-review,
-.explore-dialog section[aria-label="Local performance"] {
-  overflow: visible;
-  flex-shrink: 0;
-  padding: 0;
-}
 .rg-review :focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;

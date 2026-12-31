@@ -1,3 +1,7 @@
+import { ViewStrip } from "@/shared/ui/navigation/ViewStrip";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
 import { Button } from "@/shared/ui/controls/Button";
@@ -17,6 +21,7 @@ import "./architecture.css";
 type Props = {
   initial?: Screen;
   graph: ProjectGraph;
+  back: () => void;
   close: () => void;
   apply: (g: ProjectGraph) => void;
   inspect: Navigation["inspect"];
@@ -25,6 +30,7 @@ type Props = {
 export function ArchitectureDialog({
   initial = "Overview",
   graph,
+  back,
   close,
   apply,
   inspect,
@@ -70,21 +76,25 @@ export function ArchitectureDialog({
         aria-labelledby="ar-heading"
       >
         <header>
+          <Button className="ar-back" onClick={back} aria-label="Back to Project insights">
+            <FontAwesomeIcon icon={faArrowLeft} />
+            <span>Project insights</span>
+          </Button>
           <div>
             <h2 id="ar-heading">Architecture health</h2>
             <p>{graph.name} · Full project</p>
           </div>
-          <Button className="ar-button" onClick={dismiss} aria-label="Close architecture dashboard">
-            Close
-          </Button>
+          <CloseButton onClick={dismiss} aria-label="Close architecture dashboard" />
         </header>
-        <nav aria-label="Architecture views">
-          {screens.map((s) => (
-            <Button key={s} aria-pressed={screen === s} onClick={() => page(s)}>
-              {s}
-            </Button>
-          ))}
-        </nav>
+        <div className="ar-tabs">
+          <ViewStrip label="Architecture views" active={screen}>
+            {screens.map((s) => (
+              <Button key={s} aria-pressed={screen === s} onClick={() => page(s)}>
+                {s}
+              </Button>
+            ))}
+          </ViewStrip>
+        </div>
         {state.error ? (
           <Notification as="div" role="alert" className="ar-body">
             <p>{state.error}</p>

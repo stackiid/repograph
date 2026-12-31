@@ -655,18 +655,27 @@ function Session({ forget }: { forget: () => void }) {
         <ArchitectureDialog
           initial={architecture}
           graph={activeGraph}
-          close={() => setArchitecture(false)}
+          close={() => {
+            setArchitecture(false);
+            setInsight(null);
+          }}
+          back={() => {
+            setArchitecture(false);
+            setInsight((previousTab) => previousTab ?? "Overview");
+          }}
           apply={(next) => {
             setActiveGraph(next);
             setSaveToastState("idle");
           }}
           inspect={(id) => {
             setArchitecture(false);
+            setInsight(null);
             if (wide) setRightPanelOpen(true);
             handleSelectEdge(id, true);
           }}
           source={(fileId, line) => {
             setArchitecture(false);
+            setInsight(null);
             setSourcePreviewTarget({ fileId, line });
           }}
         />
@@ -808,6 +817,7 @@ function Session({ forget }: { forget: () => void }) {
       {/* OVERLAYS: SAFE SOURCE VIEWER, COMMAND PALETTE, EXPORTS, SETTINGS */}
       {insight && (
         <InsightsDialog
+          suspended={!!architecture}
           previous={folder.connected ? folder.last?.previous : undefined}
           showFiles={(term) => {
             setInsight(null);
@@ -816,7 +826,6 @@ function Session({ forget }: { forget: () => void }) {
             setMobileDrawer("none");
           }}
           health={(screen) => {
-            setInsight(null);
             setArchitecture(screen);
           }}
           decisions={{

@@ -1,8 +1,8 @@
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { SessionPrivacy } from "../privacy/SessionPrivacy";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
-import { IconButton } from "@/shared/ui/controls/IconButton";
 import { ScrollArea } from "@/shared/ui/layout/ScrollArea";
-import { TextArea } from "@/shared/ui/controls/TextArea";
+import { ExclusionsInput } from "./ExclusionsInput";
 import { NumberField } from "@/shared/ui/controls/NumberField";
 import { Checkbox } from "@/shared/ui/controls/Checkbox";
 import { Select, Choice } from "@/shared/ui/controls/Select";
@@ -18,7 +18,7 @@ import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import { describeFailure } from "@/core/diagnostics/operationError";
 import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSliders, faTimes, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
+import { faSliders, faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import { ScannerSettings } from "../privacy/ScannerSettings";
 import type { AnalysisSettings as AnalysisOptions } from "@/core/security/exclusions";
 
@@ -80,7 +80,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
       onClick={dismiss}
     >
       <div
-        className="w-full max-w-xl max-h-[88vh] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
+        className="settings-sheet w-full max-w-xl max-h-[88dvh] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-3.5 border-b border-[var(--border-default)] bg-[var(--bg-raised)] flex items-center justify-between">
@@ -90,14 +90,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
               Settings and privacy
             </h2>
           </div>
-          <IconButton
-            type="button"
-            onClick={dismiss}
-            aria-label="Close settings modal"
-            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
-          >
-            <FontAwesomeIcon icon={faTimes} />
-          </IconButton>
+          <CloseButton onClick={dismiss} aria-label="Close settings modal" />
         </div>
 
         <ScrollArea className="ui-settings-body flex-1 overflow-y-auto p-5 space-y-5 text-xs">
@@ -113,9 +106,8 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
             >
               Excluded Directories (comma-separated)
             </label>
-            <TextArea
+            <ExclusionsInput
               id="ignored-dirs-input"
-              rows={2}
               value={ignoreInput}
               onChange={(e) => setIgnoreInput(e.target.value)}
               onBlur={() => {
@@ -130,7 +122,7 @@ export const SettingsPrivacyModal: React.FC<SettingsPrivacyModalProps> = ({
           </section>
 
           {/* Resource Bounds */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <section className="settings-limits grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label
                 htmlFor="max-archive-mb"

@@ -1,0 +1,53 @@
+[data-dialog] nav.ui-views {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-width: 0;
+  flex: 1 1 auto;
+  scroll-padding-inline: 8px;
+  overscroll-behavior-inline: contain;
+  padding: 4px;
+  scrollbar-width: thin;
+  border: none;
+  background: transparent;
+}
+:root [data-dialog] .ui-views [data-button] {
+  flex: none;
+  width: auto;
+  white-space: nowrap;
+  padding: 5px 10px;
+  font: 550 0.8rem/1.35 var(--reading);
+  min-height: 31px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+:root [data-dialog] .ui-views [data-button]:hover {
+  background: var(--hover);
+  color: var(--text-primary);
+}
+:root [data-dialog] .ui-views [data-button][aria-pressed="true"] {
+  background: var(--selection);
+  color: var(--action);
+  border-color: color-mix(in srgb, var(--action) 34%, transparent);
+  font-weight: 650;
+}
+:root [data-dialog] .ui-views [data-button]:focus-visible {
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  :root [data-dialog] .ui-views [data-button] {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  :root [data-dialog] .ui-views [data-button][aria-pressed="true"] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}

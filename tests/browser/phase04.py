@@ -165,7 +165,8 @@ def check(browser, url):
     btn("Legend").click()
     expect(dialog.get_by_role("region",name="Graph visual legend")).to_be_visible()
     expect(dialog.locator("svg:not([data-icon])")).to_have_count(6)
-    expect(dialog.locator("svg[data-icon]")).to_have_count(10)
+    expect(dialog.get_by_role("region",name="Graph visual legend").locator("svg[data-icon]")).to_have_count(10)
+    expect(dialog.locator(".ui-close svg[data-icon=xmark]")).to_have_count(1)
     for state in ["confirmed","inferred","unresolved","unsupported"]:
         expect(dialog).to_contain_text("state:"+state)
     axe(page,"legend light")

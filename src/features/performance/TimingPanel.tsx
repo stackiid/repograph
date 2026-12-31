@@ -1,37 +1,80 @@
 import { Disclosure } from "@/shared/ui/navigation/Disclosure";
 import { stageNames, type Stage, type Timings } from "@/core/performance/session";
 import "./performance.css";
-export function TimingPanel({ data }: { data: Timings }) {
+
+const phases: Stage[] = [
+  "extractionMs",
+  "parsingMs",
+  "resolutionMs",
+  "constructionMs",
+  "metricsMs",
+];
+const operations: Stage[] = ["layoutMs", "renderMs", "filterMs", "searchMs", "saveMs", "exportMs"];
+
+function Reading({ stage, data }: { stage: Stage; data: Timings }) {
+  const ms = data[stage];
   return (
-    <section className="ws-stack ws-ui" aria-label="Local performance">
-      <h3>Local performance</h3>
-      <p>
-        Analysis times come from the graph. Other rows show the last completed operation in this
-        tab. No telemetry is sent.
-      </p>
+    <dd data-stage={stage} data-ms={ms}>
+      {ms === undefined ? "Not measured" : ms.toFixed(1) + " ms"}
+    </dd>
+  );
+}
+
+function Breakdown({ stages, title, data }: { stages: Stage[]; title: string; data: Timings }) {
+  const peak = Math.max(...stages.map((key) => data[key] ?? 0));
+  return (
+    <div className="timing-group">
+      <h4>{title}</h4>
       <dl className="rg-timings">
-        {(Object.keys(stageNames) as Stage[]).map((key) => {
-          const n = data[key];
+        {stages.map((key) => {
+          const ms = data[key];
           return (
             <div key={key}>
               <dt>{stageNames[key]}</dt>
-              <dd data-stage={key} data-ms={n}>
-                {n === undefined ? "Not measured" : n.toFixed(1) + " ms"}
-              </dd>
+              <Reading data={data} stage={key} />
+              {ms !== undefined && (
+                <span className="timing-track" aria-hidden="true">
+                  <span style={{ width: (peak ? (ms / peak) * 100 : 0) + "%" }} />
+                </span>
+              )}
             </div>
           );
         })}
       </dl>
+    </div>
+  );
+}
+
+export function TimingPanel({ data }: { data: Timings }) {
+  return (
+    <section className="timings" aria-label="Local performance">
+      <div className="timing-summary">
+        <div>
+          <h3>Local performance</h3>
+          <p>
+            Analysis times are saved with the graph. Recent actions show the latest timings in this
+            tab. No telemetry is sent.
+          </p>
+        </div>
+        <dl>
+          <dt>{stageNames.totalMs}</dt>
+          <Reading stage="totalMs" data={data} />
+        </dl>
+      </div>
+      <div className="timing-groups">
+        <Breakdown title="Analysis stages" stages={phases} data={data} />
+        <Breakdown title="Recent actions" stages={operations} data={data} />
+      </div>
       <Disclosure>
         <summary>How to read these times</summary>
         <p>
-          Graph construction measures edge assembly within resolution. Rendering spans the end of
-          layout to two animation frames. Times overlap and do not add up to the total. A saved
-          graph can include an earlier machine’s analysis times.
+          Each bar compares a duration with the longest time in its own group. Graph construction is
+          part of resolution, so the timings overlap. Rendering spans the end of layout to two
+          animation frames. A saved graph may show analysis times from another device.
         </p>
         <p>
-          Try a file query, Code search, Save or a generated JSON, bundle, CSV, Markdown or PNG
-          download. Reopen this panel to refresh. Export ends at the browser download request.
+          Try a search, save or export, then reopen Diagnostics to refresh these values. Export
+          timing ends when the browser receives the download request.
         </p>
       </Disclosure>
     </section>

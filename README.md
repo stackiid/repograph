@@ -1,5 +1,11 @@
 # RepoGraph
 
+### Refine 2 - workspace navigation
+
+Open **Insights** and choose **Risk map**, **Cycles**, **Metrics**, **Findings** or **Rules**. The left arrow returns to the previous Insights view. The cross closes the review. **Diagnostics** separates analysis stages from recent actions, with a local preview before downloading a report.
+
+The source reader keeps up to 3,000 lines on one page. Enter a line number to jump across pages. The [workspace guide](docs/WORKSPACE.md) explains the controls. This update retains the Defeat 05 analysis engine, saved graph format and local-only production builds.
+
 ### Defeat 05 - local code and change review
 
 Open Private directly from disk, or serve the Standard tree on a trusted local origin. Analyze a copy of a folder, ZIP or saved map. Inspect a file, choose **Insights > Review changes** and select a base. Impact shows static use sites. Gaps explains what remains uncertain. No project installation or execution is required.

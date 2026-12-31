@@ -168,3 +168,59 @@
     scrollbar-color: auto !important;
   }
 }
+
+.settings-sheet > :first-child,
+.ui-drawer-top,
+.rg-bar {
+  flex-shrink: 0;
+}
+.settings-sheet .ui-settings-body {
+  min-height: 0;
+  scroll-padding: 16px;
+}
+.settings-limits > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.settings-limits > div label {
+  margin: 0;
+}
+.settings-limits input {
+  width: 100%;
+}
+.settings-sheet #ignored-dirs-input {
+  line-height: 1.6;
+  max-height: none;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+.settings-sheet .ws-actions,
+.rg-review .ws-actions {
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ws-row.dialog-title {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+.dialog-title h3 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ws-ui.ws-box > .dialog-title {
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 2;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-default);
+}

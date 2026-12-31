@@ -21,7 +21,7 @@ def verify_docs():
     check_links(ROOT, files)
     for key in ("src/core/technologies/multi.json", "src/core/technologies/multi/readers.ts",
                 "src/test/languages/multiTechnologies.json", "src/test/languages/major43.test.ts",
-                "tests/browser/phaserefine1.py", "tests/browser/phasemajor43.py", "tests/browser/major43_mixed.py",
+                "tests/browser/phaserefine2.py", "tests/browser/phaserefine1.py", "tests/browser/phasemajor43.py", "tests/browser/major43_mixed.py",
                 "src/core/technologies/javascript.json", "src/core/technologies/javascript/syntax.ts",
                 "tests/browser/phasemajor42.py", "tests/browser/major42_mixed.py",
                 "src/test/languages/javascriptTechnologies.json","src/test/languages/major42.test.ts",

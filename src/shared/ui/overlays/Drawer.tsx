@@ -1,6 +1,6 @@
+import { CloseButton } from "../controls/CloseButton";
 import { useDialogFocus } from "@/shared/hooks/useDialogFocus";
 import { Dialog } from "./Dialog";
-import { Button } from "../controls/Button";
 import { ScrollArea } from "../layout/ScrollArea";
 export function Drawer({
   side,
@@ -24,9 +24,7 @@ export function Drawer({
       >
         <div className="ui-drawer-top">
           <strong>{title}</strong>
-          <Button data-initial-focus onClick={dismiss}>
-            Close
-          </Button>
+          <CloseButton data-initial-focus onClick={dismiss} />
         </div>
         <ScrollArea className="ui-drawer-body">{children}</ScrollArea>
       </Dialog>

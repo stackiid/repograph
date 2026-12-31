@@ -7,7 +7,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 MIN_SCANS = {"01": 2, "02": 2, "03": 3, "04": 4, "05": 6, "06": 5,
-             "061": 3, "07": 6, "08": 6, "09": 8, "10": 3, "ui01": 13, "ui02": 12, "ui03": 25, "ui04": 10, "ui05": 9, "ui06": 6, "ui07": 5, "major1": 2,"major2": 3, "major41": 4, "major42": 4, "major43": 6, "refine1": 6, "defeat1": 3, "defeat2": 4, "defeat3": 4,"defeat4": 2}
+             "061": 3, "07": 6, "08": 6, "09": 8, "10": 3, "ui01": 13, "ui02": 12, "ui03": 25, "ui04": 10, "ui05": 9, "ui06": 6, "ui07": 5, "major1": 2,"major2": 3, "major41": 4, "major42": 4, "major43": 6, "refine1": 6, "defeat1": 3, "defeat2": 4, "defeat3": 4,"defeat4": 2, "refine2": 6}
 
 
 def check_environment():

@@ -1,3 +1,4 @@
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
 import { reviewZip } from "./reviewZip";
 import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
@@ -105,7 +106,10 @@ export function UpdateZip({ graph, options, replace }: Props) {
               aria-label="Update ZIP"
               ref={ref}
             >
-              <h3>Update {graph.name}</h3>
+              <div className="ws-row dialog-title">
+                <h3>Update {graph.name}</h3>
+                <CloseButton data-initial-focus onClick={dismiss} />
+              </div>
               <p>
                 Select a new ZIP of this project. A successful analysis replaces the open graph and
                 keeps its rules and views. Choose Save to replace the local graph.
@@ -147,9 +151,6 @@ export function UpdateZip({ graph, options, replace }: Props) {
                   Cancel update
                 </Button>
               )}
-              <Button data-initial-focus onClick={dismiss}>
-                Close
-              </Button>
             </Dialog>
           </div>,
           document.body,

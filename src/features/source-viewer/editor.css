@@ -21,7 +21,7 @@
   background: var(--paper);
   isolation: isolate;
   overscroll-behavior: contain;
-  font: 400 0.875rem/var (--pitch) var(--code);
+  font: 400 0.875rem / var(--pitch) var(--code);
   font-variant-ligatures: none;
 }
 [data-theme="dark"] .source-scroll {

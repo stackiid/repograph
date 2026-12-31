@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Refine 2
+
+Run `npm run ci` with the browser dependencies below. The registered `tests/browser/phaserefine2.py` suite can also run against `npm run build` output with `python -B tests/browser/phaserefine2.py`. It checks desktop and touch layouts, fixed headers, the ZIP preset gap, growing exclusions, Diagnostics review, health returns, view strips and a generated 3,000/3,001-line project. The source index tests cover mixed line endings, fallback breaks and every row across several page boundaries. The inventory counts close controls separately from direct icon buttons.
+
 ## Defeat 05 reproducibility
 
 Use the pinned toolchain below. From the repository root, run `npm run ci`. The frozen query runner checks literal labels, change flags, spans and explicit abstentions. The compiler check runs only against bundled test literals, with no module resolution. Its constant-alias oracle stops after eight steps. It is independent of RepoGraph traversal but uses the same known examples. It cannot qualify as independent field evidence.

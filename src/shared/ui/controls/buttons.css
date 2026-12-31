@@ -44,7 +44,7 @@
   justify-content: center;
   gap: 8px;
   min-height: var(--row);
-  padding: 6px 14px;
+  padding: 5px 11px;
   font: 600 0.85rem/1.35 var(--reading);
   border: 1px solid var(--connector);
   background: var(--surface);
@@ -120,7 +120,7 @@
   :root [data-button="danger"],
   :root [data-button="primary"],
   :root [data-button="icon"]:not([class]) {
-    min-height: min(var(--row), 34px);
+    min-height: min(var(--row), 32px);
     padding: 5px 11px;
     gap: 6px;
     font-size: 0.82rem;
@@ -170,4 +170,46 @@ details[open] > :not(summary) {
 }
 [data-motion="reduced"] [data-button] svg {
   translate: none !important;
+}
+
+/* Give every dismissal the same footprint, independent of the surrounding toolbar. */
+:root :is([data-dialog], .source-pane) .ui-close[data-button="icon"],
+:root .ui-drawer-top .ui-close {
+  --close-size: 32px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--close-size);
+  min-width: var(--close-size);
+  height: var(--close-size);
+  min-height: var(--close-size);
+  padding: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+}
+:root :is([data-dialog], .source-pane) .ui-close[data-button="icon"]:hover {
+  background: var(--selection);
+  color: var(--action);
+  border-color: var(--border-default);
+}
+@media (pointer: coarse) {
+  :root :is([data-dialog], .source-pane) .ui-close[data-button="icon"],
+  :root .ui-drawer-top .ui-close {
+    --close-size: 44px;
+  }
+}
+@media (pointer: fine) {
+  :root [data-dialog] :is(.ws-actions, .ins-actions) [data-button="default"],
+  :root .ar-panel .ar-button {
+    padding: 5px 10px;
+    min-height: 31px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
 }

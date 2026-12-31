@@ -1,3 +1,4 @@
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { ReviewChanges } from "../change-review/ReviewChanges";
 import { TechnologyPanel } from "../technologies/TechnologyPanel";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
@@ -32,12 +33,14 @@ interface Props {
   saved: SavedWorkspaceRecord[];
   previous?: ProjectGraph;
   selected: string | null;
+  suspended?: boolean;
   initial: InsightTab;
   close: () => void;
   select: (id: string) => void;
   source: (id: string, line: number) => void;
 }
 export function InsightsDialog({
+  suspended = false,
   showFiles,
   health,
   decisions,
@@ -51,7 +54,7 @@ export function InsightsDialog({
   select,
   source,
 }: Props) {
-  const { ref, dismiss } = useDialogFocus(true, close, undefined, undefined, ".editor-body");
+  const { ref, dismiss } = useDialogFocus(!suspended, close, undefined, undefined, ".editor-body");
   const [visited, mounted] = useState(initial === "Review changes");
   function setTab(next: InsightTab) {
     if (next === "Review changes") mounted(true);
@@ -64,7 +67,7 @@ export function InsightsDialog({
   const file = graph.nodes.find((n) => n.id === fileId);
   const nav = file ? { graph, file, source, select } : null;
   return (
-    <div className="ins-shade" onClick={dismiss}>
+    <div className="ins-shade" hidden={suspended} onClick={dismiss}>
       <Dialog
         ref={ref}
         role="dialog"
@@ -80,7 +83,7 @@ export function InsightsDialog({
               {graph.name} · {graph.nodes.length} files · {graph.edges.length} links
             </small>
           </div>
-          <Button onClick={dismiss}>Close</Button>
+          <CloseButton onClick={dismiss} />
         </header>
         <div className="review-layout">
           <ReviewRail active={tab} change={setTab} healthView={health} />

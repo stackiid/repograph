@@ -9,6 +9,10 @@
   display: none !important;
 }
 .import-head {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
 .import-head > div,
@@ -178,7 +182,10 @@
   padding-block: 10px;
 }
 @media (max-width: 420px) {
-  .import-head .rg-home-link .rg-wordmark { font-size: 0; gap: 0; }
+  .import-head .rg-home-link .rg-wordmark {
+    font-size: 0;
+    gap: 0;
+  }
 }
 @media (max-width: 1050px) {
   .import-head kbd {

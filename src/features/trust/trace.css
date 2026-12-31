@@ -72,3 +72,8 @@
     padding-inline: 4px;
   }
 }
+
+.rg-why-strip {
+  flex: none;
+  padding: 10px 12px;
+}

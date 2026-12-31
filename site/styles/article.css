@@ -27,12 +27,12 @@
 }
 .contents {
   position: sticky;
-  top: 24px;
+  top: 104px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  max-height: 88dvh;
+  max-height: calc(100dvh - 128px);
   overflow: auto;
   border-left: 2px solid var(--rule);
   padding: 5px 12px 12px 22px;

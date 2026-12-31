@@ -132,3 +132,18 @@
     padding: 6px 8px;
   }
 }
+
+.ins-shade[hidden] {
+  display: none;
+}
+.ins-dialog > header {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.ins-dialog > header > div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

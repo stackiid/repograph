@@ -1,2 +1,2 @@
 // Product release channel. This identifier is independent of portable graph format versions.
-export const appVersion = "defeat-05";
+export const appVersion = "refine-2";

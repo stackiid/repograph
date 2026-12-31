@@ -1,3 +1,5 @@
+import { ViewStrip } from "@/shared/ui/navigation/ViewStrip";
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { Neighborhood } from "./Neighborhood";
 import { EvidencePanel } from "../trust/EvidencePanel";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
@@ -30,23 +32,23 @@ export function ExploreDialog({
         role="dialog"
         aria-modal="true"
         aria-label="Explore graph"
-        className="explore-dialog"
+        className="explore-dialog graph-tools"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="explore-row">
-          {sections.map((section) => (
-            <Button
-              key={section}
-              data-initial-focus={!details && x.panel === section ? true : undefined}
-              aria-pressed={section === x.panel}
-              onClick={() => x.show(section)}
-            >
-              {section}
-            </Button>
-          ))}
-          <Button onClick={dismiss} className="ml-auto">
-            Close
-          </Button>
+          <ViewStrip label="Graph views" active={x.panel}>
+            {sections.map((section) => (
+              <Button
+                key={section}
+                data-initial-focus={!details && x.panel === section ? true : undefined}
+                aria-pressed={section === x.panel}
+                onClick={() => x.show(section)}
+              >
+                {section}
+              </Button>
+            ))}
+          </ViewStrip>
+          <CloseButton onClick={dismiss} />
         </div>
         <section
           data-initial-focus={details ? true : undefined}

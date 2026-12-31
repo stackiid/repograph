@@ -243,7 +243,7 @@ def source(browser, url, scan):
     data=io.BytesIO()
     with zipfile.ZipFile(data,"w") as z:
         lines=['/**',' * Test source',' */','const value: number = 42;', '', '// '+'wide '*80]
-        lines+=['// example']*73+['/*','continued','*/','export const id=8;']+['']*140
+        lines+=['// example']*2993+['/*','continued','*/','export const id=8;']+['']*140
         z.writestr("src/storage.ts","\n".join(lines))
         z.writestr("src/index.html",'<div id="root"><script>const x = 3;</script></div>')
     for mode, width, height in [("light",1536,726),("dark",390,844)]:

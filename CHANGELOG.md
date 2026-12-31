@@ -1,5 +1,14 @@
 # Changelog
 
+## Refine 2 - 2026-12-31
+
+- Keep the site and import navigation in view while scrolling. Keep dialog controls accessible above long content.
+- Grow the excluded directories field as the list wraps. Separate presets, inputs and toolbars from surrounding borders.
+- Use labeled close icons and slimmer desktop controls. Keep larger touch targets and a single scrollable row of graph and architecture tools.
+- Return to the previous Project insights view from Architecture health.
+- Paginate source at up to 3,000 lines, with nearby natural boundaries and on-demand rendering.
+- Split Project diagnostics into analysis stages, recent actions and an explicit export review. Update the release identifier to `refine-2`. Saved work and snapshot formats are unchanged.
+
 ## Defeat 05 - 2026-12-30
 
 - Associate writes with declarations and check static call spans in both revisions.

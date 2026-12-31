@@ -1,5 +1,12 @@
 # RepoGraph workspace guide
 
+## Reading and navigation
+
+- Choose **Insights** and select a file or view. After opening a health screen, use the back arrow to return with that context intact. Opening Architecture directly makes the arrow return to the Insights overview. The cross closes the review. Arrow keys move focus along the graph and health view strips. Use Home or End to reach the first or last tool, and Enter to activate it. Swipe sideways when the whole row cannot fit.
+- Open Settings from the gear or phone dock. Excluded directories expand as text wraps. Change the local ZIP limit and leave the field to apply it. Below 1 GB a separate button restores the full limit for the next import.
+- Source opens on one page through 3,000 logical lines. Longer files prefer a blank line or a closing delimiter within the last 80 lines if the page count stays the same. Otherwise a complete line ends the page at 3,000. This is a text heuristic, so a long function or comment can span two pages. Go to line accepts absolute line numbers. Page Up and Page Down move between pages or by a screen on a single page. The reader creates syntax spans near the viewport. Use project search to find text outside the rendered area.
+- Diagnostics shows the recorded analysis total and two separate lists of durations. A bar compares a reading with the largest duration in its own group. Measurements can overlap. Not measured means no reading was recorded. Choose **Review diagnostics** to inspect the local JSON. Download remains disabled until you approve the preview.
+
 ## Trace a change
 
 1. Open Import and choose **Try isolated demo**. Pulse Commerce starts on the map. On a phone, tap **Files**.
@@ -86,7 +93,7 @@ For example, `tech:pandas evidence:usage` selects files with a known pandas API 
 
 ### Shared control counts
 
-The [component inventory](../tests/ui/controls.mjs) checks 335 standard buttons, 25 icon buttons and one drawer. The 61 input consumers include 20 Input uses, 14 SearchField uses, six NumberField uses, 21 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 38 selectors, 86 choices, seven text areas and 40 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+The [component inventory](../tests/ui/controls.mjs) checks 328 standard buttons, 24 direct icon buttons, 10 shared close buttons, two view strips and one drawer. The 61 input consumers include 20 Input uses, 14 SearchField uses, six NumberField uses, 21 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 38 selectors, 86 choices, seven text areas and 40 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
 
 ## Reviewing a link on a phone
 

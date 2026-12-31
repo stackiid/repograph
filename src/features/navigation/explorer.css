@@ -118,3 +118,28 @@
   outline-offset: -2px;
   outline: 2px solid var(--accent-primary);
 }
+
+.explore-dialog.graph-tools {
+  width: min(760px, calc(100vw - 24px));
+  overflow: hidden;
+}
+.explore-dialog.graph-tools > .explore-row {
+  padding: 8px 12px;
+  flex-wrap: nowrap;
+  flex: none;
+  min-width: 0;
+  gap: 8px;
+}
+.graph-tools > section {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.explore-dialog > .ws-row {
+  flex-wrap: nowrap;
+  flex: none;
+  justify-content: space-between;
+}
+.explore-dialog > .ws-row h3 {
+  margin: 0;
+}

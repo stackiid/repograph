@@ -1,3 +1,4 @@
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { RedactedReport } from "./RedactedReport";
 import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Dialog } from "@/shared/ui/overlays/Dialog";
@@ -106,9 +107,7 @@ function Studio({
                 {graph.isDemo ? " · Demo" : ""}
               </p>
             </div>
-            <Button data-initial-focus aria-label="Close export modal" onClick={dismiss}>
-              Close
-            </Button>
+            <CloseButton data-initial-focus aria-label="Close export modal" onClick={dismiss} />
           </div>
           <div className="rg-export-scroll" tabIndex={0} role="region" aria-label="Export settings">
             <div className="export-guide">

@@ -107,7 +107,7 @@ def check(browser,url):
     expect(source.locator('[aria-current="location"] button')).to_have_text("2")
     region.focus()
     press("PageDown")
-    expect(source.locator('[aria-current="location"] button')).to_have_text("82")
+    expect(source.locator('[aria-current="location"] button')).to_have_text("3002")
     source.get_by_role("button",name="Previous page").click()
     expect(region).to_be_focused()
     expect(source.locator('[aria-current="location"] button')).to_have_text("1")

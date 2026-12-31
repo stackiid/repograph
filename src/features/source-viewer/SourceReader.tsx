@@ -1,6 +1,6 @@
+import { CloseButton } from "@/shared/ui/controls/CloseButton";
 import { languageName } from "@/core/languages/catalog";
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
-import { Button } from "@/shared/ui/controls/Button";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { maskText } from "@/core/security/secretScanner";
 import { LineSymbols } from "./LineSymbols";
@@ -45,9 +45,7 @@ export function SourceReader({
           <LanguageIcon id={file.language} /> {languageName(file.language)} · Read only · Pattern
           matches masked
         </span>
-        <Button data-initial-focus aria-label="Close source preview" onClick={onClose}>
-          Close
-        </Button>
+        <CloseButton data-initial-focus aria-label="Close source preview" onClick={onClose} />
       </div>
       {error ? (
         <Notification as="p" role="alert">
