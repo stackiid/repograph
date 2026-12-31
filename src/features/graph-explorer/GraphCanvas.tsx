@@ -1,3 +1,4 @@
+import { LockedCards } from "./LockedCards";
 import { MapLayer, type Picker } from "./scale/MapLayer";
 import { useWindow } from "./scale/useWindow";
 import { MIN_ZOOM } from "./scale/camera";
@@ -26,7 +27,13 @@ import { measure } from "@/core/performance/session";
 import { useLayoutSample } from "../performance/useLayoutSample";
 import { GraphTable } from "@/features/graph-explorer/GraphTable";
 import { carryLayout } from "@/core/graph/layouts/stable";
-import React, { useRef, useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   Background,
   BackgroundVariant,
@@ -45,13 +52,30 @@ import {
   faMap,
   faRedo,
 } from "@fortawesome/free-solid-svg-icons";
-import type { FileNode, LayoutMode, RelationshipEdge } from "../../core/contracts/types";
+import type {
+  FileNode,
+  LayoutMode,
+  RelationshipEdge,
+} from "../../core/contracts/types";
 import type { ShortestPathResult } from "../../core/graph/pathFinder";
-import { computeGraphLayout, type NodePosition } from "../../core/graph/layoutEngine";
+import {
+  computeGraphLayout,
+  type NodePosition,
+} from "../../core/graph/layoutEngine";
 
-import { useReducedMotion, type MotionPreference } from "../../shared/hooks/useMotion";
-import { describeNode, FileGraphNode, type FileGraphNodeData } from "./FileGraphNode";
-import { DirectoryClusterNode, type DirectoryClusterNodeData } from "./DirectoryClusterNode";
+import {
+  useReducedMotion,
+  type MotionPreference,
+} from "../../shared/hooks/useMotion";
+import {
+  describeNode,
+  FileGraphNode,
+  type FileGraphNodeData,
+} from "./FileGraphNode";
+import {
+  DirectoryClusterNode,
+  type DirectoryClusterNodeData,
+} from "./DirectoryClusterNode";
 
 const EDGE_TYPES = {
   returnLink: ReturnEdge,
@@ -129,8 +153,11 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   const [mapOverride, setMapOverride] = useState<boolean>();
   const showMinimap = mapOverride ?? (!policy.cull && window.innerWidth > 700);
   const pinned = useMemo(() => new Set(pins), [pins]);
-  const [viewRepresentation, setViewRepresentation] = useState<Surface>("canvas");
-  const [manualOffsets, setManualOffsets] = useState<Record<string, NodePosition>>({});
+  const [viewRepresentation, setViewRepresentation] =
+    useState<Surface>("canvas");
+  const [manualOffsets, setManualOffsets] = useState<
+    Record<string, NodePosition>
+  >({});
   const [layoutResetKey, setLayoutResetKey] = useState(0);
 
   const reduced = useReducedMotion(motionPref);
@@ -145,7 +172,13 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           spacing,
         ),
       ),
-    [visibleNodes, visibleEdges, layoutMode, appearance.spacing, layoutResetKey],
+    [
+      visibleNodes,
+      visibleEdges,
+      layoutMode,
+      appearance.spacing,
+      layoutResetKey,
+    ],
   );
   useLayoutSample(timeKey, layoutSample);
   const laneKey = [graph.id, layoutMode, spacing, layoutResetKey].join("|");
@@ -156,21 +189,34 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   } | null>(null);
   const computedLayout = useMemo(() => {
     const before = anchor.current;
-    if (before?.key === laneKey && before.epoch !== timeKey && graph.sourceKind === "local-folder")
-      return carryLayout(before.layout, layoutSample.value, manualOffsets, spacing);
+    if (
+      before?.key === laneKey &&
+      before.epoch !== timeKey &&
+      graph.sourceKind === "local-folder"
+    )
+      return carryLayout(
+        before.layout,
+        layoutSample.value,
+        manualOffsets,
+        spacing,
+      );
     return layoutSample.value;
   }, [layoutSample, laneKey, timeKey]);
   useEffect(() => {
     anchor.current = { layout: computedLayout, key: laneKey, epoch: timeKey };
     setManualOffsets((old) =>
       computedLayout.keepCamera
-        ? Object.fromEntries(Object.entries(old).filter(([id]) => computedLayout.positions[id]))
+        ? Object.fromEntries(
+            Object.entries(old).filter(([id]) => computedLayout.positions[id]),
+          )
         : {},
     );
   }, [computedLayout, laneKey, timeKey]);
   useEffect(() => {
     if (focusRequestCounter)
-      setViewRepresentation((mode) => (mode === "source" ? "source" : "canvas"));
+      setViewRepresentation((mode) =>
+        mode === "source" ? "source" : "canvas",
+      );
   }, [focusRequestCounter]);
   const camera = useGraphViewport(
     computedLayout,
@@ -183,7 +229,11 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     pocket,
   );
   const onMap = viewRepresentation === "canvas";
-  const { panel, playing, replay, stop } = useReplay(computedLayout, onMap && !reduced, large);
+  const { panel, playing, replay, stop } = useReplay(
+    computedLayout,
+    onMap && !reduced,
+    large,
+  );
   const pointerPreview = useFileTrace(view);
   const [held, hold] = useState<string | null>(null);
   useEffect(() => hold(null), [computedLayout, nodesDraggable, onMap]);
@@ -253,13 +303,18 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       }));
 
     const fileNodes: Node[] = visibleNodes
-      .filter((f) => viewport.contains(manualOffsets[f.id] ?? computedLayout.positions[f.id]))
+      .filter((f) =>
+        viewport.contains(
+          manualOffsets[f.id] ?? computedLayout.positions[f.id],
+        ),
+      )
       .map((file) => {
         const basePos = computedLayout.positions[file.id] ?? { x: 0, y: 0 };
         const pos = manualOffsets[file.id] ?? basePos;
         const isSelected = file.id === selectedNodeId;
         const inOut =
-          neighborLookup.incoming.has(file.id) && neighborLookup.outgoing.has(file.id)
+          neighborLookup.incoming.has(file.id) &&
+          neighborLookup.outgoing.has(file.id)
             ? "both"
             : neighborLookup.outgoing.has(file.id)
               ? "outgoing"
@@ -269,7 +324,8 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         const stepIdx = pathStepByNode.get(file.id) ?? null;
         const onSelectedEdge =
           selectedEdgeObj &&
-          (selectedEdgeObj.source === file.id || selectedEdgeObj.target === file.id);
+          (selectedEdgeObj.source === file.id ||
+            selectedEdgeObj.target === file.id);
 
         const isRelevant =
           file.id === highlight ||
@@ -364,15 +420,25 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       setManualOffsets((prev) => ({
         ...prev,
         [node.id]: large
-          ? snapToLane(node.id, node.position, computedLayout.positions, prev, spacing, layoutMode)
+          ? snapToLane(
+              node.id,
+              node.position,
+              computedLayout.positions,
+              prev,
+              spacing,
+              layoutMode,
+            )
           : node.position,
       }));
     },
     [large, computedLayout, spacing, layoutMode],
   );
 
+  const locked =
+    large && !nodesDraggable && computedLayout.clusters.length === 0;
+  const interactive = useMemo(() => (locked ? [] : rfNodes), [locked, rfNodes]);
   const { dragging, ...movement } = useSoftDrag(
-    rfNodes,
+    interactive,
     rfEdges,
     computedLayout,
     nodesDraggable,
@@ -397,16 +463,26 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
         ...neighborLookup.incoming,
         ...neighborLookup.outgoing,
         ...pathStepByNode.keys(),
-        ...(selectedEdgeObj ? [selectedEdgeObj.source, selectedEdgeObj.target] : []),
+        ...(selectedEdgeObj
+          ? [selectedEdgeObj.source, selectedEdgeObj.target]
+          : []),
       ]),
     }),
-    [highlight, selectedEdgeId, pathEdgeSet, neighborLookup, pathStepByNode, selectedEdgeObj],
+    [
+      highlight,
+      selectedEdgeId,
+      pathEdgeSet,
+      neighborLookup,
+      pathStepByNode,
+      selectedEdgeObj,
+    ],
   );
   const runSequence = (automatic = false) =>
     replay(
       rfNodes,
       rfEdges,
-      selectedNodeId ?? visibleNodes.find((n) => n.metrics.isEntryCandidate)?.id,
+      selectedNodeId ??
+        visibleNodes.find((n) => n.metrics.isEntryCandidate)?.id,
       automatic,
     );
   if (visibleNodes.length === 0) {
@@ -417,8 +493,8 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             No Matching Graph Nodes
           </p>
           <p className="text-sm text-[var(--text-secondary)]">
-            Current search query or active filters hid all files in this workspace. Canonical
-            analysis data is unchanged.
+            Current search query or active filters hid all files in this
+            workspace. Canonical analysis data is unchanged.
           </p>
           <Button
             variant="primary"
@@ -457,12 +533,17 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             label: "Fit visible graph",
             run: camera.fit,
           },
-          ...(selectedNodeId ? [{ label: "Center selection", run: fitSelection }] : []),
+          ...(selectedNodeId
+            ? [{ label: "Center selection", run: fitSelection }]
+            : []),
           {
             label: nodesDraggable ? "Lock positions" : "Unlock positions",
             run: () => setNodesDraggable((v) => !v),
           },
-          { label: "Reset positions", run: () => setLayoutResetKey((v) => v + 1) },
+          {
+            label: "Reset positions",
+            run: () => setLayoutResetKey((v) => v + 1),
+          },
           {
             label: showMinimap ? "Hide minimap" : "Show minimap",
             run: () => setMapOverride(!showMinimap),
@@ -510,7 +591,9 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           }`}
         >
           <FontAwesomeIcon icon={nodesDraggable ? faHandPaper : faLock} />
-          <span className="hidden xl:inline">{nodesDraggable ? "Drag On" : "Locked"}</span>
+          <span className="hidden xl:inline">
+            {nodesDraggable ? "Drag On" : "Locked"}
+          </span>
         </Button>
 
         <IconButton
@@ -570,7 +653,9 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               setViewRepresentation("canvas");
               requestAnimationFrame(() =>
                 document
-                  .querySelector<HTMLButtonElement>('.surface-switch [aria-label="Source"]')
+                  .querySelector<HTMLButtonElement>(
+                    '.surface-switch [aria-label="Source"]',
+                  )
                   ?.focus(),
               );
             }}
@@ -583,21 +668,23 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           data-moving={dragging || undefined}
           data-entrance={(!reduced && visibleNodes.length < 100) || undefined}
           onPointerDownCapture={(e) => {
-            if (playing && !(e.target as Element).closest(".graph-replay")) stop();
+            if (playing && !(e.target as Element).closest(".graph-replay"))
+              stop();
           }}
           onWheelCapture={() => {
             if (playing) stop();
           }}
           onFocusCapture={(e) => {
-            if (playing && !(e.target as Element).closest(".graph-replay")) stop();
+            if (playing && !(e.target as Element).closest(".graph-replay"))
+              stop();
           }}
           inert={viewRepresentation !== "canvas"}
           data-preview={preview || undefined}
         >
           {preview && (
             <div className="trace-summary">
-              {preview.split("/").pop()} · Uses {neighborLookup.outgoing.size} · Used by{" "}
-              {neighborLookup.incoming.size}
+              {preview.split("/").pop()} · Uses {neighborLookup.outgoing.size} ·
+              Used by {neighborLookup.incoming.size}
             </div>
           )}
           <Routing.Provider value={routes.compute}>
@@ -618,7 +705,8 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               edgeTypes={EDGE_TYPES}
               onEdgesChange={(changes) => {
                 for (const change of changes)
-                  if (change.type === "select" && change.selected) onSelectEdge(change.id);
+                  if (change.type === "select" && change.selected)
+                    onSelectEdge(change.id);
               }}
               onNodesChange={(changes) => {
                 for (const change of changes)
@@ -638,10 +726,15 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               }}
               onPaneClick={(event) => {
                 if (large) {
-                  const p = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
+                  const p = reactFlow.screenToFlowPosition({
+                    x: event.clientX,
+                    y: event.clientY,
+                  });
                   const hit = picker.current?.at(p.x, p.y);
                   if (hit?.file) {
-                    const pos = manualOffsets[hit.file] ?? computedLayout.positions[hit.file];
+                    const pos =
+                      manualOffsets[hit.file] ??
+                      computedLayout.positions[hit.file];
                     onSelectNode(hit.file);
                     camera.locate(pos);
                     return;
@@ -657,10 +750,15 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               minZoom={large ? MIN_ZOOM : 0.055}
               maxZoom={2.2}
               onlyRenderVisibleElements={
-                !large && ((policy.cull && view.groups.size === 0) || visibleNodes.length >= 100)
+                !large &&
+                ((policy.cull && view.groups.size === 0) ||
+                  visibleNodes.length >= 100)
               }
               proOptions={{ hideAttribution: true }}
             >
+              {locked && !viewport.overview && (
+                <LockedCards nodes={rfNodes} select={onSelectNode} />
+              )}
               {!viewport.overview && (
                 <Background
                   variant={BackgroundVariant.Dots}
@@ -671,7 +769,13 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               )}
               {large && onMap && (
                 <MapLayer
-                  inputs={[routes.cards, visibleNodes, routes.paths, visibleEdges, appearance]}
+                  inputs={[
+                    routes.cards,
+                    visibleNodes,
+                    routes.paths,
+                    visibleEdges,
+                    appearance,
+                  ]}
                   box={camera.box}
                   focus={focus}
                   overviewMode={viewport.overview}
@@ -696,7 +800,9 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
                   zoomable
                   nodeColor={(n) => {
                     if (n.type === "clusterBox") return "transparent";
-                    const d = n.data as unknown as FileGraphNodeData | undefined;
+                    const d = n.data as unknown as
+                      | FileGraphNodeData
+                      | undefined;
                     if (d?.isSelected) return "var(--action)";
                     if (d?.file?.metrics.inCycle) return "var(--warning)";
                     return "var(--connector)";

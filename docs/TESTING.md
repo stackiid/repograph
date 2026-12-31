@@ -1,5 +1,11 @@
 # Testing and verification
 
+## Defeat 05 reproducibility
+
+Use the pinned toolchain below. From the repository root, run `npm run ci`. The frozen query runner checks literal labels, change flags, spans and explicit abstentions. The compiler check runs only against bundled test literals, with no module resolution. Its constant-alias oracle stops after eight steps. It is independent of RepoGraph traversal but uses the same known examples. It cannot qualify as independent field evidence.
+
+After collecting the original production shapes log and two chain repeats, run `python -B tests/browser/tail_gate.py shapes.log chain2.log chain3.log`. From a matching evidence extraction use `python -B tests/trust/calculator.py /path/to/evidence ./calculated` to verify row receipts and regenerate the CSVs and totals. Receipt verification detects mismatched files, not dishonest authorship. Independent review is required.
+
 ## Defeat 04
 
 Run `npm run ci` after a locked install. It includes local browser and permanent decision regressions. For a repeat use `python -B tests/browser/phasedefeat4.py --repeat 3 --assert-fixed`. Use `npm run benchmark` and run `python -B tests/browser/folder_benchmark.py` with one argument at a time, in order `pairs`, `zip` and `shapes`. Separate analysis from visible time and retain all five pairs. Use fresh output directories outside the project. The evidence kit contains the physical-device, independent labeling and participant protocols. Playwright, emulated touch and a virtual reader alone do not establish actual screen reader or mobile accessibility.

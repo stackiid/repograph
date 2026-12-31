@@ -1,6 +1,10 @@
 import { resolvePythonImport } from "./python";
 import { conditions } from "./conditions";
-import { boundary, resolveWorkspacePackage, type WorkspacePackages } from "./workspacePackages";
+import {
+  boundary,
+  resolveWorkspacePackage,
+  type WorkspacePackages,
+} from "./workspacePackages";
 import type {
   ResolutionOutcome,
   LanguageId,
@@ -37,7 +41,10 @@ const BARREL_FILES = [
 export { extractTsConfigAliases, parseJsoncSafe } from "./tsconfig";
 
 export function joinPosixPath(baseDir: string, relativeSpec: string): string {
-  const combined = baseDir === "." || baseDir === "" ? relativeSpec : `${baseDir}/${relativeSpec}`;
+  const combined =
+    baseDir === "." || baseDir === ""
+      ? relativeSpec
+      : `${baseDir}/${relativeSpec}`;
   const parts = combined.split("/");
   const stack: string[] = [];
 
@@ -53,7 +60,10 @@ export function joinPosixPath(baseDir: string, relativeSpec: string): string {
   return stack.join("/");
 }
 
-function tryProbeJsTsCandidate(baseCandidate: string, fileSet: Set<string>): string | null {
+function tryProbeJsTsCandidate(
+  baseCandidate: string,
+  fileSet: Set<string>,
+): string | null {
   if (!baseCandidate) return null;
 
   // 1. Exact path match (e.g. `./styles.css`, `./types.ts`)
@@ -108,6 +118,7 @@ export function resolveImportStatement(
   fileSet: Set<string>,
   tsConfig: TsConfigAliases | null,
   packages?: WorkspacePackages,
+  workerResource = false,
 ): ResolutionOutcome {
   if (stmt.isDynamicExpression) {
     return {
@@ -123,7 +134,13 @@ export function resolveImportStatement(
   const cleanSpec = stmt.specifier;
   const importerDir = getParentDirectory(sourceFileId);
   if (sourceLanguage === "python")
-    return resolvePythonImport(sourceFileId, importerDir, cleanSpec, stmt, fileSet);
+    return resolvePythonImport(
+      sourceFileId,
+      importerDir,
+      cleanSpec,
+      stmt,
+      fileSet,
+    );
   const scope = boundary(packages, importerDir);
   const mode = tsConfig?.moduleResolution ?? tsConfig?.module ?? "";
   const node = ["node16", "nodenext", "node18", "node20"].includes(mode);
@@ -153,10 +170,88 @@ export function resolveImportStatement(
   ): ResolutionOutcome => ({
     resolvedTargetId: null,
     confidence: reason === "ambiguous-target" ? "unresolved" : "unsupported",
-    resolutionMethod: reason === "ambiguous-target" ? "ambiguous-extension" : "module-mode",
+    resolutionMethod:
+      reason === "ambiguous-target" ? "ambiguous-extension" : "module-mode",
     unresolvedReason: reason,
     explanation: context + ". " + explanation,
   });
+
+  // Query semantics require local, package-scoped evidence. Do not evaluate configuration.
+  if (
+    !workerResource &&
+    scope &&
+    stmt.syntax === "import" &&
+    stmt.kind === "import" &&
+    stmt.importedSymbols.length === 1 &&
+    stmt.importedSymbols[0].imported === "default" &&
+    !stmt.importedSymbols[0].isTypeOnly &&
+    /^(?:javascript|typescript|jsx|tsx)$/.test(sourceLanguage)
+  ) {
+    const entry =
+      /^([^%\\!#?:\s]+)\?(?:worker(?:&inline)?|inline&worker)$/.exec(cleanSpec);
+    if (entry && !entry[1].startsWith("/") && !entry[1].includes("//")) {
+      const root = scope.root;
+      const config = ["ts", "js", "mts", "mjs", "cts", "cjs"].filter((ext) =>
+        fileSet.has(root + "vite.config." + ext),
+      );
+      const declared = ["dependencies", "devDependencies"].some((group) => {
+        const deps = scope.fields[group];
+        return (
+          deps &&
+          typeof deps === "object" &&
+          "vite" in deps &&
+          typeof deps.vite === "string" &&
+          deps.vite.length > 0
+        );
+      });
+      let dir = importerDir;
+      while (
+        dir &&
+        dir !== "." &&
+        dir + "/" !== root &&
+        !fileSet.has(dir + "/package.json")
+      )
+        dir = getParentDirectory(dir);
+      if (
+        config.length === 1 &&
+        declared &&
+        (!dir || dir === "." || dir + "/" === root)
+      ) {
+        const local = resolveImportStatement(
+          sourceFileId,
+          sourceLanguage,
+          { ...stmt, specifier: entry[1] },
+          fileSet,
+          tsConfig,
+          packages,
+          true,
+        );
+        if (
+          !local.resolvedTargetId &&
+          local.unresolvedReason !== "external-package"
+        )
+          return local;
+        if (
+          local.resolvedTargetId &&
+          /^(?:relative-|tsconfig-paths)/.test(local.resolutionMethod) &&
+          /\.[cm]?[jt]sx?$/.test(local.resolvedTargetId) &&
+          !local.resolvedTargetId.endsWith(".d.ts") &&
+          (!/\.[cm]?[jt]sx?$/.test(entry[1]) ||
+            local.resolvedTargetId.endsWith(
+              entry[1].slice(entry[1].lastIndexOf(".")),
+            ))
+        )
+          return {
+            ...local,
+            confidence: "inferred",
+            resolutionMethod: "vite-worker-entry",
+            explanation:
+              "Vite worker entry (local configuration and package declaration). File dependency only, execution unknown. " +
+              local.explanation,
+          };
+      }
+    }
+  }
   if (/[!?]/.test(cleanSpec) || cleanSpec.slice(1).includes("#"))
     return skip(
       "unsupported-export",
@@ -167,7 +262,7 @@ export function resolveImportStatement(
   let conflict: string[] = [];
   function probe(base: string) {
     if (!base) return null;
-    if (typed && configured && /\.[cm]?jsx?$/.test(base)) {
+    if (!workerResource && typed && configured && /\.[cm]?jsx?$/.test(base)) {
       const ext = base.slice(base.lastIndexOf("."));
       const stem = base.slice(0, -ext.length);
       const alternatives =
@@ -176,21 +271,26 @@ export function resolveImportStatement(
           : ext === ".cjs"
             ? [".cts", ".d.cts"]
             : [".ts", ".tsx", ".d.ts"];
-      for (const suffix of alternatives) if (fileSet.has(stem + suffix)) return stem + suffix;
+      for (const suffix of alternatives)
+        if (fileSet.has(stem + suffix)) return stem + suffix;
     }
     if (fileSet.has(base)) return base;
     const choices = candidates(base);
     if (choices.length > 1) {
-      if (configured) {
+      if (configured && !workerResource) {
         const order =
-          typed || mode === "bundler" ? [".ts", ".tsx", ".d.ts", ".js", ".jsx"] : [".js", ".json"];
+          typed || mode === "bundler"
+            ? [".ts", ".tsx", ".d.ts", ".js", ".jsx"]
+            : [".js", ".json"];
         for (const ext of order) if (fileSet.has(base + ext)) return base + ext;
       }
       conflict = choices;
       return null;
     }
     if (!choices.length) {
-      const barrels = BARREL_FILES.map((f) => base + "/" + f).filter((f) => fileSet.has(f));
+      const barrels = BARREL_FILES.map((f) => base + "/" + f).filter((f) =>
+        fileSet.has(f),
+      );
       if (barrels.length > 1 && !configured) {
         conflict = barrels;
         return null;
@@ -205,7 +305,11 @@ export function resolveImportStatement(
         conflict.join(", ") +
         ". Supply a module resolution mode or an explicit suffix.",
     );
-  if (cleanSpec.startsWith("#") && packages && scope?.fields.imports !== undefined) {
+  if (
+    cleanSpec.startsWith("#") &&
+    packages &&
+    scope?.fields.imports !== undefined
+  ) {
     return resolveWorkspacePackage(
       cleanSpec,
       packages,
@@ -223,10 +327,15 @@ export function resolveImportStatement(
     cleanSpec === ".."
   ) {
     const candidateBase = joinPosixPath(importerDir, cleanSpec);
-    if (strict && !fileSet.has(candidateBase) && !/\.[cm]?[jt]sx?$/.test(cleanSpec))
+    if (
+      strict &&
+      !fileSet.has(candidateBase) &&
+      !/\.[cm]?[jt]sx?$/.test(cleanSpec)
+    )
       return skip(
         "unsupported-export",
-        "Node ESM requires a file extension. Candidates: " + candidates(candidateBase).join(", "),
+        "Node ESM requires a file extension. Candidates: " +
+          candidates(candidateBase).join(", "),
       );
     const hit = probe(candidateBase);
     if (conflict.length) return ambiguous();
@@ -235,7 +344,9 @@ export function resolveImportStatement(
         resolvedTargetId: hit,
         confidence: "confirmed",
         resolutionMethod:
-          hit.includes("/index.") || hit.startsWith("index.") ? "relative-barrel" : "relative-path",
+          hit.includes("/index.") || hit.startsWith("index.")
+            ? "relative-barrel"
+            : "relative-path",
         explanation: `${context}. Resolved relative specifier '${cleanSpec}' from '${sourceFileId}' to '${hit}'.`,
       };
     }
@@ -264,7 +375,10 @@ export function resolveImportStatement(
           );
           for (const targetTpl of targets) {
             const mapped = targetTpl.replace("*", () => captured);
-            const candidateBase = joinPosixPath(tsConfig.pathBase ?? tsConfig.baseUrl, mapped);
+            const candidateBase = joinPosixPath(
+              tsConfig.pathBase ?? tsConfig.baseUrl,
+              mapped,
+            );
             const hit = probe(candidateBase);
             if (conflict.length) return ambiguous();
             if (hit) {
@@ -280,7 +394,10 @@ export function resolveImportStatement(
         }
       } else if (cleanSpec === pattern) {
         for (const targetTpl of targets) {
-          const candidateBase = joinPosixPath(tsConfig.pathBase ?? tsConfig.baseUrl, targetTpl);
+          const candidateBase = joinPosixPath(
+            tsConfig.pathBase ?? tsConfig.baseUrl,
+            targetTpl,
+          );
           const hit = probe(candidateBase);
           if (conflict.length) return ambiguous();
           if (hit) {
@@ -296,7 +413,11 @@ export function resolveImportStatement(
       }
     }
 
-    if (tsConfig.baseUrl && tsConfig.declaredBase !== false && !cleanSpec.startsWith("#")) {
+    if (
+      tsConfig.baseUrl &&
+      tsConfig.declaredBase !== false &&
+      !cleanSpec.startsWith("#")
+    ) {
       const baseCandidate = joinPosixPath(tsConfig.baseUrl, cleanSpec);
       const hit = probe(baseCandidate);
       if (conflict.length) return ambiguous();

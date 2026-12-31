@@ -16,7 +16,10 @@ import {
 } from "../contracts/types";
 import { yieldToBrowser } from "../archive/zipReader";
 import { type ParsedFileResult } from "../parsers/adapterRegistry";
-import { checkCancellation, OperationError } from "../diagnostics/operationError";
+import {
+  checkCancellation,
+  OperationError,
+} from "../diagnostics/operationError";
 import { resolveImportStatement } from "../resolution/dependencyResolver";
 
 import type { AnalyzeVirtualProjectInput } from "./analysisInput";
@@ -64,7 +67,11 @@ export async function linkRelationships(
   let unresolvedLocalCount = 0;
   let totalEvidenceCount = 0;
 
-  const pushEvidence = (sourceId: string, targetId: string, ev: RelationshipEvidence) => {
+  const pushEvidence = (
+    sourceId: string,
+    targetId: string,
+    ev: RelationshipEvidence,
+  ) => {
     totalEvidenceCount += 1;
     if (totalEvidenceCount > 200000)
       throw new OperationError(
@@ -98,11 +105,16 @@ export async function linkRelationships(
     if (!parsed) continue;
 
     // Map local identifier -> resolved target file ID so JSX/hook/call usages trace accurately
-    const localBindingToTargetFile = new Map<string, { targetId: string; specifier: string }>();
+    const localBindingToTargetFile = new Map<
+      string,
+      { targetId: string; specifier: string }
+    >();
 
     const linkedFiles = new Map<string, string>();
     const statements =
-      node.language === "python" ? parsed.imports.flatMap(pythonStatements) : parsed.imports;
+      node.language === "python"
+        ? parsed.imports.flatMap(pythonStatements)
+        : parsed.imports;
     statements.forEach((stmt, stmtIdx) => {
       const outcome = stmt.referenceMode
         ? resolve(node, stmt)
@@ -129,28 +141,42 @@ export async function linkRelationships(
               ? "type"
               : "mixed"
             : stmt.referenceMode ||
-                !["javascript", "typescript", "jsx", "tsx", "python", "go", "java"].includes(
-                  node.language,
-                )
+                ![
+                  "javascript",
+                  "typescript",
+                  "jsx",
+                  "tsx",
+                  "python",
+                  "go",
+                  "java",
+                ].includes(node.language)
               ? "unknown"
               : "value";
       if (outcome.resolvedTargetId) {
         const targetId = outcome.resolvedTargetId;
-        if (stmt.referenceMode && stmt.kind === "import") linkedFiles.set(targetId, stmt.specifier);
-        rememberBindings(bindings, node.id, targetId, stmt, node.language === "python");
-        for (const sym of stmt.importedSymbols) {
-          if (
-            sym.local &&
-            !sym.isTypeOnly &&
-            (stmt.kind !== "re-export" || node.language === "python")
-          ) {
-            localBindingToTargetFile.set(sym.local, {
-              targetId,
-              specifier: stmt.specifier,
-            });
+        if (stmt.referenceMode && stmt.kind === "import")
+          linkedFiles.set(targetId, stmt.specifier);
+        if (outcome.resolutionMethod !== "vite-worker-entry") {
+          rememberBindings(
+            bindings,
+            node.id,
+            targetId,
+            stmt,
+            node.language === "python",
+          );
+          for (const sym of stmt.importedSymbols) {
+            if (
+              sym.local &&
+              !sym.isTypeOnly &&
+              (stmt.kind !== "re-export" || node.language === "python")
+            ) {
+              localBindingToTargetFile.set(sym.local, {
+                targetId,
+                specifier: stmt.specifier,
+              });
+            }
           }
         }
-
         const symbolSummary =
           stmt.importedSymbols.length > 0
             ? stmt.importedSymbols.map((s) => s.local || s.imported).join(", ")
@@ -237,20 +263,22 @@ export async function linkRelationships(
   }
 
   const assemblyStart = performance.now();
-  const rawEdges: RelationshipEdge[] = Array.from(edgeAccumulator.values()).map((item) => {
-    const kinds = relationshipKinds.filter((k) => item.kinds.has(k));
-    const primaryKind = kinds[0] ?? "import";
-    return {
-      id: `edge:${escapeEdgePart(item.source)}->${escapeEdgePart(item.target)}`,
-      source: item.source,
-      target: item.target,
-      primaryKind,
-      kinds,
-      confidence: item.hasConfirmed ? "confirmed" : "inferred",
-      inCycle: false,
-      evidence: item.evidence.sort((a, b) => a.line - b.line),
-    };
-  });
+  const rawEdges: RelationshipEdge[] = Array.from(edgeAccumulator.values()).map(
+    (item) => {
+      const kinds = relationshipKinds.filter((k) => item.kinds.has(k));
+      const primaryKind = kinds[0] ?? "import";
+      return {
+        id: `edge:${escapeEdgePart(item.source)}->${escapeEdgePart(item.target)}`,
+        source: item.source,
+        target: item.target,
+        primaryKind,
+        kinds,
+        confidence: item.hasConfirmed ? "confirmed" : "inferred",
+        inCycle: false,
+        evidence: item.evidence.sort((a, b) => a.line - b.line),
+      };
+    },
+  );
 
   return {
     rawEdges,

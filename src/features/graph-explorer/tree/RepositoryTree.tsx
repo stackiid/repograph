@@ -1,5 +1,14 @@
 import { LanguageIcon } from "@/shared/ui/LanguageIcon";
-import { useMemo, useState, type KeyboardEvent, type CSSProperties } from "react";
+import {
+  memo,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type CSSProperties,
+} from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronRight,
@@ -36,6 +45,12 @@ export function RepositoryTree({
   expanded,
   change,
 }: Props) {
+  const callbacks = useRef({ select, fold });
+  useLayoutEffect(() => {
+    callbacks.current = { select, fold };
+  }, [select, fold]);
+  const choose = useCallback((id: string) => callbacks.current.select(id), []);
+  const toggle = useCallback((dir: string) => callbacks.current.fold(dir), []);
   const [limit, more] = useState(150);
   const root = useMemo(() => branches(folders, limit), [folders, limit]);
   const rows = useMemo(() => visibleEntries(root, expanded), [root, expanded]);
@@ -48,7 +63,9 @@ export function RepositoryTree({
       e.ctrlKey
     )
       return;
-    const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-entry]")];
+    const items = [
+      ...e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-entry]"),
+    ];
     let i = items.indexOf(e.target as HTMLButtonElement);
     if (i < 0) return;
     const row = rows[i];
@@ -107,71 +124,115 @@ export function RepositoryTree({
           const dir = "children" in item;
           const current = !dir && selected === item.id;
           const grouped =
-            dir && filter.groupBy === "folder" && filter.collapsedDirectories.includes(item.path);
+            dir &&
+            filter.groupBy === "folder" &&
+            filter.collapsedDirectories.includes(item.path);
           return (
-            <div
+            <Entry
               key={(dir ? "d:" : "f:") + item.path}
-              className="tree-line"
-              data-depth={depth}
-              data-selected={current || undefined}
-              style={{ "--depth": Math.min(depth, 7) } as CSSProperties}
-            >
-              <Button
-                variant="row"
-                data-entry=""
-                data-file={!dir ? item.id : undefined}
-                className="tree-entry"
-                aria-expanded={dir ? open : undefined}
-                aria-current={current || undefined}
-                title={item.path === "." ? "Repository root" : item.path}
-                onClick={() =>
-                  dir ? change((prev) => ({ ...prev, [item.path]: !open })) : select(item.id)
-                }
-              >
-                {dir ? (
-                  <>
-                    <FontAwesomeIcon className="branch-toggle" icon={faChevronRight} />
-                    <FontAwesomeIcon
-                      className="tree-folder"
-                      icon={open ? faFolderOpen : faFolder}
-                    />
-                  </>
-                ) : (
-                  <LanguageIcon
-                    id={item.language}
-                    fallback={
-                      <FontAwesomeIcon
-                        className="tree-file"
-                        icon={CATEGORY_VISUAL_META[item.category].icon}
-                        style={{ color: CATEGORY_VISUAL_META[item.category].accentColorVar }}
-                      />
-                    }
-                  />
-                )}
-                <span className="truncate">{item.name}</span>
-                {dir ? (
-                  <small>{item.count}</small>
-                ) : (
-                  item.metrics.inCycle && (
-                    <FontAwesomeIcon icon={faSyncAlt} aria-label="In circular dependency" />
-                  )
-                )}
-              </Button>
-              {dir && item.path !== "." && (
-                <IconButton
-                  className="tree-fold"
-                  aria-label={"Toggle graph cluster folding for " + item.path}
-                  aria-pressed={grouped}
-                  title={(grouped ? "Expand " : "Group ") + item.path + " on the map"}
-                  onClick={() => fold(item.path)}
-                >
-                  <FontAwesomeIcon icon={grouped ? faExpandAlt : faCompressAlt} />
-                </IconButton>
-              )}
-            </div>
+              item={item}
+              depth={depth}
+              open={open}
+              current={current}
+              grouped={grouped}
+              select={choose}
+              fold={toggle}
+              change={change}
+            />
           );
         })
       )}
     </div>
   );
 }
+
+const Entry = memo(
+  ({
+    item,
+    depth,
+    open,
+    current,
+    grouped,
+    select,
+    fold,
+    change,
+  }: ReturnType<typeof visibleEntries>[number] &
+    Pick<Props, "select" | "fold" | "change"> & {
+      current: boolean;
+      grouped: boolean;
+    }) => {
+    const dir = "children" in item;
+    return (
+      <div
+        key={(dir ? "d:" : "f:") + item.path}
+        className="tree-line"
+        data-depth={depth}
+        data-selected={current || undefined}
+        style={{ "--depth": Math.min(depth, 7) } as CSSProperties}
+      >
+        <Button
+          variant="row"
+          data-entry=""
+          data-file={!dir ? item.id : undefined}
+          className="tree-entry"
+          aria-expanded={dir ? open : undefined}
+          aria-current={current || undefined}
+          title={item.path === "." ? "Repository root" : item.path}
+          onClick={() =>
+            dir
+              ? change((prev) => ({ ...prev, [item.path]: !open }))
+              : select(item.id)
+          }
+        >
+          {dir ? (
+            <>
+              <FontAwesomeIcon
+                className="branch-toggle"
+                icon={faChevronRight}
+              />
+              <FontAwesomeIcon
+                className="tree-folder"
+                icon={open ? faFolderOpen : faFolder}
+              />
+            </>
+          ) : (
+            <LanguageIcon
+              id={item.language}
+              fallback={
+                <FontAwesomeIcon
+                  className="tree-file"
+                  icon={CATEGORY_VISUAL_META[item.category].icon}
+                  style={{
+                    color: CATEGORY_VISUAL_META[item.category].accentColorVar,
+                  }}
+                />
+              }
+            />
+          )}
+          <span className="truncate">{item.name}</span>
+          {dir ? (
+            <small>{item.count}</small>
+          ) : (
+            item.metrics.inCycle && (
+              <FontAwesomeIcon
+                icon={faSyncAlt}
+                aria-label="In circular dependency"
+              />
+            )
+          )}
+        </Button>
+        {dir && item.path !== "." && (
+          <IconButton
+            className="tree-fold"
+            aria-label={"Toggle graph cluster folding for " + item.path}
+            aria-pressed={grouped}
+            title={(grouped ? "Expand " : "Group ") + item.path + " on the map"}
+            onClick={() => fold(item.path)}
+          >
+            <FontAwesomeIcon icon={grouped ? faExpandAlt : faCompressAlt} />
+          </IconButton>
+        )}
+      </div>
+    );
+  },
+);

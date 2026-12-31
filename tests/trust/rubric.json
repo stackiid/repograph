@@ -1,0 +1,113 @@
+{
+  "version": "Defeat 05 / original 100",
+  "rows": {
+    "P01": [
+      8,
+      "No attempted analysis traffic in all tested routes. Shipped editions exclude external API paths. Legacy mocks are isolated."
+    ],
+    "P02": [
+      6,
+      "Masking, source consent, source-free defaults and redacted reports pass."
+    ],
+    "P03": [
+      6,
+      "No silent retention or persisted handles. Scoped close, clear and overwrite protections work."
+    ],
+    "P04": [
+      5,
+      "Private opens from disk disconnected and completes a ZIP review without an installation or reachable remote function."
+    ],
+    "W01": [
+      5,
+      "T1 traces both graph directions to the right source lines and explains ambiguity."
+    ],
+    "W02": [
+      5,
+      "T2 and paired checks show new and resolved cycles and violations with correct paths and revisions."
+    ],
+    "W03": [
+      5,
+      "T3 distinguishes actual references, unrelated imports, type-only links and unknowns with correct locations."
+    ],
+    "W04": [
+      5,
+      "T5 uses both revisions and handles deletion, movement, policy changes, missing input and stale data."
+    ],
+    "W05": [
+      5,
+      "T6 and all coverage regressions show accurate test reasons, limits, decisions and safe output."
+    ],
+    "R01": [
+      6,
+      "Original file accuracy, per-language thresholds and ambiguity checks pass."
+    ],
+    "R02": [
+      5,
+      "Fixed changed-symbol thresholds pass. Uncertainty remains visible. No invented cross-revision targets."
+    ],
+    "R03": [
+      4,
+      "Accepted incremental results equal clean analysis on identical content and settings."
+    ],
+    "R04": [
+      3,
+      "Legacy saves, migrations, failed-update recovery, profiles and formats pass."
+    ],
+    "R05": [
+      2,
+      "Independently authored and checked second corpus meets provenance, scale and accuracy requirements."
+    ],
+    "U01": [
+      5,
+      "Actual supported folder routes, fallbacks and keyboard tasks pass the desktop and mobile matrix."
+    ],
+    "U02": [
+      4,
+      "Baseline budgets, folder savings, interaction percentiles, stress and cancellation all pass."
+    ],
+    "U03": [
+      3,
+      "No unresolved serious or critical automated findings. Actual manual focus, screen reader, touch, contrast and zoom checks pass."
+    ],
+    "U04": [
+      3,
+      "The controlled study establishes at least 90% unassisted RepoGraph success."
+    ],
+    "C01": [
+      3,
+      "The study is reproducible with versioned evidence, complete actual attempts and independently reviewable limitations."
+    ],
+    "C02": [
+      4,
+      "A controlled win over ArchFlow meets the full study criteria."
+    ],
+    "C03": [
+      4,
+      "A controlled win over GitNexus meets the full study criteria."
+    ],
+    "C04": [
+      4,
+      "Both competitors meet the paired 15% speed advantage criterion in RepoGraph's favor, with no lower success."
+    ]
+  },
+  "gates": {
+    "D1-01": "Masking protects markers, parseability, offsets and user-approved surfaces.",
+    "D1-02": "Original file-link combined and per-language precision and recall pass. Zero forced ambiguous confirmations.",
+    "D1-03": "Correct spans, support levels and visible uncertainty. No invented upgrades to legacy evidence.",
+    "D1-04": "Zero local analysis traffic. Private disk workflow succeeds. Legacy network client stays isolated in mocked compatibility tests.",
+    "D1-05": "Save, consent, overwrite, two tabs, delete, clear, cancel and default exports preserve user choices.",
+    "D1-06": "Verify 70 language profiles, 120 technology profiles, legacy formats, baseline budgets, both builds, browser suites, archive boundaries, packaging and self-analysis.",
+    "D2-01": "ZIP, directory handles and file lists produce equivalent normalized graphs. Permission loss or cancellation preserves the current project.",
+    "D2-02": "All accepted incremental edits match clean analysis, including the original seeded sequences and new interrupted refreshes.",
+    "D2-03": "Existing performance budgets and the 30% folder-analysis reduction pass. Report wall time separately.",
+    "D2-04": "Selection, search, cancellation and late-job protection pass on the production build.",
+    "D2-05": "Keyboard navigation, evidence, focus, refresh, selection recovery and exports work. Complete manual checks or identify the gaps.",
+    "D2-06": "Folder sessions stay read-only, session-scoped, pausable and free of traffic, hidden polling and retained handles.",
+    "D3-01": "All 22 revision pairs, rule changes, missing source, moves, deletions and nonsemantic shifts are handled correctly.",
+    "D3-02": "Preserve the original 120 symbol queries, direct precision and recall thresholds, accurate locations and honest unknowns.",
+    "D3-03": "Patch-only scope is limited. Invalid, stale, conflicting or oversized evidence cannot overwrite valid work or leak data.",
+    "D3-04": "Test relevance, assertion limits, evidence-bound decisions and stale status work without running the user's project.",
+    "D3-05": "Redacted JSON, Markdown, printed PDF and re-import preserve scope and correct decisions with no restricted fields.",
+    "D3-06": "Recheck all applicable work on the final candidate. Deliver reproducible measurements, comparison results or precise gaps, and the full closeout."
+  }
+}

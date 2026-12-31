@@ -11,10 +11,10 @@ export function useWindow(large: boolean) {
     const [x, y, z] = s.transform;
     if (z < DETAIL_ZOOM || !s.width || !s.height) return "map";
     return [
-      Math.floor(-x / z / 560),
-      Math.floor(-y / z / 384),
-      Math.ceil((s.width - x) / z / 560),
-      Math.ceil((s.height - y) / z / 384),
+      Math.floor(-x / z / 128),
+      Math.floor(-y / z / 96),
+      Math.ceil((s.width - x) / z / 128),
+      Math.ceil((s.height - y) / z / 96),
     ].join(",");
   });
   return useMemo(() => {
@@ -24,7 +24,10 @@ export function useWindow(large: boolean) {
     return {
       overview: false,
       contains: ({ x, y }: NodePosition, w = 236, h = 120) =>
-        x + w > a * 560 - 135 && x < c * 560 + 135 && y + h > b * 384 - 90 && y < d * 384 + 90,
+        x + w > a * 128 - 40 &&
+        x < c * 128 + 40 &&
+        y + h > b * 96 - 32 &&
+        y < d * 96 + 32,
     };
   }, [key]);
 }

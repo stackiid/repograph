@@ -1,4 +1,10 @@
-import { useLayoutEffect, useImperativeHandle, useMemo, useRef, type Ref } from "react";
+import {
+  useLayoutEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type Ref,
+} from "react";
 import { useReactFlow, useStoreApi } from "@xyflow/react";
 import { colors, detail, overview, reset } from "./paint";
 import { createScene, pick, type Focus, type Trace } from "./scene";
@@ -40,6 +46,32 @@ export function MapLayer({
     () => createScene(cards, files, routes, edges, appearance),
     [cards, files, routes, edges, appearance],
   );
+  // In detail view the small navigator is a stable topological map. Reuse its
+  // base layer across jumps. Live viewport and selected location draw on top.
+  const navigatorMap = useMemo(() => {
+    let cached: HTMLCanvasElement | undefined;
+    let colorsKey = "";
+    return (palette: ReturnType<typeof colors>) => {
+      const key = JSON.stringify(palette);
+      if (!cached || key !== colorsKey) {
+        cached = overview(
+          scene,
+          box,
+          palette,
+          {
+            node: null,
+            edge: null,
+            neighbors: new Set(),
+            path: new Set(),
+            relevant: new Set(),
+          },
+          false,
+        );
+        colorsKey = key;
+      }
+      return cached;
+    };
+  }, [scene, box]);
   useImperativeHandle(
     picker,
     () => ({ at: (x, y) => pick(scene, x, y, flow.getZoom(), overviewMode) }),
@@ -72,10 +104,14 @@ export function MapLayer({
       } = api.getState();
       if (!width || !height) return;
       const g = reset(el, width, height);
-      const progress = animate ? Math.min(1, Math.max(0, (time - start) / 1750)) : 1;
+      const progress = animate
+        ? Math.min(1, Math.max(0, (time - start) / 1750))
+        : 1;
       if ((overviewMode || minimap) && (!atlas || labels !== z >= 0.2)) {
         labels = z >= 0.2;
-        atlas = overview(scene, box, palette, focus, labels);
+        atlas = overviewMode
+          ? overview(scene, box, palette, focus, labels)
+          : navigatorMap(palette);
       }
       let signals: Trace[] = [];
       if (overviewMode && atlas) {
@@ -97,7 +133,12 @@ export function MapLayer({
             if (rank > progress) continue;
             const f = Math.min(1, (progress - rank) / 0.06);
             g.fillStyle = palette.accent;
-            g.fillRect(cx + (cw * (1 - f)) / 2, cy + (ch * (1 - f)) / 2, cw * f, ch * f);
+            g.fillRect(
+              cx + (cw * (1 - f)) / 2,
+              cy + (ch * (1 - f)) / 2,
+              cw * f,
+              ch * f,
+            );
             g.fillStyle = palette.paper;
           }
         }
@@ -114,7 +155,8 @@ export function MapLayer({
           height,
           appearance.labels === "all",
         );
-      if (percent.current) percent.current.textContent = (z * 100).toFixed(z < 0.01 ? 2 : 0) + "%";
+      if (percent.current)
+        percent.current.textContent = (z * 100).toFixed(z < 0.01 ? 2 : 0) + "%";
       if (mini.current && atlas) {
         const m = mini.current,
           ctx = reset(m, 148, 96),
@@ -122,6 +164,17 @@ export function MapLayer({
         const a = (148 - box.width * r) / 2,
           b = (96 - box.height * r) / 2;
         ctx.drawImage(atlas, a, b, box.width * r, box.height * r);
+        const selected =
+          focus.node && scene.cards.find((c) => c.id === focus.node);
+        if (selected) {
+          ctx.fillStyle = palette.accent;
+          ctx.fillRect(
+            a + (selected.x + selected.width / 2) * r - 2,
+            b + (selected.y + selected.height / 2) * r - 2,
+            4,
+            4,
+          );
+        }
         ctx.strokeStyle = palette.accent;
         ctx.lineWidth = 1.5;
         ctx.strokeRect(
@@ -132,12 +185,21 @@ export function MapLayer({
         );
       }
       if (dots.current && !reduced && !waiting) {
-        dots.current.setAttribute("viewBox", [-x / z, -y / z, width / z, height / z].join(" "));
-        if (previous.length !== signals.length || signals.some((t, i) => t !== previous[i])) {
+        dots.current.setAttribute(
+          "viewBox",
+          [-x / z, -y / z, width / z, height / z].join(" "),
+        );
+        if (
+          previous.length !== signals.length ||
+          signals.some((t, i) => t !== previous[i])
+        ) {
           previous = signals;
           dots.current.replaceChildren(
             ...signals.map((t, i) => {
-              const node = document.createElementNS("http://www.w3.org/2000/svg", "path");
+              const node = document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "path",
+              );
               node.setAttribute("d", t.geometry().d);
               node.setAttribute("class", "rg-signal");
               node.setAttribute("fill", "none");
@@ -168,7 +230,11 @@ export function MapLayer({
       if (!frame) frame = requestAnimationFrame(tick);
     }
     const unsubscribe = api.subscribe((s, prev) => {
-      if (s.transform !== prev.transform || s.width !== prev.width || s.height !== prev.height)
+      if (
+        s.transform !== prev.transform ||
+        s.width !== prev.width ||
+        s.height !== prev.height
+      )
         schedule();
     });
     const theme = new MutationObserver(() => {
@@ -190,6 +256,7 @@ export function MapLayer({
     };
   }, [
     api,
+    navigatorMap,
     scene,
     box,
     focus,
@@ -213,10 +280,16 @@ export function MapLayer({
         data-ready={planReady || undefined}
         data-view={overviewMode ? "overview" : "detail"}
       />
-      <svg ref={dots} className="map-beads" aria-hidden="true" preserveAspectRatio="none" />
+      <svg
+        ref={dots}
+        className="map-beads"
+        aria-hidden="true"
+        preserveAspectRatio="none"
+      />
       {overviewMode && (
         <div className="map-guide">
-          <span ref={percent} /> {planReady ? "Select a file to zoom in" : "Routing connections..."}
+          <span ref={percent} />{" "}
+          {planReady ? "Select a file to zoom in" : "Routing connections..."}
         </div>
       )}
       {minimap && (
@@ -229,9 +302,12 @@ export function MapLayer({
             go(e.clientX, e.clientY);
           }}
           onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) go(e.clientX, e.clientY);
+            if (e.currentTarget.hasPointerCapture(e.pointerId))
+              go(e.clientX, e.clientY);
           }}
-          onWheel={(e) => void flow.zoomTo(flow.getZoom() * (e.deltaY > 0 ? 0.85 : 1.15))}
+          onWheel={(e) =>
+            void flow.zoomTo(flow.getZoom() * (e.deltaY > 0 ? 0.85 : 1.15))
+          }
         />
       )}
     </>
@@ -240,8 +316,12 @@ export function MapLayer({
     const r = mini.current!.getBoundingClientRect();
     const ratio = Math.min(140 / box.width, 88 / box.height);
     void flow.setCenter(
-      box.left + box.width / 2 + ((x - r.left - r.width / 2) * 148) / r.width / ratio,
-      box.top + box.height / 2 + ((y - r.top - r.height / 2) * 96) / r.height / ratio,
+      box.left +
+        box.width / 2 +
+        ((x - r.left - r.width / 2) * 148) / r.width / ratio,
+      box.top +
+        box.height / 2 +
+        ((y - r.top - r.height / 2) * 96) / r.height / ratio,
       { zoom: flow.getZoom() },
     );
   }

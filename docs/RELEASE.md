@@ -1,5 +1,9 @@
 # Build, distribution and rollback
 
+## Defeat 05 packaging
+
+Extract into an empty directory. Verify the input digest, install the locked dependencies with lifecycle scripts disabled, and run the full release suite. Compare production files with the clean rebuild. Never include the isolated legacy site, test logs or dependency directory. Ship notices alongside both editions. Check the final handoff for current status. To revert, export necessary local work, clear only the offline shell through Settings, then restore the previous static tree or standalone file. No storage format change is required.
+
 ## Defeat 04 local candidate
 
 Use Node 24 with `npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund` and `npm run ci`. Only package dist and private-dist with notices. Never ship node_modules or review-dist. Open the extracted index.html in an up-to-date desktop browser. Some file viewers restrict storage and downloads. Keep the Defeat 03 archives and a verified backup. To roll back, close other tabs, remove the optional offline shell, restore the prior static files at the same location and verify a saved map before clearing any browser data. No deployment or head-to-head win is approved.

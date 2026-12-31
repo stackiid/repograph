@@ -1,0 +1,76 @@
+{
+  "files": {
+    "plain.ts": "import {net} from \"./pricing\";\nexport function bill(){return net()}",
+    "optional.ts": "import {net} from \"./pricing\";\nexport function bill(){return net?.()}",
+    "alias.ts": "import {net} from \"./pricing\";\nconst amount=net;\nexport function bill(){return amount()}",
+    "chain.ts": "import {net} from \"./pricing\";\nconst a=net;\nconst b=a;\nexport function bill(){return b?.()}",
+    "paramOnly.ts": "import {net} from \"./pricing\";\nexport function bill(net:()=>number){return net()}",
+    "shadowBlock.ts": "import {net} from \"./pricing\";\n{ const net=()=>7; net() }\nnet()",
+    "otherMutation.ts": "import {net} from \"./pricing\";\nfunction local(net:number){ net=0; return net }\nexport function bill(){return net()}",
+    "otherAliasMutation.ts": "import {net} from \"./pricing\";\nconst amount=net;\nfunction local(amount:number){ amount++; return amount }\nexport function bill(){return amount()}",
+    "shadowClosure.ts": "import {net} from \"./pricing\";\nconst amount=net;\nexport function bill(net:()=>number){return amount()}",
+    "nsDirect.ts": "import * as price from \"./pricing\";\nexport function bill(){return price.net()}",
+    "nsOptional.ts": "import * as price from \"./pricing\";\nexport function bill(){return price.net?.()}",
+    "renamed.ts": "import {net as subtotal} from \"./pricing\";\nexport function bill(){return subtotal()}",
+    "arrowParam.ts": "import {net} from \"./pricing\";\nconst fn=(net:()=>number)=>net();\nnet()",
+    "copyAndCall.ts": "import {net} from \"./pricing\";\nconst sum=net;\nnet();\nsum()",
+    "catch.ts": "import {net} from \"./pricing\";\ntry { throw 0 } catch(net) { void net }\nnet()",
+    "callback.ts": "import {net} from \"./pricing\";\nexport const jobs=[1,2].map(net)",
+    "variable.ts": "import {net} from \"./pricing\";\nlet amount=net;\namount=()=>8;\namount()",
+    "read.ts": "import {net} from \"./pricing\";\nexport const pick=net",
+    "unknown.ts": "import * as price from \"./pricing\";\nexport function dispatch(k:keyof typeof price){ return price[k]() }",
+    "unrelated.ts": "import {gross} from \"./pricing\";\nexport const net=gross;\nnet()",
+    "pricing.ts": "export function net(){return 12}\nexport function gross(){return 18}"
+  },
+  "expected": {
+    "plain.ts": [
+      2
+    ],
+    "optional.ts": [
+      2
+    ],
+    "alias.ts": [
+      3
+    ],
+    "chain.ts": [
+      4
+    ],
+    "paramOnly.ts": [],
+    "shadowBlock.ts": [
+      3
+    ],
+    "otherMutation.ts": [
+      3
+    ],
+    "otherAliasMutation.ts": [
+      4
+    ],
+    "shadowClosure.ts": [
+      3
+    ],
+    "nsDirect.ts": [
+      2
+    ],
+    "nsOptional.ts": [
+      2
+    ],
+    "renamed.ts": [
+      2
+    ],
+    "arrowParam.ts": [
+      3
+    ],
+    "copyAndCall.ts": [
+      3,
+      4
+    ],
+    "catch.ts": [
+      3
+    ],
+    "callback.ts": [],
+    "variable.ts": [],
+    "read.ts": [],
+    "unknown.ts": [],
+    "unrelated.ts": []
+  }
+}

@@ -1,5 +1,13 @@
 # RepoGraph
 
+### Defeat 05 - local code and change review
+
+Open Private directly from disk, or serve the Standard tree on a trusted local origin. Analyze a copy of a folder, ZIP or saved map. Inspect a file, choose **Insights > Review changes** and select a base. Impact shows static use sites. Gaps explains what remains uncertain. No project installation or execution is required.
+
+The analyzer now separates same-named writes in different JS/TS scopes. An alias can preserve the original binding. In packages declaring Vite with one local config, supported worker resource imports are inferred file links. No code inside a worker is presumed to run. A map without source keeps its original evidence. Reopen the original input to apply the revised analysis.
+
+Use the final handoff for measured results and release restrictions. The following dated entries describe prior checks.
+
 ### Defeat 04 - verify evidence before sharing
 
 Open Insights > Review changes. Choose a base and candidate and compare them. Open Impact to trace a changed function back to a source line. A conditional invocation can be skipped at runtime. An immutable alias has a separate assignment and call location. In Tests, inspect the assertions before relying on a line hit. Replace a coverage trace and rerun the review. A changed line number or count marks the affected decision Stale. Use Filter evidence > Decision status, revisit the source and decide again. Reopen Preview review to see the current redacted report.

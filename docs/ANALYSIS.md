@@ -1,5 +1,11 @@
 # How to read Architecture health
 
+## Defeat 05 resolution details
+
+The JS/TS pass collects declarations before attributing writes. Function bodies, parameters, classes, catch bindings, blocks and loops have separate owners. Declaration order still matters for alias reads. A direct optional call is a possible invocation. A callback argument or a computed key cannot prove that invocation.
+
+Only an ordinary single default value import in a package declaring Vite as a dependency or development dependency, with one recognized local Vite config, qualifies for worker resolution. Supported flags are `worker`, `worker&inline` and `inline&worker`. The local path goes through existing resolution, with ambiguity preserved. The role is `vite-worker-entry` with inferred confidence. This says nothing about plugin execution or a default export in the worker source. Configuration files are evidence of intent only. Dynamic Python imports retain their uncertainty.
+
 Every result uses the full validated graph before visual filtering and folding. A resolved edge goes from the importer to the dependency and groups all statements for that directed file pair. Confirmed and inferred relationships participate. External, missing, ambiguous and unsupported imports have no target and create no edge. A dependency can be type-only. Execution and business importance cannot be established by these measurements.
 
 ## Cycles

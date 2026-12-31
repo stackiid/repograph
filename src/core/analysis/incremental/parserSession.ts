@@ -37,13 +37,13 @@ function fingerprint(text: string) {
 function environment(files: ExtractedRawFile[], options: AnalysisOptions) {
   const configs = files
     .filter((f) =>
-      /(^|\/)([jt]sconfig[^/]*\.json|package\.json|go\.mod|pyproject\.toml|requirements[^/]*|pipfile(?:\.lock)?|setup\.cfg|poetry\.lock|uv\.lock|pom\.xml)$/i.test(
+      /(^|\/)([jt]sconfig[^/]*\.json|vite\.config\.[cm]?[jt]s|package\.json|go\.mod|pyproject\.toml|requirements[^/]*|pipfile(?:\.lock)?|setup\.cfg|poetry\.lock|uv\.lock|pom\.xml)$/i.test(
         f.path,
       ),
     )
     .map((f) => [f.path, f.content])
     .sort(([a], [b]) => (a ?? "").localeCompare(b ?? ""));
-  return JSON.stringify([options, configs]);
+  return JSON.stringify(["lexical-worker-2", options, configs]);
 }
 // The cache is private to one analysis session. No snapshot or IndexedDB payload
 // can seed it. The checksum catches accidental mutation, not malicious forgery.

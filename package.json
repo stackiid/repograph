@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:private": "vite build --mode private && node site/private.mjs",
-    "test:trust": "python -B tests/trust/score.py",
+    "test:trust": "python -B tests/trust/score.py && python -B tests/trust/exact.py && node tests/trust/lexical.mjs",
     "preview": "vite preview",
     "check:dependencies": "node tests/dependencies.mjs",
     "typecheck": "tsc --noEmit && tsc -p tests/ui/gallery --noEmit",

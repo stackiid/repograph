@@ -10,8 +10,8 @@ def check_offline(page,url,target):
     settings=lambda:button("Limits and privacy").click()
     panel=page.get_by_role("region",name="Offline launch")
     esc=lambda:page.keyboard.press("Escape")
-    manifest=lambda:page.evaluate("""async()=>Promise.all((await caches.keys()).map(async name=>
-      [name,(await (await caches.open(name)).keys()).map(r=>r.url)]))""")
+    manifest=lambda:sorted(page.evaluate("""async()=>Promise.all((await caches.keys()).map(async name=>
+      [name,(await (await caches.open(name)).keys()).map(r=>r.url)]))"""),key=lambda row:row[0]!="unrelated-app")
     installed=lambda:page.evaluate("async()=> (await navigator.serviceWorker.getRegistrations()).map(r=>r.scope)")
     html=target/"import/index.html"
     script=target/"repograph-sw.js"
@@ -59,9 +59,10 @@ def check_offline(page,url,target):
     script.write_text(old.replace(digest,newhash))
     button("Update offline copy").click()
     expect(panel).to_contain_text("Offline launch is ready",timeout=30000)
-    page.wait_for_function("async (hash)=>(await caches.keys()).some(key=>key.endsWith(hash))",arg=newhash)
+    assert page.evaluate("async()=>navigator.serviceWorker.controller===(await navigator.serviceWorker.ready).active")
+    homehash=hashlib.sha256((target/"index.html").read_bytes()).hexdigest()
     updated=manifest()
-    assert len(updated)==2 and updated[1][0].endswith(newhash),updated
+    assert len(updated)==2 and updated[1][0].endswith(homehash+":"+newhash) and rows[1][0] not in dict(updated),updated
     page.context.set_offline(True)
     page.reload()
     expect(page.locator('meta[name=revision]')).to_have_attribute("content","two")

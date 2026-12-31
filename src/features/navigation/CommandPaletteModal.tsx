@@ -47,8 +47,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
 
   const filteredFiles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return indexedFiles(nodes, q);
-  }, [nodes, query]);
+    return open ? indexedFiles(nodes, q) : [];
+  }, [nodes, query, open]);
 
   if (!open) return null;
 
@@ -65,13 +65,18 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         )
           return;
         const items = Array.from(
-          event.currentTarget.querySelectorAll<HTMLElement>("input,.palette-results button"),
+          event.currentTarget.querySelectorAll<HTMLElement>(
+            "input,.palette-results button",
+          ),
         );
         const i = items.indexOf(event.target as HTMLElement);
         if (i < 0) return;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
-          items[(i + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
+          items[
+            (i + (event.key === "ArrowUp" ? -1 : 1) + items.length) %
+              items.length
+          ]?.focus();
         }
         if (i === 0 && event.key === "Enter") {
           event.preventDefault();
@@ -81,7 +86,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
-      className="palette fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 px-4"
+      className="palette fixed inset-0 z-50 bg-black/60 flex items-start justify-center pt-16 px-4"
       onClick={dismiss}
     >
       <div
@@ -89,7 +94,10 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="palette-bar px-3.5 py-2.5 border-b border-[var(--border-default)] flex items-center gap-2.5">
-          <FontAwesomeIcon icon={faSearch} className="text-[var(--accent-primary)] text-xs" />
+          <FontAwesomeIcon
+            icon={faSearch}
+            className="text-[var(--accent-primary)] text-xs"
+          />
           <Input
             type="text"
             data-initial-focus
@@ -98,7 +106,9 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
             aria-describedby="palette-help"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={nodes.length ? "File, symbol or command" : "Find a command"}
+            placeholder={
+              nodes.length ? "File, symbol or command" : "Find a command"
+            }
             className="min-w-0 flex-1 bg-transparent text-xs font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <IconButton
@@ -113,11 +123,17 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           </span>
         </div>
 
-        <p id="palette-help" className="px-3 py-2 text-xs text-[var(--text-secondary)]">
-          <span className="touch-help">Tap a result to open it. Type / for commands.</span>
+        <p
+          id="palette-help"
+          className="px-3 py-2 text-xs text-[var(--text-secondary)]"
+        >
+          <span className="touch-help">
+            Tap a result to open it. Type / for commands.
+          </span>
           <span className="keyboard-help">
-            Up and Down choose. Enter runs the first match or focused result. Escape closes. Type /
-            to see shortcuts. {nodes.length > 0 ? "Up to 25 files." : ""}
+            Up and Down choose. Enter runs the first match or focused result.
+            Escape closes. Type / to see shortcuts.{" "}
+            {nodes.length > 0 ? "Up to 25 files." : ""}
           </span>
         </p>
         {!filteredActions.length && !filteredFiles.length && (
@@ -145,14 +161,18 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                     {act.id === "help" ? (
                       <>
                         <span className="keyboard-help">{act.label}</span>
-                        <span className="touch-help">Touch navigation help</span>
+                        <span className="touch-help">
+                          Touch navigation help
+                        </span>
                       </>
                     ) : (
                       act.label
                     )}
                   </span>{" "}
                   {act.alias && (
-                    <kbd className="float-right text-[var(--text-secondary)]">{act.alias}</kbd>
+                    <kbd className="float-right text-[var(--text-secondary)]">
+                      {act.alias}
+                    </kbd>
                   )}
                 </Button>
               ))}

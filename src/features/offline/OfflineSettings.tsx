@@ -2,13 +2,22 @@ import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
 import { Notification } from "@/shared/ui/feedback/Notification";
 import { Button } from "@/shared/ui/controls/Button";
 import { useConfirmation } from "@/shared/ui/overlays/Confirmation";
-import { useState, useEffect } from "react";
-import { checkOffline, clearOffline, enableOffline, supported } from "./registration";
+import { useRef, useState, useEffect } from "react";
+import {
+  checkOffline,
+  offlineVersion,
+  clearOffline,
+  enableOffline,
+  supported,
+} from "./registration";
 import { describeFailure } from "@/core/diagnostics/operationError";
 
 type Mode = "disabled" | "ready" | "damaged" | "unknown";
 export function OfflineSettings({ strict }: { strict: boolean }) {
+  const running = useRef(false),
+    started = useRef(false);
   const ask = useConfirmation();
+  const [confirmation, report] = useState("");
   const [mode, setMode] = useState<Mode>("unknown");
   const [busy, lock] = useState(false),
     [error, warn] = useState("");
@@ -17,10 +26,10 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
     let mounted = true;
     checkOffline().then(
       (value) => {
-        if (mounted) setMode(value);
+        if (mounted && !started.current) setMode(value);
       },
       (e) => {
-        if (mounted) warn(describeFailure(e));
+        if (mounted && !started.current) warn(describeFailure(e));
       },
     );
     return () => {
@@ -28,19 +37,38 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
     };
   }, []);
   async function run(operation: () => Promise<void>) {
+    if (running.current) return;
+    running.current = started.current = true;
     lock(true);
     warn("");
+    report("");
     try {
+      const old =
+        operation === enableOffline && mode === "ready"
+          ? await offlineVersion()
+          : "";
       await operation();
+      if (operation === enableOffline)
+        report(
+          !old
+            ? " Both documents verified."
+            : old === (await offlineVersion())
+              ? " Already up to date."
+              : " Replacement verified.",
+        );
       setMode(await checkOffline());
     } catch (e) {
-      warn(describeFailure(e) + " Verify the connection and deployment, then retry.");
+      warn(
+        describeFailure(e) +
+          " Verify the connection and deployment, then retry.",
+      );
       try {
         setMode(await checkOffline());
       } catch {
         setMode("unknown");
       }
     } finally {
+      running.current = false;
       lock(false);
     }
   }
@@ -54,11 +82,15 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
     <section className="ws-ui ws-stack" aria-label="Offline launch">
       <h3>Offline launch</h3>
       <p>
-        Keep just the app at this address. This cache does not store your projects, uploads or
-        project files. Open the project page without a query string to launch offline.
+        Keep just the app at this address. This cache does not store your
+        projects, uploads or project files. Open the project page without a
+        query string to launch offline.
       </p>
       {!supported() ? (
-        <p>Offline launch requires HTTPS or localhost with service workers and cache access.</p>
+        <p>
+          Offline launch requires HTTPS or localhost with service workers and
+          cache access.
+        </p>
       ) : (
         <>
           {error && (
@@ -72,10 +104,15 @@ export function OfflineSettings({ strict }: { strict: boolean }) {
               ? "Updating offline storage..."
               : mode === "unknown" && error
                 ? "Unable to check the offline copy."
-                : titles[mode]}
+                : error && mode === "ready"
+                  ? "Previous offline copy available. Reconnect to update."
+                  : titles[mode] + (mode === "ready" ? confirmation : "")}
           </Notification>
           {strict && (
-            <p>Disable Strict Local-Only Mode to install, update or repair the offline copy.</p>
+            <p>
+              Disable Strict Local-Only Mode to install, update or repair the
+              offline copy.
+            </p>
           )}
           <div className="ws-actions">
             <Button

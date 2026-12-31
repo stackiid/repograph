@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useMemo, useState } from "react";
 import { useReactFlow, useStore, useStoreApi } from "@xyflow/react";
 import type { ComputedLayout, NodePosition } from "@/core/graph/layoutEngine";
 import { extent, fitBounds } from "./scale/camera";
@@ -48,7 +48,11 @@ export function useGraphViewport(
       void flow.setViewport(
         fitted
           ? fitBounds(box, width, height)
-          : { ...v, x: v.x + (width - before.width) / 2, y: v.y + (height - before.height) / 2 },
+          : {
+              ...v,
+              x: v.x + (width - before.width) / 2,
+              y: v.y + (height - before.height) / 2,
+            },
       );
   }, [width, height, canvas, large, pocket, flow, box, layout, target]);
   const applied = useRef<ComputedLayout | null>(null),
@@ -58,9 +62,32 @@ export function useGraphViewport(
     current.current = { selected, offsets, box };
   }, [selected, offsets, box]);
   function fit() {
-    if (large) void flow.setViewport(fitBounds(box, width, height), { duration: 0 });
+    if (large)
+      void flow.setViewport(fitBounds(box, width, height), { duration: 0 });
     else void flow.fitView({ padding: 0.16, duration: reduced ? 0 : 200 });
   }
+  // Move a known large-map selection before painting the old tile.
+  useLayoutEffect(() => {
+    if (
+      !large ||
+      !canvas ||
+      !width ||
+      !height ||
+      !selected ||
+      previous.current === request
+    )
+      return;
+    const pos = offsets[selected] ?? layout.positions[selected];
+    if (!pos) return;
+    previous.current = request;
+    applied.current = layout;
+    const zoom = 1.05;
+    void flow.setViewport({
+      zoom,
+      x: width / 2 - (pos.x + 118) * zoom,
+      y: height / 2 - (pos.y + 38) * zoom,
+    });
+  }, [canvas, large, width, height, selected, request, offsets, layout, flow]);
   useEffect(() => {
     if (
       !canvas ||
@@ -95,7 +122,8 @@ export function useGraphViewport(
         if (window.innerWidth < 768 && width < 560 && nodes.length > 6) {
           const scores = new Map<string, number>();
           for (const e of flow.getEdges())
-            for (const id of [e.source, e.target]) scores.set(id, (scores.get(id) ?? 0) + 1);
+            for (const id of [e.source, e.target])
+              scores.set(id, (scores.get(id) ?? 0) + 1);
           const hub = nodes.reduce((a, b) =>
             (scores.get(b.id) ?? 0) > (scores.get(a.id) ?? 0) ? b : a,
           );
@@ -104,7 +132,10 @@ export function useGraphViewport(
             duration: reduced ? 0 : 200,
           });
         } else
-          void flow.fitView({ padding: 0.12, duration: reduced || nodes.length >= 100 ? 0 : 200 });
+          void flow.fitView({
+            padding: 0.12,
+            duration: reduced || nodes.length >= 100 ? 0 : 200,
+          });
       },
       large ? 0 : !reduced && request !== previous.current ? 85 : 55,
     );

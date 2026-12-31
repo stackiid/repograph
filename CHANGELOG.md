@@ -1,5 +1,13 @@
 # Changelog
 
+## Defeat 05 - 2026-12-30
+
+- Associate writes with declarations and check static call spans in both revisions.
+- Keep Vite worker import evidence distinct and invalidate stale parsing environments.
+- Verify Home and Import together, preserve unrelated caches and reject unconfirmed deployments.
+- Reduce per-selection graph work while retaining keyboard, drag, file detail and source controls.
+- Add compiler comparison, frozen statement tests, benchmark validation and a receipt-based score calculator. No change to project data format.
+
 ## Defeat 04 - 2026-12-29
 
 - Tied each local review to its complete normalized evidence and invalidated outdated previews.

@@ -42,7 +42,11 @@ def palette_and_theme(b, errors):
         p.locator('#themes input[value="dark"]').check()
         expect(root).to_have_attribute("data-theme","dark")
         expect(root).to_have_attribute("data-fade-observed","1")
+        # A file navigation must not race the public page's preference write.
+        p.wait_for_function("""() => JSON.parse(localStorage.getItem(
+            'repograph_preferences_v1') || '{}').display?.color === 'dark'""")
         p.goto(ENTRY)
+        button(p,"Switch to light theme").wait_for()
         expect(root).to_have_attribute("data-theme","dark")
         button(p,"Switch to light theme").click()
         expect(root).to_have_attribute("data-theme","light")
@@ -52,10 +56,25 @@ def palette_and_theme(b, errors):
         expect(root).to_have_attribute("data-theme","dark")
         assert p.evaluate("window.fades.length===1 && !document.documentElement.dataset.colorFade")
         p.emulate_media(reduced_motion="no-preference")
-        p.evaluate("document.startViewTransition = undefined")
+        # The fallback is transient. Watch real mutations before the action so
+        # a busy test client cannot miss the 360 ms interval between polls.
+        p.wait_for_function("!matchMedia('(prefers-reduced-motion: reduce)').matches")
+        p.evaluate("""() => {
+          document.startViewTransition = undefined;
+          const root = document.documentElement;
+          window.fadeLog = [];
+          window.fadeWatch = new MutationObserver(() => {
+            window.fadeLog.push([root.dataset.theme, root.getAttribute('data-color-fade'), performance.now()]);
+          });
+          window.fadeWatch.observe(root, {attributes:true,attributeFilter:['data-color-fade']});
+        }""")
         button(p,"Switch to light theme").click()
         expect(root).to_have_attribute("data-theme","light")
-        expect(root).to_have_attribute("data-color-fade","true")
+        p.wait_for_function("window.fadeLog.length >= 2", timeout=5000)
+        states = p.evaluate("() => {fadeWatch.disconnect();return fadeLog}")
+        print("Theme fallback",width,states,flush=True)
+        assert [row[:2] for row in states]==[["light","true"],["light",None]],states
+        assert states[1][2]>states[0][2]
         expect(root).not_to_have_attribute("data-color-fade","true")
         button(p,"Open command palette").click()
         if width < 1024:

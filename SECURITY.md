@@ -1,5 +1,9 @@
 # Security and responsible reporting
 
+## Defeat 05 review boundary
+
+Both editions analyze local inputs. Keep sensitive work on a trusted device. Source-bearing exports and local saves can include secrets. Even redacted outputs can disclose paths, names and structure. Inspect previews before sharing. Standard's optional shell install or repair on a trusted origin fetches only app assets and checks the deployed worker header and both HTML hashes. This integrity check assumes a trustworthy origin. Private needs no worker. Never run an imported project to establish a dependency.
+
 ## Defeat 04 scope
 
 Both editions analyze local data in the browser. The legacy importer runs only in an isolated intercepted test build. Never distribute that fixture. A path-bearing report, source-inclusive snapshot or downloaded file can expose sensitive information. Inspect the preview and use local protected storage. Changing evidence requires a fresh decision. Do not treat an offline handoff as a trusted approval or as proof of execution.

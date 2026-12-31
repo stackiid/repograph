@@ -1,9 +1,17 @@
 import type { Node } from "@babel/types";
 
 function isNode(input: unknown): input is Node {
-  return !!input && typeof input === "object" && "type" in input && typeof input.type === "string";
+  return (
+    !!input &&
+    typeof input === "object" &&
+    "type" in input &&
+    typeof input.type === "string"
+  );
 }
-export function visitTree(root: Node, visit: (node: Node, ancestors: readonly Node[]) => void) {
+export function visitTree(
+  root: Node,
+  visit: (node: Node, ancestors: readonly Node[]) => void,
+) {
   const parents: Node[] = [];
   function iterate(node: Node) {
     visit(node, parents);
@@ -57,11 +65,23 @@ export function enclosingFunction(parents: readonly Node[]) {
     if (isFunctionNode(node))
       return {
         node,
-        holder: parents[i - 1]?.type === "VariableDeclarator" ? parents[i - 1] : node,
+        holder:
+          parents[i - 1]?.type === "VariableDeclarator" ? parents[i - 1] : node,
       };
   }
 }
 export function bindings(pattern: Node): string[] {
+  if (pattern.type === "RestElement") return bindings(pattern.argument);
+  if (pattern.type === "AssignmentPattern") return bindings(pattern.left);
+  if (pattern.type === "TSParameterProperty")
+    return bindings(pattern.parameter);
+  if (
+    pattern.type === "TSAsExpression" ||
+    pattern.type === "TSNonNullExpression" ||
+    pattern.type === "TSTypeAssertion" ||
+    pattern.type === "ParenthesizedExpression"
+  )
+    return bindings(pattern.expression);
   if (pattern.type === "ObjectPattern")
     return pattern.properties.flatMap((prop) =>
       bindings(prop.type === "RestElement" ? prop.argument : prop.value),
@@ -74,9 +94,16 @@ const locals = new WeakMap<Node, Set<string>>();
 export function shadowKind(name: string, parents: readonly Node[]) {
   for (let i = parents.length - 1; i >= 0; i--) {
     const frame = parents[i];
-    if (isFunctionNode(frame) && frame.params.some((p) => bindings(p).includes(name)))
+    if (
+      isFunctionNode(frame) &&
+      frame.params.some((p) => bindings(p).includes(name))
+    )
       return "parameter";
-    if (frame.type === "CatchClause" && frame.param && bindings(frame.param).includes(name))
+    if (
+      frame.type === "CatchClause" &&
+      frame.param &&
+      bindings(frame.param).includes(name)
+    )
       return "parameter";
     if (frame.type === "BlockStatement") {
       let names = locals.get(frame);
@@ -84,8 +111,12 @@ export function shadowKind(name: string, parents: readonly Node[]) {
         names = new Set<string>();
         for (const decl of frame.body) {
           if (decl.type === "VariableDeclaration")
-            for (const d of decl.declarations) for (const k of bindings(d.id)) names.add(k);
-          if (decl.type === "FunctionDeclaration" || decl.type === "ClassDeclaration")
+            for (const d of decl.declarations)
+              for (const k of bindings(d.id)) names.add(k);
+          if (
+            decl.type === "FunctionDeclaration" ||
+            decl.type === "ClassDeclaration"
+          )
             names.add(nameOf(decl.id));
         }
         locals.set(frame, names);
