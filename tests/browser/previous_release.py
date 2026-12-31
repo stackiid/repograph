@@ -63,7 +63,7 @@ def exercise(page, url, target):
     shutil.copytree(ROOT / "dist", target, dirs_exist_ok=True)
     page.goto(url+"import/")
     click("Compatibility")
-    assert version() == "refine-3"
+    assert version() == "refine-4"
     click("Insights")
     click("Decisions")
     expect(button(page, "View · Compatibility")).to_be_visible()

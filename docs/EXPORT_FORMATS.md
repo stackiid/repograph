@@ -57,6 +57,10 @@ Noninterlaced, 8-bit per channel RGBA, sRGB, 11,811 pixels per meter in each dir
 
 Choose **Entire** for the full project. **Selected part** can start from the current file and its direct connections or the filtered graph. Add or remove individual files and check the final counts. The default is 8K. A larger raster preserves more detail, but fine print still depends on map density and zoom. Use SVG for scalable geometry, or divide the map into smaller views.
 
+For large Layered flow exports, Fit to graph folds the ordered file ranks into columns and packs unconnected files separately. The PNG preview estimates the filename font size in output pixels. Judge the saved artwork at 100% zoom. Long labels may be shortened in the middle. A larger screen preview alone does not add pixels to a download.
+
+**Download detail PNGs** is available above 64 files or below 16 nominal filename pixels. It produces a separate ZIP of 4K layered maps with detailed labels. Up to 64 files share a page, sorted by project path. Each sheet draws only links with both endpoints on that sheet. The source-free **INDEX.json** maps paths to page numbers and lists every selected link, including those between sheets. Totals, file metrics and cycles retain their project context. The 64 MiB download limit also covers this ZIP. For a smaller output, choose Selected part.
+
 The PNG does not include source text. Paths, notes, timestamps and the project name can still be sensitive. If encoding fails, reduce the scope or long edge, then compare the legend and labels at actual size before sharing.
 
 ## Local views and recovery

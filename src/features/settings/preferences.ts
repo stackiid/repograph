@@ -9,6 +9,7 @@ import type { MotionPreference } from "@/shared/hooks/useMotion";
 import { readDisplay, readGuide, type Display } from "./display";
 import type { GuideStep } from "../onboarding/FirstUse";
 export interface PersistedPreferences {
+  zipLimitVersion?: 1;
   panes?: Panes;
   display: Display;
   guide: GuideStep;
@@ -30,6 +31,10 @@ export function loadPreferences(): PersistedPreferences & { warning?: string } {
       const options = record(parsed.options)
         ? { ...DEFAULT_ANALYSIS_OPTIONS, ...parsed.options }
         : DEFAULT_ANALYSIS_OPTIONS;
+      // Earlier versions automatically saved the historical 60 MiB default.
+      // Preserve other preferences, including deliberate decimal MB limits.
+      if (parsed.zipLimitVersion !== 1 && options.maxArchiveBytes === 60 * 1024 ** 2)
+        options.maxArchiveBytes = DEFAULT_ANALYSIS_OPTIONS.maxArchiveBytes;
       const valid = validSettings(options);
       if (!valid) warning = "Saved analysis limits were invalid. Defaults restored.";
 

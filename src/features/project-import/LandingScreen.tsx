@@ -136,20 +136,6 @@ export function LandingScreen(p: LandingScreenProps) {
         {p.folder && (
           <div className="start-actions">
             <OpenFolder f={p.folder} busy={busy} />
-            <Button
-              disabled={busy}
-              onClick={() => {
-                change("zip");
-                zip.current?.click();
-              }}
-            >
-              Open ZIP
-            </Button>
-            {p.folder.available && p.folder.canList && (
-              <Button disabled={busy} onClick={() => p.folder?.pick(false, true)}>
-                Select folder files
-              </Button>
-            )}
           </div>
         )}
         <ReturnNotice resume={busy ? undefined : p.resume} cold={p.cold} />

@@ -1,5 +1,12 @@
 # Changelog
 
+## Refine 4 - 2026-12-31
+
+- Restored the five-second countdown for ZIP, public GitHub and saved maps. Reduced motion keeps the count and suppresses the animated reveal.
+- Migrated the old local 60 MiB preference to 1 GB. Removed duplicate local pickers and kept browser fallbacks.
+- Added Home to public section navigation, including the mobile menu.
+- Improved filename typography and fitted large layered PNG maps. Added optional detail PNGs, a path and link index and browser checks for actual downloads.
+
 ## Refine 3 - 2026-12-31
 
 - Restored explicit public GitHub URL imports in Standard, with branch handling, cancellation, rate-limit recovery and ZIP fallback. Private remains isolated.

@@ -1,5 +1,11 @@
 # RepoGraph
 
+### Refine 4 - open a project and read the map
+
+Choose **Open folder** or **Local ZIP > Choose ZIP file**. The local ZIP limit is **1 GB** by default. Older browser profiles using the 60 MiB default migrate automatically. Public pages include Home in their navigation.
+
+For a large project, start with **Export > Export PNG**, Layered flow and Fit to graph. Check the file names at **100%**. For a closer read, **Download detail PNGs** creates path-ordered 4K pages with a link index. [Read about scope and privacy](docs/EXPORT_FORMATS.md#png-artwork).
+
 ### Refine 3 - explore a project one folder at a time
 
 Standard can open public GitHub repositories again. Choose **Import > GitHub**, enter a repository URL, a branch URL or `owner/repository` and select **Analyze Public Repo**. Only that action starts fetching. Use Local ZIP for large projects or when GitHub limits requests. Strict Local-Only Mode disables this feature. Private omits it.
@@ -38,7 +44,7 @@ A patch can narrow the question. A second map supplies the comparison. An LCOV t
 
 ### Work from a local folder
 
-On Import choose **Open folder**, **Open ZIP** or **Try demo**. Review the folder totals, exclusions and limits before reading text. A native directory stays connected in this tab only. With a file list, reselect the same directory after making edits. ZIP remains available without either browser API.
+On Import choose **Open folder**, **Local ZIP > Choose ZIP file** or **Try demo**. Review the folder totals, exclusions and limits before reading text. A native directory stays connected in this tab only. With a file list, reselect the same directory after making edits. ZIP remains available without either browser API.
 
 Select a file with Jump, choose Neighborhood and inspect its imports. Edit the original outside RepoGraph, then **Refresh folder**. Inspect **Changes** for additions, removals from scope and likely moves. A stale warning means the last successful map is still displayed. Review the [workflow](docs/WORKSPACE.md) and [privacy limits](docs/PRIVACY_AND_STORAGE.md) before using live data.
 
@@ -153,7 +159,7 @@ flowchart LR
     Stored["Saved project or snapshot"] --> Validate["Validate stored graph"] --> Open
 ```
 
-The guide follows the active import method. Returning users with a local project can open Saved directly at `/import/#saved`. The map opens as soon as analysis finishes. Replay is optional.
+The guide follows the active import method. Returning users with a local project can open Saved directly at `/import/#saved`. ZIP, public GitHub and saved maps show five seconds of tips before the graph appears. Use the wand for replay.
 
 Check the retained and excluded counts after each import. A listed file can have metadata without a readable source body. If a graph looks incomplete, inspect **Diagnostics** before increasing resource limits.
 

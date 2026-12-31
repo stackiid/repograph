@@ -160,3 +160,20 @@
     min-height: 44px;
   }
 }
+
+.png-clarity {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  background: var(--bg-hover);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.png-clarity strong {
+  color: var(--text-primary);
+}
+.png-clarity button {
+  margin-block: 4px;
+}

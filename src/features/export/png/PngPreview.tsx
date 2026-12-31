@@ -1,3 +1,5 @@
+import { detailSheets } from "./detailSheets";
+import { sheetSize } from "@/core/export/png/details";
 import { ScopePicker } from "./ScopePicker";
 import { neighborhood, projectSlice } from "./scope";
 import { GraphLoader } from "@/shared/ui/feedback/GraphLoader";
@@ -112,6 +114,39 @@ export function PngPreview({
             background={style.background}
             busy={job.busy}
           />
+          {detail !== null && (
+            <div className="png-clarity">
+              <strong>File names · about {Math.round(detail)} px</strong>
+              <span>At full size. Use 100% zoom to check the lettering.</span>
+              {(files.length > sheetSize || detail < 16) && (
+                <>
+                  <Button
+                    type="button"
+                    disabled={job.busy || !preview.ready}
+                    onClick={() =>
+                      job.prepare(
+                        part ? "-selected-details.zip" : "-entire-details.zip",
+                        (signal, progress) =>
+                          detailSheets(
+                            { graph, files, edges, style, layout },
+                            created,
+                            signal,
+                            progress,
+                          ),
+                      )
+                    }
+                  >
+                    Download detail PNGs
+                  </Button>
+                  <span>
+                    ZIP with {Math.ceil(files.length / sheetSize)} layered{" "}
+                    {files.length > sheetSize ? "maps" : "map"} at 4K, grouped by path. Each shows
+                    links within its page. INDEX.json lists full paths and all links across pages.
+                  </span>
+                </>
+              )}
+            </div>
+          )}
         </div>
         <div
           className="rg-image"
@@ -162,9 +197,9 @@ export function PngPreview({
           )}
         </div>
         <div className="rg-png-help">
-          {detail !== null && detail < 12 && (
+          {detail !== null && detail < 16 && (
             <p>
-              <strong>Small labels at this size.</strong> Choose fewer files, select a larger size
+              <strong>Small labels at this size.</strong> Try the detail PNGs, choose a larger size
               or use SVG for deeper zoom.
             </p>
           )}

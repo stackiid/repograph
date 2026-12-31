@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Refine 4
+
+Use `npm run ci` with the environment below. The Refine 4 browser test covers older ZIP preferences, one local action per input, a five-second reveal, real 4K page downloads, the path index, cross-page edges and public Home links. The print layout regression covers 788 and 2,500 files. For the optional large archive check run `python -B tests/browser/major41_zip.py` after building, with at least 1 GB of temporary space. This creates synthetic ZIPs on disk.
+
 ## Refine 3
 
 Run `python -B tests/browser/phaserefine3.py` after the Standard build with the QA environment below. Requests for the synthetic branch are intercepted. Check the four GETs, explicit submit, folder toggles at 320 and 1440 pixels, a source preview, restoration of the full graph and scrolling over table rows with large and small pixel deltas. For a hardware check repeat this with a laptop touchpad and mouse over the path, counts and status columns.
@@ -57,7 +61,7 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 
 ## Browser scope
 
-The [release runner](../tests/browser/release_suite.py) calls 26 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
+The [release runner](../tests/browser/release_suite.py) calls 31 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
 
 `npm run build:review` builds the site, stages a nested copy and prepares the component gallery. Use `npm run test:release` after staging to repeat browser checks without reinstalling. To test an upgrade from a real prior release, point `RG_UI_PREVIOUS` at its complete reviewed build directory. Unknown or mismatched digests fail the check. Without this value the suite uses its local compatibility fixture.
 

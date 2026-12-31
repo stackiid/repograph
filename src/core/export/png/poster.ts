@@ -1,4 +1,6 @@
 import { techSummary } from "../../technologies/inventory";
+import { printLayout } from "./printLayout";
+import { printSize } from "../vector/printCard";
 import { fitLayers } from "./fitLayers";
 import type { FileNode, LayoutMode, ProjectGraph, RelationshipEdge } from "../../contracts/types";
 import { layouts } from "../../graph/layoutEngine";
@@ -18,7 +20,7 @@ const sources = {
   "demo-fixture": "Demo",
 };
 export interface PosterInput {
-  scope?: "Entire project" | "Selected part";
+  scope?: "Entire project" | "Selected part" | `Detail ${number} of ${number}`;
   graph: ProjectGraph;
   files: FileNode[];
   edges: RelationshipEdge[];
@@ -28,10 +30,15 @@ export interface PosterInput {
 export function planPoster({ graph, files, edges, layout, style, scope }: PosterInput, fit = true) {
   const p = presentation(style),
     c = palettes[p.theme],
+    packed =
+      fit && layout === "hierarchical" && (files.length >= 36 || !!scope?.startsWith("Detail ")),
     scene = diagramScene(files, edges, layout, p, {
+      print: true,
+      packed,
       dense: edges.length >= 240,
-      arrange:
-        fit && layout === "hierarchical"
+      arrange: packed
+        ? (positions) => printLayout(positions, files, edges, p.spacing)
+        : fit && layout === "hierarchical"
           ? (positions) => fitLayers(positions, edges, p.spacing)
           : undefined,
     });
@@ -93,7 +100,7 @@ export function planPoster({ graph, files, edges, layout, style, scope }: Poster
     ${projectSummary(graph, summaryY, c)}`;
   return {
     size,
-    labelHeight: scene ? scale * (p.labels === "details" ? 11 : 13) : null,
+    labelHeight: scene ? scale * printSize : null,
     svg(created: string, pixels: Size = size) {
       return boundedText(
         `<svg xmlns="http://www.w3.org/2000/svg" width="${pixels.width}" height="${pixels.height}" viewBox="0 0 1280 ${size.height}" preserveAspectRatio="none" font-family="Arial, sans-serif" xml:space="preserve">

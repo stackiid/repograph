@@ -101,7 +101,7 @@ For example, `tech:pandas evidence:usage` selects files with a known pandas API 
 
 ### Shared control counts
 
-The [component inventory](../tests/ui/controls.mjs) checks 331 standard buttons, 24 direct icon buttons, 10 shared close buttons, two view strips and one drawer. The 61 input consumers include 20 Input uses, 14 SearchField uses, six NumberField uses, 21 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 38 selectors, 86 choices, seven text areas and 40 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+The [component inventory](../tests/ui/controls.mjs) checks 330 standard buttons, 24 direct icon buttons, 10 shared close buttons, two view strips and one drawer. The 61 input consumers include 20 Input uses, 14 SearchField uses, six NumberField uses, 21 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 38 selectors, 86 choices, seven text areas and 40 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
 
 ## Reviewing a link on a phone
 

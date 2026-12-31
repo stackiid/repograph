@@ -67,7 +67,10 @@ def file_list(b,url,tree,standard):
     clean(p,t)
     p,t=openpage(b,url)
     p.set_viewport_size(dict(width=360,height=760))
-    with p.expect_file_chooser() as c:key(p,"Select folder files")
+    # Exercise the native file-list fallback through the single entry point.
+    p.add_init_script("Object.defineProperty(window, 'showDirectoryPicker', {value:undefined})")
+    p.reload()
+    with p.expect_file_chooser() as c:key(p,"Open folder")
     c.value.set_files(str(tree))
     button(p,"Analyze folder").wait_for()
     if standard:

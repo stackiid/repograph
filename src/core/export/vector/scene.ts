@@ -5,6 +5,7 @@ import { clip, svgLimits } from "../limits";
 import { pipes, pipeRoute } from "../../graph/routing/pipelines";
 import { reserveLanes } from "../../graph/layouts/wiring";
 import { bounds, w, h } from "./geometry";
+import { printCard } from "./printCard";
 import { card, label, link } from "./primitives";
 
 export function diagramScene(
@@ -12,7 +13,12 @@ export function diagramScene(
   edges: RelationshipEdge[],
   layoutMode: LayoutMode,
   p: Presentation,
-  options: { arrange?: (layout: ComputedLayout) => void; dense?: boolean } = {},
+  options: {
+    print?: boolean;
+    packed?: boolean;
+    arrange?: (layout: ComputedLayout) => void;
+    dense?: boolean;
+  } = {},
 ) {
   if (nodes.length > svgLimits.files || edges.length > svgLimits.edges)
     throw new Error(
@@ -25,7 +31,7 @@ export function diagramScene(
   const c = palettes[p.theme],
     layout = computeGraphLayout(nodes, edges, layoutMode, p.spacing);
   options.arrange?.(layout);
-  reserveLanes(layout, layoutMode, p.spacing);
+  if (!options.packed) reserveLanes(layout, layoutMode, p.spacing);
   const parts: string[] = [];
   for (const b of layout.clusters)
     parts.push(
@@ -50,6 +56,6 @@ export function diagramScene(
       );
     parts.push(link(e, layout, c, line.d, options.dense));
   }
-  for (const file of nodes) parts.push(card(file, layout, p, c));
+  for (const file of nodes) parts.push((options.print ? printCard : card)(file, layout, p, c));
   return { ...bounds(layout, nodes), content: parts.join("\n") };
 }

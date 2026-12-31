@@ -1,3 +1,4 @@
+import { GraphCountdown, useGraphCountdown } from "./motion/GraphCountdown";
 import { folderLayout } from "@/core/graph/folderMap";
 import { useFolderMap } from "./folders/useFolderMap";
 import { FolderBar } from "./folders/FolderBar";
@@ -74,6 +75,7 @@ interface GraphCanvasProps {
   valuesOnly?: boolean;
   pocket: boolean;
 
+  opening?: { deadline?: number };
   graph: ProjectGraph;
   full: boolean;
   toggleScreen: () => void;
@@ -102,6 +104,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
   pocket,
   showEvidence,
   valuesOnly,
+  opening,
   graph,
   full,
   toggleScreen,
@@ -484,6 +487,10 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       selectedNodeId ?? visibleNodes.find((n) => n.metrics.isEntryCandidate)?.id,
       automatic,
     );
+  const until = useGraphCountdown(opening, onMap && visibleNodes.length > 0 && !reduced, () =>
+    runSequence(true),
+  );
+  const waiting = until > 0;
   if (visibleNodes.length === 0) {
     return (
       <div className="h-full w-full flex items-center justify-center p-8 bg-[var(--bg-canvas)]">
@@ -666,8 +673,18 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
             }}
           />
         )}
+        {waiting && onMap && (
+          <GraphCountdown
+            until={until}
+            files={graph.nodes.length}
+            links={graph.edges.length}
+            project={graph.name}
+            reduced={reduced}
+          />
+        )}
         <div
           className="surface-graph"
+          style={waiting ? { opacity: 0 } : undefined}
           ref={panel}
           data-playing={playing || undefined}
           data-moving={dragging || undefined}
@@ -681,7 +698,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
           onFocusCapture={(e) => {
             if (playing && !(e.target as Element).closest(".graph-replay")) stop();
           }}
-          inert={!onMap}
+          inert={waiting || !onMap}
           onKeyDownCapture={(event) => {
             if (
               !tree ||
@@ -796,7 +813,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
                   picker={picker}
                   playing={playing}
                   reduced={reduced}
-                  waiting={false}
+                  waiting={waiting}
                   minimap={showMinimap}
                 />
               )}

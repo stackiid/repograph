@@ -37,6 +37,7 @@ export function LandingHeader({
             href={location.protocol === "file:" ? "../index.html" : "../"}
           >
             <Wordmark />
+            <span className="import-home-label">Home</span>
           </Link>
         )}
         <nav aria-label="Import tools">

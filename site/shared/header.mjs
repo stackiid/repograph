@@ -2,6 +2,7 @@ import { icon, mark } from "./icons.mjs";
 export const brand = `<span class="brand">${mark}RepoGraph</span>`;
 export function header(key, link) {
   const nav = [
+    ...(key==="home"?[]:[["home","Home"]]),
     ["guide", "Guide"],
     ["coverage", "Coverage"],
     ["how-it-works", "How it works"],

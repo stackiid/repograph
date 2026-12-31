@@ -21,7 +21,7 @@ export default (link) =>
       [
         "folder",
         "Review a local folder",
-        `<ol><li>Select Open folder and grant read access or choose Select folder files.</li><li>Review the included and skipped files.</li><li>Choose Analyze folder. Refresh after editing, or reselect the same folder when asked.</li></ol>`,
+        `<ol><li>Select Open folder. Grant read access or confirm the folder selection when your browser prompts you.</li><li>Review the included and skipped files.</li><li>Choose Analyze folder. Refresh after editing, or reselect the same folder when asked.</li></ol>`,
       ],
       [
         "snapshot",
@@ -31,7 +31,7 @@ export default (link) =>
       [
         "navigation",
         "Move around the map",
-        `<p>Choose Open folder to review a read-only scope. If directory access is unavailable, select folder files or open a ZIP. Refresh after edits, or reselect the same folder. The map opens when ready. The wand replays file creation on demand. Reduce motion shows the finished graph immediately.</p><p>Open <strong>Pan graph</strong> beside the wand. Use the four buttons or the arrow keys while the control has focus. Tap Pan graph again to close the pad. Fit brings the whole map back into view.</p><p>Follow a moving dot from the importing file to its dependency. Select a file to emphasize its connections. On small screens, tap Inspect in the bottom bar for details. Settings is beside it. For dense maps, use Files or Table to choose a file and Center to inspect it.</p>`,
+        `<p>Choose Open folder to review a read-only scope. Open folder uses the available browser picker. If folder selection is unavailable, use Local ZIP. Refresh after edits or reselect the folder. ZIP, GitHub and saved projects show a five-second countdown. The wand replays file creation. Reduce motion keeps the countdown and removes the animation.</p><p>Open <strong>Pan graph</strong> beside the wand. Use the four buttons or the arrow keys while the control has focus. Tap Pan graph again to close the pad. Fit brings the whole map back into view.</p><p>Follow a moving dot from the importing file to its dependency. Select a file to emphasize its connections. On small screens, tap Inspect in the bottom bar for details. Settings is beside it. For dense maps, use Files or Table to choose a file and Center to inspect it.</p>`,
       ],
       [
         "trace",

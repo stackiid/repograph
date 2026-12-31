@@ -114,6 +114,7 @@ function Session({ forget }: { forget: () => void }) {
 
   // Active workspace & ingestion states
 
+  const [opening, setOpening] = useState<{ deadline?: number }>();
   const [activeGraph, setActiveGraph] = useState<ProjectGraph | null>(null);
   useEffect(() => {
     if (!activeGraph) forgetAnalysis();
@@ -219,6 +220,7 @@ function Session({ forget }: { forget: () => void }) {
   useEffect(() => {
     try {
       const payload: PersistedPreferences = {
+        zipLimitVersion: 1,
         theme,
         panes,
         motionPref,
@@ -263,6 +265,11 @@ function Session({ forget }: { forget: () => void }) {
       mark(new Map());
       setStorageError(null);
       setLinked(savedAt ? { id: graph.id, savedAt } : null);
+      setOpening(
+        savedAt || graph.sourceKind === "zip-upload" || graph.sourceKind === "github-archive"
+          ? {}
+          : undefined,
+      );
       setActiveGraph(graph);
       setFull(false);
       setSavedGraphs(new WeakSet(savedAt ? [graph] : []));
@@ -754,6 +761,7 @@ function Session({ forget }: { forget: () => void }) {
               valuesOnly={explorer.valuesOnly}
               pocket={!wide}
               graph={activeGraph}
+              opening={opening}
               full={full}
               toggleScreen={() => setFull((v) => !v)}
               marks={marks}

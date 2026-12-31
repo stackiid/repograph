@@ -20,7 +20,7 @@ Choose the source ZIP to develop RepoGraph or the compiled preview to try the in
 | Saved | Open Saved in the same origin and browser profile and select a project. | Check the browser profile, storage permissions and deployment path. A different port uses different storage. |
 | Demos | Choose Pulse Commerce or Telemetry. | Use a fresh profile to separate preference issues from project-specific failures. |
 
-The three-step guide follows the chosen method. Skip it or restart it when useful. Choose Open folder to preflight local files, Open ZIP to browse archives or Try demo to practice. Maps open as soon as analysis completes. Use the wand to replay. When a task offers Cancel, use it before starting a replacement.
+The three-step guide follows the chosen method. Skip it or restart it when useful. Choose Open folder to preflight local files, Local ZIP then Choose ZIP file to browse archives or Try demo to practice. After ZIP or GitHub analysis and when reopening a saved project, a five-second countdown introduces the map. The remaining inputs open directly. Use the wand to replay. When a task offers Cancel, use it before starting a replacement.
 
 ## Check the scope
 
