@@ -60,6 +60,8 @@ export function SignalEdge(props: EdgeProps) {
     caption = state;
     line = compute?.(id, props.source, props.target, shape, state);
   }
+  // An occupied port during a drag has no safe route until the card clears it.
+  if (compute && !line) return null;
   const [path, labelX, labelY] = line
     ? ([line.d, line.label?.x, line.label?.y] as const)
     : route(props);

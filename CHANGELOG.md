@@ -1,5 +1,11 @@
 # Changelog
 
+## Refine 5 - 2026-12-31
+
+- Separated dotted folder branches and dependency arrows. Aligned expanded parents to full rows so routes stay clear of file cards.
+- Added distinct entry and exit points, turn lanes and shared obstacle checks for manually positioned cards. Kept the large map worker limited to numeric identifiers and geometry.
+- Added browser checks for hidden lines, labels, overlapping spans and missing edges. Added regression tests for all five Graph layouts and nested folder layouts.
+
 ## Refine 4 - 2026-12-31
 
 - Restored the five-second countdown for ZIP, public GitHub and saved maps. Reduced motion keeps the count and suppresses the animated reveal.

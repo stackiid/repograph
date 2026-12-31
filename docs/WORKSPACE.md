@@ -1,5 +1,11 @@
 # RepoGraph workspace guide
 
+## Tracing connections
+
+Both Graph and Folders reserve space around cards and separate parallel connections. Dotted branches attach near the top edge of each folder item. Dependency arrows use separate positions along the sides. Follow a line straight through a crossing. The arrow points to the dependency. Zoom in to distinguish closely spaced lanes on busy maps. Select an arrow to isolate a relationship, then choose **Why this link?** to check its evidence.
+
+Opening and closing folders recalculates the routes. With dragging unlocked, moving a file changes the space around it. Release the file to see the settled routes. Large maps snap a dropped card to a free cell. Reset layout positions to return to the automatic layout.
+
 ## Folders
 
 1. Start in **Graph**. Choose **Folders** to view the current project root. The folders reflect included file paths after filtering. Empty directories have no file records.

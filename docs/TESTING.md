@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Refine 5
+
+Run `npm run ci`. For focused checks, run `npx vitest run src/test/exploration/mapPipes.test.ts` and, after building, `python -B tests/browser/phaserefine5.py`. The synthetic project exercises five graph layouts, opening a folder with an even row count, nested expansion, closing, reopening and manual dragging in both views. The test measures SVG paths and captions against rendered card rectangles. It checks collinear spans at 0.01 graph units. Perpendicular crossings and endpoint contact are allowed. Unit tests also cover compact and regular folder maps, 1,500 files with 5,040 dependencies, reverse links and loops.
+
 ## Refine 4
 
 Use `npm run ci` with the environment below. The Refine 4 browser test covers older ZIP preferences, one local action per input, a five-second reveal, real 4K page downloads, the path index, cross-page edges and public Home links. The print layout regression covers 788 and 2,500 files. For the optional large archive check run `python -B tests/browser/major41_zip.py` after building, with at least 1 GB of temporary space. This creates synthetic ZIPs on disk.
@@ -61,7 +65,7 @@ If a compatible Chromium is available, set `CHROMIUM_BIN` to its absolute path a
 
 ## Browser scope
 
-The [release runner](../tests/browser/release_suite.py) calls 31 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
+The [release runner](../tests/browser/release_suite.py) calls 32 phase suites, enforces expected axe scan minimums and checks the virtual screen-reader result. The [README test](../tests/browser/readme.py) uses the installed Marked and Mermaid scripts locally to count and render the flowcharts. Run it alone with `python -B tests/browser/readme.py` after exporting the QA paths.
 
 `npm run build:review` builds the site, stages a nested copy and prepares the component gallery. Use `npm run test:release` after staging to repeat browser checks without reinstalling. To test an upgrade from a real prior release, point `RG_UI_PREVIOUS` at its complete reviewed build directory. Unknown or mismatched digests fail the check. Without this value the suite uses its local compatibility fixture.
 

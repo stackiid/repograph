@@ -167,8 +167,8 @@ export function folderLayout(
     sizes.set(id, { rows, cols });
   }
   const origins = new Map([[rootId, { x: 0, y: 0 }]]);
-  const dx = (map.view.nodes.length >= 200 ? 486 : 380) * spacing,
-    dy = (map.view.nodes.length >= 200 ? 228 : 163) * spacing;
+  const dx = (map.view.nodes.length >= 200 ? 486 : 392) * spacing,
+    dy = (map.view.nodes.length >= 200 ? 228 : 180) * spacing;
   for (const id of map.opened) {
     const origin = origins.get(id)!;
     const { rows, cols } = sizes.get(id)!;
@@ -178,7 +178,7 @@ export function folderLayout(
         col = cols > 1 ? Math.floor(row / rows) : 0;
       const x = origin.x + col,
         y = origin.y + (row % rows);
-      positions[child] = { x: x * dx, y: (y + (h - 1) / 2) * dy };
+      positions[child] = { x: x * dx, y: (y + Math.floor((h - 1) / 2)) * dy };
       if (sizes.has(child)) origins.set(child, { x: x + 1, y });
       row += h;
     }

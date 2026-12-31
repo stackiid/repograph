@@ -1,5 +1,9 @@
 # RepoGraph
 
+### Refine 5 - tracing connections
+
+In **Graph** and **Folders**, follow each arrow from the right edge of a file to the left edge of its dependency. Dotted branches connect a folder to its contents. A crossing doesn't join two paths. Select an arrow to see its evidence. [Workspace guide](docs/WORKSPACE.md#folders)
+
 ### Refine 4 - open a project and read the map
 
 Choose **Open folder** or **Local ZIP > Choose ZIP file**. The local ZIP limit is **1 GB** by default. Older browser profiles using the 60 MiB default migrate automatically. Public pages include Home in their navigation.

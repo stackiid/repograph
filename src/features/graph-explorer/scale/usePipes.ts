@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Card } from "@/core/graph/routing/corridors";
-import { pipes, type Pipe, type Wire } from "@/core/graph/routing/pipelines";
+import { mapPipes as pipes } from "@/core/graph/routing/mapPipes";
+import { type Pipe, type Wire } from "@/core/graph/routing/pipelines";
 import LaneWorker from "@/workers/lanes.worker?worker&inline";
 
 const empty: Pipe[] = [];

@@ -6,10 +6,10 @@ export interface Route {
   d: string;
   label?: Point;
 }
-const round = (x: number) => Math.round(x * 100) / 100;
+const round = (x: number) => Math.round(x * 1000) / 1000;
 const xy = (p: Point) => round(p.x) + " " + round(p.y);
 const midpoint = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-function compact(points: Point[]) {
+export function compact(points: Point[]) {
   const result: Point[] = [];
   for (const c of points) {
     const b = result[result.length - 1],

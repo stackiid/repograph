@@ -440,11 +440,18 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
       setManualOffsets((prev) => ({
         ...prev,
         [node.id]: large
-          ? snapToLane(node.id, node.position, computedLayout.positions, prev, spacing, layoutMode)
+          ? snapToLane(
+              node.id,
+              node.position,
+              computedLayout.positions,
+              prev,
+              spacing,
+              tree ? "hierarchical" : layoutMode,
+            )
           : node.position,
       }));
     },
-    [large, computedLayout, spacing, layoutMode],
+    [large, computedLayout, spacing, layoutMode, tree],
   );
 
   const locked = large && !nodesDraggable && computedLayout.clusters.length === 0;
@@ -464,6 +471,8 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
     dragging ? movement.nodes : null,
     visibleEdges,
     large,
+    tree?.branches,
+    computedLayout.keepCamera,
   );
   const focus = useMemo(
     () => ({
@@ -786,13 +795,7 @@ const GraphCanvasInner: React.FC<GraphCanvasProps> = ({
               }
               proOptions={{ hideAttribution: true }}
             >
-              {tree && (
-                <FolderBranches
-                  map={tree}
-                  cards={routes.cards}
-                  free={!!dragging || Object.keys(manualOffsets).length > 0}
-                />
-              )}
+              {tree && <FolderBranches path={routes.branchPath} />}
               {locked && !viewport.overview && (
                 <LockedCards nodes={rfNodes} select={onSelectNode} />
               )}
