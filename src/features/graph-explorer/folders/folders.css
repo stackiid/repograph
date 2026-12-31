@@ -1,0 +1,170 @@
+.folder-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-sizing: border-box;
+  width: 236px;
+  height: 95px;
+  padding: 13px 15px;
+  border: 1.5px solid color-mix(in srgb, var(--action) 65%, var(--border-default));
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: 13px;
+  cursor: pointer;
+  transition:
+    background var(--hover-time),
+    border-color var(--hover-time),
+    box-shadow var(--hover-time);
+}
+.folder-card[data-open="true"] {
+  background: var(--paper);
+  border-color: var(--action);
+}
+.folder-card:hover {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--selection);
+}
+.folder-card .folder-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--accent-primary-soft);
+  color: var(--action);
+  border-radius: 10px;
+  font-size: 20px;
+}
+.folder-card > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.folder-card strong {
+  font: 650 16px/1.35 var(--code);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.folder-card small {
+  font: 600 10px/1.4 var(--code);
+  color: var(--strong-action);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.folder-card > div span {
+  font: 500 11px/1.4 var(--reading);
+  color: var(--text-secondary);
+}
+.folder-card > svg {
+  font-size: 14px;
+  color: var(--action);
+  transition: transform var(--hover-time);
+}
+.folder-card[data-open="true"] > svg {
+  transform: rotate(90deg);
+}
+.folder-card[data-compact="true"] {
+  height: 54px;
+  padding: 6px 11px;
+  gap: 8px;
+}
+.folder-card[data-compact="true"] .folder-mark {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+.folder-branches {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.folder-branches path {
+  fill: none;
+  stroke: var(--action);
+  opacity: 0.72;
+  stroke-width: 2.4;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.folder-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-default);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  flex: none;
+}
+.folder-strip [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.folder-strip [role="status"] svg {
+  color: var(--action);
+}
+.folder-strip strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+.folder-strip .folder-key {
+  margin-inline: auto;
+  font-size: 0.73rem;
+}
+:root .folder-strip [data-button] {
+  font-size: 0.74rem;
+  white-space: nowrap;
+  gap: 6px;
+  padding: 4px 8px;
+  min-width: 32px;
+}
+@container (max-width:830px) {
+  .folder-strip .folder-key {
+    display: none;
+  }
+  .folder-strip [role="status"] {
+    margin-right: auto;
+  }
+}
+@container (max-width:510px) {
+  .folder-strip {
+    gap: 4px;
+    padding: 3px 6px;
+    font-size: 0.7rem;
+  }
+  .folder-strip [role="status"] {
+    column-gap: 5px;
+    row-gap: 0;
+  }
+  .folder-strip [role="status"] span {
+    flex-basis: 100%;
+  }
+  .folder-strip [aria-label="Collapse all folders"] span {
+    display: none;
+  }
+  :root .folder-strip [data-button] {
+    font-size: 0.7rem;
+    padding-inline: 5px;
+  }
+}
+@media (pointer: coarse) {
+  :root .folder-strip [data-button] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .folder-card[data-open="true"] {
+    outline: 3px solid Highlight;
+  }
+  .folder-branches path {
+    stroke: CanvasText;
+  }
+}

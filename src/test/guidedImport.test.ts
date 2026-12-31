@@ -20,7 +20,7 @@ describe("Choosing an import source", () => {
     ]);
   });
   it("supplies exactly three steps for every source", () => {
-    if (import.meta.env.MODE === "legacy") expect(sources).toHaveLength(5);
+    if (import.meta.env.MODE !== "private") expect(sources).toHaveLength(5);
     else expect(sources.map((s) => s.id)).toEqual(["zip", "snapshot", "saved", "demo"]);
     for (const { id } of sources) expect(instructions[id]).toHaveLength(3);
   });
@@ -30,7 +30,10 @@ describe("Choosing an import source", () => {
         stage: "reading-archive",
         message: "Downloading public repository files...",
       }),
-    ).toEqual({ label: import.meta.env.MODE === "legacy" ? "Reading from GitHub" : "Reading files", unit: "files" });
+    ).toEqual({
+      label: import.meta.env.MODE !== "private" ? "Reading from GitHub" : "Reading files",
+      unit: "files",
+    });
     expect(describeStage({ stage: "filtering-files", message: "Extracting" }).unit).toBe("entries");
     expect(
       describeStage({ stage: "reading-archive", message: "Validating snapshot..." }).label,

@@ -270,3 +270,28 @@
     min-width: 0;
   }
 }
+
+/* The inner wrapper only owns horizontal overflow. Vertical events must
+   chain to the table viewport even directly over a row. */
+.file-matrix .matrix-columns[data-scroll] {
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+.file-matrix,
+.matrix-columns,
+.pocket-matrix .matrix-scroll {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.file-matrix:focus-visible {
+  outline-offset: -3px;
+}
+@container (max-width:360px) {
+  .surface-switch {
+    flex-shrink: 1;
+  }
+  :root .surface-strip .surface-switch [data-button] {
+    font-size: 0.7rem;
+    padding-inline: 4px;
+    min-width: 0;
+  }
+}

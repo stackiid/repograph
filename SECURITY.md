@@ -6,7 +6,7 @@ Both editions analyze local inputs. Keep sensitive work on a trusted device. Sou
 
 ## Defeat 04 scope
 
-Both editions analyze local data in the browser. The legacy importer runs only in an isolated intercepted test build. Never distribute that fixture. A path-bearing report, source-inclusive snapshot or downloaded file can expose sensitive information. Inspect the preview and use local protected storage. Changing evidence requires a fresh decision. Do not treat an offline handoff as a trusted approval or as proof of execution.
+Both editions analyze local data in the browser. Standard can request a public repository on explicit submission. The browser sends read-only requests to api.github.com and raw.githubusercontent.com without credentials or referrer. Do not enter secrets. Private omits the network importer and blocks outbound connections. A path-bearing report, source-inclusive snapshot or downloaded file can expose sensitive information. Inspect the preview and use local protected storage. Changing evidence requires a fresh decision. Do not treat an offline handoff as a trusted approval or as proof of execution.
 
 ## Report privately
 

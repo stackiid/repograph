@@ -13,7 +13,7 @@ export function describeStage({ message, stage }: AnalysisProgressEvent) {
     if (/sample/i.test(message)) return { label: "Preparing the demo", unit: "files" };
     if (/public repository|public GitHub|file tree/i.test(message))
       return {
-        label: import.meta.env.MODE === "legacy" ? "Reading from GitHub" : "Reading files",
+        label: import.meta.env.MODE !== "private" ? "Reading from GitHub" : "Reading files",
         unit: "files",
       };
   }

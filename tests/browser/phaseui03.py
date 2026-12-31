@@ -94,7 +94,17 @@ def public(browser, url, scan):
         assert len(titles) == len(PAGES)
         for dest, fragment in sorted(seen):
             assert dest in ids or dest == url+"import/" or dest.startswith(url+"notices/"), dest
-            if fragment:
+            if dest==url+"import/" and fragment=="github":
+                # Import tabs are mounted by React, outside the public document inventory.
+                check=browser.new_page()
+                try:
+                    check.goto(dest+"#github")
+                    expect(check.locator("#pick-github")).to_have_attribute("aria-selected","true")
+                    expect(check.locator("#github-repo-url")).to_be_visible()
+                    expect(button(check,"Analyze Public Repo")).to_be_visible()
+                finally:
+                    check.close()
+            elif fragment:
                 assert fragment in ids.get(dest, []) or (dest == url+"import/" and fragment in ("saved","settings")) or (
                     dest == url+"contact/" and fragment in ["permission","issue","question","general","support","feature"]), (dest,fragment)
             if dest.startswith(url+"notices/"):

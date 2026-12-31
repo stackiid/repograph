@@ -201,7 +201,8 @@ def run(browser, mode):
     }""".replace("()=>{","(()=>{",1)+")()")
     p.context.set_offline(mode=="disk")
     p.goto((ROOT/"dist/import/index.html").as_uri() if standard else PRIVATE+"#github")
-    expect(p.locator("#pick-github,#github-repo-url")).to_have_count(0)
+    expect(p.locator("#pick-github")).to_have_count(1 if standard else 0)
+    expect(p.locator("#github-repo-url")).to_have_count(0)
     expect(p.locator("#pick-zip")).to_be_visible()
     if mode!="online":p.context.set_offline(True)
     if not standard:

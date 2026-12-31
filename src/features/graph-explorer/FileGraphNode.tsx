@@ -6,8 +6,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { FileNode } from "@/core/contracts/types";
 import { CATEGORY_VISUAL_META } from "@/shared/ui/IconMeta";
 
+import type { FolderInfo } from "@/core/graph/folderMap";
+import { FolderCard } from "./folders/FolderCard";
 export interface FileGraphNodeData extends Record<string, unknown> {
   file: FileNode;
+  folder?: FolderInfo;
   isSelected: boolean;
   neighborRole: "incoming" | "outgoing" | "both" | null;
   pathStepIndex: number | null;
@@ -27,8 +30,7 @@ export function describeNode({
   badge,
   internal,
 }: FileGraphNodeData) {
-  const title =
-    internal != null ? "GROUP" : CATEGORY_VISUAL_META[file.category].shortTag;
+  const title = internal != null ? "GROUP" : CATEGORY_VISUAL_META[file.category].shortTag;
   const tags = [
     title,
     isSelected && "SEL",
@@ -41,11 +43,7 @@ export function describeNode({
         : neighborRole === "outgoing"
           ? "OUT"
           : "",
-    file.metrics.inCycle
-      ? "CYCLE"
-      : file.metrics.isOrphanCandidate
-        ? "ORPHAN?"
-        : "",
+    file.metrics.inCycle ? "CYCLE" : file.metrics.isOrphanCandidate ? "ORPHAN?" : "",
     internal != null && internal + " inside",
   ]
     .filter(Boolean)
@@ -65,22 +63,9 @@ export const FileGraphNode = memo(({ data }: NodeProps) => {
   return <FileCard data={data as FileGraphNodeData} />;
 });
 export const FileCard = memo(
-  ({
-    data: d,
-    locked = false,
-  }: {
-    data: FileGraphNodeData;
-    locked?: boolean;
-  }) => {
-    const {
-      file,
-      compact,
-      isSelected,
-      neighborRole,
-      pathStepIndex,
-      outline,
-      isDimmed,
-    } = d;
+  ({ data: d, locked = false }: { data: FileGraphNodeData; locked?: boolean }) => {
+    const { file, compact, isSelected, neighborRole, pathStepIndex, outline, isDimmed } = d;
+    if (d.folder) return <FolderCard info={d.folder} name={file.name} compact={compact} />;
     const cat = CATEGORY_VISUAL_META[file.category],
       { tags, description } = describeNode(d);
     const accent =
@@ -116,22 +101,13 @@ export const FileCard = memo(
       >
         {d.badge && <span className="rg-badge">{d.badge}</span>}
         {!locked && (
-          <Handle
-            type="target"
-            position={Position.Left}
-            className="!bg-[var(--text-secondary)]"
-          />
+          <Handle type="target" position={Position.Left} className="!bg-[var(--text-secondary)]" />
         )}
         <div className="map-tags text-[10px] flex items-center gap-1 leading-4 text-[var(--text-secondary)]">
           {d.internal == null && (
             <LanguageIcon
               id={file.language}
-              fallback={
-                <FontAwesomeIcon
-                  icon={cat.icon}
-                  style={{ color: cat.accentColorVar }}
-                />
-              }
+              fallback={<FontAwesomeIcon icon={cat.icon} style={{ color: cat.accentColorVar }} />}
             />
           )}
           {tags}
@@ -152,11 +128,7 @@ export const FileCard = memo(
           </>
         )}
         {!locked && (
-          <Handle
-            type="source"
-            position={Position.Right}
-            className="!bg-[var(--text-secondary)]"
-          />
+          <Handle type="source" position={Position.Right} className="!bg-[var(--text-secondary)]" />
         )}
       </div>
     );

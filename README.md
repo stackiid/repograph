@@ -1,5 +1,11 @@
 # RepoGraph
 
+### Refine 3 - explore a project one folder at a time
+
+Standard can open public GitHub repositories again. Choose **Import > GitHub**, enter a repository URL, a branch URL or `owner/repository` and select **Analyze Public Repo**. Only that action starts fetching. Use Local ZIP for large projects or when GitHub limits requests. Strict Local-Only Mode disables this feature. Private omits it.
+
+The full **Graph** still opens first. Choose **Folders** to start with just the root. Click a folder to expand it, then follow a dotted branch to a child folder or file. Click the open folder again to collapse its branch. Arrows are real file dependencies. Select a file and choose **Reveal links** to open paths to hidden neighbors. **Table** and **Source** remain available alongside both maps.
+
 ### Refine 2 - workspace navigation
 
 Open **Insights** and choose **Risk map**, **Cycles**, **Metrics**, **Findings** or **Rules**. The left arrow returns to the previous Insights view. The cross closes the review. **Diagnostics** separates analysis stages from recent actions, with a local preview before downloading a report.
@@ -18,7 +24,7 @@ Use the final handoff for measured results and release restrictions. The followi
 
 Open Insights > Review changes. Choose a base and candidate and compare them. Open Impact to trace a changed function back to a source line. A conditional invocation can be skipped at runtime. An immutable alias has a separate assignment and call location. In Tests, inspect the assertions before relying on a line hit. Replace a coverage trace and rerun the review. A changed line number or count marks the affected decision Stale. Use Filter evidence > Decision status, revisit the source and decide again. Reopen Preview review to see the current redacted report.
 
-Use local ZIPs, folders and snapshots in both editions. The legacy network importer exists only in an isolated test build. Symbol support is strongest for JavaScript, TypeScript, Python, Java and Go. File recognition across 70 profiles does not imply equal binding or framework analysis. No independent comparative victory has been established.
+Use local ZIPs, folders and snapshots in both editions. Standard also supports an optional public GitHub import. Symbol support is strongest for JavaScript, TypeScript, Python, Java and Go. File recognition across 70 profiles does not imply equal binding or framework analysis. No independent comparative victory has been established.
 
 **Trace a dependency from the architecture map to the line that created it.**
 
@@ -283,7 +289,7 @@ The application uses React 19, TypeScript, Vite 7, Tailwind CSS, Motion, React F
 
 ## Privacy and security
 
-Local ZIP and snapshot analysis runs in the browser. The application reads supplied source as data. It does not install the imported project's dependencies or run its programs. Production workspaces have no public repository importer.
+Local ZIP and snapshot analysis runs in the browser. The application reads supplied source as data. It does not install the imported project's dependencies or run its programs. Public GitHub import is exclusive to Standard. See [network details](docs/PRIVACY_AND_STORAGE.md).
 
 Normal page loads, an installed service worker and external links can still involve network requests. Analytics is disabled in this review build. Coverage searches run locally. The Contact page validates the topic, reply email, subject, message and relevant details, with an optional name and a honeypot. It simulates delivery outcomes. Use the maintainer email for a real request.
 

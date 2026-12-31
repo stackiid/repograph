@@ -1,5 +1,12 @@
 # Changelog
 
+## Refine 3 - 2026-12-31
+
+- Restored explicit public GitHub URL imports in Standard, with branch handling, cancellation, rate-limit recovery and ZIP fallback. Private remains isolated.
+- Added a folder map with keyboard and touch disclosure, separate containment branches, original dependency evidence, source reading and a shortcut to reveal connected files.
+- Fixed vertical wheel and trackpad scrolling over the desktop table. Added focusable keyboard scrolling.
+- Added projection, URL, input, browser and accessibility regressions. The saved-project schema is unchanged.
+
 ## Refine 2 - 2026-12-31
 
 - Keep the site and import navigation in view while scrolling. Keep dialog controls accessible above long content.

@@ -15,11 +15,12 @@ export interface GitHubFetchFailureInfo {
 }
 
 export function parseGitHubRepoInput(rawInput: string): ParsedGitHubRepo | null {
-  const trimmed = rawInput.trim().replace(/\.git$/i, "");
+  const trimmed = rawInput.trim().replace(/\/+$/, "");
+  if (/[\\\x00-\x1f]/.test(trimmed) || trimmed.length > 2048) return null;
   if (!trimmed) return null;
 
   // Shorthand `owner/repo`
-  const shortMatch = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/.exec(trimmed);
+  const shortMatch = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/.exec(trimmed.replace(/\.git$/i, ""));
   if (shortMatch && validName(shortMatch[1]) && validName(shortMatch[2])) {
     return { owner: shortMatch[1], repo: shortMatch[2] };
   }
@@ -42,12 +43,18 @@ export function parseGitHubRepoInput(rawInput: string): ParsedGitHubRepo | null 
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts.length < 2) return null;
     const owner = parts[0];
-    const repo = parts[1];
+    const repo = parts[1].replace(/\.git$/i, "");
     if (!validName(owner) || !validName(repo)) return null;
     if (parts.length > 2 && (parts[2] !== "tree" || !parts[3])) return null;
     let branch: string | undefined;
     if (parts[2] === "tree" && parts[3]) {
-      branch = parts.slice(3).join("/");
+      branch = decodeURIComponent(parts.slice(3).join("/"));
+      if (
+        !branch ||
+        /[\x00-\x20\\?#]/.test(branch) ||
+        branch.split("/").some((part) => !part || part === "." || part === "..")
+      )
+        return null;
     }
     return { owner, repo, branch };
   } catch {

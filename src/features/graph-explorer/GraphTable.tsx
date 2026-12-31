@@ -31,7 +31,12 @@ function DesktopTable({
   const start = Math.max(0, Math.min(page, Math.floor((visibleNodes.length - 1) / size))) * size;
   const end = Math.min(visibleNodes.length, start + size);
   return (
-    <ScrollArea className="h-full w-full overflow-auto pt-4 px-4 pb-6">
+    <ScrollArea
+      className="file-matrix h-full w-full overflow-auto pt-4 px-4 pb-6"
+      role="region"
+      aria-label="Project table"
+      tabIndex={0}
+    >
       <div className="max-w-5xl mx-auto space-y-4">
         <h2 className="font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)]">
           Accessible File & Relationship Matrix ({visibleNodes.length} files, {visibleEdges.length}{" "}
@@ -69,7 +74,7 @@ function DesktopTable({
             </Button>
           </div>
         )}
-        <ScrollArea className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-x-auto">
+        <ScrollArea className="matrix-columns rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] overflow-x-auto">
           <Table className="w-full min-w-[690px] text-left border-collapse text-xs">
             <caption className="sr-only">
               Project files and dependency counts. Activate a file name to inspect it.

@@ -15,6 +15,11 @@ export default (link) =>
       ],
       [
         "github",
+        "Import a public GitHub repository",
+        `<p>In Standard, choose <a href="${link("import")}#github">GitHub</a>. Paste a public repository or branch URL, or enter <code>owner/repository</code>. Choose <strong>Analyze Public Repo</strong> to request repository data. For more than 260 files, truncated trees, rate limits or private work, use a ZIP. Strict Local-Only Mode disables public imports.</p>`,
+      ],
+      [
+        "folder",
         "Review a local folder",
         `<ol><li>Select Open folder and grant read access or choose Select folder files.</li><li>Review the included and skipped files.</li><li>Choose Analyze folder. Refresh after editing, or reselect the same folder when asked.</li></ol>`,
       ],

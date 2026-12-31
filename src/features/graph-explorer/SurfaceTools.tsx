@@ -4,13 +4,14 @@ import {
   faEllipsis,
   faProjectDiagram,
   faTable,
+  faFolderTree,
   faCode,
   faExpand,
   faCompress,
 } from "@fortawesome/free-solid-svg-icons";
 import { Button } from "@/shared/ui/controls/Button";
 import { IconButton } from "@/shared/ui/controls/IconButton";
-export type Surface = "canvas" | "table" | "source";
+export type Surface = "canvas" | "folders" | "table" | "source";
 export function SurfaceTools({
   mode,
   change,
@@ -38,6 +39,14 @@ export function SurfaceTools({
           Graph
         </Button>
         <Button
+          aria-pressed={mode === "folders"}
+          aria-label="Folders"
+          onClick={() => change("folders")}
+        >
+          <FontAwesomeIcon icon={faFolderTree} />
+          Folders
+        </Button>
+        <Button
           className="view-table"
           aria-pressed={mode === "table"}
           aria-label="Table View"
@@ -55,12 +64,12 @@ export function SurfaceTools({
           Source
         </Button>
       </div>
-      {mode === "canvas" && (
+      {(mode === "canvas" || mode === "folders") && (
         <div role="toolbar" aria-label="Graph canvas controls">
           {children}
         </div>
       )}
-      {mode === "canvas" && (
+      {(mode === "canvas" || mode === "folders") && (
         <div className="map-extra">
           <Menu label="Map tools" items={actions} icon={<FontAwesomeIcon icon={faEllipsis} />} />
         </div>

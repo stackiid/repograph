@@ -3,13 +3,7 @@ import { ViewportPortal, type Node } from "@xyflow/react";
 import { FileCard, type FileGraphNodeData } from "./FileGraphNode";
 // Locked maps already have authoritative layout geometry and a canvas route
 // layer. Keep the real, accessible file controls without registering drag handles.
-export function LockedCards({
-  nodes,
-  select,
-}: {
-  nodes: Node[];
-  select: (id: string) => void;
-}) {
+export function LockedCards({ nodes, select }: { nodes: Node[]; select: (id: string) => void }) {
   // Reuse bounded view slots rather than remounting every icon and label on
   // each long jump. A focused keyboard control must never be recycled in place.
   const [focused, retain] = useState<{ id: string; slot: number } | null>(null);
@@ -29,9 +23,9 @@ export function LockedCards({
       role="button"
       tabIndex={0}
       aria-label={n.ariaLabel}
+      aria-expanded={(n.data as FileGraphNodeData).folder?.expanded}
       className={
-        "locked-file react-flow__node react-flow__node-fileNode nopan nodrag " +
-        (n.className ?? "")
+        "locked-file react-flow__node react-flow__node-fileNode nopan nodrag " + (n.className ?? "")
       }
       style={{
         transform: `translate(${n.position.x}px,${n.position.y}px)`,

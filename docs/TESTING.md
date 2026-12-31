@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Refine 3
+
+Run `python -B tests/browser/phaserefine3.py` after the Standard build with the QA environment below. Requests for the synthetic branch are intercepted. Check the four GETs, explicit submit, folder toggles at 320 and 1440 pixels, a source preview, restoration of the full graph and scrolling over table rows with large and small pixel deltas. For a hardware check repeat this with a laptop touchpad and mouse over the path, counts and status columns.
+
 ## Refine 2
 
 Run `npm run ci` with the browser dependencies below. The registered `tests/browser/phaserefine2.py` suite can also run against `npm run build` output with `python -B tests/browser/phaserefine2.py`. It checks desktop and touch layouts, fixed headers, the ZIP preset gap, growing exclusions, Diagnostics review, health returns, view strips and a generated 3,000/3,001-line project. The source index tests cover mixed line endings, fallback breaks and every row across several page boundaries. The inventory counts close controls separately from direct icon buttons.
@@ -63,8 +67,8 @@ Automated results are scoped to the tested environment. Check keyboard navigatio
 
 1. Start with an empty browser profile. Visit Home at the root and under a nested prefix. Check the mobile menu, footer, unknown URL and keyboard skip link.
 2. Open Coverage. Check 70 ordered profiles and compare `.v`, `.h`, `BUILD`, `Gemfile`, `App.tsx` and `configureStore`. Filter to frameworks, enter an unknown value and reset. Confirm the clear action restores focus and that searching triggers no requests.
-3. Open Import. Tab from Home through Coverage to Limits and privacy. Check the independent tab on small and large screens. Verify that the public importer is absent in both modes.
-4. Use Pulse Commerce. Select App.tsx, inspect its importer at line 3 and switch between Graph, Table and Source. Follow **More > Coverage**. Return to the same project and selection.
+3. Open Import. Tab from Home through Coverage to Limits and privacy. Check the independent tab on small and large screens. Verify that Standard offers GitHub, Strict Local-Only disables requests and Private has no importer for remote repositories.
+4. Use Pulse Commerce. Select App.tsx, inspect its importer at line 3 and switch between Graph, Folders, Table and Source. Follow **More > Coverage**. Return to the same project and selection.
 5. Import a synthetic ZIP with a deliberately unresolved reference. Confirm that Diagnostics describes the uncertainty. Save, reopen, update with a complete new ZIP and recover from a stale save in another tab.
 6. Export a source-free JSON file, reopen it and inspect the source availability message. Separately check the one-time opt-in using synthetic files. Compare Entire and Selected part PNG previews. Review the PDF in the browser print dialog.
 7. In a supported secure browser, install the offline launch documents, simulate an offline reload, reconnect, repair and clear. Verify unrelated caches remain intact. Use the extracted preview to inspect every reference page offline.

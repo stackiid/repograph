@@ -13,6 +13,7 @@ export function useGraphViewport(
   reduced: boolean,
   large: boolean,
   pocket: boolean,
+  directoryAnchor?: string,
 ) {
   const flow = useReactFlow(),
     width = useStore((s) => s.width),
@@ -29,7 +30,7 @@ export function useGraphViewport(
     if (
       target ||
       (!canvas && !pocket) ||
-      (!large && !pocket) ||
+      (!large && !pocket && !directoryAnchor) ||
       !before.width ||
       !before.height ||
       !width ||
@@ -62,21 +63,12 @@ export function useGraphViewport(
     current.current = { selected, offsets, box };
   }, [selected, offsets, box]);
   function fit() {
-    if (large)
-      void flow.setViewport(fitBounds(box, width, height), { duration: 0 });
+    if (large) void flow.setViewport(fitBounds(box, width, height), { duration: 0 });
     else void flow.fitView({ padding: 0.16, duration: reduced ? 0 : 200 });
   }
   // Move a known large-map selection before painting the old tile.
   useLayoutEffect(() => {
-    if (
-      !large ||
-      !canvas ||
-      !width ||
-      !height ||
-      !selected ||
-      previous.current === request
-    )
-      return;
+    if (!large || !canvas || !width || !height || !selected || previous.current === request) return;
     const pos = offsets[selected] ?? layout.positions[selected];
     if (!pos) return;
     previous.current = request;
@@ -114,6 +106,28 @@ export function useGraphViewport(
           });
           return;
         }
+        if (directoryAnchor) {
+          const fit = fitBounds(box, width, height);
+          const zoom = Math.max(
+            width < 560 ? Math.min(0.52, (width - 20) / 616) : 0.56,
+            Math.min(1.2, fit.zoom),
+          );
+          const anchor = layout.positions[directoryAnchor] ?? Object.values(layout.positions)[0];
+          if (!anchor) return;
+          // Fit each axis independently to retain context without making text too small.
+          const overflow = box.width * zoom > width - 12;
+          const x = overflow
+            ? anchor.x +
+              118 +
+              (directoryAnchor.startsWith("/") ? Math.min(190, width / zoom / 2 - 150) : 0)
+            : box.left + box.width / 2;
+          const y = box.height * zoom > height - 48 ? anchor.y + 47 : box.top + box.height / 2;
+          void flow.setViewport(
+            { x: width / 2 - x * zoom, y: (height - 40) / 2 - y * zoom, zoom },
+            { duration: reduced || large ? 0 : 180 },
+          );
+          return;
+        }
         if (large) {
           void flow.setViewport(fitBounds(box, width, height));
           return;
@@ -122,8 +136,7 @@ export function useGraphViewport(
         if (window.innerWidth < 768 && width < 560 && nodes.length > 6) {
           const scores = new Map<string, number>();
           for (const e of flow.getEdges())
-            for (const id of [e.source, e.target])
-              scores.set(id, (scores.get(id) ?? 0) + 1);
+            for (const id of [e.source, e.target]) scores.set(id, (scores.get(id) ?? 0) + 1);
           const hub = nodes.reduce((a, b) =>
             (scores.get(b.id) ?? 0) > (scores.get(a.id) ?? 0) ? b : a,
           );

@@ -34,7 +34,14 @@ export function LandingScreen(p: LandingScreenProps) {
   const method = picked ?? preferred(savedWorkspaces.length, location.hash);
   useEffect(() => {
     const sync = () => disconnected(navigator.onLine === false);
-    const open = () => pick(location.hash === "#saved" ? "saved" : undefined);
+    const open = () =>
+      pick(
+        location.hash === "#github" && import.meta.env.MODE !== "private"
+          ? "github"
+          : location.hash === "#saved"
+            ? "saved"
+            : undefined,
+      );
     window.addEventListener("online", sync);
     window.addEventListener("offline", sync);
     window.addEventListener("hashchange", open);
@@ -46,7 +53,7 @@ export function LandingScreen(p: LandingScreenProps) {
   }, []);
   function change(id: Method) {
     if (busy) return;
-    if (location.hash === "#saved" && id !== "saved")
+    if (["#saved", "#github"].includes(location.hash) && "#" + id !== location.hash)
       history.replaceState(null, "", location.pathname);
     pick(id);
     p.onClearError();
@@ -81,7 +88,7 @@ export function LandingScreen(p: LandingScreenProps) {
       demo();
     },
     github:
-      import.meta.env.MODE !== "legacy" || localOnlyMode
+      import.meta.env.MODE === "private" || localOnlyMode
         ? undefined
         : () => {
             change("github");
@@ -95,7 +102,7 @@ export function LandingScreen(p: LandingScreenProps) {
   });
   const retry = last
     ? () => choose(last)
-    : import.meta.env.MODE === "legacy" && method === "github" && !localOnlyMode && url.trim()
+    : import.meta.env.MODE !== "private" && method === "github" && !localOnlyMode && url.trim()
       ? submit
       : undefined;
   return (
@@ -185,7 +192,7 @@ export function LandingScreen(p: LandingScreenProps) {
                         busy={busy}
                       />
                     )}
-                    {import.meta.env.MODE === "legacy" && method === "github" && (
+                    {import.meta.env.MODE !== "private" && method === "github" && (
                       <GitHubImportForm
                         busy={busy}
                         local={localOnlyMode}

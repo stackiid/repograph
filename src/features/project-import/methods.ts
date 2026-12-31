@@ -7,7 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 const all = [
   { id: "zip", label: "Local ZIP", icon: faBoxArchive },
-  ...(import.meta.env.MODE !== "legacy"
+  ...(import.meta.env.MODE === "private"
     ? []
     : ([{ id: "github", label: "GitHub", icon: faCodeBranch }] as const)),
   { id: "snapshot", label: "Snapshot", icon: faFileImport },
@@ -17,6 +17,10 @@ const all = [
 export const sources = all;
 export type Method = (typeof all)[number]["id"];
 export const preferred = (saved: number, hash: string): Method =>
-  hash === "#saved" || saved > 0 ? "saved" : "zip";
+  import.meta.env.MODE !== "private" && hash === "#github"
+    ? "github"
+    : hash === "#saved" || saved > 0
+      ? "saved"
+      : "zip";
 export const routeFile = (name: string): Method =>
   /\.(json|repograph)$/i.test(name) ? "snapshot" : "zip";

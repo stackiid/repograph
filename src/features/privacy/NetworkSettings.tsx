@@ -23,7 +23,7 @@ export function NetworkSettings({
       <Notification as="p" role="status">
         {strict
           ? "GitHub requests, external links and manual offline downloads are blocked."
-          : import.meta.env.MODE === "legacy"
+          : import.meta.env.MODE !== "private"
             ? "Public import and offline installation are available on request."
             : "Analysis stays local. Offline installation is optional."}
       </Notification>
@@ -36,7 +36,7 @@ export function NetworkSettings({
             Clear the offline cache to unregister it. The browser can send standard request
             information such as your IP address.
           </p>
-          {import.meta.env.MODE === "legacy" ? (
+          {import.meta.env.MODE !== "private" ? (
             <p>
               <strong>Public import.</strong> {githubHosts[0]} receives the owner, repository and
               ref. {githubHosts[1]} receives those identifiers and each requested public file path.

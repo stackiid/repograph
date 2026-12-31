@@ -85,7 +85,7 @@ actions = {
 "evidence":"Explore > Evidence", "tests":"Insights > Tests", "previous":"History > Previous selection, if available",
     "settings":"Import or workspace settings, privacy and recovery",
     "theme":"Import or workspace theme switch",
-    "zip":"Import > Local ZIP", "github":"Test-only public import fixture under legacy mode",
+    "zip":"Import > Local ZIP", "github":"Public GitHub repository (Standard only). Submit explicitly to fetch.",
     "snapshot":"Import > Snapshot or JSON", "demo":"Import > Isolated demo",
     "guide":"Import > Getting started > Restart guide", "cancel":"Active analysis > Cancel",
     "search":"Workspace > Code search", "analysis":"Workspace > Architecture",

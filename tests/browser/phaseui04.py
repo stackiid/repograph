@@ -66,10 +66,9 @@ def responsive(browser, url, scan, legacy=False):
         p.goto(url)
         expect(p.locator("#pick-zip")).to_have_attribute("aria-selected","true")
         p.locator("#pick-zip").press("ArrowRight")
-        nxt="#pick-github" if legacy else "#pick-snapshot"
+        nxt="#pick-github"
         expect(p.locator(nxt)).to_be_focused()
-        if legacy:expect(p.locator("#what-leaves")).to_contain_text("260 files")
-        else:expect(p.locator("#pick-github,#github-repo-url")).to_have_count(0)
+        expect(p.locator("#what-leaves")).to_contain_text("260 files")
         p.locator(nxt).press("Home")
         for width in WIDTHS:
             p.set_viewport_size(dict(width=width,height=844))
@@ -83,7 +82,7 @@ def responsive(browser, url, scan, legacy=False):
                  && [...document.querySelectorAll('.source-tabs button')].every(e=>e.scrollWidth<=e.clientWidth+1);
             }"""), (theme,width)
         p.set_viewport_size(dict(width=390,height=844))
-        for name in (("zip","github","snapshot","saved","demo") if legacy else ("zip","snapshot","saved","demo")):
+        for name in ("zip","github","snapshot","saved","demo"):
             p.locator("#pick-"+name).click()
             assert p.get_by_role("tabpanel").count()==1
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -220,6 +219,7 @@ def main():
             entry(b,url)
             responsive(b,url,scan)
             local(b,url,scan)
+            network(b,url,scan,capture)
             with ThreadingHTTPServer(("127.0.0.1",0),functools.partial(SlowSite,directory=str(ROOT/"node_modules/.rg-legacy"))) as old:
                 threading.Thread(target=old.serve_forever,daemon=True).start()
                 localurl=f"http://127.0.0.1:{old.server_port}/import/"

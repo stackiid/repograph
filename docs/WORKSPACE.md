@@ -1,5 +1,13 @@
 # RepoGraph workspace guide
 
+## Folders
+
+1. Start in **Graph**. Choose **Folders** to view the current project root. The folders reflect included file paths after filtering. Empty directories have no file records.
+2. Click or tap a folder, or focus it and press Enter or Space. Only its immediate children appear. Each folder shows the number of immediate items and the total file count. Open sibling folders independently. Close one to fold its descendants, or choose **Collapse all** to start over.
+3. Dotted lines describe containment. Dependency arrows connect visible files. A hidden endpoint hides its arrow. Select a file, choose **Reveal links** to open the paths to its direct dependencies and importers, then inspect a link. Moving dots follow the same motion settings and rendering limits as Graph. On phones, tap **Inspect** for details.
+4. **Source** reads the selected file when source is retained. **Table** continues to list the full filtered results. A wheel or two-finger scroll over the file rows moves the table. Tab to the table region for keyboard scrolling.
+5. Switching views preserves the open branches during this session. Folder layout follows the hierarchy. Use **Graph** for other layouts and grouping. Folder cards and dotted branches never create saved file records, exported dependency facts or analysis findings.
+
 ## Reading and navigation
 
 - Choose **Insights** and select a file or view. After opening a health screen, use the back arrow to return with that context intact. Opening Architecture directly makes the arrow return to the Insights overview. The cross closes the review. Arrow keys move focus along the graph and health view strips. Use Home or End to reach the first or last tool, and Enter to activate it. Swipe sideways when the whole row cannot fit.
@@ -93,7 +101,7 @@ For example, `tech:pandas evidence:usage` selects files with a known pandas API 
 
 ### Shared control counts
 
-The [component inventory](../tests/ui/controls.mjs) checks 328 standard buttons, 24 direct icon buttons, 10 shared close buttons, two view strips and one drawer. The 61 input consumers include 20 Input uses, 14 SearchField uses, six NumberField uses, 21 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 38 selectors, 86 choices, seven text areas and 40 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
+The [component inventory](../tests/ui/controls.mjs) checks 331 standard buttons, 24 direct icon buttons, 10 shared close buttons, two view strips and one drawer. The 61 input consumers include 20 Input uses, 14 SearchField uses, six NumberField uses, 21 Checkbox uses and a FileInput with one shared use counted once. The folder dialog and neighborhood controls bring the totals to 12 dialogs, 38 selectors, 86 choices, seven text areas and 40 disclosures. Fourteen confirmation calls across eleven modules include the large ZIP and limited analysis prompts. Both variants use the same keyboard-accessible confirmation panel.
 
 ## Reviewing a link on a phone
 

@@ -57,7 +57,7 @@ export function SessionPrivacy({
         <p>
           {import.meta.env.MODE === "private"
             ? "No public importer or installed shell. Browser storage for files opened from disk may vary. Keep a local snapshot for recovery."
-            : "Loading the hosted site and installing or repairing its optional offline shell may use the network. Remove that shell separately in Offline launch."}
+            : "Public repository imports contact GitHub only when submitted. Loading the hosted site and installing or repairing its optional offline shell may use the network. Remove that shell separately in Offline launch."}
         </p>
       </Disclosure>
     </section>

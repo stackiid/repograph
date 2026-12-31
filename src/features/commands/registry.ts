@@ -60,7 +60,7 @@ export function landingCommands(
         },
         { id: "sample", label: "Open isolated demo project", alias: "/demo", run: x.demo },
         { id: "guide", label: "Restart the first-use guide", alias: "/guide", run: x.guide },
-        ...(import.meta.env.MODE === "legacy" && x.github
+        ...(import.meta.env.MODE !== "private" && x.github
           ? [{ id: "github", label: "Focus public GitHub import", alias: "/github", run: x.github }]
           : []),
       ];

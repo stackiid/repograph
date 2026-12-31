@@ -14,6 +14,7 @@ Choose the source ZIP to develop RepoGraph or the compiled preview to try the in
 
 | Method | Steps | If it stops |
 |---|---|---|
+| GitHub (Standard) | Choose GitHub and enter `owner/repo`, a repository URL or a URL ending in `/tree/branch`. Select Analyze Public Repo. Only public repositories are supported. | For private repositories, more than 260 files, a truncated tree, an unavailable branch or rate limiting, use a local ZIP. |
 | Local ZIP | Remove secrets and generated files. Choose a ZIP or drop it on the importer. Review exclusions and analysis warnings. | Repack from the root of the project using a standard stored or DEFLATE archive. Check size limits. |
 | Snapshot | Choose Snapshot and open validated JSON or a `.repograph` file. | A graph without source cannot show source lines. Reimport the original ZIP. |
 | Saved | Open Saved in the same origin and browser profile and select a project. | Check the browser profile, storage permissions and deployment path. A different port uses different storage. |

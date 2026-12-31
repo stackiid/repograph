@@ -12,12 +12,13 @@ This inventory covers the production application. Local ZIP, demo and snapshot a
 
 | When | Destination and method | Data and bounds |
 |---|---|---|
+| Submit a public repository in Standard | HTTPS GET to api.github.com and raw.githubusercontent.com | The host sees IP, repository, selected ref and requested paths. Requests omit credentials and referrer. Local projects are never sent. Truncated trees and more than 260 files require a ZIP. Choosing the fallback download opens GitHub separately. |
 | Open or reload | Static deployment URL, normally GET to the base or index.html | Host sees the requested location, IP and usual browser metadata. Avoid secrets in URLs. |
 | Opt in to offline launch, check or repair | Same deployment directory, GET repograph-sw.js and canonical index.html and import/index.html | Browser registration and update checks. Installer fetches HTML without credentials, rejects redirects and verifies its hash. No workspace data in the cache. Coverage and other reference pages are outside the installed shell. The extracted preview contains the complete site. |
 
 In Limits and privacy, expand Requests and storage. Strict Local-Only Mode restricts outbound project actions and disables manual offline installation, updates and repairs. The preference is local to this browser origin. Recheck it if storage is unavailable. Normal navigation, browser checks for an installed worker and its same-host refresh are still possible. Remove the offline cache to unregister it. Browser extensions, OS print services, hosting infrastructure, development hot reload, package registry and CI traffic are outside the production app.
 
-In Chromium a fresh local import and Save made no request after the document. In the separate legacy test fixture, intercepted public import produced only the three expected GETs for one public file. Tests also covered fallback, forced form submission, reload and in-flight cancellation. No live GitHub content was requested.
+In Chromium a fresh local import and Save made no request after the document. The Standard branch regression intercepts four GETs for a two-file project, including metadata and a tree read. Tests also covered fallback, forced form submission, reload and in-flight cancellation. No live GitHub content was requested.
 
 ## Input and output boundaries
 
@@ -116,7 +117,7 @@ Read the [portable formats](EXPORT_FORMATS.md) for byte limits and validation be
 
 ## Private ZIP reviews
 
-Standard supports hosted page loads. Both production builds exclude the public importer. Strict Local-Only Mode is an application preference. The private distribution removes the public import path, external navigation and shell management at build time. Its HTML policy blocks network connections, remote content and form submissions. Open the extracted file in a fresh Chromium profile. File origins can have different storage rules across browsers. Export a backup before moving the file.
+Standard supports hosted page loads. Only Standard offers public repository import. Strict Local-Only Mode is an application preference. The private distribution removes the public import path, external navigation and shell management at build time. Its HTML policy blocks network connections, remote content and form submissions. Open the extracted file in a fresh Chromium profile. File origins can have different storage rules across browsers. Export a backup before moving the file.
 
 Session privacy describes the build and saved state. To observe requests, open the Network panel before loading, keep the log, select a local ZIP, inspect source, search, save and export. Repeat offline. Expect only the document and local data or blob resources. A hosted Standard page, an explicit public import or offline shell maintenance is a separate workflow.
 
