@@ -53,16 +53,16 @@ def anchors(doc: Path):
 
 
 def check_links(root, files):
+    """Validate published paths using the matching physical checkout bytes."""
     total = 0
-    for name in files:
-        doc = root/name
+    for name, doc in sorted(files.items()):
         if doc.suffix.lower() in {".woff2", ".png", ".ico"}:
             continue
         text = doc.read_text(encoding="utf8")
         assert "\u2014" not in text, name
         if doc.suffix.lower() != ".md":
             continue
-        assert re.fullmatch("[A-Z0-9_]+[.]md", doc.name), name
+        assert re.fullmatch("[A-Z0-9_]+[.]md", Path(name).name), name
         assert text.count("```") % 2 == 0, name
         for link in re.findall(r"\[[^\]\n]+\]\(([^)\n]+)\)", text):
             if link.startswith(("https:", "mailto:")):
@@ -71,7 +71,7 @@ def check_links(root, files):
             target = (doc.parent / path).resolve() if path else doc
             assert target.relative_to(root).as_posix() in files, (name, link)
             if fragment:
-                assert fragment in anchors(target), (name, link)
+                assert fragment in anchors(files[target.relative_to(root).as_posix()]), (name, link)
             total += 1
     print("PASS local Markdown links and anchors", total, "and source punctuation")
 

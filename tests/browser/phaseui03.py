@@ -1,4 +1,4 @@
-"""Crawl the built site. Verify public isolation, simulated delivery and real app handoff."""
+"""Crawl the built site. Verify public isolation, intercepted delivery and real app handoff."""
 import functools
 import io
 import os
@@ -11,6 +11,7 @@ import zipfile
 
 from phase01 import ROOT, ThreadingHTTPServer, sync_playwright, upload, expect, axe
 from phase07 import ReleaseHandler
+from contact_delivery import contact
 from phaseui01 import WIDTHS, button
 
 PAGES = ["", "guide/", "coverage/", "how-it-works/", "story/", "about/", "contact/",
@@ -150,58 +151,6 @@ def check_reference(p):
     p.locator("#reset").click()
     expect(field).to_be_focused()
     expect(p.locator("tbody tr:visible")).to_have_count(70 + 40 + 50 + 30 + 10 + 6)
-
-
-def contact(browser, url, scan):
-    p = browser.new_page(viewport=dict(width=390, height=844), reduced_motion="reduce")
-    p.set_default_timeout(4500)
-    sent, errors = [], []
-    p.on("pageerror", lambda e: errors.append(str(e)))
-    p.goto(url+"contact/#permission")
-    p.on("request", lambda req: sent.append(req.url))
-    expect(p.locator('[value=permission]')).to_be_checked()
-    send = p.locator('#contact button')
-    send.click()
-    expect(p.locator('#email')).to_be_focused()
-    expect(p.locator('[aria-invalid=true]')).to_have_count(4)
-    if scan:
-        axe(p, "contact validation")
-    p.locator("#email").fill("wrong")
-    send.click()
-    expect(p.locator("#email-error")).to_contain_text("valid")
-    p.locator("#email").fill("review@example.org")
-    p.locator("#subject").fill("Map")
-    p.locator("#message").fill("How do I reopen saved work?")
-    for key in ["support","issue","question","feature","permission","general"]:
-        p.locator('[value='+key+']').check()
-        needs = key not in ["question","general"]
-        assert p.locator("#details").is_visible() == needs
-        if needs:
-            p.locator("#details").fill("Example")
-        send.click()
-        expect(p.get_by_role("status")).to_contain_text("No message was sent")
-    p.locator("summary").click()
-    for key, copy in [("rate","Too many"),("offline","Offline"),("unknown","confirmed"),("unavailable","unavailable")]:
-        p.locator('[value='+key+']').check()
-        send.click()
-        expect(p.get_by_role("alert")).to_contain_text(copy)
-    p.locator('[value=slow]').check()
-    send.click()
-    expect(send).to_be_disabled()
-    expect(p.get_by_role("status")).to_contain_text("Still waiting")
-    expect(p.get_by_role("status")).to_contain_text("Test passed")
-    p.context.set_offline(True)
-    send.click()
-    expect(p.get_by_role("alert")).to_contain_text("Offline")
-    p.context.set_offline(False)
-    p.locator("[value=accepted]").check()
-    p.locator("[name=_gotcha]").evaluate("e=>e.value='automated'")
-    send.click()
-    expect(p.locator('#contact [role=status]')).to_be_empty()
-    assert not sent and not errors, (sent,errors)
-    assert p.evaluate("!localStorage.length && !sessionStorage.length")
-    p.close()
-    print("PASS six topics, validation, honeypot, six simulated outcomes and zero submissions",flush=True)
 
 
 def route_checks(browser,url):

@@ -50,7 +50,8 @@ def discovery(dist):
             assert "optional-choices" not in text
             continue
         assert page.links["apple-touch-icon"]=="data:image/png;base64,"+base64.b64encode((dist/"assets/apple-touch-icon.png").read_bytes()).decode()
-        assert page.h1==1 and "connect-src 'none'" in text
+        connect = "https://formspree.io/f/xnpvdnrj" if path=="contact/index.html" else "'none'"
+        assert page.h1==1 and f"connect-src {connect}; form-action 'none'" in text, path
         m=page.meta
         assert m["og:title"]==title==m["twitter:title"]
         assert m['og:description']==m['description']==m["twitter:description"]

@@ -11,17 +11,18 @@ from release.evidence import check_links, check_registry
 def verify_docs():
     if not __debug__:
         raise SystemExit("Python assertions must be enabled.")
-    files = {name.removeprefix("RepoGraph/") for name in manifest()}
+    physical = {name.removeprefix("RepoGraph/"): path for name, path in manifest().items()}
+    files = set(physical)
     digests = json.loads((ROOT / "tests/ui/assets.json").read_text(encoding="utf-8"))
     assert set(digests) == ASSETS and ASSETS <= files
     for file, digest in digests.items():
         assert sha256((ROOT / file).read_bytes()).hexdigest() == digest, file
     print("PASS reviewed asset manifest and digests")
     check_registry(ROOT, files)
-    check_links(ROOT, files)
+    check_links(ROOT, physical)
     for key in ("src/core/technologies/multi.json", "src/core/technologies/multi/readers.ts",
                 "src/test/languages/multiTechnologies.json", "src/test/languages/major43.test.ts",
-                "tests/browser/phaserefine5.py", "tests/browser/phaserefine4.py", "tests/browser/phaserefine3.py", "tests/browser/phaserefine2.py", "tests/browser/phaserefine1.py", "tests/browser/phasemajor43.py", "tests/browser/major43_mixed.py",
+                "tests/browser/contact_delivery.py", "tests/release/test_templates.py", "tests/browser/phaserefine5.py", "tests/browser/phaserefine4.py", "tests/browser/phaserefine3.py", "tests/browser/phaserefine2.py", "tests/browser/phaserefine1.py", "tests/browser/phasemajor43.py", "tests/browser/major43_mixed.py",
                 "src/core/technologies/javascript.json", "src/core/technologies/javascript/syntax.ts",
                 "tests/browser/phasemajor42.py", "tests/browser/major42_mixed.py",
                 "src/test/languages/javascriptTechnologies.json","src/test/languages/major42.test.ts",

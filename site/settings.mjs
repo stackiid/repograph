@@ -2,6 +2,7 @@ export const identity = {
   base: "https://stackiid.github.io/repograph/",
   repository: "https://github.com/stackiid/repograph",
   portfolio: "https://stackiid.github.io/portfolio/",
+  contactEndpoint: "https://formspree.io/f/xnpvdnrj",
   email: "iubaidahmad303@gmail.com",
 };
 export const entries = {

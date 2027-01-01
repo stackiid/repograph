@@ -2,7 +2,7 @@ import { identity } from "../settings.mjs";
 import { article, cta } from "../shared/article.mjs";
 export default (link) =>
   article(
-    "Permissions / Draft for review",
+    "Permissions",
     "Using RepoGraph materials",
     "RepoGraph is source-available. Copying or duplicating original RepoGraph code, interface designs, artwork, branding or the logo without prior written permission from Ubaid Ahmad is strictly prohibited, except where existing rights or applicable law permit it.",
     [
@@ -19,7 +19,7 @@ export default (link) =>
       [
         "request",
         "Ask for written permission",
-        `<p>Email <a href="mailto:${identity.email}">${identity.email}</a> with the file, lines or design you want to use, your purpose, where it would appear, its audience, distribution and duration. Only Ubaid can grant permission for his original work. A request by itself is not approval.</p>${cta("Prepare a request", link("contact") + "#permission")}`,
+        `<p>Email <a href="mailto:${identity.email}">${identity.email}</a> with the file, lines or design you want to use, your purpose, where it would appear, its audience, distribution and duration. Only Ubaid can grant permission for his original work. A request by itself is not approval.</p>${cta("Request permission", link("contact") + "#permission")}`,
       ],
     ],
   );

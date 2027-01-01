@@ -6,7 +6,7 @@ Start with the [reuse policy](LICENSE.md). Original code, UI and branding requir
 
 - Use the [bug template](.github/ISSUE_TEMPLATE/BUG.md) for a reproducible error. Include build, browser, operating system, input method, smallest example and expected result.
 - Use the [proposal template](.github/ISSUE_TEMPLATE/PROPOSAL.md) for a design, analyzer, dependency or contract change. Identify edge cases, alternatives and rollback.
-- Send sensitive reports privately. Follow [Security](SECURITY.md). The review Contact page sends no message.
+- Send sensitive reports privately. Follow [Security](SECURITY.md). Use email for sensitive details.
 
 ## Prepare a local working copy
 

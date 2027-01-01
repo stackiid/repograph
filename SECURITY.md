@@ -10,7 +10,7 @@ Both editions analyze local data in the browser. Standard can request a public r
 
 ## Report privately
 
-Email [Ubaid Ahmad](mailto:iubaidahmad303@gmail.com) with a brief description of the affected release and the unexpected behavior. Use a subject such as `RepoGraph security report`. The Contact form in the review build simulates delivery. Do not send sensitive findings through a public issue, the simulated form or a public pull request.
+Email [Ubaid Ahmad](mailto:iubaidahmad303@gmail.com) with a brief description of the affected release and the unexpected behavior. Use a subject such as `RepoGraph security report`. Do not send sensitive findings through a public issue, the Contact form or a public pull request.
 
 Include the browser and operating system, how the build was opened, the import type, a minimal synthetic reproduction, expected behavior, actual behavior and what information might be affected. Specify whether the behavior requires a saved workspace, a connection or a particular setting. Ask for an appropriate private transfer method before sending additional material.
 

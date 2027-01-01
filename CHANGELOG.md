@@ -1,5 +1,11 @@
 # Changelog
 
+## Refine 6 - 2027-01-01
+
+- Fixed the GitHub check that rejected a legacy lowercase issue template while preserving uppercase release paths and collision detection.
+- Updated Contact with a shorter responsive form, explicit submission, direct email, accessible feedback and six topics. Removed the response simulator from the public interface.
+- Restricted delivery to the configured contact destination. Kept the workspace isolated and Private disconnected. Updated public copy and added regression checks for validation, privacy, errors and successful responses.
+
 ## Refine 5 - 2026-12-31
 
 - Separated dotted folder branches and dependency arrows. Aligned expanded parents to full rows so routes stay clear of file cards.

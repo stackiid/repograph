@@ -4,7 +4,7 @@
 
 Prepare an archive containing only code you can inspect. Turn on Strict Local-Only Mode before loading sensitive material. For an isolated session use the extracted preview on a device with network access disabled. Local-only settings do not control browser extensions, host access logs or link navigation. Review [SECURITY.md](../SECURITY.md) before submitting an issue.
 
-Public pages include a local theme preference. The Coverage filter runs in the active document and never sends the query or saves it to a project. This build leaves analytics disabled. Contact validates sample data and simulates responses. Use the maintainer email for actual requests.
+Public pages include a local theme preference. The Coverage filter runs in the active document and never sends the query or saves it to a project. Analytics is disabled. On the Standard Contact page, Send message sends the selected topic, email address, subject, message and optional name or relevant details to the configured form service. Requests omit browser credentials and the referrer. The application does not attach projects, read the project database on this page, store contact drafts or queue retries. A failed submission leaves the text on the page for correction. Strict Local-Only Mode on the same origin blocks the request. Sensitive reports should go directly to the maintainer. Private has no submission endpoint.
 
 ## What leaves the browser
 

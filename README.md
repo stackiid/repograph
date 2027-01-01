@@ -1,5 +1,11 @@
 # RepoGraph
 
+### Refine 6 - contact and GitHub checks
+
+Use **Contact** to ask Ubaid a question, request support or permission, suggest a feature, or report an issue. **Send message** submits only the fields you enter and your selected topic. Use direct email for sensitive reports. See [privacy and storage](docs/PRIVACY_AND_STORAGE.md).
+
+The release checks handle GitHub template filenames retained in lowercase by older checkouts. See [release verification](docs/RELEASE.md#github-template-filenames) for the exact workflow and case repair.
+
 ### Refine 5 - tracing connections
 
 In **Graph** and **Folders**, follow each arrow from the right edge of a file to the left edge of its dependency. Dotted branches connect a folder to its contents. A crossing doesn't join two paths. Select an arrow to see its evidence. [Workspace guide](docs/WORKSPACE.md#folders)
@@ -18,7 +24,7 @@ The full **Graph** still opens first. Choose **Folders** to start with just the 
 
 ### Refine 2 - workspace navigation
 
-Open **Insights** and choose **Risk map**, **Cycles**, **Metrics**, **Findings** or **Rules**. The left arrow returns to the previous Insights view. The cross closes the review. **Diagnostics** separates analysis stages from recent actions, with a local preview before downloading a report.
+Open **Insights** and choose **Risk map**, **Cycles**, **Metrics**, **Findings** or **Rules**. The left arrow returns to the previous Insights view. The cross closes the review. **Diagnostics** separates analysis stages from recent actions, with a chance to check the report before downloading it.
 
 The source reader keeps up to 3,000 lines on one page. Enter a line number to jump across pages. The [workspace guide](docs/WORKSPACE.md) explains the controls. This update retains the Defeat 05 analysis engine, saved graph format and local-only production builds.
 
@@ -75,7 +81,7 @@ To trace a request, open **Insights > Technologies** and choose **JS and TS**. S
 
 Local ZIP import and Update ZIP accept up to **1,000,000,000 bytes**. A saved lower limit still applies until you select **Use 1 GB for local ZIPs** in Settings. [Check the separate analysis budgets](docs/PRIVACY_AND_STORAGE.md) before reviewing a partial project.
 
-RepoGraph is a private review build. The website link identifies the configured project site. Use the supplied build to review these changes locally. RepoGraph is [source-available](LICENSE.md). Written permission is required for reuse of original material, subject to existing rights.
+RepoGraph is [source-available](LICENSE.md). Written permission is required for reuse of original material, subject to existing rights.
 
 ## Contents
 
@@ -301,7 +307,7 @@ The application uses React 19, TypeScript, Vite 7, Tailwind CSS, Motion, React F
 
 Local ZIP and snapshot analysis runs in the browser. The application reads supplied source as data. It does not install the imported project's dependencies or run its programs. Public GitHub import is exclusive to Standard. See [network details](docs/PRIVACY_AND_STORAGE.md).
 
-Normal page loads, an installed service worker and external links can still involve network requests. Analytics is disabled in this review build. Coverage searches run locally. The Contact page validates the topic, reply email, subject, message and relevant details, with an optional name and a honeypot. It simulates delivery outcomes. Use the maintainer email for a real request.
+Normal page loads, an installed service worker and external links can still involve network requests. Analytics is disabled. Coverage searches run locally. The Contact page validates the topic, reply email, subject, message and relevant details, with an optional name and a honeypot. Submitting the form sends these details to an external delivery service. Project files are never attached. Private has no contact form.
 
 Source masking can miss credentials or flag harmless strings. Remove secrets before import. Review filenames, notes, configuration and symbols even on source-free exports. Read [Security](SECURITY.md) for private reporting and [privacy and storage](docs/PRIVACY_AND_STORAGE.md) for data boundaries.
 
@@ -327,7 +333,7 @@ This checks locked packages, TypeScript, lint rules, Vitest, graph schemas, modu
 
 ## Deployment
 
-The configured GitHub Pages base is `https://stackiid.github.io/repograph/`. The static build includes route-specific titles and descriptions, canonical URLs where applicable, Open Graph and social preview metadata, icons, a sitemap, robots directives and a custom 404 page. Import and the workspace stay outside the sitemap. The draft policy and Contact pages are excluded from indexing.
+The configured GitHub Pages base is `https://stackiid.github.io/repograph/`. The static build includes route-specific titles and descriptions, canonical URLs where applicable, Open Graph and social preview metadata, icons, a sitemap, robots directives and a custom 404 page. Import and the workspace stay outside the sitemap. The policy and Contact pages are excluded from indexing.
 
 The workflow verifies pushes and pull requests targeting `main`. Upload and deployment additionally require a manual dispatch on `main` and the repository variable `REPOGRAPH_PUBLIC_RELEASE` set to `approved`. Keep the build private until release approval. Publish only a matching full `dist` build. The optional offline worker verifies Home and Import. The extracted preview contains the other pages for disconnected reading.
 

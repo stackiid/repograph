@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, lstatSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { assets } from "../site/settings.mjs";
+import { assets, identity } from "../site/settings.mjs";
 const pages = [
   "index.html",
   "404.html",
@@ -53,9 +53,21 @@ for (const page of pages) {
   ])
     assert(source.includes(phrase), page + " " + phrase);
   assert(
-    !/indexedDB\.\w|react-flow|<script[^>]+\ssrc=|formspree|api.github.com/i.test(source),
+    !/indexedDB\.\w|react-flow|<script[^>]+\ssrc=|api.github.com/i.test(source),
     page,
   );
+  if(page==="contact/index.html"){
+    assert.equal(identity.contactEndpoint,"https://formspree.io/f/xnpvdnrj");
+    assert(source.includes(`connect-src ${identity.contactEndpoint}; form-action 'none'`));
+    assert(source.includes(`action="${identity.contactEndpoint}"`));
+    assert.equal(source.split(identity.contactEndpoint).length,3);
+    assert(!/formspree/i.test(source.replaceAll(identity.contactEndpoint,"")));
+    assert(source.includes("Send message") && !/name="outcome"/i.test(source));
+  }else{
+    assert(!/formspree/i.test(source));
+    assert(source.includes("connect-src 'none'; form-action 'none'"));
+  }
+  assert(!/local preview|test message|test a delivery response|review form simulates|draft for review|for a real request/i.test(source),page);
   assert(Buffer.byteLength(source) < 250000);
   const scripts = [...source.matchAll(/<script>(.*?)<\/script>/gs)].map(([, s]) => s).join("\n");
   assert(scripts.length > 0 && gzipSync(scripts).length <= 100000);
@@ -64,6 +76,7 @@ for (const page of pages) {
 assert(at("robots.txt").includes(inventory.base + "sitemap.xml"));
 assert(!/import|review|contact|terms|privacy|permissions|404/.test(at("sitemap.xml")));
 const html = at("import/index.html");
+assert(!/formspree|xnpvdnrj/i.test(html));
 for (const name of ["@xyflow/react", "@xyflow/system"]) {
   assert(
     html.includes(

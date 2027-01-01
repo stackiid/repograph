@@ -2,14 +2,14 @@ import { identity } from "../settings.mjs";
 import { article } from "../shared/article.mjs";
 export default (link) =>
   article(
-    "Privacy / Draft for review",
+    "Your data",
     "Privacy policy",
-    "RepoGraph is operated by Ubaid Ahmad in Pakistan for developers worldwide. This draft describes the current build. Service retention periods and the final effective date are pending review.",
+    "RepoGraph is operated by Ubaid Ahmad in Pakistan for developers worldwide. Here’s what stays on your device, what you choose to share and how to remove your data.",
     [
       [
         "projects",
         "Your projects",
-        `<p>Local ZIP and snapshot analysis runs in your browser. RepoGraph does not upload those files for analysis. Public pages do not open the project database. The analyzer can display file paths, code, analysis results and project names to anyone using your browser profile.</p>`,
+        `<p>Local folder, ZIP and snapshot analysis runs in your browser. RepoGraph does not upload those files for analysis. Public pages do not open the project database. The analyzer can display file paths, code, analysis results and project names to anyone using your browser profile.</p>`,
       ],
       [
         "storage",
@@ -19,22 +19,22 @@ export default (link) =>
       [
         "requests",
         "Network requests",
-        `<p>The GitHub Pages host records your IP address for security when serving a page. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noreferrer">GitHub Pages data collection</a>. Local analysis requires no remote files. In Standard, submitting a public GitHub import sends the repository name, ref and requested file paths to GitHub. Requests omit credentials and referrer. Strict Local-Only Mode disables public imports. Private contains no public importer. External links open the destination’s site.</p><p>Strict Local-Only Mode restricts external links and new offline installations.<code>repograph-shell-v1</code> prefix and the current path. It remains until removal, replacement or browser eviction.</p><p>Pages on the same origin may share browser storage. Use a separate browser profile if needed. Check filenames, symbols and notes before sharing a report. PNG contains no source bodies. JSON and .repograph snapshots can include source only if you select it for that download.</p>`,
+        `<p>The GitHub Pages host records your IP address for security when serving a page. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noreferrer">GitHub Pages data collection</a>. Local analysis requires no remote files. In Standard, submitting a public GitHub import sends the repository name, ref and requested file paths to GitHub. Requests omit credentials and referrer. Strict Local-Only Mode disables public imports. Private contains no public importer. External links open the destination’s site.</p><p>Strict Local-Only Mode restricts external links and new offline installations. It also blocks sending the contact form when the preference is available on the same origin. If you enable offline launch, the browser keeps application assets in a cache identified by the <code>repograph-shell-v1</code> prefix and the current path. The cache remains until removal, replacement or browser eviction.</p><p>Pages on the same origin may share browser storage. Use a separate browser profile if needed. Check filenames, symbols and notes before sharing a report. PNG contains no source bodies. JSON and .repograph snapshots can include source only if you select it for that download.</p>`,
       ],
       [
         "contact",
         "Contact information",
-        `<p>The review form simulates delivery locally. It has no live submission route and does not save your message. A direct email sends your address, message and any name you provide through mail services to Ubaid so he can reply. No fixed retention period has been approved.</p><p>If live form delivery is enabled later, the entered fields will be handled by an external delivery service. Its retention, processing locations and required notices must be reviewed before activation.</p>`,
+        `<p>When you choose Send message, an external form service processes your topic, email address, subject, message, any additional details and your name if supplied. The service also receives connection information such as your IP address. Ubaid uses this information to respond. RepoGraph does not attach your project or save your message in browser storage.</p><p>Direct email goes through your email provider. No fixed retention period has been set for correspondence. To request deletion, use the email below.</p>`,
       ],
       [
         "tracking",
         "Cookies and analytics",
-        `<p>RepoGraph sets no analytics cookies and loads no analytics service in this build. There is no optional tracking to accept. Essential browser storage supports the settings and features described above.</p>`,
+        `<p>RepoGraph uses no analytics cookies or tracking services. Essential browser storage supports the settings and features described above.</p>`,
       ],
       [
         "questions",
         "Questions and requests",
-        `<p>For a privacy request, correction or deletion of correspondence, email <a href="mailto:${identity.email}">${identity.email}</a>. Please omit private code. Ubaid cannot retrieve a project saved only in your browser. Regional disclosures and applicable rights are pending review before release.</p>`,
+        `<p>For a privacy request, correction or deletion of correspondence, email <a href="mailto:${identity.email}">${identity.email}</a>. Please omit private code. Ubaid cannot retrieve a project saved only in your browser.</p>`,
       ],
     ],
   );

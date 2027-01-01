@@ -20,6 +20,6 @@ You may inspect the source as made available to you. Making the source visible d
 
 Email [Ubaid Ahmad](mailto:iubaidahmad303@gmail.com). Identify the version, paths, lines or visual elements involved. Describe the proposed use, changes, audience, distribution channel, duration and any commercial context. Avoid sending a private repository.
 
-A request, a public repository, a submitted issue or a review conversation alone does not grant permission. Keep the written decision with your project and stay within its scope. The Contact form in this review build simulates delivery. Use email for an actual request.
+A request, a public repository, a submitted issue or a review conversation alone does not grant permission. Keep the written decision with your project and stay within its scope. Use the Permissions topic on the Contact page or email Ubaid to request written permission.
 
 See [Governance](GOVERNANCE.md) for decisions and [Contributing](CONTRIBUTING.md) for review procedures.

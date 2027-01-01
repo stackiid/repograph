@@ -17,7 +17,7 @@ Defeat 3 is a private review candidate based on the approved Defeat 2 source. Th
 | `dist/index.html` | Public Home document and the link to Import |
 | `dist/coverage/index.html` | Self-contained catalog with language and framework evidence |
 | `dist/import/index.html` | Bundled React importer and workspace with embedded application code, workers and notices |
-| `dist/404.html` and page directories | Static public routes, including policy drafts and simulated Contact |
+| `dist/404.html` and page directories | Static public routes, including policies and Contact |
 | `dist/assets`, `dist/notices` and favicons | Local fonts, social image, mark and redistribution notices |
 | `dist/sitemap.xml` and `dist/robots.txt` | Discovery for indexable public routes |
 | `dist/build-manifest.json` and `dist/repograph-sw.js` | Build file hashes and worker bound to the exact launch documents |
@@ -50,7 +50,20 @@ For a portable preview include the complete contents of `dist` under a single fo
 
 The [workflow](../.github/workflows/deploy.yml) verifies pushes and pull requests targeting `main` and allows manual dispatch. Both Pages upload and deployment require manual dispatch on `main` with the repository variable `REPOGRAPH_PUBLIC_RELEASE` set to `approved`. A passing review alone leaves publication pending.
 
-The configured site base is `https://stackiid.github.io/repograph/`. The static host owns HTTPS and redirects. Verify host-side settings before launch. A domain change requires a review of canonical links, nested routes, service worker scope, origin storage, tests and discovery files. Draft policy pages, contact delivery and analytics have independent approval requirements. Keep simulated delivery and analytics off until separately approved.
+The configured site base is `https://stackiid.github.io/repograph/`. The static host owns HTTPS and redirects. Verify host-side settings before launch. A domain change requires a review of canonical links, nested routes, service worker scope, origin storage, tests and discovery files. Keep analytics disabled. The configured Contact route sends only on deliberate submission. Verify the receiving inbox, provider settings, retention and policy details independently before public release. Automated checks intercept the requests. No approval for public deployment is implied.
+
+## GitHub template filenames
+
+Run `npm ls --all`, `npm run ci`, `npm run benchmark` and `npm run package:source -- ../RepoGraph_Refine_6_Source.zip` from the project root with a new output path. The packaging step verifies the document links, uppercase filenames, reviewed path list and every ZIP entry. A push runs verification. The Pages deployment job is separate and still needs the approved manual dispatch.
+
+The published names are `.github/ISSUE_TEMPLATE/PROPOSAL.md`, `.github/ISSUE_TEMPLATE/BUG.md` and `.github/PULL_REQUEST_TEMPLATE.md`. The release reader accepts their lowercase basenames on disk, validates the actual bytes and writes the canonical names into the ZIP. It rejects collisions and missing files. Keep one copy of each template.
+
+For a checkout that still tracks `proposal.md`, check `git ls-files .github`. Use the following two-step rename from a clean working tree to correct links on the repository website as well. Run it only if the lowercase file is the one tracked, with neither a duplicate nor an existing intermediate file.
+
+```sh
+git mv .github/ISSUE_TEMPLATE/proposal.md .github/ISSUE_TEMPLATE/proposal-case.tmp
+git mv .github/ISSUE_TEMPLATE/proposal-case.tmp .github/ISSUE_TEMPLATE/PROPOSAL.md
+```
 
 ## Recovery
 

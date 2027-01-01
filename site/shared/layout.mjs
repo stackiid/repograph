@@ -19,7 +19,7 @@ export function layout(
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  ${origin}<title>${title}</title>
  <meta name="description" content="${summary}"><meta name="referrer" content="strict-origin">
- <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src ${key === "contact" ? identity.contactEndpoint : "'none'"}; form-action 'none'; base-uri 'self'">
  <meta name="color-scheme" content="light dark">
  <meta name="robots" content="${drafts.has(key) || missing ? "noindex,nofollow" : "index,follow"}">
  ${missing ? "" : `<link rel="canonical" href="${canonical}">`}

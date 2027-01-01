@@ -50,11 +50,24 @@ def paths(root=ROOT):
             yield path
 
 
+# A case-insensitive checkout can retain legacy Git spellings after
+# unzipping a release. Only known GitHub template basenames have aliases.
+# Keep their disk paths for reading. ZIPs and link targets use published names.
+TEMPLATES = {".github/ISSUE_TEMPLATE/PROPOSAL.md", ".github/ISSUE_TEMPLATE/BUG.md",
+             ".github/PULL_REQUEST_TEMPLATE.md"}
+TEMPLATE_NAMES = {str(Path(item).parent.as_posix()) + "/" + Path(item).name.lower(): item
+                  for item in TEMPLATES}
+
+
+def release_name(relative):
+    return TEMPLATE_NAMES.get(relative, relative)
+
+
 def manifest(root=ROOT):
     result = {}
     names = set()
     for path in paths(root):
-        name = "RepoGraph/" + path.relative_to(root).as_posix()
+        name = "RepoGraph/" + release_name(path.relative_to(root).as_posix())
         folded = unicodedata.normalize("NFC", name).casefold()
         if folded in names:
             raise ValueError(f"Ambiguous release path {name}")

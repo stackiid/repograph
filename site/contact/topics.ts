@@ -1,29 +1,24 @@
 export const topics = [
-  ["general", "General contact", "Tell me what you have in mind.", ""],
+  ["general", "General", "How can I help?", ""],
   [
     "support",
-    "Get support",
-    "Which task were you trying to complete?",
-    "Browser and step where you got stuck",
+    "Support",
+    "What were you trying to do, and where did you get stuck?",
+    "Browser and device",
   ],
-  [
-    "issue",
-    "Report an issue",
-    "What happened? Include what you expected and what actually happened.",
-    "Steps to reproduce",
-  ],
-  ["question", "Ask a question", "What would you like to understand?", ""],
+  ["issue", "Report an issue", "What happened, and what did you expect?", "Steps to reproduce"],
+  ["question", "Question", "What would you like to know?", ""],
   [
     "feature",
-    "Suggest a feature",
-    "What would you like to be able to do?",
-    "Who would benefit and why?",
+    "Feature idea",
+    "What would you like to do in RepoGraph?",
+    "Who would use this feature?",
   ],
   [
     "permission",
-    "Request permission",
-    "Where will it appear, for what purpose, for how long and with what distribution?",
-    "Original files, lines or design elements",
+    "Permissions",
+    "How and where do you plan to use the material?",
+    "Material you want to use",
   ],
 ] as const;
 export type Topic = (typeof topics)[number][0];
@@ -35,12 +30,3 @@ export interface Message {
   message: string;
   details: string;
 }
-export const outcomes = [
-  ["accepted", "Accepted"],
-  ["slow", "Slow response"],
-  ["offline", "Offline"],
-  ["rate", "Rate limited"],
-  ["unavailable", "Unavailable"],
-  ["unknown", "Uncertain delivery"],
-] as const;
-export type Outcome = (typeof outcomes)[number][0];

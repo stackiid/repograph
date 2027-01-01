@@ -1,9 +1,9 @@
 import { article } from "../shared/article.mjs";
 export default (link) =>
   article(
-    "Terms / Draft for review",
+    "Using RepoGraph",
     "Terms and conditions",
-    "This draft covers the RepoGraph service operated by Ubaid Ahmad in Pakistan for users worldwide. Final terms, effective date and jurisdiction-specific provisions are pending review.",
+    "Ubaid Ahmad operates RepoGraph from Pakistan for developers worldwide. Here’s how to use the service responsibly and protect your work.",
     [
       [
         "use",
@@ -28,7 +28,7 @@ export default (link) =>
       [
         "updates",
         "Reports and changes",
-        `<p>Use <a href="${link("contact")}#issue">Contact</a> to report a problem. Do not include credentials or source code. Updated terms will be dated here when approved. Mandatory protections under applicable law are preserved.</p>`,
+        `<p>Use <a href="${link("contact")}#issue">Contact</a> to report a problem. Do not include credentials or source code. These terms are under review. Any effective date will be posted here. Mandatory protections under applicable law are preserved.</p>`,
       ],
     ],
   );

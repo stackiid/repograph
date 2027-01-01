@@ -1,5 +1,9 @@
 # Testing and verification
 
+## Refine 6
+
+Run `npm run test:packaging` and `npm run check:docs` to verify template aliases, links, path membership and collision rejection. The Contact tests in `tests/browser/contact_delivery.py` run with `phaseui03.py`. Every POST is intercepted. The checks cover all six topics, accessibility, malformed responses, slow delivery, offline and local-only behavior, validation, field selection, spam trapping and duplicate submits. Tests never require filling out the hosted form.
+
 ## Refine 5
 
 Run `npm run ci`. For focused checks, run `npx vitest run src/test/exploration/mapPipes.test.ts` and, after building, `python -B tests/browser/phaserefine5.py`. The synthetic project exercises five graph layouts, opening a folder with an even row count, nested expansion, closing, reopening and manual dragging in both views. The test measures SVG paths and captions against rendered card rectangles. It checks collinear spans at 0.01 graph units. Perpendicular crossings and endpoint contact are allowed. Unit tests also cover compact and regular folder maps, 1,500 files with 5,040 dependencies, reverse links and loops.
@@ -80,7 +84,7 @@ Automated results are scoped to the tested environment. Check keyboard navigatio
 5. Import a synthetic ZIP with a deliberately unresolved reference. Confirm that Diagnostics describes the uncertainty. Save, reopen, update with a complete new ZIP and recover from a stale save in another tab.
 6. Export a source-free JSON file, reopen it and inspect the source availability message. Separately check the one-time opt-in using synthetic files. Compare Entire and Selected part PNG previews. Review the PDF in the browser print dialog.
 7. In a supported secure browser, install the offline launch documents, simulate an offline reload, reconnect, repair and clear. Verify unrelated caches remain intact. Use the extracted preview to inspect every reference page offline.
-8. Exercise simulated Contact success and failures. Inspect requests and local storage. Keep real personal and project data out of the form.
+8. Exercise Contact through the intercepted test harness. Inspect requests and storage using synthetic inputs only.
 
 ## Maintaining evidence
 
