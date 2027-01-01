@@ -7,16 +7,19 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 TOP = {"index.html", "package.json", "package-lock.json", "tsconfig.json",
        "vite.config.ts", "CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md","GOVERNANCE.md","LICENCE", "SUPPORT.md", "PRIVACY.md", "netlify.toml", "vercel.json"}
-FOLDERS = {"src", "tests", "docs", ".github", "site"}
+FOLDERS = {"src", "tests", "docs", ".github", "site", "public"}
 EXCLUDED = {"node_modules", ".git", "dist", "private-dist", "coverage", "__pycache__", ".cache", ".vite",
             ".pytest_cache", ".DS_Store", "Thumbs.db"}
 TYPES = {".ts", ".tsx", ".css", ".js", ".json", ".mjs", ".md", ".py", ".yml", ".html"}
 
 
 ASSETS = {
-    "site/assets/social.png",
+    "site/assets/cover.png",
+    "public/assets/social.png", "public/assets/social-1280x640.png",
+    "public/assets/social-1000x658.webp", "public/favicon.ico",
+    "public/assets/apple-touch-icon.png",
     *("src/shared/brand/assets/" + name for name in (
-        "master.svg", "favicon.svg", "favicon.ico", "apple-touch-icon.png",
+        "master.svg", "favicon.svg",
         "account_tree.svg", "Apache-2.0.txt", "icon-16.png", "icon-32.png",
         "icon-48.png", "icon-96.png", "icon-192.png", "icon-512.png",
     )),

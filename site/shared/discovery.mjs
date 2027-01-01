@@ -1,7 +1,7 @@
 import { entries, pathFor, identity, drafts } from "../settings.mjs";
 
 const names = { about: "About", guide: "Guide", coverage: "Coverage", story: "Story", "how-it-works": "How it works" };
-const alt = "RepoGraph dependency map. TopNav.tsx and CheckoutPage.tsx both use useCart.ts, which imports cartEngine.ts.";
+const alt = "RepoGraph codebase visualizer. See how your files connect. An orange folder holds code files and a connected node diagram.";
 const attribute = s => s.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;");
 
 function graph(key, title, description, url, image) {
@@ -12,7 +12,7 @@ function graph(key, title, description, url, image) {
     "@type": ({about:"ProfilePage",coverage:"CollectionPage"})[key] || "WebPage",
     "@id": url + "#page", url, name: title, description,
     inLanguage: "en", isPartOf: { "@id": site["@id"] },
-    primaryImageOfPage: { "@type": "ImageObject", url: image, width: 1200, height: 630, caption: alt },
+    primaryImageOfPage: { "@type": "ImageObject", url: image, width: 2400, height: 1260, caption: alt },
     author,
   };
   if (key === "home") {
@@ -44,8 +44,8 @@ export function discovery(key) {
     '<meta name="author" content="Ubaid Ahmad">',
     '<meta name="application-name" content="RepoGraph">',
     meta("og", { type: "website", site_name: "RepoGraph", locale: "en_US", url, ...shared,
-      "image:secure_url": image, "image:type": "image/png", "image:width": "1200", "image:height": "630" }),
-    meta("twitter", { card: "summary_large_image", ...shared }),
+      "image:secure_url": image, "image:type": "image/png", "image:width": "2400", "image:height": "1260" }),
+    meta("twitter", { card: "summary_large_image", ...shared, image: identity.base + "assets/social-1280x640.png" }),
     drafts.has(key) || key === "missing" ? "" :
       `<script type="application/ld+json">${graph(key, title, description, url, image)}</script>`,
   ].join("\n");

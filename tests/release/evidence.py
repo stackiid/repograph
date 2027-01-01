@@ -60,7 +60,7 @@ def check_links(root, files):
     """Validate published paths using the matching physical checkout bytes."""
     total = 0
     for name, doc in sorted(files.items()):
-        if doc.suffix.lower() in {".woff2", ".png", ".ico"}:
+        if doc.suffix.lower() in {".woff2", ".png", ".ico", ".webp"}:
             continue
         text = doc.read_text(encoding="utf8")
         assert "\u2014" not in text, name

@@ -22,7 +22,7 @@ with sync_playwright() as play:
           return canvas.toDataURL().split(',')[1]
         }""", [svg, n])
         icons[n] = b64decode(pixels)
-        (folder / ("apple-touch-icon.png" if n == 180 else f"icon-{n}.png")).write_bytes(icons[n])
+        (Path("public/assets/apple-touch-icon.png") if n == 180 else folder / f"icon-{n}.png").write_bytes(icons[n])
     browser.close()
 
 # ICO directory with PNG payloads at native resolutions.
@@ -31,4 +31,4 @@ payload = b""
 for n in (16, 32, 48):
     parts += struct.pack("<BBBBHHII", n, n, 0, 0, 1, 32, len(icons[n]), 54+len(payload))
     payload += icons[n]
-(folder / "favicon.ico").write_bytes(parts+payload)
+Path("public/favicon.ico").write_bytes(parts+payload)

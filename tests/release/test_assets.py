@@ -19,7 +19,7 @@ class AssetTests(TestCase):
                 path.parent.mkdir(exist_ok=True, parents=True)
                 path.touch()
             self.assertTrue(all("RepoGraph/" + item in manifest(root) for item in ASSETS))
-            for bad in ["src/copied.png", "src/shared/brand/assets/debug.svg",
+            for bad in ["public/unreviewed.webp", "public/unreviewed.png", "src/copied.png", "src/shared/brand/assets/debug.svg",
                         "src/shared/theme/fonts/private.woff2", "docs/secret.txt"]:
                 file = root / bad
                 file.touch()

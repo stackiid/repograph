@@ -30,7 +30,7 @@ const files = readdirSync("dist", { recursive: true })
 assert.deepEqual(files, [...expected, "build-manifest.json"].sort());
 for (const name of files) assert(lstatSync("dist/" + name).isFile());
 const inventory = JSON.parse(at("build-manifest.json"));
-assert.equal(publicBase(""), "https://stackiid.github.io/repograph/");
+assert.equal(publicBase(""), "https://repographio.vercel.app/");
 assert.equal(inventory.base, identity.base);
 for (const input of ["http://a.test", "https://a.test/?q=1", "https://me@a.test", "https://a.test/#f", 'https://a.test/"><img>'])
   assert.throws(() => publicBase(input));
@@ -48,7 +48,7 @@ for (const [name, path] of Object.entries(assets)) {
     : original;
   assert(readFileSync("dist/" + name).equals(expected), name);
 }
-for (const name of files.filter((file) => !/\.(woff2|ico|png)$/.test(file))) {
+for (const name of files.filter((file) => !/\.(woff2|ico|png|webp)$/.test(file))) {
   assert(!/\u2014|&(?:mdash|#8212|#x2014);/i.test(at(name)), "Unexpected dash in " + name);
 }
 for (const page of pages) {

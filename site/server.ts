@@ -39,6 +39,7 @@ export function publicSite(): Plugin {
           }
           if (Object.prototype.hasOwnProperty.call(assets, file.slice(1))) {
             const item = file.slice(1) as keyof typeof assets;
+            if (assets[item].startsWith("public/")) return next();
             res.setHeader(
               "Content-Type",
               item.endsWith("txt")

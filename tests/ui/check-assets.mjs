@@ -6,10 +6,19 @@ const inventory = JSON.parse(readFileSync("tests/ui/assets.json", "utf8"));
 for (const [path, digest] of Object.entries(inventory)) {
   const data = readFileSync(path);
   assert.equal(createHash("sha256").update(data).digest("hex"), digest, path);
-  if(path.endsWith("social.png")){
-    assert.equal(data.readUInt32BE(16),1200);
-    assert.equal(data.readUInt32BE(20),630);
-    assert(data.length<220000);
+  if (path.endsWith(".webp")) {
+    assert.equal(data.toString("ascii", 0, 4), "RIFF");
+    assert.equal(data.toString("ascii", 8, 16), "WEBPVP8 ");
+    assert.equal(data.readUInt16LE(26) & 0x3fff, 1000);
+    assert.equal(data.readUInt16LE(28) & 0x3fff, 658);
+    assert(data.length < 200000);
+  } else if (path.endsWith("cover.png") || path.includes("/social")) {
+    const [width, height, maxBytes] = path.endsWith("cover.png")
+      ? [1536, 1024, 2000000]
+      : path.endsWith("social.png") ? [2400, 1260, 3000000] : [1280, 640, 1000000];
+    assert.equal(data.readUInt32BE(16), width);
+    assert.equal(data.readUInt32BE(20), height);
+    assert(data.length < maxBytes);
   } else if (path.endsWith(".png")) {
     const n = path.endsWith("apple-touch-icon.png") ? 180 : +path.match(/(\d+)\.png$/)[1];
     assert.equal(data.readUInt32BE(16), n);

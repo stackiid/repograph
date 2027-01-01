@@ -37,6 +37,8 @@ def suite(n):
 if __name__ == "__main__":
     check_environment()
     from readme import check_readme
+    from social_card import check_cards
+    check_cards()
     check_readme()
     workers = int(os.getenv("RG_QA_JOBS", "1"))
     if not 1 <= workers <= 3:

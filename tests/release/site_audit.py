@@ -7,7 +7,7 @@ from zipfile import ZipFile
 import sys,re,hashlib,base64,os,json,tomllib
 from archive import ROOT,manifest
 
-base=(os.getenv("REPOGRAPH_PUBLIC_URL") or "https://stackiid.github.io/repograph/").rstrip("/")+"/"
+base=(os.getenv("REPOGRAPH_PUBLIC_URL") or "https://repographio.vercel.app/").rstrip("/")+"/"
 netlify=tomllib.loads((ROOT/"netlify.toml").read_text())
 assert netlify["build"]["publish"]=="dist" and netlify["build"]["command"].endswith("npm run build")
 assert "redirects" not in netlify and any(row["for"]=="/repograph-sw.js" for row in netlify["headers"])
@@ -59,13 +59,14 @@ def discovery(dist):
         assert m["og:title"]==title==m["twitter:title"]
         assert m['og:description']==m['description']==m["twitter:description"]
         assert m['og:type']=="website" and m["og:url"]==url
-        assert m['og:image']==m["twitter:image"]==base+"assets/social.png"
+        assert m['og:image']==base+"assets/social.png"
+        assert m["twitter:image"]==base+"assets/social-1280x640.png"
         assert m['og:image:alt'] and m["twitter:image:alt"]
-        assert m['og:image:width']=="1200" and m["og:image:height"]=="630" and m['twitter:card']=='summary_large_image'
+        assert m['og:image:width']=="2400" and m["og:image:height"]=="1260" and m['twitter:card']=='summary_large_image'
         if path!="404.html":assert page.links["canonical"]==url
         assert m["og:image:secure_url"]==m["og:image"] and m["og:image:type"]=="image/png"
         assert m["og:locale"]=="en_US" and m["og:site_name"]=="RepoGraph"
-        assert m["og:image:alt"]==m["twitter:image:alt"] and "useCart.ts" in m["og:image:alt"]
+        assert m["og:image:alt"]==m["twitter:image:alt"] and "See how your files connect" in m["og:image:alt"]
         blocks=re.findall(r'<script type="application/ld\+json">(.+?)</script>',text)
         if m["robots"]=="index,follow":
             seen.add(url)
@@ -77,6 +78,9 @@ def discovery(dist):
             assert article["url"]==url and article["name"]==title
             assert article["description"]==m["description"]
             assert article["primaryImageOfPage"]["url"]==m["og:image"]
+            assert article["primaryImageOfPage"]["width"]==int(m["og:image:width"])
+            assert article["primaryImageOfPage"]["height"]==int(m["og:image:height"])
+            assert article["primaryImageOfPage"]["caption"]==m["og:image:alt"]
             if url==base:
                 assert article["mainEntity"]["@type"]=="WebApplication"
             else:
@@ -98,8 +102,17 @@ def discovery(dist):
     locs=[item.text for item in ElementTree.parse(dist/"sitemap.xml").findall(".//{*}loc")]
     assert len(locs)==len(seen) and set(locs)==seen
     assert 'Sitemap: '+base+"sitemap.xml" in (dist/"robots.txt").read_text()
-    social=(dist/"assets/social.png").read_bytes()
-    assert len(social)<200000 and int.from_bytes(social[16:20],"big")==1200 and int.from_bytes(social[20:24],"big")==630
+    for name, size, limit in [("social.png",(2400,1260),3000000),
+                              ("social-1280x640.png",(1280,640),1000000),
+                              ("social-1000x658.webp",(1000,658),200000)]:
+        data=(dist/"assets"/name).read_bytes()
+        assert data==(ROOT/"public/assets"/name).read_bytes() and len(data)<limit
+        if name.endswith(".webp"):
+            assert data[:4]==b"RIFF" and data[8:16]==b"WEBPVP8 "
+            assert tuple(int.from_bytes(data[i:i+2],"little")&0x3fff for i in (26,28))==size
+        else:
+            assert data.startswith(b"\x89PNG\r\n\x1a\n")
+            assert tuple(int.from_bytes(data[i:i+4],"big") for i in (16,20))==size
     print("PASS 12 pages, 6 indexable routes, sitemap, canonical metadata, icons, preview and internal resources",len(external),"external destinations")
 
 # Screen common credentials without logging matches. Project fixtures also
@@ -120,7 +133,7 @@ def screen(items):
     for path,data in items:
         count+=1
         assert not path.endswith((".map",".env",".pem",".key",".p12",".log")),path
-        if path.endswith(('.png','.ico','.woff2')):continue
+        if path.endswith(('.png','.ico','.woff2','.webp')):continue
         if path.startswith(("dist/","RepoGraph/src/","RepoGraph/site/")):
             assert not re.search(rb'(?:import\.meta\.env\.VITE_|process\.env\.VITE_)',data),path
         if (path=="RepoGraph/src/test/trust/scanner.test.ts" and

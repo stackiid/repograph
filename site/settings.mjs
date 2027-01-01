@@ -1,5 +1,5 @@
 export function publicBase(value) {
-  if (value === undefined || value === "") return "https://stackiid.github.io/repograph/";
+  if (value === undefined || value === "") return "https://repographio.vercel.app/";
   if (!/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_-]+)*\/?$/i.test(value))
     throw new Error("REPOGRAPH_PUBLIC_URL requires an HTTPS origin and optional directory.");
   const url = new URL(value);
@@ -62,11 +62,13 @@ export const pathFor = (key) => (key === "home" ? "" : key === "missing" ? "404.
 export const fileFor = (key) => (key === "missing" ? "404.html" : pathFor(key) + "index.html");
 export const drafts = new Set(["privacy", "terms", "permissions", "contact"]);
 export const assets = {
-  "favicon.ico": "src/shared/brand/assets/favicon.ico",
+  "favicon.ico": "public/favicon.ico",
   "favicon.svg": "src/shared/brand/assets/favicon.svg",
   "assets/logo.svg": "src/shared/brand/assets/master.svg",
-  "assets/apple-touch-icon.png": "src/shared/brand/assets/apple-touch-icon.png",
-  "assets/social.png": "site/assets/social.png",
+  "assets/apple-touch-icon.png": "public/assets/apple-touch-icon.png",
+  "assets/social.png": "public/assets/social.png",
+  "assets/social-1280x640.png": "public/assets/social-1280x640.png",
+  "assets/social-1000x658.webp": "public/assets/social-1000x658.webp",
   "assets/inter.woff2": "src/shared/theme/fonts/inter.woff2",
   "assets/jetbrains-mono.woff2": "src/shared/theme/fonts/jetbrains-mono.woff2",
   "notices/inter.txt": "src/shared/theme/fonts/inter-OFL.txt",
