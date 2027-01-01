@@ -1,6 +1,14 @@
-# Locked dependency inventory
+# Dependency reference
 
-Generated from package-lock.json by tests/dependencies.mjs. Includes optional platform variants and bundled entries. License expressions are package declarations. See [review policy](THIRD_PARTY_NOTICES.md#reviewing-changes).
+Use this table to trace an installed package to its exact lock entry. Two entries with the same name can belong to different parents. A platform-specific binary may appear here even when your machine never installs it.
+
+## Read an entry
+
+Start with [package.json](../package.json) for direct pins and [package-lock.json](../package-lock.json) for the complete resolution. Run `npm ls --all` to inspect your installed tree. License expressions come from package declarations. A listed package may be used only to build or test the site.
+
+Run `npm run check:dependencies` before installation. It checks origins, version pins, integrity fields, allowed install scripts and bundled entries offline. For an approved change follow [the review procedure](THIRD_PARTY_NOTICES.md#reviewing-changes). An integrity match does not establish that a dependency is safe.
+
+## Locked packages
 
 Normalized lock SHA-256 is 7a3c48294f7bf634511b553f527a645059bef0d097cac31a3fbc24cbe072d003.
 

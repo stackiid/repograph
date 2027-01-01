@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[2]
 def check_readme():
     source = (root / "README.md").read_text(encoding="utf8")
     diagrams = re.findall(r"^```mermaid\n(.*?)^```$", source, re.M | re.S)
-    assert 6 <= len(diagrams) <= 8
+    assert len(diagrams) == 7
     with sync_playwright() as engine:
         browser = engine.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))
         page = browser.new_page()
@@ -30,7 +30,7 @@ def check_readme():
               const dom=new DOMParser().parseFromString(svg,'image/svg+xml');
               return dom.querySelectorAll('g.node').length;
             }""", [index, code])
-            assert nodes >= 3, index
+            assert nodes >= 8, index
         browser.close()
     print("PASS README Markdown and", len(diagrams), "rendered flowcharts")
 

@@ -1,0 +1,1551 @@
+{
+  "records": [
+    {
+      "id": "001",
+      "name": "Baseline audit and feature inventory",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "docs/ARCHITECTURE.md",
+        "docs/FEATURES.md"
+      ],
+      "tests": [
+        "tests/verify_release.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "Original inputs and baseline commands recorded",
+        "70 unique IDs with matching documents",
+        "Observed facts separated from later acceptance work"
+      ]
+    },
+    {
+      "id": "002",
+      "name": "Feature-based architecture",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "src/app/App.tsx",
+        "src/app/WorkspaceToolbar.tsx"
+      ],
+      "tests": [
+        "tests/architecture.mjs",
+        "tests/browser/phase01.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "Feature-specific components and pure domain stages",
+        "Preserved public entry points and dependency direction",
+        "Strict build, browser workflows and original tests pass"
+      ]
+    },
+    {
+      "id": "003",
+      "name": "Canonical graph contracts and schema",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/contracts/types.ts",
+        "src/core/contracts/files.ts"
+      ],
+      "tests": [
+        "src/test/snapshotContracts.test.ts",
+        "src/test/fixtures/legacy-v1.json"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "Canonical data types and stable file and edge identities",
+        "Legacy v1 and round-trip fixtures pass",
+        "Malformed nested records rejected with recovery"
+      ]
+    },
+    {
+      "id": "004",
+      "name": "Diagnostics and error recovery",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/diagnostics/operationError.ts",
+        "src/workers/analysisProtocol.ts"
+      ],
+      "tests": [
+        "src/test/recovery.test.ts",
+        "src/test/analysisFoundation.test.ts",
+        "tests/browser/phase01.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "Versioned worker replies and recoverable stage errors",
+        "Cancellation, partial analysis and retry",
+        "Storage failure never reported as a successful save in tested paths"
+      ]
+    },
+    {
+      "id": "005",
+      "name": "ZIP safety and resource limits",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/archive/pathUtils.ts",
+        "src/core/archive/zipDirectory.ts"
+      ],
+      "tests": [
+        "src/test/archiveLimits.test.ts",
+        "src/test/recovery.test.ts"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "Preflight names, sizes, offsets and modes",
+        "Bound actual output and check read-member CRC",
+        "Safe failures, exclusions and cancellation tested"
+      ]
+    },
+    {
+      "id": "006",
+      "name": "Evidence and confidence",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/analysis/evidence.ts",
+        "src/core/analysis/linkRelationships.ts"
+      ],
+      "tests": [
+        "src/test/analysisFoundation.test.ts",
+        "tests/browser/phase01.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "All four evidence states available",
+        "Locations, methods and explanations inspectable",
+        "State filtering, folded views and report tests pass"
+      ]
+    },
+    {
+      "id": "007",
+      "name": "Dependency resolution",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/resolution/dependencyResolver.ts",
+        "src/core/resolution/scopedConfigs.ts"
+      ],
+      "tests": [
+        "src/test/analysisFoundation.test.ts",
+        "src/test/coreEngine.test.ts"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "Relative, alias, barrel, workspace and package fixtures pass",
+        "Missing, ambiguous, external and unsupported cases remain explicit",
+        "Python relative and absolute regressions pass"
+      ]
+    },
+    {
+      "id": "008",
+      "name": "Parser adapter foundation",
+      "stage": 1,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/parsers/adapterContract.ts",
+        "src/core/parsers/adapterRegistry.ts"
+      ],
+      "tests": [
+        "src/test/analysisFoundation.test.ts",
+        "src/test/coreEngine.test.ts",
+        "src/test/recovery.test.ts"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for Phase 1",
+      "artifact": "RepoGraph_Phase_1_Verified.zip",
+      "checks": [
+        "Typed adapter contract and registry",
+        "Normalized evidence, diagnostics and capability display",
+        "UI-independent regression fixtures for JS, TS and Python"
+      ]
+    },
+    {
+      "id": "009",
+      "name": "Python support",
+      "stage": 2,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/parsers/pythonAdapter.ts",
+        "src/core/parsers/python/imports.ts"
+      ],
+      "tests": [
+        "src/test/languages/python.test.ts",
+        "tests/browser/phase02.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_2_Verified.zip",
+      "checks": [
+        "Absolute and relative packages, multiline aliases, re-exports and cycles resolve in fixtures.",
+        "Comments and docstrings supply no fake bindings. Computed imports and missing modules stay explicit.",
+        "Grammar errors remain local and shadowing does not create a direct callback target."
+      ]
+    },
+    {
+      "id": "010",
+      "name": "Additional language adapters",
+      "stage": 2,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/parsers/javaAdapter.ts",
+        "src/core/parsers/goAdapter.ts"
+      ],
+      "tests": [
+        "src/test/languages/java.test.ts",
+        "src/test/languages/go.test.ts",
+        "tests/browser/phase02.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_2_Verified.zip",
+      "checks": [
+        "Java and Go have separate declarations, fixtures, resolvers and error behavior.",
+        "Positive fixtures include an atypical Java directory and Go package name. Missing, wildcard, dot, duplicate and malformed cases are distinguished.",
+        "Both increments have a documented parser, license, bundle cost and supported subset."
+      ]
+    },
+    {
+      "id": "011",
+      "name": "Framework-aware analysis",
+      "stage": 2,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/frameworks/detect.ts",
+        "src/features/frameworks/FrameworkFindings.tsx"
+      ],
+      "tests": [
+        "src/test/languages/frameworks.test.ts",
+        "tests/browser/phase02.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_2_Verified.zip",
+      "checks": [
+        "React hooks, context provider, JSX role and literal route detection have source evidence.",
+        "Every listed additional API family has positive fixtures and decoys are rejected.",
+        "Findings persist in source-free JSON and out-of-range evidence is rejected."
+      ]
+    },
+    {
+      "id": "012",
+      "name": "Symbol index",
+      "stage": 2,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/symbols/catalog.ts",
+        "src/features/symbols/SymbolPanel.tsx"
+      ],
+      "tests": [
+        "src/test/languages/symbols.test.ts",
+        "tests/browser/phase02.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_2_Verified.zip",
+      "checks": [
+        "Repeated scans preserve IDs, scope and spans. Cross-file aliases work in all four adapter families.",
+        "Type, component, method and export examples are covered. Shadowing and malformed spans or targets are tested.",
+        "Legacy workspace and JSON validation, lookup and keyboard navigation pass."
+      ]
+    },
+    {
+      "id": "013",
+      "name": "Call graph and static data flow",
+      "stage": 2,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/calls/paths.ts",
+        "src/core/calls/dataFlow.ts"
+      ],
+      "tests": [
+        "src/test/languages/calls.test.ts",
+        "tests/browser/phase02.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_2_Verified.zip",
+      "checks": [
+        "Confirmed, inferred, unresolved and unsupported sites are distinguished. Ambiguity has no invented target.",
+        "Direct positional, assignment and return cases pass. Spread, type-only and namespace calls do not create incorrect direct mappings in fixtures.",
+        "Recursion, inferred opt-in, disabled indexing, cancellation and source navigation pass."
+      ]
+    },
+    {
+      "id": "014",
+      "name": "Circular dependency detector",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/graph/cycleDetector.ts",
+        "src/core/graph/cycleWitness.ts"
+      ],
+      "tests": [
+        "src/test/architecture/cycles.test.ts",
+        "src/test/architecture/report.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "The 20,000-node chain had no group and the ring closed exactly. Reversed input, self-import and overlapping loops retained their evidence.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "015",
+      "name": "Dead-code and orphan candidates",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/architecture/candidates.ts",
+        "src/core/architecture/entries.ts"
+      ],
+      "tests": [
+        "src/test/architecture/metrics.test.ts",
+        "src/test/architecture/rules.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "Tests distinguished used and unseen exports, disabled indexing, protected entries, routes and tests. The automatic-main example demonstrates a missed candidate.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "016",
+      "name": "Dependency depth",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/architecture/depth.ts",
+        "src/core/architecture/entries.ts"
+      ],
+      "tests": [
+        "src/test/architecture/metrics.test.ts",
+        "src/test/architecture/rules.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "Hand fixtures proved zero-depth roots, two possible starts, a reachable cycle, a missing import, a disconnected self-loop and a changed distance after replacing roots.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "017",
+      "name": "Coupling and cohesion metrics",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/architecture/coupling.ts",
+        "src/core/graph/metricsEngine.ts"
+      ],
+      "tests": [
+        "src/test/architecture/metrics.test.ts",
+        "src/test/architecture/report.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "The fixture measured 3 incoming, 2 outgoing, 0.40 instability and 4/6 cohesion. Duplicate pairs, self-loops, a crossing-only folder and an isolated folder were exercised.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "018",
+      "name": "Centrality and critical modules",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/architecture/centrality.ts",
+        "src/core/architecture/dashboard.ts"
+      ],
+      "tests": [
+        "src/test/architecture/metrics.test.ts",
+        "src/test/architecture/dashboard.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "Tests proved 5/8 in a five-file inventory, zero for a singleton or isolated self-loop and 1 for a two-way pair. The ranked projection did not mutate the graph.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "019",
+      "name": "Architecture layer validation",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/rules/layers.ts",
+        "src/core/rules/evaluate.ts"
+      ],
+      "tests": [
+        "src/test/architecture/rules.test.ts",
+        "src/test/architecture/report.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "Allowed and reversed directions, unmatched selectors, exclusions, duplicate names, unknown targets and JSON plus workspace round trips passed.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "020",
+      "name": "Module boundary violations",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/rules/boundaries.ts",
+        "src/core/rules/selectors.ts"
+      ],
+      "tests": [
+        "src/test/architecture/rules.test.ts",
+        "src/test/architecture/dashboard.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "The fixtures tested allowed, denied, excluded and excepted pairs, reverse edges, ambiguous paths, sibling prefixes, unmapped coverage and missing evidence.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "021",
+      "name": "Complexity indicators",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/architecture/complexity.ts",
+        "src/core/contracts/files.ts"
+      ],
+      "tests": [
+        "src/test/architecture/complexity.test.ts",
+        "src/test/architecture/dashboard.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "The fixtures counted five decisions with depth three, reset within nested functions, ignored comment and string decoys and distinguished a clean zero from failed syntax. Python spans remained measurable.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "022",
+      "name": "Architecture health dashboard",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/architecture/dashboard.ts",
+        "src/features/architecture/ArchitectureDialog.tsx"
+      ],
+      "tests": [
+        "src/test/architecture/dashboard.test.ts",
+        "src/test/architecture/rules.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "Dashboard fixtures verified statement categorization, missing measurements, aggregate provenance, empty input and immutable ordering. Browser keyboard and axe checks passed.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "023",
+      "name": "Dependency risk map",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/architecture/risk.ts",
+        "src/features/architecture/RiskMap.tsx"
+      ],
+      "tests": [
+        "src/test/architecture/dashboard.test.ts",
+        "src/test/architecture/report.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "Fixtures exercised exact complexity cutoffs, low degree, a five-signal intersection, absent signals, order reversal and immutability. Each mark has a text explanation and links to supporting detail.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "024",
+      "name": "Architecture rule editor",
+      "stage": 3,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/architecture/RuleEditor.tsx",
+        "src/features/architecture/EntryPicker.tsx"
+      ],
+      "tests": [
+        "src/test/architecture/rules.test.ts",
+        "src/test/architecture/report.test.ts",
+        "tests/browser/phase03.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_3_Verified.zip",
+      "checks": [
+        "Tests covered the three presets, strict schema, malformed and oversized input, draft isolation, valid and invalid persisted policies, legacy migration, duplicate keys and project-specific exceptions.",
+        "Project-level results are traceable through the architecture views and the original analysis records.",
+        "Browser workflow, compatibility and full regression checks passed."
+      ]
+    },
+    {
+      "id": "025",
+      "name": "Advanced layouts",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/graph/layoutEngine.ts",
+        "src/core/graph/layouts/circular.ts"
+      ],
+      "tests": [
+        "src/test/exploration/layouts.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Deterministic layout fixtures and usability checks for different graph shapes.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "026",
+      "name": "Focus/neighborhood mode",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/graph/pathFinder.ts",
+        "src/core/graph/filterProjectGraphView.ts"
+      ],
+      "tests": [
+        "src/test/exploration/focus.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Direction/depth/reset tests and canonical-data immutability tests.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "027",
+      "name": "Collapsible groups/clusters",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/graph/grouping.ts",
+        "src/core/graph/filterProjectGraphView.ts"
+      ],
+      "tests": [
+        "src/test/exploration/groups.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Aggregation and round-trip view-state tests for nested groups, self-loops, and cross-group edges.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "028",
+      "name": "Dependency path finder",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/graph/pathFinder.ts",
+        "src/features/path-finder/PathFinderPanel.tsx"
+      ],
+      "tests": [
+        "src/test/exploration/paths.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Directed, undirected where offered, cyclic, disconnected, and filtered fixtures.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "029",
+      "name": "Advanced search and filters",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/graph/search.ts",
+        "src/core/graph/groupFiles.ts"
+      ],
+      "tests": [
+        "src/test/exploration/search.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Deterministic results, combinations, reset behavior, malformed input, and large-input tests.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "030",
+      "name": "Smart navigation and command palette",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/navigation/CommandPaletteModal.tsx",
+        "src/features/navigation/ExplorationBar.tsx"
+      ],
+      "tests": [
+        "src/test/exploration/history.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Keyboard and focus tests, navigation state tests, and accessible command descriptions.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "031",
+      "name": "Visual customization",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/settings/appearance.ts",
+        "src/features/settings/AppearancePanel.tsx"
+      ],
+      "tests": [
+        "src/test/exploration/render.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Persistence, contrast, reduced-motion, and visual-state tests.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "032",
+      "name": "Adaptive rendering and large-graph mode",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/graph-explorer/renderPolicy.ts",
+        "src/features/graph-explorer/GraphCanvas.tsx"
+      ],
+      "tests": [
+        "src/test/exploration/render.test.ts",
+        "tests/browser/phase04.py",
+        "tests/browser/renderer.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Documented benchmarks, threshold tests, and correct graph semantics at every detail level.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "033",
+      "name": "Navigation history and bookmarks",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/navigation/history.ts",
+        "src/features/navigation/NavigationPanel.tsx"
+      ],
+      "tests": [
+        "src/test/exploration/history.test.ts",
+        "src/test/exploration/persistence.test.ts",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Add/remove/rename/reopen/stale-node tests and local persistence.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "034",
+      "name": "Legend and relationship semantics",
+      "stage": 4,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/graph-explorer/GraphLegend.tsx",
+        "src/features/graph-explorer/buildEdges.ts"
+      ],
+      "tests": [
+        "src/test/exploration/legend.test.tsx",
+        "tests/browser/phase04.py"
+      ],
+      "evidence": "Verified 2026-12-12",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_4_Verified.zip",
+      "checks": [
+        "Legend covers every visual encoding and is synchronized with actual graph rendering.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "035",
+      "name": "Source viewer",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/source/document.ts",
+        "src/features/source-viewer/SourceViewerModal.tsx"
+      ],
+      "tests": [
+        "src/test/source/document.test.tsx",
+        "tests/browser/phase05.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "XSS-oriented fixtures, large/binary-file handling, line navigation, and keyboard access.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "036",
+      "name": "Definition and references",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/symbols/navigation.ts",
+        "src/features/source-viewer/LineSymbols.tsx"
+      ],
+      "tests": [
+        "src/test/source/navigation.test.ts",
+        "tests/browser/phase05.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "Cross-file definition/reference fixtures and no fabricated locations.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "037",
+      "name": "Full-project search",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/search/pattern.ts",
+        "src/core/search/projectSearch.ts"
+      ],
+      "tests": [
+        "src/test/source/search.test.ts",
+        "tests/browser/phase05.py",
+        "tests/browser/source_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "Regex safety and resource-bound tests. Search remains responsive on benchmark repositories.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "038",
+      "name": "Change impact analysis",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/impact/changeImpact.ts",
+        "src/features/insights/ImpactPanel.tsx"
+      ],
+      "tests": [
+        "src/test/insights/impact.test.ts",
+        "tests/browser/phase05.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "Impact fixtures for direct/transitive dependencies, cycles, unresolved edges, and test candidate relationships.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "039",
+      "name": "Graph comparison",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/comparison/compare.ts",
+        "src/core/comparison/job.ts"
+      ],
+      "tests": [
+        "src/test/insights/compare.test.ts",
+        "tests/browser/phase05.py",
+        "tests/browser/source_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "Snapshot comparison fixtures, rename ambiguity tests, and clear incompatible-snapshot states.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "040",
+      "name": "Routes and entry points",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/frameworks/detect.ts",
+        "src/core/frameworks/react.ts"
+      ],
+      "tests": [
+        "src/test/insights/routes.test.ts",
+        "tests/browser/phase05.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "Framework route fixtures and confidence/evidence display.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "041",
+      "name": "Component relationship explorer",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/components/componentMap.ts",
+        "src/core/components/inspectSyntax.ts"
+      ],
+      "tests": [
+        "src/test/insights/components.test.ts",
+        "tests/browser/phase05.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "Component relationship fixtures and evidence-backed navigation.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "042",
+      "name": "Test relationship mapping",
+      "stage": 5,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/testing/conventions.ts",
+        "src/core/testing/relationships.ts"
+      ],
+      "tests": [
+        "src/test/insights/tests.test.ts",
+        "tests/browser/phase05.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_5_Verified.zip",
+      "checks": [
+        "Test naming/import convention fixtures, false-positive tests, and no unsupported coverage claims.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "043",
+      "name": "SVG export",
+      "stage": 6,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/export/svg.ts",
+        "src/core/export/vector/geometry.ts"
+      ],
+      "tests": [
+        "src/test/export/svg.test.ts",
+        "tests/browser/phase06.py",
+        "tests/browser/export_consumers.py",
+        "tests/browser/export_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_6_Verified.zip",
+      "checks": [
+        "SVG structure, escaping, dimensions, large exports, and browser download tests.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "044",
+      "name": "Mermaid export",
+      "stage": 6,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/export/mermaid.ts",
+        "src/features/export/MermaidPanel.tsx"
+      ],
+      "tests": [
+        "src/test/export/mermaid.test.ts",
+        "tests/browser/phase06.py",
+        "tests/browser/export_consumers.py",
+        "tests/browser/export_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_6_Verified.zip",
+      "checks": [
+        "Syntax fixtures for special characters, duplicate labels, cycles, and truncation.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "045",
+      "name": "JSON/CSV graph export",
+      "stage": 6,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/export/csv.ts",
+        "src/core/export/snapshot.ts"
+      ],
+      "tests": [
+        "src/test/export/interchange.test.ts",
+        "src/test/export/protocol.test.ts",
+        "tests/browser/phase06.py",
+        "tests/browser/export_consumers.py",
+        "tests/browser/export_benchmark.py",
+        "tests/graph_schema.mjs"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_6_Verified.zip",
+      "checks": [
+        "Round-trip, malformed-input, compatibility, CSV injection, and escaping tests.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "046",
+      "name": "PDF/report export",
+      "stage": 6,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/export/report/printModel.ts",
+        "src/core/export/report/paginate.ts"
+      ],
+      "tests": [
+        "src/test/export/report.test.tsx",
+        "tests/browser/phase06.py",
+        "tests/browser/export_consumers.py",
+        "tests/browser/export_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_6_Verified.zip",
+      "checks": [
+        "Printable output, page-break tests, content completeness, and no hidden source disclosure.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "047",
+      "name": "Presentation styling",
+      "stage": 6,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/export/presentation.ts",
+        "src/features/export/PresentationControls.tsx"
+      ],
+      "tests": [
+        "src/test/export/presentation.test.ts",
+        "tests/browser/phase06.py",
+        "tests/browser/export_consumers.py",
+        "tests/browser/export_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_6_Verified.zip",
+      "checks": [
+        "Preview/export consistency and accessibility checks.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "048",
+      "name": "Architecture documentation generator",
+      "stage": 6,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/export/markdown.ts",
+        "src/core/export/report/overview.ts"
+      ],
+      "tests": [
+        "src/test/export/markdown.test.ts",
+        "tests/browser/phase06.py",
+        "tests/browser/export_consumers.py",
+        "tests/browser/export_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_6_Verified.zip",
+      "checks": [
+        "Deterministic output tests, escaping, and verified evidence.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "049",
+      "name": "Shareable `.repograph` snapshots",
+      "stage": 6,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/export/bundle/create.ts",
+        "src/core/export/bundle/manifest.ts"
+      ],
+      "tests": [
+        "src/test/export/bundle.test.ts",
+        "tests/browser/phase06.py",
+        "tests/browser/export_consumers.py",
+        "tests/browser/export_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for documented scope",
+      "artifact": "RepoGraph_Phase_6_Verified.zip",
+      "checks": [
+        "Safe round-trip, migration, malformed snapshot, traversal, oversized archive, and source inclusion choice tests.",
+        "The existing import, analysis, selection and save workflows passed the regression suites."
+      ]
+    },
+    {
+      "id": "050",
+      "name": "Project dashboard",
+      "stage": 7,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/persistence/projectSummary.ts",
+        "src/features/workspaces/ProjectCard.tsx"
+      ],
+      "tests": [
+        "src/test/workspaces/dashboard.test.ts",
+        "tests/browser/workspace_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 7",
+      "artifact": "RepoGraph_Phase_7_Verified.zip",
+      "checks": [
+        "Project counts and last analysis come from the validated record.",
+        "Saved view shortcuts survive reload. Empty, disconnected, damaged and unavailable storage are distinguishable."
+      ]
+    },
+    {
+      "id": "051",
+      "name": "Saved views and annotations",
+      "stage": 7,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/persistence/views/schema.ts",
+        "src/core/persistence/views/actions.ts"
+      ],
+      "tests": [
+        "src/test/workspaces/views.test.ts",
+        "tests/browser/workspace_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 7",
+      "artifact": "RepoGraph_Phase_7_Verified.zip",
+      "checks": [
+        "Named filter, layout, selection, notes and tag operations persist across reload.",
+        "Malformed data, stale targets, duplicate names and failed writes have tested outcomes."
+      ]
+    },
+    {
+      "id": "052",
+      "name": "Storage manager and recovery",
+      "stage": 7,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/persistence/database.ts",
+        "src/core/persistence/catalog.ts"
+      ],
+      "tests": [
+        "src/test/workspaces/storage.test.ts",
+        "tests/browser/workspace_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 7",
+      "artifact": "RepoGraph_Phase_7_Verified.zip",
+      "checks": [
+        "Browser usage is optional and eviction risk is visible.",
+        "Export, confirmation, recovery, corruption, denied storage, quota and transaction failure checks passed."
+      ]
+    },
+    {
+      "id": "053",
+      "name": "Incremental analysis",
+      "stage": 7,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/analysis/incremental/parserSession.ts",
+        "src/core/analysis/incremental/update.ts"
+      ],
+      "tests": [
+        "src/test/workspaces/incremental.test.ts",
+        "tests/browser/incremental_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 7",
+      "artifact": "RepoGraph_Phase_7_Verified.zip",
+      "checks": [
+        "Changed parser inputs invalidate reuse and all dependent relationships are rebuilt.",
+        "Cold, damaged, cancelled and warm paths passed parity and recovery tests."
+      ]
+    },
+    {
+      "id": "054",
+      "name": "Offline-first app shell",
+      "stage": 7,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/offline/registration.ts",
+        "src/features/offline/shell.js"
+      ],
+      "tests": [
+        "tests/browser/offline_checks.py",
+        "tests/browser/phase07.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 7",
+      "artifact": "RepoGraph_Phase_7_Verified.zip",
+      "checks": [
+        "Static subpath, first opt-in, offline navigation, rejected update, valid upgrade and stale data checks passed.",
+        "Confirmed cleanup kept the unrelated cache and saved workspace."
+      ]
+    },
+    {
+      "id": "055",
+      "name": "Privacy and network transparency",
+      "stage": 8,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/privacy/network.ts",
+        "src/features/privacy/NetworkSettings.tsx"
+      ],
+      "tests": [
+        "src/test/trust/privacy.test.ts",
+        "tests/browser/privacy_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 8",
+      "artifact": "RepoGraph_Phase_8_Verified.zip",
+      "checks": [
+        "Local import, Save and analysis without an external request",
+        "Strict-mode reload, forced submission, missing repository, navigation and abort",
+        "In-app disclosure and network and storage inventory"
+      ]
+    },
+    {
+      "id": "056",
+      "name": "Local secret-pattern scanner",
+      "stage": 8,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/security/secretScanner.ts",
+        "src/core/security/scanInventory.ts"
+      ],
+      "tests": [
+        "src/test/trust/scanner.test.ts",
+        "tests/browser/scanner_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 8",
+      "artifact": "RepoGraph_Phase_8_Verified.zip",
+      "checks": [
+        "Synthetic matches, key blocks, long lines, examples and duplicate occurrences",
+        "Exact file and folder exclusions, invalid input, opt-out and ZIP extraction",
+        "Redacted UI and default output, original opt-in source, no logging or upload"
+      ]
+    },
+    {
+      "id": "057",
+      "name": "Dependency and supply-chain hygiene",
+      "stage": 8,
+      "status": "COMPLETE",
+      "source": [
+        "tests/dependencies.mjs",
+        "package-lock.json"
+      ],
+      "tests": [
+        "tests/dependencies.mjs"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 8",
+      "artifact": "RepoGraph_Phase_8_Verified.zip",
+      "checks": [
+        "Clean lockfile installation with scripts disabled",
+        "Inventory of all 238 lock entries, license and exception review",
+        "Offline gate, registry review and documented update policy"
+      ]
+    },
+    {
+      "id": "058",
+      "name": "Accessibility and keyboard support",
+      "stage": 8,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/accessibility/WorkspaceDrawer.tsx",
+        "src/features/accessibility/GraphStatus.tsx"
+      ],
+      "tests": [
+        "src/test/trust/keyboard.test.ts",
+        "tests/browser/accessibility_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 8",
+      "artifact": "RepoGraph_Phase_8_Verified.zip",
+      "checks": [
+        "Automated dark, light, desktop and mobile samples with axe",
+        "Documented keyboard walkthrough and virtual screen-reader phrase review",
+        "Structured alternative, focus containment, contrast and reduced motion review"
+      ]
+    },
+    {
+      "id": "059",
+      "name": "Performance diagnostics and benchmarks",
+      "stage": 8,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/performance/session.ts",
+        "src/features/performance/TimingPanel.tsx"
+      ],
+      "tests": [
+        "src/test/trust/performance.test.ts",
+        "tests/browser/phase08_benchmark.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 8",
+      "artifact": "RepoGraph_Phase_8_Verified.zip",
+      "checks": [
+        "Extraction through metrics, construction, layout, rendering and interaction measurements",
+        "Three independent samples for each of three fixture sizes with defined budgets",
+        "Environment, raw measurements, timing boundaries and limitations recorded"
+      ]
+    },
+    {
+      "id": "060",
+      "name": "Sanitized diagnostics export",
+      "stage": 8,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/diagnostics/report.ts",
+        "src/features/diagnostics/ReportReview.tsx"
+      ],
+      "tests": [
+        "src/test/trust/diagnostics.test.ts",
+        "tests/browser/diagnostics_checks.py"
+      ],
+      "evidence": "Verified 2026-12-13",
+      "gap": "None for Phase 8",
+      "artifact": "RepoGraph_Phase_8_Verified.zip",
+      "checks": [
+        "Review before one-time approval and exact-byte download",
+        "Hostile metadata, path, token and raw error redaction",
+        "Empty or failed import, reset, mobile reflow and accessibility checks"
+      ]
+    },
+    {
+      "id": "061",
+      "name": "Unified command and shortcut manager",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/commands/registry.ts",
+        "src/features/commands/useShortcuts.ts"
+      ],
+      "tests": [
+        "src/test/workflows/commands.test.ts",
+        "tests/browser/welcome_checks.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Context and alias checks passed.",
+        "Text controls and opt-out retained control.",
+        "Project and landing commands dispatched."
+      ]
+    },
+    {
+      "id": "062",
+      "name": "Onboarding and isolated demo",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/onboarding/FirstUse.tsx",
+        "src/features/project-import/LandingScreen.tsx"
+      ],
+      "tests": [
+        "src/test/workflows/commands.test.ts",
+        "tests/browser/welcome_checks.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Guide transitions and persistence passed.",
+        "Demo left no implicit saved workspace.",
+        "Fresh import and mobile accessibility passed."
+      ]
+    },
+    {
+      "id": "063",
+      "name": "Personalization settings",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "src/features/settings/Personalization.tsx",
+        "src/features/settings/display.ts"
+      ],
+      "tests": [
+        "src/test/workflows/commands.test.ts",
+        "tests/browser/welcome_checks.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Invalid inputs fell back to supported choices.",
+        "System and reduced motion behavior passed.",
+        "Persistence and reset passed."
+      ]
+    },
+    {
+      "id": "064",
+      "name": "Safe plugin/extension API",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/extensions/contracts.ts",
+        "src/core/extensions/registry.ts"
+      ],
+      "tests": [
+        "src/test/workflows/extensions.test.ts",
+        "tests/browser/welcome_checks.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Version and duplicate policies passed.",
+        "Failure handling and frozen input checks passed.",
+        "Counts, graph and table overlays passed."
+      ]
+    },
+    {
+      "id": "065",
+      "name": "Contribution and governance docs",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "CONTRIBUTING.md",
+        "GOVERNANCE.md"
+      ],
+      "tests": [
+        "tests/verify_release.py",
+        "tests/pages.mjs"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Clean contributor workflow exercised.",
+        "Issue and pull request templates present.",
+        "Owner decision on licensing preserved."
+      ]
+    },
+    {
+      "id": "066",
+      "name": "CI and release quality gates",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        ".github/workflows/deploy.yml",
+        "package.json"
+      ],
+      "tests": [
+        "tests/browser/ci.py",
+        "tests/browser/phase09.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Real package scripts verified.",
+        "Nested path and digest passed.",
+        "Local CI and required axe gate passed."
+      ]
+    },
+    {
+      "id": "067",
+      "name": "User-defined analysis profiles",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/profiles/schema.ts",
+        "src/core/profiles/evaluate.ts"
+      ],
+      "tests": [
+        "src/test/workflows/profiles.test.ts",
+        "tests/browser/profile_checks.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "CRUD and recovery passed.",
+        "Validation, migration and JSON round trip passed.",
+        "All four review areas gave deterministic results."
+      ]
+    },
+    {
+      "id": "068",
+      "name": "Architecture decision records",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/decisions/records.ts",
+        "src/core/decisions/markdown.ts"
+      ],
+      "tests": [
+        "src/test/workflows/decisions.test.ts",
+        "tests/browser/decision_checks.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Linked entry creation, edits and deletion passed.",
+        "Search, persistence and link lifecycle passed.",
+        "Export boundaries and hostile text checks passed."
+      ]
+    },
+    {
+      "id": "069",
+      "name": "Design-system relationship map",
+      "stage": 9,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/design/reuseMap.ts",
+        "src/core/design/propEvidence.ts"
+      ],
+      "tests": [
+        "src/test/workflows/design.test.ts",
+        "tests/browser/design_checks.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 9",
+      "artifact": "RepoGraph_Phase_9_Verified.zip",
+      "checks": [
+        "Aliases, barrels and duplicate names handled.",
+        "Prop names, missing source and dynamic limits checked.",
+        "Consumer counts, responsive layout and source jumps passed."
+      ]
+    },
+    {
+      "id": "070",
+      "name": "Integrated acceptance and release hardening",
+      "stage": 10,
+      "status": "COMPLETE",
+      "source": [
+        "src/core/contracts/relationshipIntegrity.ts",
+        "src/core/persistence/workspaceCommit.ts"
+      ],
+      "tests": [
+        "src/test/release/integrity.test.ts",
+        "tests/browser/phase10.py"
+      ],
+      "evidence": "Verified 2026-12-14",
+      "gap": "None for Phase 10",
+      "artifact": "RepoGraph_Phase_10_Verified.zip",
+      "checks": [
+        "Confirm all 70 feature records, contracts, implementation paths, tests and registry evidence plus PNG.",
+        "Pass type, lint, unit, integration, browser, accessibility, security, privacy, recovery and performance checks.",
+        "Test export consumers, legacy import, same-origin upgrade, offline recovery and the Pages subpath.",
+        "Review dependencies, licenses, docs and the full diff. Specify supported capabilities and exclusions.",
+        "Validate the source archive and clean reproduction before handoff.",
+        "Offer a branded preview and explicit raster dimensions. Reuse the diagram geometry and render source-free files.",
+        "Check decoded images, metadata and boundary failures with [unit cases](../src/test/export/png.test.ts) and the [browser suite](../tests/browser/phase061.py)."
+      ]
+    }
+  ],
+  "png": "**Phase 6.1 · COMPLETE**\n\n- [x] Offer a branded preview and explicit raster dimensions. Reuse the diagram geometry and render source-free files.\n- [x] Check decoded images, metadata and boundary failures with [unit cases](../src/test/export/png.test.ts) and the [browser suite](../tests/browser/phase061.py).\n\nSee [current PNG scope and limits](EXPORT_FORMATS.md#png-artwork) for changes after the original release."
+}

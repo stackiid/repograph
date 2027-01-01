@@ -1,16 +1,16 @@
 # Contributing to RepoGraph
 
-Start with the [reuse policy](LICENSE.md). Original code, UI and branding require written permission for copying and reuse subject to existing rights. Ask [Ubaid Ahmad](mailto:iubaidahmad303@gmail.com) before preparing or redistributing a change that needs permission. You can describe a defect with a synthetic example without sharing private project code.
+A good change starts with a small example. If an import points to the wrong file, show the importer, the intended target and the path RepoGraph chose. That lets a maintainer check the problem without access to your project.
 
-## Choose a channel
+## Before you write code
 
-- Use the [bug template](.github/ISSUE_TEMPLATE/BUG.md) for a reproducible error. Include build, browser, operating system, input method, smallest example and expected result.
-- Use the [proposal template](.github/ISSUE_TEMPLATE/PROPOSAL.md) for a design, analyzer, dependency or contract change. Identify edge cases, alternatives and rollback.
-- Send sensitive reports privately. Follow [Security](SECURITY.md). Use email for sensitive details.
+Read the [licence](LICENCE) and [governance policy](GOVERNANCE.md). Get written permission before modifying or redistributing original material unless an existing right already covers the work. An issue or proposal starts a discussion. It does not grant rights to the code or brand.
 
-## Prepare a local working copy
+Use the bug report template for reproducible behavior and the proposal template for a new workflow. For possible data exposure, follow the [private reporting process](SECURITY.md). Share invented examples only.
 
-Use an authorized source tree with Node 24, npm 11 and Python 3.12. From the directory containing `package.json`, run the dependency policy check before installing.
+## Prepare a checkout
+
+Use the Node and Python versions in [Testing](docs/TESTING.md). Check the dependency inventory first.
 
 ```sh
 npm run check:dependencies
@@ -19,26 +19,22 @@ npm ls --all
 npm run dev
 ```
 
-Open the local URL printed by Vite. Try Pulse Commerce and inspect the import from `src/main.tsx` to `src/App.tsx` before changing behavior. Keep the original archive and a separate browser profile for comparisons.
+Keep browser test libraries in a separate directory. A runtime dependency change must have an explicit reason, exact pin, lock update and a review of the distributed terms.
 
-## Keep changes focused
+## Decide where the change belongs
 
-| Change | Start here | Evidence to add |
-|---|---|---|
-| Language or resolver | [Catalog](src/core/languages/catalog.ts), [adapters](src/core/parsers/adapterRegistry.ts) | A positive pair, an isolated fixture, a decoy, mixed-project behavior and explicit limitations |
-| Framework or library signal | [Detection](src/core/frameworks/detect.ts), [reference rows](site/catalog/signals.mjs) | Value import, alias, type-only or shadowed negative case, location and confidence |
-| Explorer or menu | [Workspace](docs/WORKSPACE.md), shared controls | Keyboard, pointer, mobile, theme, reduced motion and focus return |
-| Snapshot or workspace | [Formats](docs/EXPORT_FORMATS.md), [storage](docs/PRIVACY_AND_STORAGE.md) | Prior-version read, malformed data, source opt-in, conflict and recovery |
-| Documentation | [README](README.md) and the relevant guide | Links, actual command, accessible diagram and matching UI text |
+| Area | Review question |
+| --- | --- |
+| Parser or resolver | Can two targets match? Add examples for a unique match, an ambiguous match and a missing file. |
+| Workspace control | Can someone reach it with a keyboard and on a phone? Check focus, contrast, motion preferences and long labels. |
+| Graph contract | Will older snapshots still load? Test migration and rejection of inconsistent records. |
+| Export | Are filenames, notes and text handled consistently? Inspect the output in its intended reader. |
+| Public page | Check heading order, canonical URL, navigation, social card and behavior without scripts. |
 
-Keep analysis independent of React. Put presentation in the feature that owns it and generic controls under `src/shared/ui`. Split unrelated responsibilities into separate modules. Avoid new global state, untrusted markup, embedded credentials or runtime plugin loaders. Follow the local file's formatting and use existing theme tokens and icon assets.
+Separate measurement from display. Keep the analysis layer independent of React, and place browser access behind the existing workers and adapters. Read [Architecture](docs/ARCHITECTURE.md) before moving responsibilities.
 
-## Verify the change
+## Submit a reviewable change
 
-Run `npm run verify` from the root. For a focused iteration, use `npm test -- src/test/languages` or the relevant test directory. Run the [browser checks](docs/TESTING.md) for user-facing behavior. Run the benchmark separately for changes affecting import, analysis, graph rendering or export.
+Add a failing example first. Keep the fix focused, run the relevant tests, then run `npm run ci` with the documented browser environment. Measure performance separately for analysis or layout changes. Include the exact command and conditions for any unresolved failure.
 
-The repository checks filenames, local links, the ordered language table, feature references and release paths. Review the [release guide](docs/RELEASE.md) before refreshing generated data. When the project contract changes, review migrations and schemas before regenerating fixtures. Keep one uppercase name per Markdown file, underscores between words and a lowercase `.md` extension.
-
-## Submit for review
-
-Follow the [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). Explain the observable change, list commands and results, note what could not be verified and include recovery instructions. Attach only synthetic examples you can share. Keep dependency installations, build outputs, logs, review captures and private project exports outside the source ZIP. See [Governance](GOVERNANCE.md) for decisions and publication approval.
+Describe user-visible effects and recovery steps. Update the appropriate guide and [changelog](CHANGELOG.md). Regenerate derived references through their owning scripts. Never commit build directories, imported files, personal notes or browser profiles.

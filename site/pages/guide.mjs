@@ -11,7 +11,7 @@ export default (link) =>
         `<ol><li>Compress the project folder. Leave out generated builds, dependencies and anything you do not want to inspect.</li>
  <li>Open Import, select Local ZIP and choose <strong>Choose ZIP file</strong>, or drop the ZIP on the import area.</li>
  <li>Let RepoGraph read the files. When the graph opens, check Diagnostics for skipped or unresolved items.</li></ol>
- <p>The default limits are 1 GB local ZIP, 4 GiB declared, 150 MiB of source, 2,500 retained files and 1.5 MiB per text file. Check Limits and Privacy before importing if you need different settings.</p>`,
+ <p>The default limits are 1 GB local ZIP, 4 GiB declared, 150 MiB of source, 2,500 retained files and 1.5 MiB per text file. Open Settings and privacy to review the limits before importing.</p>`,
       ],
       [
         "github",
@@ -31,12 +31,12 @@ export default (link) =>
       [
         "navigation",
         "Move around the map",
-        `<p>Choose Open folder to review a read-only scope. Open folder uses the available browser picker. If folder selection is unavailable, use Local ZIP. Refresh after edits or reselect the folder. ZIP, GitHub and saved projects show a five-second countdown. The wand replays file creation. Reduce motion keeps the countdown and removes the animation.</p><p>Open <strong>Pan graph</strong> beside the wand. Use the four buttons or the arrow keys while the control has focus. Tap Pan graph again to close the pad. Fit brings the whole map back into view.</p><p>Follow a moving dot from the importing file to its dependency. Select a file to emphasize its connections. On small screens, tap Inspect in the bottom bar for details. Settings is beside it. For dense maps, use Files or Table to choose a file and Center to inspect it.</p>`,
+        `<p>Start in Graph to see the project. Switch to Folders to expand one directory at a time. A dotted line connects a folder to its contents. An arrow connects a file to a dependency. ZIP, GitHub and saved projects show a five-second countdown. The wand replays file creation. Reduce motion keeps the countdown and removes the animation.</p><p>Open <strong>Pan graph</strong> beside the wand. Use the four buttons or the arrow keys while the control has focus. Tap Pan graph again to close the pad. Fit brings the whole map back into view.</p><p>Follow a moving dot from the importing file to its dependency. Select a file to emphasize its connections. On small screens, tap Inspect in the bottom bar for details. Use Settings to adjust appearance and motion. For dense maps, use Files or Table to choose a file and Center to inspect it.</p>`,
       ],
       [
         "trace",
         "Follow a dependency",
-        `<ol><li>In the Pulse Commerce demo, select <code>src/App.tsx</code> in Files or Table View.</li><li>Use Center Node to bring it into view. Inspect incoming and outgoing links, then open Source Preview.</li><li>Go to line 3. Compare the import of <code>TopNav</code> with the connection in the graph.</li></ol><p>JavaScript, TypeScript, JSX, TSX, Python, Java and Go have language-specific analysis. HTML, CSS, JSON and Markdown can also be read with syntax colors. Analysis coverage varies by language.</p>`,
+        `<ol><li>In the Pulse Commerce demo, select <code>src/App.tsx</code> in Files or Table.</li><li>Use Center Node to bring it into view. Inspect incoming and outgoing links, then open Source Preview.</li><li>Go to line 3. Compare the import of <code>TopNav</code> with the connection in the graph.</li></ol><p>JavaScript, TypeScript, JSX, TSX, Python, Java and Go have language-specific analysis. HTML, CSS, JSON and Markdown can also be read with syntax colors. Analysis coverage varies by language.</p>`,
       ],
       [
         "keyboard",

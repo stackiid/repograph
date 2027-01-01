@@ -1,5 +1,12 @@
+export function publicBase(value) {
+  if (value === undefined || value === "") return "https://stackiid.github.io/repograph/";
+  if (!/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_-]+)*\/?$/i.test(value))
+    throw new Error("REPOGRAPH_PUBLIC_URL requires an HTTPS origin and optional directory.");
+  const url = new URL(value);
+  return url.href.endsWith("/") ? url.href : url.href + "/";
+}
 export const identity = {
-  base: "https://stackiid.github.io/repograph/",
+  base: publicBase(process.env.REPOGRAPH_PUBLIC_URL),
   repository: "https://github.com/stackiid/repograph",
   portfolio: "https://stackiid.github.io/portfolio/",
   contactEndpoint: "https://formspree.io/f/xnpvdnrj",
@@ -7,28 +14,28 @@ export const identity = {
 };
 export const entries = {
   home: [
-    "RepoGraph | Interactive codebase maps",
-    "Map code dependencies, inspect imports and trace the source line behind a connection. Analyze local ZIP files in your browser.",
+    "RepoGraph | Codebase visualizer and dependency graph",
+    "Map a codebase in your browser. Trace imports to the lines that explain them, find cycles and check which files depend on the code you plan to change.",
   ],
   coverage: [
     "Language, framework and library coverage | RepoGraph",
     "Explore 70 languages and 120 frameworks and libraries in RepoGraph. Check supported packages, imports, API examples and analysis limits.",
   ],
   guide: [
-    "Start a code map | RepoGraph guide",
-    "Open a local ZIP, a local folder or a saved RepoGraph snapshot. Find files, follow imports and recover from errors.",
+    "Visualize a repository from a folder or ZIP | RepoGraph",
+    "Start with a demo, folder, ZIP or public GitHub repository. Follow your first dependency, check missing links and save a map in your browser.",
   ],
   "how-it-works": [
-    "How RepoGraph works",
+    "How RepoGraph builds a dependency graph",
     "Follow a project from ZIP checks and browser workers to static import resolution, dependency maps, source previews and exports.",
   ],
   story: [
-    "What if those dots were files? | RepoGraph",
-    "Ubaid Ahmad shares how the linked notes in Obsidian led him to build a visual explorer for code.",
+    "From linked notes to code maps | The RepoGraph story",
+    "Ubaid Ahmad explains how the graph in Obsidian and the workspace in Visual Studio Code inspired a way to explore unfamiliar repositories.",
   ],
   about: [
-    "About Ubaid Ahmad | RepoGraph",
-    "Meet the developer and designer behind RepoGraph, explore his portfolio and see the tools that support the project.",
+    "Ubaid Ahmad | Developer of RepoGraph",
+    "Meet Ubaid Ahmad, the developer behind RepoGraph. Explore his browser tools for reading chat exports, designing gradients and generating passwords.",
   ],
   contact: [
     "Contact Ubaid | RepoGraph",

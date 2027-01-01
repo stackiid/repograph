@@ -1,3 +1,4 @@
+import { discovery } from "./discovery.mjs";
 import { entries, identity, pathFor, drafts } from "../settings.mjs";
 import { curtainCSS, arrival, departure } from "./loading.mjs";
 import { header } from "./header.mjs";
@@ -23,15 +24,7 @@ export function layout(
  <meta name="color-scheme" content="light dark">
  <meta name="robots" content="${drafts.has(key) || missing ? "noindex,nofollow" : "index,follow"}">
  ${missing ? "" : `<link rel="canonical" href="${canonical}">`}
- <meta property="og:type" content="website"><meta property="og:site_name" content="RepoGraph">
- <meta property="og:title" content="${title}"><meta property="og:description" content="${summary}">
- <meta property="og:url" content="${canonical}"><meta property="og:image" content="${identity.base}assets/social.png">
- <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
- <meta property="og:image:alt" content="RepoGraph shows main.tsx importing App.tsx in the Pulse Commerce demo.">
- <meta name="twitter:card" content="summary_large_image">
- <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${summary}">
- <meta name="twitter:image" content="${identity.base}assets/social.png">
- <meta name="twitter:image:alt" content="Two connected files in the Pulse Commerce demo.">
+ ${discovery(key)}
  <link rel="apple-touch-icon" sizes="180x180" href="${touch}">
  <link rel="icon" href="${icon}" type="image/svg+xml">
  <script>${theme}</script><style>${curtainCSS}</style>

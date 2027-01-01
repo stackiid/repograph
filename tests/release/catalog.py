@@ -50,7 +50,7 @@ def matrix():
     registry+=json.loads((ROOT/"src/core/technologies/multi.json").read_text(encoding="utf8"))
     assert len(registry)==120
     for title,start,count in [("Python frameworks",70,20),("Python libraries",90,20),("JavaScript frameworks",110,25),("JavaScript libraries",135,25),("Other languages",160,30)]:
-        lines+=["", "## "+title, "", "| No. | Technology | Explorer | Distribution or module | First supported | Evidence example |", "|---|---|---|---|---|---|"]
+        lines+=["", "## "+title, "", "| No. | Technology | Explorer | Distribution or module | Ecosystem | Evidence example |", "|---|---|---|---|---|---|"]
         for i,(prefix,name,token,packages,version,detail) in enumerate(reader.data[start:start+count]):
             profile=registry[start+i-70]
             assert token=="tech:"+profile["id"] and profile["name"]==name and int(prefix)==profile.get("order",i+1)

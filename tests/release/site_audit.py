@@ -4,10 +4,13 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin,urlsplit
 from xml.etree import ElementTree
 from zipfile import ZipFile
-import sys,re,hashlib,base64
+import sys,re,hashlib,base64,os,json,tomllib
 from archive import ROOT,manifest
 
-base="https://stackiid.github.io/repograph/"
+base=(os.getenv("REPOGRAPH_PUBLIC_URL") or "https://stackiid.github.io/repograph/").rstrip("/")+"/"
+netlify=tomllib.loads((ROOT/"netlify.toml").read_text())
+assert netlify["build"]["publish"]=="dist" and netlify["build"]["command"].endswith("npm run build")
+assert "redirects" not in netlify and any(row["for"]=="/repograph-sw.js" for row in netlify["headers"])
 class Page(HTMLParser):
     def __init__(self,text):
         super().__init__()
@@ -60,17 +63,38 @@ def discovery(dist):
         assert m['og:image:alt'] and m["twitter:image:alt"]
         assert m['og:image:width']=="1200" and m["og:image:height"]=="630" and m['twitter:card']=='summary_large_image'
         if path!="404.html":assert page.links["canonical"]==url
-        if m["robots"]=="index,follow":seen.add(url)
+        assert m["og:image:secure_url"]==m["og:image"] and m["og:image:type"]=="image/png"
+        assert m["og:locale"]=="en_US" and m["og:site_name"]=="RepoGraph"
+        assert m["og:image:alt"]==m["twitter:image:alt"] and "useCart.ts" in m["og:image:alt"]
+        blocks=re.findall(r'<script type="application/ld\+json">(.+?)</script>',text)
+        if m["robots"]=="index,follow":
+            seen.add(url)
+            assert len(blocks)==1
+            schema=json.loads(blocks[0])
+            assert schema["@context"]=="https://schema.org"
+            web,article=schema["@graph"]
+            assert web["url"]==base and web["@type"]=="WebSite"
+            assert article["url"]==url and article["name"]==title
+            assert article["description"]==m["description"]
+            assert article["primaryImageOfPage"]["url"]==m["og:image"]
+            if url==base:
+                assert article["mainEntity"]["@type"]=="WebApplication"
+            else:
+                assert [item["item"] for item in article["breadcrumb"]["itemListElement"]]==[base,url]
+        else:
+            assert not blocks and m["robots"]=="noindex,nofollow"
         for tag,link in page.resource:
             target=urljoin(url,link)
             if not target.startswith(base):
                 assert tag=="a" and urlsplit(target).scheme in ("mailto","https"),(path,link)
                 external.add(target)
                 continue
-            targetfile=dist/urlsplit(target).path.removeprefix('/repograph/')
+            targetfile=dist/urlsplit(target).path.removeprefix(urlsplit(base).path)
             if targetfile.is_dir():targetfile=targetfile/"index.html"
             assert targetfile.is_file(),(path,link)
-    assert len(seen)==6
+    assert seen == {base+s for s in ("","guide/","how-it-works/","coverage/","about/","story/")}
+    assert {"https://warecon.netlify.app/","https://chromafold-studio.vercel.app/","https://aegiskeygen.vercel.app/"} <= external
+    assert not re.search("Study Station|Cashew",(dist/"about/index.html").read_text())
     locs=[item.text for item in ElementTree.parse(dist/"sitemap.xml").findall(".//{*}loc")]
     assert len(locs)==len(seen) and set(locs)==seen
     assert 'Sitemap: '+base+"sitemap.xml" in (dist/"robots.txt").read_text()

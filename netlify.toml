@@ -1,0 +1,24 @@
+[build]
+  command = "npm run check:dependencies && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NPM_FLAGS = "--legacy-peer-deps --ignore-scripts --no-audit"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin"
+    X-Frame-Options = "DENY"
+
+[[headers]]
+  for = "/repograph-sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/import/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

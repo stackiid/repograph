@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm run check:dependencies && npm ci --legacy-peer-deps --ignore-scripts --no-audit",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "headers": [
+    {"source": "/(.*)", "headers": [
+      {"key": "X-Content-Type-Options", "value": "nosniff"},
+      {"key": "Referrer-Policy", "value": "strict-origin"},
+      {"key": "X-Frame-Options", "value": "DENY"}
+    ]},
+    {"source": "/repograph-sw.js", "headers": [{"key": "Cache-Control", "value": "no-cache"}]},
+    {"source": "/import/(.*)", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}]}
+  ]
+}

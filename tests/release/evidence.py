@@ -2,12 +2,13 @@
 from pathlib import Path
 from functools import lru_cache
 import re
+import json
 
 END = (8, 13, 24, 34, 42, 49, 54, 60, 69, 70)
-ROOT_DOCS = set("README SECURITY CONTRIBUTING CHANGELOG GOVERNANCE LICENSE".split())
+ROOT_DOCS = set("README SECURITY CONTRIBUTING CHANGELOG GOVERNANCE SUPPORT PRIVACY".split())
 GUIDES = set(("GETTING_STARTED WORKSPACE LANGUAGES ARCHITECTURE ANALYSIS EXPORT_FORMATS "
               "PRIVACY_AND_STORAGE PERFORMANCE TESTING RELEASE DEPENDENCIES "
-              "THIRD_PARTY_NOTICES FEATURES COMMANDS_AND_COVERAGE").split())
+              "THIRD_PARTY_NOTICES FEATURES COMMANDS_AND_COVERAGE IMPORTS CHANGE_REVIEW SEO").split())
 
 
 def check_registry(root, files):
@@ -16,31 +17,34 @@ def check_registry(root, files):
         n+".md" for n in GUIDES}
     readme = (root/"README.md").read_text(encoding="utf8")
     charts = re.findall(r"^```mermaid\n(.*?)^```$", readme, re.M | re.S)
-    assert 6 <= len(charts) <= 8 and len(set(charts)) == len(charts)
+    assert len(charts) == 7 and len(set(charts)) == len(charts)
     assert all(chart.startswith("flowchart LR\n") for chart in charts)
     assert all(f"(docs/{n}.md)" in readme for n in GUIDES)
     assert all(f"({n}.md)" in readme for n in ROOT_DOCS - {"README"})
-    registry = (root/"docs/FEATURES.md").read_text(encoding="utf8")
-    rows = [line.split("|")[1:-1] for line in registry.splitlines() if re.match(r"^\| \d{3} ", line)]
-    sections = re.split(r"^## Feature \d{3}\n", registry, flags=re.M)[1:]
-    assert len(rows) == len(sections) == 70
+    assert "(LICENCE)" in readme and (root / "LICENCE").is_file()
+    assert len(re.findall(r"\[`[^`\n]+`\]\(",readme)) >= 4
+    registry = json.loads((root / "tests/release/capabilities.json").read_text(encoding="utf8"))
+    guide = (root/"docs/FEATURES.md").read_text(encoding="utf8")
+    rows = [line for line in guide.splitlines() if re.match(r"^\| \d{3} ", line)]
+    assert len(rows) == len(registry["records"]) == 70
     references = set()
-    for n, (row, section) in enumerate(zip(rows, sections), 1):
+    for n, (row, item) in enumerate(zip(rows,registry["records"]), 1):
         feature = f"{n:03}"
-        number, label, phase, status, implementation, tests, evidence, gap, artifact = map(str.strip, row)
-        assert number == feature and int(phase) == next(i for i, end in enumerate(END, 1) if n <= end)
-        title = label.split("]")[0][1:]
-        assert f"(#feature-{feature})" in label and f"**{title}**" in section[:300], feature
-        assert status in {"COMPLETE", "EXISTING-VERIFIED"} and status in section[:300], feature
-        assert "- [ ]" not in section and section.count("- [x]") >= 2, feature
-        assert "Verified" in evidence and gap.startswith("None") and artifact.endswith(".zip"), feature
-        for path in re.split(r", | and ", implementation + ", " + tests):
-            assert path in files and f"](../{path})" in section, (feature, path)
+        assert row.startswith(f"| {feature} | ") and item["id"] == feature
+        assert len(row.split("|"))==6 and len(row.split("|")[3].strip())>25
+        assert item["stage"] == next(i for i, end in enumerate(END, 1) if n <= end)
+        assert item["name"] and item["status"] in {"COMPLETE","EXISTING-VERIFIED"}
+        assert len(item["checks"]) >= 2 and all(item["checks"])
+        assert "Verified" in item["evidence"] and item["gap"].startswith("None") and item["artifact"].endswith(".zip")
+        for path in item["source"] + item["tests"]:
+            assert path in files, (feature, path)
             references.add(path)
-        assert any(p in tests for p in ("tests/", "src/test/")), feature
-    assert "Phase 6.1 · COMPLETE" in registry.split("## PNG export")[1]
-    print("PASS 6 root documents, 14 guides,", len(charts), "charts, 70 features, PNG and",
-          len(references), "distinct primary evidence paths")
+        assert any(p.startswith(("tests/", "src/test/")) for p in item["tests"])
+        assert f"](../{item['source'][0]})" in row, feature
+    assert "Phase 6.1 · COMPLETE" in registry["png"] and registry["png"].count("[x]") == 2
+    assert "PNG" in guide and "png-artwork" in anchors(root/"docs/EXPORT_FORMATS.md")
+    print("PASS 7 root documents, 17 guides,",len(charts),"charts, 70 features, PNG and",
+          len(references),"distinct primary evidence paths")
 
 
 @lru_cache(maxsize=None)
@@ -63,6 +67,7 @@ def check_links(root, files):
         if doc.suffix.lower() != ".md":
             continue
         assert re.fullmatch("[A-Z0-9_]+[.]md", Path(name).name), name
+        assert not re.search(r"(?:phase|defeat|refine|major[- ]\d)|!\[|<img\b|<picture\b", text, re.I), name
         assert text.count("```") % 2 == 0, name
         for link in re.findall(r"\[[^\]\n]+\]\(([^)\n]+)\)", text):
             if link.startswith(("https:", "mailto:")):

@@ -23,7 +23,7 @@ export const languages = findFormats("").map(({ p, ext, names }) => {
 export const python = pythonProfiles.map((t) => ({
   ...t,
   formats: [...new Set([...t.distributions, ...t.modules])],
-  engine: "Python · 4.1",
+  engine: "Python",
   description: t.hint + ".",
   glyph: technologyGlyphs[t.id].icon,
 }));
@@ -31,7 +31,7 @@ export const python = pythonProfiles.map((t) => ({
 export const scriptProfiles = javascript.map((t) => ({
   ...t,
   formats: [...new Set([...t.modules, ...t.distributions])],
-  engine: "JS and TS · 4.2",
+  engine: "JS and TS",
   description: t.hint + ".",
   glyph: technologyGlyphs[t.id].icon,
 }));
@@ -39,7 +39,7 @@ export const scriptProfiles = javascript.map((t) => ({
 export const otherProfiles = multiProfiles.map((t) => ({
   ...t,
   formats: [...new Set([...t.modules, ...t.distributions])],
-  engine: t.ecosystem + " · 4.3",
+  engine: t.ecosystem,
   description: (t.kind === "framework" ? "Framework. " : "Library. ") + t.hint + ".",
   glyph: technologyGlyphs[t.id].icon,
 }));

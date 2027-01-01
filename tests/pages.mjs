@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, lstatSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { assets, identity } from "../site/settings.mjs";
+import { assets, identity, publicBase } from "../site/settings.mjs";
 const pages = [
   "index.html",
   "404.html",
@@ -30,7 +30,16 @@ const files = readdirSync("dist", { recursive: true })
 assert.deepEqual(files, [...expected, "build-manifest.json"].sort());
 for (const name of files) assert(lstatSync("dist/" + name).isFile());
 const inventory = JSON.parse(at("build-manifest.json"));
-assert.equal(inventory.base, "https://stackiid.github.io/repograph/");
+assert.equal(publicBase(""), "https://stackiid.github.io/repograph/");
+assert.equal(inventory.base, identity.base);
+for (const input of ["http://a.test", "https://a.test/?q=1", "https://me@a.test", "https://a.test/#f", 'https://a.test/"><img>'])
+  assert.throws(() => publicBase(input));
+assert.equal(publicBase("https://a.test/r"), "https://a.test/r/");
+const hosting = JSON.parse(readFileSync("vercel.json", "utf8"));
+assert.equal(hosting.outputDirectory, "dist");
+assert.equal(hosting.buildCommand, "npm run build");
+assert(!hosting.rewrites && hosting.trailingSlash);
+assert(hosting.headers.some(h=>h.source==="/repograph-sw.js"));
 assert.deepEqual(inventory.files, Object.fromEntries(expected.map((name) => [name, hash(name)])));
 for (const [name, path] of Object.entries(assets)) {
   const original = readFileSync(path);

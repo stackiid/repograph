@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[2]
 TOP = {"index.html", "package.json", "package-lock.json", "tsconfig.json",
-       "vite.config.ts", "CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md","GOVERNANCE.md","LICENSE.md"}
+       "vite.config.ts", "CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md","GOVERNANCE.md","LICENCE", "SUPPORT.md", "PRIVACY.md", "netlify.toml", "vercel.json"}
 FOLDERS = {"src", "tests", "docs", ".github", "site"}
 EXCLUDED = {"node_modules", ".git", "dist", "private-dist", "coverage", "__pycache__", ".cache", ".vite",
             ".pytest_cache", ".DS_Store", "Thumbs.db"}

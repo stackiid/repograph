@@ -1,24 +1,27 @@
 # Third-party notices
 
-RepoGraph's [source-available policy](../LICENSE.md) applies to original project material. Each third-party component remains governed by its own terms. Review the [locked package inventory](DEPENDENCIES.md) for versions and declared license expressions. The inventory includes development packages and platform variants. A lock entry does not by itself establish that a module ships in a particular page.
+The [RepoGraph licence](../LICENCE) covers the project's original material. Preserve the terms supplied by each dependency when preparing an authorized distribution. The [dependency reference](DEPENDENCIES.md) identifies the versions in the lockfile, including tools and platform-specific packages that may never enter a browser bundle.
 
-## Assets and bundled code
+## Materials in the distribution
 
-| Resource | Notice and location |
-|---|---|
-| Inter and JetBrains Mono | Local font files under `src/shared/theme/fonts`. Keep the [Inter license](../src/shared/theme/fonts/inter-OFL.txt) and [JetBrains Mono license](../src/shared/theme/fonts/jetbrains-mono-OFL.txt) with the fonts. |
-| Font Awesome Free | Interface icons and selected language marks. The site copies the package license to `notices/fontawesome.txt` and embeds the public notices. Distributed notice text uses plain hyphens. The installed package retains its original punctuation. Retain the notices and respect third-party marks. |
-| Reference icon | The [Apache 2.0 terms](../src/shared/brand/assets/Apache-2.0.txt) accompany the historical account tree reference used by review tools. The current RepoGraph mark has separate rights. |
-| React Flow, Motion and Lezer | [Vite configuration](../vite.config.ts) inserts the relevant package notices into the self-contained application. Keep those notices when preparing a permitted build. |
-| Other application dependencies | Inspect the exact package directory and its included license or notice before distributing any bundle. Review [package.json](../package.json) and the lock together. |
+| Component | Where to look and what to retain |
+| --- | --- |
+| Inter | Keep the [Inter Open Font License](../src/shared/theme/fonts/inter-OFL.txt) with the bundled interface font. |
+| JetBrains Mono | Keep the [JetBrains Mono Open Font License](../src/shared/theme/fonts/jetbrains-mono-OFL.txt) with the code font. |
+| Font Awesome Free | Retain the package notice. The site supplies `notices/fontawesome.txt`. Check the separate conditions for icons, fonts and code. Plain-text copies normalize long dashes. The installed package contains the original punctuation. |
+| Reference artwork | The historical account tree reference carries [Apache 2.0 terms](../src/shared/brand/assets/Apache-2.0.txt). The current RepoGraph mark belongs to the original project material. |
+| React Flow, Motion and Lezer | Review the notices included by the [application build](../vite.config.ts). Preserve them in single-file editions. |
+| Other dependencies | Compare the [manifest](../package.json) with the shipped modules. Read each installed package's licence and any additional notice file. |
+
+Third-party names identify products or supported syntax. Their owners retain their rights. A listed integration implies no endorsement.
 
 ## Reviewing changes
 
-Run `npm run check:dependencies` before installation. The check compares exact manifest pins, lock metadata, allowed sources and licenses, install scripts and integrity fields. For an approved upgrade inspect the lock diff, run `node tests/dependencies.mjs --write` to regenerate the inventory, review new terms and run the full checks. The local gate does not query an advisory service.
+Run `npm run check:dependencies` before installing. Inspect new package origins, integrity fields, licence expressions and install scripts. For an approved update, regenerate the reference with `node tests/dependencies.mjs --write` and review the diff. Check both application editions for retained terms. The local check uses the lockfile and does not query an advisory service.
 
 ## Parser notices
 
-The following Lezer modules are bundled in the browser build. Both groups use the same MIT terms below.
+The Lezer packages named below share the following terms.
 
 ```text
 @lezer/python, @lezer/java, @lezer/go
