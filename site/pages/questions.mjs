@@ -36,7 +36,7 @@ export function questions(link) {
     answers
       .map(
         ([q, a]) =>
-          `<details><summary>` + q + icon("ChevronDown") + `</summary><p>` + a + `</p></details>`,
+          `<details><summary>` + q + icon("ChevronDown") + `</summary><div class="answer-content"><p>` + a + `</p></div></details>`,
       )
       .join("") +
     `</div></section>`

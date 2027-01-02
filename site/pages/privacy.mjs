@@ -24,7 +24,7 @@ export default (link) =>
       [
         "contact",
         "Contact information",
-        `<p>When you choose Send message, an external form service processes your topic, email address, subject, message, any additional details and your name if supplied. The service also receives connection information such as your IP address. Ubaid uses this information to respond. RepoGraph does not attach your project or save your message in browser storage.</p><p>Direct email goes through your email provider. No fixed retention period has been set for correspondence. To request deletion, use the email below.</p>`,
+        `<p>When you choose Send message, an external form service processes your topic, name, email address, subject, message and any requested details. The service also receives connection information such as your IP address. Ubaid uses this information to respond. RepoGraph does not attach your project or save your message in browser storage.</p><p>Direct email goes through your email provider. No fixed retention period has been set for correspondence. To request deletion, use the email below.</p>`,
       ],
       [
         "tracking",

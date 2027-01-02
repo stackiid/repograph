@@ -50,13 +50,30 @@ def contact(browser, url, scan):
     alert = p.locator('#contact [role=alert]')
     expect(send).to_have_accessible_name("Send message")
     expect(p.locator("input[name=outcome],.review-note")).to_have_count(0)
+    expect(p.locator("label[for=name]")).to_have_text("Name")
+    for width in (320, 360, 390, 768, 920, 1280):
+        p.set_viewport_size(dict(width=width, height=844))
+        icons = p.locator(".contact-links svg").evaluate_all("""icons=>icons.map(icon=>{
+          const r=icon.getBoundingClientRect(), shape=icon.querySelector('path').getBoundingClientRect();
+          const css=getComputedStyle(icon);
+          return css.borderRadius==='0px' && css.overflow==='visible'
+            && r.width>=18 && r.height>=18 && shape.width>0
+            && shape.left>=r.left-1 && shape.top>=r.top-1 && shape.right<=r.right+1
+            && shape.bottom<=r.bottom+1 && icon.closest('a').getBoundingClientRect().height>=44;
+        })""")
+        assert icons==[True,True], (width,icons)
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.set_viewport_size(dict(width=390,height=844))
     send.click()
-    expect(p.locator('#email')).to_be_focused()
-    expect(p.locator('[aria-invalid=true]')).to_have_count(4)
+    expect(p.locator('#name')).to_be_focused()
+    expect(p.locator('#name-error')).to_have_text("Enter your name.")
+    expect(p.locator('[aria-invalid=true]')).to_have_count(5)
     if scan:
         axe(p, "contact validation")
+    p.locator("#name").fill("Example")
     p.locator("#email").fill("wrong")
     send.click()
+    expect(p.locator("#email")).to_be_focused()
     expect(p.locator("#email-error")).to_contain_text("valid")
     assert not sent
     def fill():
@@ -73,15 +90,23 @@ def contact(browser, url, scan):
         if needs:
             p.locator("#details").fill("Example")
             data["details"]="Example"
-        if key=="support":
-            p.locator("#name").fill("Example")
-            data["name"]="Example"
+        assert p.locator("#contact").evaluate("""f=>[...f.querySelectorAll(
+          'input:not([hidden]),textarea:not(:disabled)')].every(field=>field.required)""")
         before=len(sent)
+        p.locator("#name").fill("   ")
+        send.click()
+        expect(p.locator("#name")).to_be_focused()
+        expect(p.locator("#name")).to_have_attribute("aria-invalid","true")
+        expect(p.locator('[aria-invalid=true]')).to_have_count(1)
+        assert len(sent)==before
+        p.locator("#name").fill("  Example  ")
+        data["name"]="Example"
         send.click()
         expect(status).to_contain_text("Message sent")
         assert len(sent)==before+1 and sent[-1]==data,(key,sent[-1])
         expect(p.locator("#message")).to_have_value("")
     fill()
+    p.locator("#name").fill("Example")
     p.locator("[value=issue]").check()
     p.locator("#details").fill("Discard when switching topics")
     p.locator("[value=general]").check()

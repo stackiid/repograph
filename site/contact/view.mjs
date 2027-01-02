@@ -14,13 +14,13 @@ export default (link) => `<div class="wrap contact">
    <h1>Get in touch</h1>
    <p>Ask a question, report an issue or share an idea for RepoGraph.</p>
    <div class="contact-links">
-    <a href="mailto:${identity.email}">${icon("Envelope")}<span><strong>Email Ubaid Ahmad</strong>${identity.email}</span></a>
-    <a href="${link("guide")}">${icon("BookOpen")}<span><strong>Read the guide</strong>Import a project and explore your first map.</span></a>
+    <a href="mailto:${identity.email}"><span class="contact-symbol" aria-hidden="true">${icon("Envelope")}</span><span><strong>Email Ubaid Ahmad</strong>${identity.email}</span></a>
+    <a href="${link("guide")}"><span class="contact-symbol" aria-hidden="true">${icon("BookOpen")}</span><span><strong>Read the guide</strong>Import a project and explore your first map.</span></a>
    </div>
  </section>
  <form id="contact" class="contact-form" novalidate method="post" action="${identity.contactEndpoint}">
- <fieldset><legend>What’s this about?</legend><div class="topics">${topics.map(([key, name], i) => `<label><input name="topic" type="radio" value="${key}" ${i === 0 ? "checked" : ""}>${name}</label>`).join("")}</div></fieldset>
- <div class="pair">${field("name", "Name <span>(optional)</span>", 'autocomplete="name" maxlength="80"')}${field("email", "Email", 'autocomplete="email" type="email" inputmode="email" required maxlength="254"')}</div>
+ <fieldset><legend>What’s this about?</legend><div class="topics">${topics.map(([key, name], i) => `<label><input name="topic" type="radio" required value="${key}" ${i === 0 ? "checked" : ""}>${name}</label>`).join("")}</div></fieldset>
+ <div class="pair">${field("name", "Name", 'autocomplete="name" required maxlength="80"')}${field("email", "Email", 'autocomplete="email" type="email" inputmode="email" required maxlength="254"')}</div>
  ${field("subject", "Subject", 'maxlength="140" required')}
  ${field("details", "Details", 'maxlength="1000" rows="2" disabled', true)}
  ${field("message", "Message", 'maxlength="4000" rows="4" required placeholder="How can I help?"', true)}

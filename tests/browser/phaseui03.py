@@ -58,6 +58,14 @@ def public(browser, url, scan):
             assert r.status == (404 if route == PAGES[-1] else 200)
             expect(p.locator("html")).to_have_attribute("data-theme", mode)
             expect(p.locator("h1")).to_have_count(1)
+            if route == PAGES[-1]:
+                assert p.evaluate("document.baseURI")==url
+                assert p.locator(".skip").evaluate("a=>a.href")==full+"#main"
+                assert p.locator("main .cta").evaluate("a=>a.href")==url
+                assert p.locator("main .quiet").evaluate("a=>a.href")==url+"import/"
+                p.locator(".skip").press("Enter")
+                expect(p.locator("#main")).to_be_focused()
+                assert p.url==full
             expect(p.locator("#theme-control svg:visible")).to_have_count(1)
             p.evaluate("document.fonts.ready")
             if mode == "light":
@@ -79,6 +87,9 @@ def public(browser, url, scan):
                 for item in p.locator(".answers summary").all():
                     item.press("Enter")
                     expect(item.locator("..").locator("p")).to_be_visible()
+                    assert item.evaluate("s=>!s.nextElementSibling.getAnimations().length")
+                    item.press("Enter")
+                    expect(item.locator("..").locator("p")).to_be_hidden()
                 assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
             expect(p.locator('#main-navigation a[href$="coverage/"]')).to_have_count(1)
             expect(p.locator('footer a[href$="coverage/"]')).to_have_count(1)
@@ -112,6 +123,44 @@ def public(browser, url, scan):
                 assert p.request.get(dest).ok
         p.close()
     print("PASS both themes, navigation, isolation and responsive crawl",url, len(seen), sorted(external),flush=True)
+
+
+def check_motion(browser, url):
+    p = browser.new_page(reduced_motion="no-preference", has_touch=True)
+    p.goto(url)
+    for width in (360, 1280):
+        p.set_viewport_size(dict(width=width, height=780))
+        summary = p.locator(".answers summary").first
+        # Sample both directions deterministically without relying on frame rates.
+        result = summary.evaluate("""s=>{
+          const panel=s.nextElementSibling, details=s.parentElement;
+          function sample(){
+            s.click();
+            const a=panel.getAnimations()[0];
+            a.pause();
+            const duration=a.effect.getComputedTiming().duration;
+            const heights=[0.1,0.5,0.9].map(t=>{
+              a.currentTime=t*duration;
+              return panel.getBoundingClientRect().height;
+            });
+            return heights;
+          }
+          const up=sample(), down=sample();
+          s.click();
+          return [up,down];
+        }""")
+        up, down = result
+        assert 0 < up[0] < up[1] < up[2] and down[0] > down[1] > down[2] >= 0, result
+        p.wait_for_function("""()=>{ const d=document.querySelector('.answers details');
+            return d.open && !d.querySelector('.answer-content').getAnimations().length; }""")
+        if width==360:
+            summary.tap()
+        else:
+            summary.press("Enter")
+        expect(p.locator(".answers details").first.locator("p")).to_be_hidden()
+        assert not p.locator(".answers details").first.evaluate("d=>d.open")
+    p.close()
+    print("PASS FAQ expansion, collapse, rapid reversal, touch and keyboard", flush=True)
 
 
 def check_reference(p):
@@ -263,6 +312,7 @@ def main():
                 base=f"http://127.0.0.1:{server.server_port}/"
                 public(browser,base+"repograph/",scan)
                 public(browser,base,False)
+                check_motion(browser,base+"repograph/")
                 contact(browser,base+"repograph/",scan)
                 for suffix in ("repograph/",""):
                     route_checks(browser,base+suffix)

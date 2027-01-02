@@ -133,8 +133,17 @@
 .answers details[open] svg {
   rotate: 180deg;
 }
-.answers details[open] p {
-  animation: drop var(--panel-time) var(--ease);
+.answers details.closing summary {
+  color: inherit;
+}
+.answers details.closing svg {
+  rotate: 0deg;
+}
+.answers .answer-content {
+  display: flow-root;
+  overflow: hidden;
+}
+.answers .answer-content p {
   max-width: 58ch;
 }
 @media (max-width: 850px) {

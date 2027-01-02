@@ -2,6 +2,7 @@ import { connectOptional } from "../consent/choices";
 import "./navigation";
 import "./transition";
 import "../pages/example";
+import "../pages/answers";
 const sketch = document.querySelector(".diptych");
 if (sketch && "IntersectionObserver" in window) {
   const observer = new IntersectionObserver(([item]) => {

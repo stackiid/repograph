@@ -49,6 +49,9 @@ narrow.addEventListener("change", () => expand(trigger, false));
 // A nested 404 uses a deployment base. Keep its skip link on this document.
 if (document.body.dataset.page === "missing") {
   const skip = document.querySelector<HTMLAnchorElement>(".skip")!;
+  const target = new URL(location.href);
+  target.hash = "main";
+  skip.href = target.href;
   skip.addEventListener("click", (e) => {
     e.preventDefault();
     document.querySelector("main")!.focus();

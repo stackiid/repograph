@@ -14,8 +14,16 @@ export function layout(
   const canonical = identity.base + pathFor(key);
   const missing = key === "missing";
   const root = new URL(identity.base).pathname;
+  // The same static error document serves the canonical site and its Pages mirror.
+  // Match whole, known mount paths only. An unknown URL is never a trusted base.
+  const pages = new URL(identity.repository).pathname.split("/").pop();
+  const mounts = [root, `/${pages}/`].filter(path => path !== "/");
   const origin = missing
-    ? `<base href="${root}"><script>if(location.protocol==="file:")document.querySelector("base").remove();else if(!location.pathname.startsWith("${root}"))document.querySelector("base").href="/"</script>`
+    ? `<base href="${root}"><script>(function(){
+        const base=document.querySelector("base");
+        if(location.protocol==="file:"){base.remove();return}
+        base.href=${JSON.stringify(mounts)}.find(path=>location.pathname.startsWith(path))||"/";
+      })()</script>`
     : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  ${origin}<title>${title}</title>

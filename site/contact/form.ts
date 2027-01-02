@@ -76,7 +76,7 @@ form.addEventListener("submit", async (e) => {
   };
   let first: HTMLInputElement | HTMLTextAreaElement | undefined;
   const missing = {
-    name: "",
+    name: "Enter your name.",
     email: "Enter your email address.",
     subject: "Add a subject.",
     details: "Add the requested details.",
